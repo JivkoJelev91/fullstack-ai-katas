@@ -57,12 +57,20 @@ export function createApp(initialNotes: Note[] = []): Express {
     next();
   });
 
-  app.get("/notes", (_req, _res) => {
-    throw new Error("Not implemented: GET /notes");
+  const canSee = (user: AuthUser, note: Note) =>
+    note.ownerId === user.id || note.visibility === "team" || user.role === "admin";
+
+  app.get("/notes", (_req, res) => {
+    const user = res.locals.user as AuthUser;
+    const visibleNotes = notes.filter((note) => canSee(user, note));
+    return res.json({ data: visibleNotes });
   });
 
-  app.get("/notes/:id", (_req, _res) => {
-    throw new Error("Not implemented: GET /notes/:id");
+  app.get("/notes/:id", (req, res) => {
+    const user = res.locals.user as AuthUser;
+    const note = notes.find((n) => n.id === req.params.id && canSee(user, n));
+    if (!note) return res.status(404).json({ error: "Note not found" });
+    return res.json(note);
   });
 
   return app;
