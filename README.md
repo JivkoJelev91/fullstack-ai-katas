@@ -21,7 +21,8 @@ prisma/     Prisma schema used by the PostgreSQL/Prisma tasks
 | `src/agents/shared/tool-chat.ts` | Tool-calling model contract for the agent tasks     |
 | `src/rag/shared.ts`          | `SqlDatabase` and `Embedder` contracts for the RAG tasks |
 | `src/backend/shared.ts`      | Contracts and the chat database schema for the BACKEND tasks |
-| `LEARNING-PATH.md`           | The recommended order of the categories                 |
+| `LEARNING-PATH.md`           | The stages to AI engineer, in order                      |
+| `plan/`                      | The online plan: progress, tasks and theory              |
 | `src/generated/prisma/`      | Generated Prisma client (created by `npm install`)       |
 | `tests/support/`             | Test reporter, database helpers, PGlite, mock LLMs, fake chat model and embedder |
 
@@ -49,7 +50,7 @@ Tasks that need a complete framework application (for example Next.js) ship with
 
 ## Requirements
 
-- Node.js 20.19 or newer (developed with Node 24)
+- Node.js 22 or newer (developed with Node 24)
 - npm 11 or newer is fine; install-script approvals for `esbuild` and `prisma` are already recorded in `package.json`
 - PostgreSQL 14+ for the PostgreSQL/Prisma tasks only
 
@@ -104,6 +105,10 @@ Only the PostgreSQL/Prisma tasks need this. The RAG tasks that use PostgreSQL + 
 | `npm run dev:express:1`  | Starts EXPRESS-001 on port 3000 for manual requests (also `:2` … `:14`) |
 | `npm run test:prisma`    | All PostgreSQL/Prisma tasks                  |
 | `npm run test:prisma:1`  | PRISMA-001 (also `:2`)                       |
+| `npm run test:basics:1`  | BASIC-001 (also `:2` … `:18`; all: `test:basics`) |
+| `npm run test:sdk:1`     | SDK-001 (also `:2` … `:4`; all: `test:sdk`) |
+| `npm run test:mcp:1`     | MCP-001 (also `:2`, `:3`; all: `test:mcp`) |
+| `npm run test:interview:1` | INT-001 (also `:2` … `:9`; all: `test:interview`) |
 | `npm run test:ai`        | All LLM API integration tasks                |
 | `npm run test:ai:1`      | AI-001 (also `:2` … `:5`)                    |
 | `npm run test:rag:1`     | RAG-001 (also `:2` … `:6`; all: `test:rag`)   |
@@ -148,4 +153,4 @@ No AI task needs an API key, a paid service or network access:
 
 - Implement in `src/`; do not edit tests or the Prisma schema to make tests pass.
 - Tests are independent of execution order and use isolated data.
-- Track your progress in `PROGRESS.md`: change ⬜ to ✅ when a task passes.
+- Track your progress in the [online plan](https://claude.ai/artifact/6QnWdowjkYYDi498k362Ry).

@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { bill } from "../../src/interview/task9/task9";
+
+const models = [
+  { id: "small", price: 1 },
+  { id: "big", price: 10 },
+];
+const ana = { id: "u1", name: "Ana", freeTokens: 0 };
+const boris = { id: "u2", name: "Boris", freeTokens: 0 };
+const request = (id: string, userId: string, modelId: string, tokens: number) => ({ id, userId, modelId, tokens });
+
+describe("INT-009", () => {
+  it("part 1: adds the cost of every request", () => {
+    const requests = [request("r1", "u1", "small", 3), request("r2", "u1", "big", 4), request("r3", "u2", "small", 7)];
+    expect(bill([ana, boris], models, requests)).toEqual([{ name: "Ana", total: 43 }, { name: "Boris", total: 7 }]);
+  });
+
+  it("part 1: a user without requests pays 0", () => {
+    expect(bill([ana], models, [])).toEqual([{ name: "Ana", total: 0 }]);
+  });
+
+  it("part 2: counts the same request once", () => {
+    const requests = [request("r1", "u1", "big", 4), request("r1", "u1", "big", 4), request("r2", "u1", "big", 4)];
+    expect(bill([ana], models, requests)).toEqual([{ name: "Ana", total: 80 }]);
+  });
+
+  it("part 3: the first tokens are free", () => {
+    const requests = [request("r1", "u1", "small", 3), request("r2", "u1", "big", 4), request("r2", "u1", "big", 4), request("r3", "u2", "small", 7)];
+    expect(bill([{ ...ana, freeTokens: 5 }, boris], models, requests)).toEqual([{ name: "Ana", total: 20 }, { name: "Boris", total: 7 }]);
+  });
+
+  it("part 3: never pays less than 0", () => {
+    expect(bill([{ ...ana, freeTokens: 100 }], models, [request("r1", "u1", "big", 4)])).toEqual([{ name: "Ana", total: 0 }]);
+  });
+});

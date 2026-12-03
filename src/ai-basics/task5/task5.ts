@@ -1,0 +1,32 @@
+/**
+ * BASIC-005: Ask Again
+ * Specification: ./task5.md (in this folder)
+ * Run the tests: npm run test:basics:5
+ *
+ * Keep the exported names and signatures unchanged; the tests depend on them.
+ */
+import { z } from "zod";
+import type { LLMClient } from "../../ai/shared/llm";
+
+const ticketSchema = z.object({
+  category: z.enum(["billing", "bug", "other"]),
+  urgent: z.boolean(),
+});
+
+export type Ticket = z.infer<typeof ticketSchema>;
+
+/** Returns the ticket, or null if the text is not a valid ticket. */
+export function readTicket(text: string): Ticket | null {
+  try {
+    return ticketSchema.safeParse(JSON.parse(text)).data ?? null;
+  } catch {
+    return null;
+  }
+}
+
+// Call the model like this:
+//   const answer = await llm.complete({ model: "small", maxTokens: 200, messages });
+//   answer.text is what the model wrote
+export async function askForTicket(question: string, llm: LLMClient): Promise<Ticket> {
+  throw new Error("Not implemented: askForTicket");
+}

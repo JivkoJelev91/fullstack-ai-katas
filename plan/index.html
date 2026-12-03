@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Път до AI engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<style>
+/* VOICE  everyday learning, calm and clear
+   IDEA   a route with 13 stops; you always see where you are and what comes next
+   PICTURE the route itself, its line filling with green as tasks are done
+   COLOUR white, near-black ink, one full green band, mist for surfaces
+   TYPE   Onest (has Cyrillic) + JetBrains Mono
+   LAYOUT green band with the next task on top; route left, stage right; on a phone the route is a strip you swipe */
+:root { color-scheme: light dark;
+  --bg: light-dark(#ffffff, #07130d); --ink: light-dark(#0b0b10, #e9f3ee); --soft: light-dark(#4a5a52, #9db3a8);
+  --mist: light-dark(#eafaf2, #10231a); --line: light-dark(#cfe3d8, #234234); --green: light-dark(#00a862, #14b870);
+  --band: light-dark(#00a862, #0a4a30); --band-ink: light-dark(#04140c, #eafaf2); --link: light-dark(#00693d, #5fe0a5); --bad: light-dark(#b3261e, #ff9c92);
+  --code: light-dark(#0c1f16, #030a06); --code-ink: #dff5ea; }
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box; min-width: 0 }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 Onest, "Segoe UI", system-ui, sans-serif; overflow-x: clip }
+h1, h2, h3, p { margin: 0 }
+h1, h2 { letter-spacing: -.02em; line-height: 1.1; text-wrap: balance }
+h3 { font-size: 20px; line-height: 1.3 }
+button { font: inherit; color: inherit; cursor: pointer }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px }
+code { font: .9em "JetBrains Mono", Consolas, monospace; background: var(--mist); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere }
+.wrap { max-width: 1180px; margin: 0 auto; padding-inline: max(16px, 3vw) }
+[hidden] { display: none !important }
+
+.band { background: var(--band); color: var(--band-ink); padding-block: 28px }
+.band .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 40px; align-items: center }
+h1 { font-size: clamp(30px, 4.4vw, 46px); font-weight: 700 }
+.count { margin-top: 10px; font-weight: 500 }
+.next { background: var(--bg); color: var(--ink); border-radius: 12px; padding: 16px 18px; display: grid; gap: 10px }
+.next b { font-size: 20px; line-height: 1.25; display: block }
+.next .row { display: flex; flex-wrap: wrap; gap: 10px }
+.btn { min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); font-weight: 600 }
+.btn:hover { background: var(--mist) }
+.btn.main { background: var(--green); border-color: var(--green); color: #04140c }
+.btn.main:hover { filter: brightness(1.07) }
+
+.cols { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 48px; padding-block: 32px 64px; align-items: start }
+.route { position: sticky; top: 16px; display: grid }
+.stop { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 44px; padding: 4px 8px 4px 0; border: 0; background: none; text-align: left; border-radius: 8px; position: relative }
+.stop:not(:last-child)::after { content: ""; position: absolute; left: 12px; top: calc(50% + 14px); height: calc(100% - 28px); width: 4px; background: var(--line) }
+.stop.full:not(:last-child)::after { background: var(--green) }
+.dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: conic-gradient(var(--green) calc(var(--p) * 1%), var(--line) 0) }
+.dot i { width: 20px; height: 20px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-style: normal }
+.stop.full .dot i { background: var(--green); color: #04140c }
+.stop span:last-child { font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums }
+.stop:hover .name { text-decoration: underline }
+.stop[aria-current] { background: var(--mist) }
+.stop[aria-current] .name { font-weight: 700 }
+
+.head h2 { font-size: clamp(28px, 3.4vw, 38px); font-weight: 700 }
+.goal { color: var(--soft); margin-top: 8px; font-size: 17px }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 20px 28px; align-items: center }
+.tabs .btn[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+.lang { margin-left: auto; display: flex; gap: 4px }
+.lang .btn { padding-inline: 12px }
+
+.theory { display: grid; gap: 32px; max-width: 760px }
+.theory .idea { font-size: 20px; line-height: 1.5; font-weight: 500 }
+.theory section { display: grid; gap: 10px }
+pre { margin: 0; background: var(--code); color: var(--code-ink); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font: 14px/1.6 "JetBrains Mono", Consolas, monospace }
+.theory ul { margin: 0; padding-left: 20px; display: grid; gap: 8px }
+.pic { margin: 0; background: var(--mist); border-radius: 12px; padding: 18px; display: grid; gap: 14px }
+.pic figcaption { font-size: 14px; color: var(--soft) }
+.pic h4 { margin: 0; font-size: 15px }
+.pic svg { display: block; width: 100%; max-width: 460px; height: auto; margin-inline: auto }
+.flow { list-style: none; margin: 0; padding: 0; display: flex; gap: 26px }
+.flow li { flex: 1 1 0; position: relative; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 8px; text-align: center; font-size: 14px; line-height: 1.35; display: grid; gap: 4px; align-content: center; overflow-wrap: break-word }
+.flow li + li::before { content: "→"; position: absolute; left: -26px; width: 26px; top: 50%; translate: 0 -50%; font-weight: 700 }
+.flow span { color: var(--soft); font-size: 13px }
+.flow em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--bad) }
+.flow .ok { border: 2px solid var(--green) }
+.flow .bad { border: 2px solid var(--bad) }
+.flow .alt { background: none; border: 0; padding: 0 }
+.flow .alt b { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px }
+.pic .back { text-align: center; font-size: 14px; border: 2px solid var(--green); border-top: 0; border-radius: 0 0 12px 12px; padding: 8px 12px }
+.time, .bars { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: center; font-size: 14px }
+.time div { position: relative; height: 34px; background: var(--bg); border-radius: 6px; overflow: hidden }
+.time .wide { grid-column: 1 / -1 }
+.time i { position: absolute; inset-block: 0; display: grid; place-items: center; font-style: normal; font-size: 13px; line-height: 1.1; text-align: center; border-right: 2px solid var(--mist) }
+.time .ok, .bars .ok { background: var(--green); color: #04140c }
+.time .bad, .bars .bad { background: var(--bad); color: var(--bg) }
+.time .mute { background: var(--line) }
+.bars { grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 3.4em }
+.bars div { height: 18px; background: var(--bg); border-radius: 4px; overflow: hidden }
+.bars i { display: block; height: 100%; background: var(--soft) }
+.bars b { font-variant-numeric: tabular-nums }
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 20px 28px }
+.groups > div { display: grid; gap: 10px; align-content: start }
+.groups > div:not(:only-child) .bars { grid-template-columns: 4.2em minmax(0, 1fr) 3em }
+.chat { display: grid; gap: 6px }
+.chat p { justify-self: start; background: var(--bg); border: 1px solid var(--line); border-radius: 12px 12px 12px 2px; padding: 6px 12px; font-size: 15px }
+.chat .user { justify-self: end; border-radius: 12px 12px 2px 12px }
+.chat .ok { border: 2px solid var(--green) }
+.chat .bad { border: 2px solid var(--bad) }
+.tables { display: flex; flex-wrap: wrap; gap: 16px 20px; align-items: start }
+.tables table { border-collapse: collapse; background: var(--bg); font-size: 14px; flex: 1 1 auto }
+.tables caption { font-weight: 700; text-align: left; padding-bottom: 4px }
+.tables th, .tables td { border: 1px solid var(--line); padding: 5px 10px; text-align: left }
+.tables th { font-size: 13px; color: var(--soft); font-weight: 500 }
+.tables .ok tbody { outline: 2px solid var(--green) }
+.tables [class^=id-] { font-weight: 700 }
+.id-s1 { background: light-dark(#cfe3ff, #1d4170) } .id-s2 { background: light-dark(#ffe0b5, #6b4310) }
+.id-c1 { background: light-dark(#e5d4ff, #4b2f7a) } .id-c2 { background: light-dark(#ffd2dc, #74293c) }
+.chips { display: flex; flex-wrap: wrap; gap: 4px }
+.chips span { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; font-family: "JetBrains Mono", Consolas, monospace }
+.theory .videos { list-style: none; padding: 0 }
+.videos a { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); text-decoration: none }
+.videos a::before { content: "▶"; color: var(--link); grid-row: 1 / span 2 }
+.videos a:hover { background: var(--mist) }
+.videos b { font-weight: 600; line-height: 1.35 }
+.videos span, .videos p { font-size: 14px; color: var(--soft) }
+.videos p { padding: 4px 14px 0 }
+details { border-top: 1px solid var(--line); padding-block: 4px }
+details:last-of-type { border-bottom: 1px solid var(--line) }
+summary { font-weight: 600; min-height: 44px; display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none }
+summary::-webkit-details-marker { display: none }
+summary::before { content: "+"; font-weight: 700; color: var(--link); width: 14px; flex: none; text-align: center }
+details[open] summary::before { content: "–" }
+details p { padding: 0 0 12px 24px }
+.read { display: flex; gap: 12px; align-items: center; background: var(--mist); border-radius: 10px; padding: 12px 16px; font-weight: 600; cursor: pointer }
+
+.tasks { display: grid; gap: 12px }
+.tasks h3 { margin-top: 20px }
+.tasks h3:first-child { margin-top: 0 }
+.task { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; border-bottom: 1px solid var(--line); padding: 10px 0 14px }
+.task label { font-weight: 600; font-size: 17px; line-height: 1.35; cursor: pointer; padding-block: 6px }
+.task .meta { grid-column: 2; font-size: 14px; color: var(--soft); overflow-wrap: anywhere }
+.task > .btn { grid-column: 3; grid-row: 1 / span 2; min-width: 104px }
+.btn[aria-disabled=true] { opacity: .6; cursor: default }
+.run { grid-column: 2 / -1; margin-top: 8px; background: var(--mist); border: 0 !important; border-radius: 10px; padding: 0 16px }
+.run[open] { padding-bottom: 14px }
+.run ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
+.run li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 2px 8px; overflow-wrap: anywhere }
+.run li > b { color: var(--link) }
+.run li.bad > b { color: var(--bad) }
+.run pre { font-size: 13px; white-space: pre-wrap; padding: 10px 12px; max-height: 320px; overflow-y: auto }
+.run li pre { grid-column: 2 }
+.run pre + .btn { margin-top: 8px }
+.task .how { grid-column: 2 / -1; max-width: 68ch }
+.task.done label { color: var(--soft); text-decoration: line-through; text-decoration-thickness: 1px }
+input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(--green); cursor: pointer; flex: none }
+.sync { color: var(--soft); font-size: 14px; border-top: 1px solid var(--line); padding-block: 16px 32px }
+
+@media (max-width: 860px) {
+  .cols { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 12px }
+  .route { position: static; display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; margin-inline: calc(-1 * max(16px, 3vw)); padding: 6px max(16px, 3vw) 10px }
+  .stop { flex: none; display: flex; padding: 6px 12px 6px 8px; border: 1px solid var(--line); border-radius: 24px; scroll-snap-align: center; white-space: nowrap }
+  .stop::after { display: none }
+}
+@media (max-width: 620px) {
+  .band .wrap { grid-template-columns: minmax(0, 1fr) }
+  .band { padding-block: 20px }
+  .task { grid-template-columns: 28px minmax(0, 1fr) }
+  .task > .btn { grid-column: 2; grid-row: auto; justify-self: start }
+  .run { grid-column: 1 / -1 }
+  .lang { margin-left: 0 }
+  pre { font-size: 13px }
+  .pic { padding: 14px }
+  .flow { flex-direction: column }
+  .flow li { flex: none }
+  .flow li + li::before { content: "↓"; left: 0; width: 100%; top: -13px }
+  .time { grid-template-columns: minmax(0, 1fr); gap: 4px }
+  .time div { margin-bottom: 6px }
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div><h1>Път до AI engineer</h1><p class="count" id="count"></p></div>
+  <div class="next" id="next"></div>
+</div></header>
+<div class="wrap">
+  <div class="cols">
+    <nav class="route" id="route" aria-label="Етапи"></nav>
+    <main>
+      <div class="head"><h2 id="name"></h2><p class="goal" id="goal"></p></div>
+      <div class="tabs">
+        <button class="btn" id="tab-theory">Теория</button>
+        <button class="btn" id="tab-tasks">Задачи</button>
+        <div class="lang" id="lang"><button class="btn" data-lang="0" aria-label="Теория на български">BG</button><button class="btn" data-lang="1" aria-label="Theory in English">EN</button></div>
+      </div>
+      <div id="body"></div>
+    </main>
+  </div>
+  <p class="sync" id="sync" role="status"></p>
+</div>
+<script src="stages.js"></script>
+<script src="theory.js"></script>
+<script src="pictures.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const esc = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const rich = (text) => esc(text).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  const local = {
+    get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
+    set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} },
+  };
+  const STAGES = window.STAGES, THEORY = window.THEORY;
+  const theoryId = (stage) => `theory-${stage.id}`;
+  // What counts for the progress: the theory and the tasks that are not optional.
+  const needed = (stage) => [theoryId(stage), ...stage.tasks.filter((task) => !task.extra).map((task) => task.id)];
+
+  const runs = {}; // the last run of each task: { busy } or { tests } or { note, action }
+  let done = local.get("ai-path-done", {});
+  let lang = local.get("ai-path-lang", 0) ? 1 : 0;
+  let tab = "theory";
+  const doneCount = (stage) => needed(stage).filter((id) => done[id]).length;
+  const nextStep = () => {
+    for (const stage of STAGES) {
+      const task = stage.tasks.find((t) => !t.extra && !done[t.id]);
+      if (!done[theoryId(stage)] && !stage.tasks.some((t) => done[t.id])) return { stage };
+      if (task) return { stage, task };
+      if (!done[theoryId(stage)]) return { stage };
+    }
+    return null;
+  };
+  const fromHash = () => STAGES.find((stage) => `#${stage.id}` === location.hash);
+  let current = fromHash() ?? nextStep()?.stage ?? STAGES[0];
+  if (!fromHash() && nextStep()?.task) tab = "tasks";
+
+  const runButton = (task, top) => `<button class="btn main"${top ? "" : ` id="run-${task.id}"`} data-run="${task.id}" aria-label="Run: ${esc(task.title)}" aria-disabled="${!!runs[task.id]?.busy}">${runs[task.id]?.busy ? "Работи…" : "▶ Run"}</button>`;
+
+  function renderTop() {
+    const all = STAGES.flatMap(needed);
+    const ready = all.filter((id) => done[id]).length;
+    $("count").textContent = `${ready} от ${all.length} стъпки · ${Math.round((ready / all.length) * 100)}%`;
+    const step = nextStep();
+    $("next").innerHTML = !step
+      ? `<div>Готово<b>Мина целия път!</b></div>`
+      : step.task
+        ? `<div>Следваща задача<b>${esc(step.task.title)}</b></div>${step.task.how ? "" : `<code>${esc(step.task.file)}</code>`}<div class="row">${step.task.how ? "" : runButton(step.task, true)}<button class="btn" data-go="${step.stage.id}" data-tab="tasks">Виж в етапа</button></div>`
+        : `<div>Следваща стъпка<b>Теория: ${esc(step.stage.name)}</b></div><div class="row"><button class="btn main" data-go="${step.stage.id}" data-tab="theory">Прочети</button></div>`;
+    $("route").innerHTML = STAGES.map((stage, i) => {
+      const total = needed(stage).length, ok = doneCount(stage);
+      return `<button class="stop${ok === total ? " full" : ""}" data-go="${stage.id}"${stage === current ? ' aria-current="true"' : ""}>
+        <span class="dot" style="--p:${(ok / total) * 100}"><i>${ok === total ? "✓" : i + 1}</i></span><span class="name">${esc(stage.name)}</span><span>${ok}/${total}</span></button>`;
+    }).join("");
+  }
+
+  function theoryHtml(stage) {
+    const theory = THEORY[stage.id];
+    const say = (pair) => rich(pair[lang]);
+    const words = [["Чести грешки", "Common mistakes"], ["Въпроси от интервю", "Interview questions"], ["Кажи отговора на глас, после отвори.", "Say the answer out loud, then open it."], ["Прочетох теорията", "I have read the theory"]].map((pair) => pair[lang]);
+    return `<article class="theory" lang="${lang ? "en" : "bg"}">
+      <p class="idea">${say(theory.idea)}</p>
+      ${theory.parts.map((part) => `<section><h3>${say(part.h)}</h3><p>${say(part.p)}</p>${part.pic ? window.picture(part.pic, lang) : ""}${part.code ? `<pre tabindex="0">${esc(part.code)}</pre>` : ""}</section>`).join("")}
+      <section><h3>${lang ? "Videos" : "Клипчета"}</h3><ul class="videos">${theory.videos.map((video) => `<li><a href="https://www.youtube.com/watch?v=${esc(video.id)}" target="_blank" rel="noopener"><b>${esc(video.title)}</b><span>${esc(video.by)}, ${video.minutes} ${lang ? "min" : "мин"}</span></a>${video.note ? `<p>${say(video.note)}</p>` : ""}</li>`).join("")}</ul></section>
+      <section><h3>${words[0]}</h3><ul>${theory.traps.map((trap) => `<li>${say(trap)}</li>`).join("")}</ul></section>
+      <section><h3>${words[1]}</h3><p>${words[2]}</p><div>${theory.qa.map((qa) => `<details><summary>${rich(qa[lang])}</summary><p>${rich(qa[2 + lang])}</p></details>`).join("")}</div></section>
+      <label class="read"><input type="checkbox" id="${theoryId(stage)}" data-done="${theoryId(stage)}"${done[theoryId(stage)] ? " checked" : ""}>${words[3]}</label>
+    </article>`;
+  }
+
+  function taskHtml(task) {
+    return `<div class="task${done[task.id] ? " done" : ""}" id="task-${task.id}"><input type="checkbox" id="${task.id}" data-done="${task.id}"${done[task.id] ? " checked" : ""}>
+      <label for="${task.id}">${esc(task.title)}</label>${task.how ? `<p class="how">${esc(task.how)}</p>${task.example ? `<details class="run"><summary>Пример</summary><pre tabindex="0">${esc(task.example)}</pre></details>` : ""}</div>` : `<div class="meta">${task.id}, ниво ${esc(task.level)}. Условие: ${esc(task.file)}</div>${runButton(task)}${runHtml(task.id)}</div>`}`;
+  }
+
+  function runHtml(id) {
+    const run = runs[id];
+    if (!run || run.busy) return "";
+    const box = (title, body) => `<details class="run" data-id="${id}"${run.open ? " open" : ""}><summary>${esc(title)}</summary>${body}</details>`;
+    if (run.note) return box(run.note, `${run.details ? `<pre tabindex="0">${esc(run.details)}</pre>` : ""}${run.action ? `<button class="btn" data-app="${run.action[0]}">${run.action[1]}</button>` : ""}`);
+    const passed = run.tests.filter((test) => test.state === "PASS").length;
+    const marks = { PASS: ["✓", "минава"], FAIL: ["✗", "не минава"], ERROR: ["✗", "грешка"], SKIP: ["–", "пропуснат"] };
+    return box(passed === run.tests.length ? `✓ Всички тестове минават (${passed})` : `Минават ${passed} от ${run.tests.length}`, `<ul>${run.tests.map((test) =>
+      `<li class="${test.state === "FAIL" || test.state === "ERROR" ? "bad" : ""}"><b role="img" aria-label="${marks[test.state][1]}">${marks[test.state][0]}</b><span>${esc(test.title)}</span>${test.error.length ? `<pre tabindex="0">${esc(test.error.join("\n"))}</pre>` : ""}</li>`).join("")}</ul>`);
+  }
+
+  function renderStage() {
+    $("name").textContent = current.name;
+    $("goal").textContent = current.goal;
+    $("tab-theory").setAttribute("aria-pressed", tab === "theory");
+    $("tab-tasks").setAttribute("aria-pressed", tab === "tasks");
+    const core = current.tasks.filter((task) => !task.extra && !task.how), extra = current.tasks.filter((task) => task.extra);
+    const groups = Map.groupBy ? Map.groupBy(current.tasks.filter((task) => task.how), (task) => task.group) : new Map();
+    const must = current.tasks.filter((task) => !task.extra);
+    $("tab-tasks").textContent = `Задачи ${must.filter((task) => done[task.id]).length}/${must.length}`;
+    $("lang").hidden = tab !== "theory";
+    for (const button of $("lang").children) button.setAttribute("aria-pressed", Number(button.dataset.lang) === lang);
+    $("body").innerHTML = tab === "theory" ? theoryHtml(current)
+      : `<div class="tasks"><h3>${groups.size ? "Код като на интервю" : "Задължителни, по ред"}</h3>${core.map(taskHtml).join("")}${[...groups].map(([name, list]) => `<h3>${esc(name)}</h3>${list.map(taskHtml).join("")}`).join("")}${extra.length ? `<h3>По желание, по-трудни</h3>${extra.map(taskHtml).join("")}` : ""}</div>`;
+  }
+  const render = () => { renderTop(); renderStage(); };
+
+  function go(id, nextTab) {
+    current = STAGES.find((stage) => stage.id === id);
+    tab = nextTab ?? (done[theoryId(current)] ? "tasks" : "theory");
+    history.replaceState(null, "", `#${id}`);
+    render();
+    showStop();
+    const main = document.querySelector("main");
+    const todo = nextTab === "tasks" && main.querySelector(".task:not(.done)");
+    if (todo) todo.scrollIntoView({ block: "center" });
+    else if (nextTab || main.getBoundingClientRect().top < 0) main.scrollIntoView();
+  }
+  function showStop() {
+    const route = $("route"), stop = route.querySelector("[aria-current]");
+    route.scrollLeft = stop.offsetLeft - (route.clientWidth - stop.offsetWidth) / 2;
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (button.dataset.run) return runTask(button.dataset.run, !button.id);
+    if (button.dataset.app) return appAction(button.dataset.app);
+    if (button.dataset.go) go(button.dataset.go, button.dataset.tab);
+    if (button.id === "tab-theory" || button.id === "tab-tasks") { tab = button.id.slice(4); renderStage(); }
+    if (button.dataset.lang) { lang = Number(button.dataset.lang); local.set("ai-path-lang", lang); renderStage(); }
+  });
+  document.addEventListener("toggle", (event) => {
+    const run = runs[event.target.dataset?.id];
+    if (run) run.open = event.target.open;
+  }, true);
+  document.addEventListener("change", (event) => {
+    const id = event.target.dataset.done;
+    if (!id) return;
+    if (event.target.checked) done[id] = true; else delete done[id];
+    local.set("ai-path-done", done);
+    render();
+    $(id)?.focus({ preventScroll: true });
+    showStop();
+    save();
+  });
+  window.addEventListener("hashchange", () => { const stage = fromHash(); if (stage && stage !== current) go(stage.id); });
+
+  // Saved online (document progress/main) when the page is open in claude.ai, otherwise only in this browser.
+  let doc = null, saving = false, dirty = false, timer = 0;
+  const sync = (text) => { $("sync").textContent = text; };
+  function save() {
+    if (!doc) return;
+    dirty = true;
+    sync("Записване…");
+    clearTimeout(timer);
+    timer = setTimeout(flush, 400);
+  }
+  async function flush() {
+    if (saving || !dirty) return;
+    saving = true;
+    dirty = false;
+    try {
+      await doc.set({ done: { ...done } });
+      sync("Прогресът е записан и се вижда на всичките ти устройства.");
+    } catch {
+      sync("Не успях да запиша онлайн. Отметките са запазени в този браузър.");
+    }
+    saving = false;
+    if (dirty) flush();
+  }
+
+  // Run: works only in the installed desktop app, where the page may start the tests of this project.
+  const FOLDER = "~/Desktop/coding-practice";
+  let desktop = null, install = "unavailable";
+  const desktopReady = (async () => {
+    desktop = window.claude?.use ? await window.claude.use("desktop").catch(() => null) : null;
+    if (desktop?.childProcess) desktop.app.dock.setIcon(drawIcon()).catch(() => {});
+    else install = (await desktop?.install?.state().catch(() => null)) ?? "unavailable";
+  })();
+
+  function drawIcon() {
+    const canvas = Object.assign(document.createElement("canvas"), { width: 256, height: 256 });
+    const c = canvas.getContext("2d");
+    c.fillStyle = "#00a862";
+    c.beginPath(); c.roundRect(8, 8, 240, 240, 54); c.fill();
+    c.strokeStyle = c.fillStyle = "#ffffff";
+    c.lineWidth = 22; c.lineCap = c.lineJoin = "round";
+    c.beginPath(); c.moveTo(70, 186); c.lineTo(70, 128); c.lineTo(186, 128); c.lineTo(186, 70); c.stroke();
+    for (const [x, y] of [[70, 186], [186, 70]]) { c.beginPath(); c.arc(x, y, 27, 0, 7); c.fill(); }
+    return canvas.toDataURL("image/png");
+  }
+
+  function readTests(output) {
+    const tests = [];
+    let last = null;
+    for (const line of output.replace(/\x1b\[[0-9;]*m/g, "").split(/\r?\n/)) {
+      const test = line.match(/^(PASS|FAIL|SKIP) .+?: (.*)/) ?? line.match(/^(ERROR) (.*)/);
+      if (test) tests.push((last = { state: test[1], title: test[2], error: [] }));
+      else if (last && line.startsWith("      ")) last.error.push(line.slice(6));
+      else last = null;
+    }
+    return tests;
+  }
+
+  function showRun(task, run) {
+    const focused = document.activeElement?.id === `run-${task.id}`;
+    runs[task.id] = { open: !run.tests || run.tests.some((test) => test.state !== "PASS"), ...run };
+    renderTop();
+    if ($(`task-${task.id}`)) renderStage();
+    if (focused) $(`run-${task.id}`)?.focus({ preventScroll: true });
+  }
+
+  async function runTask(id, fromTop) {
+    const stage = STAGES.find((s) => s.tasks.some((t) => t.id === id));
+    const task = stage.tasks.find((t) => t.id === id);
+    if (fromTop) { go(stage.id, "tasks"); $(`run-${id}`).focus({ preventScroll: true }); }
+    if (runs[id]?.busy) return;
+    showRun(task, { busy: true });
+    await desktopReady;
+    if (!desktop?.childProcess) {
+      return showRun(task, install === "installed" ? { note: "Run работи в приложението на тази страница.", action: ["open", "Отвори приложението"] }
+        : install === "available" ? { note: "Run работи, когато страницата е инсталирана като приложение.", action: ["request", "Инсталирай приложението"] }
+        : { note: "Run работи само в приложението. Отвори тази страница в Claude за компютър и от менюто ѝ избери „Install as app“. Дотогава пусни това в терминала:", details: task.test });
+    }
+    try {
+      const result = await desktop.childProcess.exec(task.test, { cwd: FOLDER, timeout: 120000 });
+      const tests = readTests(result.stdout);
+      if (result.signal) return showRun(task, { note: "Тестовете не свършиха за 2 минути. Провери дали кодът не чака нещо безкрайно." });
+      if (!tests.length) return showRun(task, { note: "Тестовете не тръгнаха.", details: (result.stderr + "\n" + result.stdout).replace(/\x1b\[[0-9;]*m/g, "").trim().slice(0, 3000) });
+      const passed = result.code === 0 && tests.every((test) => test.state === "PASS");
+      if (passed && !done[id]) { done[id] = true; local.set("ai-path-done", done); save(); }
+      showRun(task, { tests });
+    } catch (error) {
+      const denied = String(error?.message).startsWith("EPERM");
+      showRun(task, denied ? { note: "Приложението няма разрешение да пуска тестовете.", action: ["manage", "Промени разрешението"] } : { note: "Тестовете не тръгнаха.", details: String(error?.message ?? error) });
+    }
+  }
+
+  function appAction(action) {
+    const call = action === "manage" ? desktop.permissions.manage() : desktop.install[action]?.();
+    call?.then((state) => { if (state === "installed") install = state; }, () => sync("Не успях да отворя приложението. Отвори го от менюто на страницата в Claude."));
+  }
+
+  render();
+  showStop();
+  sync("Отметките се пазят в този браузър.");
+  (async () => {
+    const db = window.claude?.use ? await window.claude.use("db").catch(() => null) : null;
+    if (!db) return;
+    doc = db.doc("progress/main");
+    const wait = setTimeout(() => sync("Няма връзка. Отметките се пазят в този браузър."), 10000);
+    doc.onSnapshot((snapshot) => {
+      if (!snapshot.metadata.fromCache) clearTimeout(wait);
+      if (dirty || saving) return;
+      if (snapshot.exists) {
+        const saved = { ...(snapshot.data()?.done ?? {}) };
+        const first = !Object.keys(done).length;
+        if (JSON.stringify(saved) !== JSON.stringify(done)) {
+          done = saved;
+          local.set("ai-path-done", done);
+          if (first && !fromHash() && nextStep()) { current = nextStep().stage; tab = nextStep().task ? "tasks" : "theory"; }
+          render();
+          showStop();
+        }
+        sync("Прогресът е записан и се вижда на всичките ти устройства.");
+      } else if (!snapshot.metadata.fromCache && Object.keys(done).length) save();
+    }, () => { clearTimeout(wait); sync("Връзката прекъсна. Отметките се пазят в този браузър."); });
+  })();
+}
+</script>
+</body>
+</html>

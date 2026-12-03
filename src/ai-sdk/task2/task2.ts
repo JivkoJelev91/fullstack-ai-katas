@@ -1,0 +1,22 @@
+/**
+ * SDK-002: Typed Output
+ * Specification: ./task2.md (in this folder)
+ * Run the tests: npm run test:sdk:2
+ *
+ * Keep the exported names and signatures unchanged; the tests depend on them.
+ */
+import { Output, generateText, type LanguageModel } from "ai";
+import { z } from "zod";
+
+export const contactSchema = z.object({
+  name: z.string(),
+  company: z.string(),
+});
+
+export type Contact = z.infer<typeof contactSchema>;
+
+// const result = await generateText({ model, prompt, output: Output.object({ schema }) });
+// result.output   the object, already checked with the schema
+export async function readContact(email: string, model: LanguageModel): Promise<Contact> {
+  throw new Error("Not implemented: readContact");
+}

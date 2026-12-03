@@ -62,6 +62,46 @@ Small steps that build one complete AI assistant backend: API, database, securit
 | PRISMA-001 | Library Catalog Data Access Layer | Level 1 | TypeScript, PostgreSQL, Prisma 7 | — | [task1.md](src/postgresql-prisma/task1/task1.md) | [src/postgresql-prisma/task1/task1.ts](src/postgresql-prisma/task1/task1.ts) | `npm run test:prisma:1` |
 | PRISMA-002 | Order Placement with Inventory | Level 2–3 | TypeScript, PostgreSQL, Prisma 7 | PRISMA-001 | [task2.md](src/postgresql-prisma/task2/task2.md) | [src/postgresql-prisma/task2/task2.ts](src/postgresql-prisma/task2/task2.ts) | `npm run test:prisma:2` |
 
+## AI Basics (start here for AI)
+
+| Task ID | Title | Difficulty | Technologies | Prerequisites | Spec | Starter file (edit this) | Test command |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| BASIC-001 | Build the Messages | Level 1 | TypeScript | — | [task1.md](src/ai-basics/task1/task1.md) | [src/ai-basics/task1/task1.ts](src/ai-basics/task1/task1.ts) | `npm run test:basics:1` |
+| BASIC-002 | Cost by Model | Level 1 | TypeScript | BASIC-001 | [task2.md](src/ai-basics/task2/task2.md) | [src/ai-basics/task2/task2.ts](src/ai-basics/task2/task2.ts) | `npm run test:basics:2` |
+| BASIC-003 | Fit the History | Level 1 | TypeScript | BASIC-002 | [task3.md](src/ai-basics/task3/task3.md) | [src/ai-basics/task3/task3.ts](src/ai-basics/task3/task3.ts) | `npm run test:basics:3` |
+| BASIC-004 | Read JSON from the Model | Level 1 | TypeScript | BASIC-003 | [task4.md](src/ai-basics/task4/task4.md) | [src/ai-basics/task4/task4.ts](src/ai-basics/task4/task4.ts) | `npm run test:basics:4` |
+| BASIC-005 | Ask Again | Level 1 | TypeScript | BASIC-004 | [task5.md](src/ai-basics/task5/task5.md) | [src/ai-basics/task5/task5.ts](src/ai-basics/task5/task5.ts) | `npm run test:basics:5` |
+| BASIC-006 | Collect a Stream | Level 1 | TypeScript | BASIC-005 | [task6.md](src/ai-basics/task6/task6.md) | [src/ai-basics/task6/task6.ts](src/ai-basics/task6/task6.ts) | `npm run test:basics:6` |
+| BASIC-007 | Cosine Similarity | Level 1 | TypeScript | BASIC-006 | [task7.md](src/ai-basics/task7/task7.md) | [src/ai-basics/task7/task7.ts](src/ai-basics/task7/task7.ts) | `npm run test:basics:7` |
+| BASIC-008 | Find the Best Documents | Level 1 | TypeScript | BASIC-007 | [task8.md](src/ai-basics/task8/task8.md) | [src/ai-basics/task8/task8.ts](src/ai-basics/task8/task8.ts) | `npm run test:basics:8` |
+| BASIC-009 | Split a Text into Chunks | Level 1 | TypeScript | BASIC-008 | [task9.md](src/ai-basics/task9/task9.md) | [src/ai-basics/task9/task9.ts](src/ai-basics/task9/task9.ts) | `npm run test:basics:9` |
+| BASIC-010 | Who Can Read What | Level 1 | TypeScript | BASIC-009 | [task10.md](src/ai-basics/task10/task10.md) | [src/ai-basics/task10/task10.ts](src/ai-basics/task10/task10.ts) | `npm run test:basics:10` |
+| BASIC-011 | Answer from Sources | Level 1 | TypeScript | BASIC-010 | [task11.md](src/ai-basics/task11/task11.md) | [src/ai-basics/task11/task11.ts](src/ai-basics/task11/task11.ts) | `npm run test:basics:11` |
+| BASIC-012 | Run a Tool | Level 1 | TypeScript | BASIC-011 | [task12.md](src/ai-basics/task12/task12.md) | [src/ai-basics/task12/task12.ts](src/ai-basics/task12/task12.ts) | `npm run test:basics:12` |
+| BASIC-013 | The Agent Loop | Level 1 | TypeScript | BASIC-012 | [task13.md](src/ai-basics/task13/task13.md) | [src/ai-basics/task13/task13.ts](src/ai-basics/task13/task13.ts) | `npm run test:basics:13` |
+| BASIC-014 | Summarize Old Messages | Level 1 | TypeScript | BASIC-013 | [task14.md](src/ai-basics/task14/task14.md) | [src/ai-basics/task14/task14.ts](src/ai-basics/task14/task14.ts) | `npm run test:basics:14` |
+| BASIC-015 | Score by Category | Level 1 | TypeScript | BASIC-014 | [task15.md](src/ai-basics/task15/task15.md) | [src/ai-basics/task15/task15.ts](src/ai-basics/task15/task15.ts) | `npm run test:basics:15` |
+| BASIC-016 | What Got Worse | Level 1 | TypeScript | BASIC-015 | [task16.md](src/ai-basics/task16/task16.md) | [src/ai-basics/task16/task16.ts](src/ai-basics/task16/task16.ts) | `npm run test:basics:16` |
+| BASIC-017 | A Model as a Judge | Level 1 | TypeScript | BASIC-016 | [task17.md](src/ai-basics/task17/task17.md) | [src/ai-basics/task17/task17.ts](src/ai-basics/task17/task17.ts) | `npm run test:basics:17` |
+| BASIC-018 | Did the Search Find It | Level 1 | TypeScript | BASIC-017 | [task18.md](src/ai-basics/task18/task18.md) | [src/ai-basics/task18/task18.ts](src/ai-basics/task18/task18.ts) | `npm run test:basics:18` |
+
+## AI SDK
+
+| Task ID | Title | Difficulty | Technologies | Prerequisites | Spec | Starter file (edit this) | Test command |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SDK-001 | First Call with the AI SDK | Level 1 | TypeScript, AI SDK 7 | BASIC-013 | [task1.md](src/ai-sdk/task1/task1.md) | [src/ai-sdk/task1/task1.ts](src/ai-sdk/task1/task1.ts) | `npm run test:sdk:1` |
+| SDK-002 | Typed Output | Level 1 | TypeScript, AI SDK 7 | SDK-001 | [task2.md](src/ai-sdk/task2/task2.md) | [src/ai-sdk/task2/task2.ts](src/ai-sdk/task2/task2.ts) | `npm run test:sdk:2` |
+| SDK-003 | An Agent with a Tool | Level 1 | TypeScript, AI SDK 7 | SDK-002 | [task3.md](src/ai-sdk/task3/task3.md) | [src/ai-sdk/task3/task3.ts](src/ai-sdk/task3/task3.ts) | `npm run test:sdk:3` |
+| SDK-004 | Stream to the Browser | Level 1 | TypeScript, AI SDK 7 | SDK-003 | [task4.md](src/ai-sdk/task4/task4.md) | [src/ai-sdk/task4/task4.ts](src/ai-sdk/task4/task4.ts) | `npm run test:sdk:4` |
+
+## MCP
+
+| Task ID | Title | Difficulty | Technologies | Prerequisites | Spec | Starter file (edit this) | Test command |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| MCP-001 | A Server with One Tool | Level 1 | TypeScript, MCP SDK 2 | BASIC-013 | [task1.md](src/mcp/task1/task1.md) | [src/mcp/task1/task1.ts](src/mcp/task1/task1.ts) | `npm run test:mcp:1` |
+| MCP-002 | A Tool That Can Fail | Level 1 | TypeScript, MCP SDK 2 | MCP-001 | [task2.md](src/mcp/task2/task2.md) | [src/mcp/task2/task2.ts](src/mcp/task2/task2.ts) | `npm run test:mcp:2` |
+| MCP-003 | An Agent That Uses MCP | Level 1 | TypeScript, MCP SDK 2 | MCP-002 | [task3.md](src/mcp/task3/task3.md) | [src/mcp/task3/task3.ts](src/mcp/task3/task3.ts) | `npm run test:mcp:3` |
+
 ## AI — LLM API Integration
 
 | Task ID | Title | Difficulty | Technologies | Prerequisites | Spec | Starter file (edit this) | Test command |
@@ -122,3 +162,17 @@ Small steps that build one complete AI assistant backend: API, database, securit
 Category-wide commands: `npm run test:express`, `npm run test:backend`, `npm run test:prisma`, `npm run test:ai`, `npm run test:rag`, `npm run test:langchain`, `npm run test:agents`, `npm run test:aiops`, `npm run test:ft`. Everything: `npm test` (needs the test database) or `npm run test:unit` (everything that does not need a database).
 
 Further categories (TypeScript, Next.js, Testing, Full-Stack) are added in subsequent batches.
+
+## Interview
+
+| Task ID | Title | Difficulty | Technologies | Prerequisites | Spec | Starter file (edit this) | Test command |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| INT-001 | Courses of Every Student | Level 1 | TypeScript | — | [task1.md](src/interview/task1/task1.md) | [src/interview/task1/task1.ts](src/interview/task1/task1.ts) | `npm run test:interview:1` |
+| INT-002 | The Best Discount | Level 1 | TypeScript | — | [task2.md](src/interview/task2/task2.md) | [src/interview/task2/task2.ts](src/interview/task2/task2.ts) | `npm run test:interview:2` |
+| INT-003 | Most Asked Questions | Level 1 | TypeScript | — | [task3.md](src/interview/task3/task3.md) | [src/interview/task3/task3.ts](src/interview/task3/task3.ts) | `npm run test:interview:3` |
+| INT-004 | Busy Hours | Level 1 | TypeScript | — | [task4.md](src/interview/task4/task4.md) | [src/interview/task4/task4.ts](src/interview/task4/task4.ts) | `npm run test:interview:4` |
+| INT-005 | A Cache with a Limit | Level 1 | TypeScript | — | [task5.md](src/interview/task5/task5.md) | [src/interview/task5/task5.ts](src/interview/task5/task5.ts) | `npm run test:interview:5` |
+| INT-006 | Only Two at Once | Level 1 | TypeScript | — | [task6.md](src/interview/task6/task6.md) | [src/interview/task6/task6.ts](src/interview/task6/task6.ts) | `npm run test:interview:6` |
+| INT-007 | The Plan of an Agent | Level 2 | TypeScript | — | [task7.md](src/interview/task7/task7.md) | [src/interview/task7/task7.ts](src/interview/task7/task7.ts) | `npm run test:interview:7` |
+| INT-008 | Fix the Search | Level 1 | TypeScript | — | [task8.md](src/interview/task8/task8.md) | [src/interview/task8/task8.ts](src/interview/task8/task8.ts) | `npm run test:interview:8` |
+| INT-009 | Mock Interview: The Model Bill | Level 2 | TypeScript | — | [task9.md](src/interview/task9/task9.md) | [src/interview/task9/task9.ts](src/interview/task9/task9.ts) | `npm run test:interview:9` |
