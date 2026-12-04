@@ -28,4 +28,16 @@ describe("BASIC-010", () => {
   it("gives every user [] when there is no access", () => {
     expect(documentsByUser(users, documents, [])).toEqual({ u1: [], u2: [], u3: [] });
   });
+
+  it.each([
+    ["one document for everybody", [["u1", "d1"], ["u2", "d1"], ["u3", "d1"]], { u1: ["Prices"], u2: ["Prices"], u3: ["Prices"] }],
+    ["only the last user", [["u3", "d2"]], { u1: [], u2: [], u3: ["Salaries"] }],
+    ["everything for one user", [["u2", "d1"], ["u2", "d2"]], { u1: [], u2: ["Prices", "Salaries"], u3: [] }],
+  ] as Array<[string, string[][], Record<string, string[]>]>)("%s", (_name, rows, expected) => {
+    expect(documentsByUser(users, documents, rows.map(([userId, documentId]) => ({ userId: userId!, documentId: documentId! })))).toEqual(expected);
+  });
+
+  it("returns {} when there are no users", () => {
+    expect(documentsByUser([], documents, [])).toEqual({});
+  });
 });

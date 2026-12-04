@@ -13,6 +13,12 @@ describe("BACKEND-001", () => {
       expect(res.body, 'req.body must be the parsed data, so "model" gets its default "fast"').toEqual({ title: "Trip ideas", model: "fast" });
     });
 
+    it("fills in the default and removes the extra field in one request", async () => {
+      const res = await request(createApp()).post("/conversations").send({ title: "Trip ideas", extra: 1 });
+      expectStatus(res, 201, "A valid body must reach the handler, which returns 201.");
+      expect(res.body, '"model" gets its default and "extra" is removed').toEqual({ title: "Trip ideas", model: "fast" });
+    });
+
     it("removes fields that are not in the schema", async () => {
       const res = await request(createApp()).post("/conversations").send({ title: "Trip ideas", model: "smart", extra: 1 });
       expectStatus(res, 201, "A valid body must reach the handler, which returns 201.");
@@ -28,7 +34,7 @@ describe("BACKEND-001", () => {
       expect(res.body.fields, 'fields must be ["title"]').toEqual(["title"]);
     });
 
-    it("lists every invalid field once", async () => {
+    it("lists every invalid field", async () => {
       const res = await request(createApp()).post("/conversations").send({ title: "", model: "huge" });
       expectStatus(res, 400, "An empty title and an unknown model must return 400.");
       expect([...(res.body.fields ?? [])].sort(), 'fields must contain "title" and "model"').toEqual(["model", "title"]);
@@ -43,16 +49,6 @@ describe("BACKEND-001", () => {
       const res = await request(app).post("/items").send({ name: 42 });
       expectStatus(res, 400, "An invalid body must return 400.");
       expect(handler, "The handler must not run when the body is invalid (do not call next())").not.toHaveBeenCalled();
-    });
-
-    it("writes nested fields with dots", async () => {
-      const app = express();
-      app.use(express.json());
-      app.post("/users", validateBody(z.object({ user: z.object({ name: z.string() }) })), (_req, res) => res.json({ ok: true }));
-
-      const res = await request(app).post("/users").send({ user: {} });
-      expectStatus(res, 400, "A missing user.name must return 400.");
-      expect(res.body.fields, 'fields must be ["user.name"]').toEqual(["user.name"]);
     });
   });
 });

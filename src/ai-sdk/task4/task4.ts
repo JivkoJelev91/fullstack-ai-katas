@@ -18,7 +18,7 @@ export function createApp(model: LanguageModel): Express {
   const app = express();
   app.use(express.json());
 
-  app.post("/chat", async (_req, _res) => {
+  app.post("/chat", async (req, res) => {
     throw new Error("Not implemented: POST /chat");
   });
 

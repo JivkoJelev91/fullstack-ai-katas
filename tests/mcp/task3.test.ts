@@ -41,4 +41,29 @@ describe("MCP-003", () => {
       });
     }
   });
+
+  it("returns the answer when no tool is needed", async () => {
+    const { model, requests } = scriptedToolModel(assistant("Hello!"));
+    expect(await runAgent("Hi", model, await connect(mathServer()))).toBe("Hello!");
+    expect(requests).toHaveLength(1);
+  });
+
+  it.each([
+    [10, 5, "15"],
+    [-1, 1, "0"],
+  ])("%d + %d → %s", async (a, b, content) => {
+    const { model, requests } = scriptedToolModel(assistant("", [call("x", "add", { a, b })]), assistant("Done"));
+    await runAgent("Add", model, await connect(mathServer()));
+    expect(requests[1]!.messages.at(-1)).toEqual({ role: "tool", toolCallId: "x", content });
+  });
+
+  it("runs two tool calls of one message", async () => {
+    const two = assistant("", [call("a", "add", { a: 1, b: 1 }), call("b", "add", { a: 2, b: 2 })]);
+    const { model, requests } = scriptedToolModel(two, assistant("Done"));
+    await runAgent("Add", model, await connect(mathServer()));
+    expect(requests[1]!.messages.slice(-2)).toEqual([
+      { role: "tool", toolCallId: "a", content: "2" },
+      { role: "tool", toolCallId: "b", content: "4" },
+    ]);
+  });
 });

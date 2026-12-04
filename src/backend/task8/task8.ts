@@ -25,17 +25,15 @@ export interface TokenPayload extends TokenClaims {
 //   Buffer.from(part, "base64url").toString()          base64url -> text
 //   createHmac("sha256", secret).update(data).digest() HMAC-SHA256 as a Buffer
 //   timingSafeEqual(bufferA, bufferB)                   compares equal-length Buffers safely
-void createHmac;
-void timingSafeEqual;
 
 export function signToken(
-  _claims: TokenClaims,
-  _secret: string,
-  _options: { expiresInSeconds: number; now?: number },
+  claims: TokenClaims,
+  secret: string,
+  options: { expiresInSeconds: number; now?: number },
 ): string {
   throw new Error("Not implemented: signToken");
 }
 
-export function verifyToken(_token: string, _secret: string, _now: number = Date.now()): TokenPayload | null {
+export function verifyToken(token: string, secret: string, now: number = Date.now()): TokenPayload | null {
   throw new Error("Not implemented: verifyToken");
 }

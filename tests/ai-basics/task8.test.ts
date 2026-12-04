@@ -25,4 +25,13 @@ describe("BASIC-008", () => {
     findBest([1, 0], copy, 2);
     expect(copy.map((document) => document.id)).toEqual(["cats", "refunds", "prices"]);
   });
+
+  it.each([
+    [[1, 0], 1, ["refunds"]],
+    [[4, 3], 3, ["prices", "refunds", "cats"]],
+    [[0, 1], 2, ["cats", "prices"]],
+    [[1, 0], 0, []],
+  ] as Array<[number[], number, string[]]>)("question %j, count %d → %j", (question, count, expected) => {
+    expect(findBest(question, documents, count)).toEqual(expected);
+  });
 });

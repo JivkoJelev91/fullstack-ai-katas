@@ -11,4 +11,14 @@ describe("BASIC-007", () => {
   ])("%j and %j → %d", (a, b, expected) => {
     expect(cosineSimilarity(a, b)).toBeCloseTo(expected, 6);
   });
+
+  it.each([
+    [[1, 0], [-1, 0], -1],
+    [[1, 2, 3], [2, 4, 6], 1],
+    [[1, 0, 0], [0, 0, 1], 0],
+    [[1, 0], [1, 1], 0.707107],
+    [[0, 0], [0, 0], 0],
+  ])("%j and %j → %d", (a, b, expected) => {
+    expect(cosineSimilarity(a, b)).toBeCloseTo(expected, 5);
+  });
 });

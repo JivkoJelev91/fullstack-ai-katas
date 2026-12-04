@@ -33,4 +33,18 @@ describe("BASIC-005", () => {
     await expect(askForTicket("The app crashes", llm)).rejects.toThrow();
     expect(calls, "the model must be called exactly twice").toHaveLength(2);
   });
+
+  it.each([
+    { category: "billing", urgent: false },
+    { category: "other", urgent: true },
+  ])("returns %j, also from the second answer", async (ticket) => {
+    expect(await askForTicket("Help", scriptedLLM(reply(JSON.stringify(ticket))).llm)).toEqual(ticket);
+    expect(await askForTicket("Help", scriptedLLM(reply("Hm"), reply(JSON.stringify(ticket))).llm)).toEqual(ticket);
+  });
+
+  it("asks again when the JSON has a wrong category", async () => {
+    const { llm, calls } = scriptedLLM(reply('{"category":"pizza","urgent":true}'), good);
+    expect(await askForTicket("Help", llm)).toEqual({ category: "bug", urgent: true });
+    expect(calls).toHaveLength(2);
+  });
 });

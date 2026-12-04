@@ -25,4 +25,14 @@ describe("BASIC-003", () => {
   it("returns [] when the last message is too big", () => {
     expect(texts(2)).toEqual([]);
   });
+
+  it.each([
+    [0, []],
+    [3, ["D"]],
+    [5, ["C", "D"]],
+    [9, ["C", "D"]],
+    [11, ["A", "B", "C", "D"]],
+  ])("maxTokens %d → %j", (maxTokens, expected) => {
+    expect(texts(maxTokens)).toEqual(expected);
+  });
 });

@@ -21,4 +21,14 @@ describe("BASIC-004", () => {
   it("returns null when a field is missing", () => {
     expect(readTicket('{"category":"bug"}')).toBeNull();
   });
+
+  it.each([
+    ['{"category":"other","urgent":false}', { category: "other", urgent: false }],
+    ['{"category":"bug","urgent":"true"}', null],
+    ['{"urgent":true}', null],
+    ["null", null],
+    ["", null],
+  ])("%s → %j", (text, expected) => {
+    expect(readTicket(text)).toEqual(expected);
+  });
 });

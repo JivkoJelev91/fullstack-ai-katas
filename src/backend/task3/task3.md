@@ -1,63 +1,34 @@
-# Database Migrations
+# Create a Table
 
-**Task ID:** BACKEND-003 · **Level:** 1–2 · **File:** `src/backend/task3/task3.ts` · **Tests:** `npm run test:backend:3`
+**Task ID:** BACKEND-003 · **Level:** 1 · **File:** `src/backend/task3/task3.ts` · **Tests:** `npm run test:backend:3`
 
-A migration is one versioned change to the database schema. The app keeps a list of them, and a runner applies the ones the database doesn't have yet. That way every environment (your laptop, tests, production) gets the same schema.
+A database keeps your data in tables. Good rules in the table stop bad data, even when the code has a bug. The `users` table is done. You write the SQL for `messages`.
 
-You write two things: the SQL of the three migrations, and the `migrate` runner. The tests use PGlite, an in-memory PostgreSQL, so nothing needs to be installed.
+## Explanation
 
-## 1. The migrations
-
-Each `sql` is **one** `CREATE TABLE` statement.
-
-**users**
-
-| Column | Type | Rules |
-| --- | --- | --- |
-| `id` | `TEXT` | primary key |
-| `email` | `TEXT` | not null, unique |
-| `created_at` | `TIMESTAMPTZ` | not null, default `now()` |
-
-**conversations**
-
-| Column | Type | Rules |
-| --- | --- | --- |
-| `id` | `TEXT` | primary key |
-| `user_id` | `TEXT` | not null, references `users(id)`, deleted together with the user (`ON DELETE CASCADE`) |
-| `title` | `TEXT` | not null |
-| `created_at` | `TIMESTAMPTZ` | not null, default `now()` |
-
-**messages**
-
-| Column | Type | Rules |
-| --- | --- | --- |
-| `id` | `TEXT` | primary key |
-| `conversation_id` | `TEXT` | not null, references `conversations(id)`, `ON DELETE CASCADE` |
-| `role` | `TEXT` | not null, only `'user'` or `'assistant'` (`CHECK`) |
-| `content` | `TEXT` | not null |
-| `created_at` | `TIMESTAMPTZ` | not null, default `now()` |
-
-## 2. migrate(db, list = migrations)
-
-**REQUIREMENT:**
-
-1. Create the table `schema_migrations` if it doesn't exist: `id TEXT PRIMARY KEY`, `applied_at TIMESTAMPTZ NOT NULL DEFAULT now()`.
-2. Read which ids are already in `schema_migrations`.
-3. For each migration in `list` that isn't applied yet, in list order: run its `sql` **and** insert its id into `schema_migrations`, both in **one transaction**. If the SQL fails, the transaction rolls back, so the id is not recorded, and `migrate` rejects with that error.
-4. Return the ids applied in this run.
-
-**Examples:**
-
-| Call | Returns |
+| What | What it does |
 | --- | --- |
-| `migrate(db)` on an empty database | `["001_create_users", "002_create_conversations", "003_create_messages"]` |
-| `migrate(db)` again | `[]` (nothing new) |
-| `migrate(db, [...migrations, { id: "004_add_x", sql: "..." }])` | `["004_add_x"]` |
+| `PRIMARY KEY` | every row has its own value, and it finds the row |
+| `NOT NULL` | the value can't be missing |
+| `REFERENCES table(column)` | the value must exist in the other table |
+| `CHECK (column IN (...))` | only these values are allowed |
 
-## How to check your work
+## createMessages
 
-Run `npm run test:backend:3`. The tests check the constraints by inserting rows that must be rejected (a duplicate email, a conversation for an unknown user, a message with role `'system'`).
+**REQUIREMENT:** Write the SQL that creates the table `messages`:
 
-## Rules
+| Column | Type | Rule |
+| --- | --- | --- |
+| `id` | `TEXT` | primary key |
+| `user_id` | `TEXT` | not null, must exist in `users(id)` |
+| `role` | `TEXT` | not null, only `'user'` or `'assistant'` |
+| `content` | `TEXT` | not null |
 
-- Edit only `task3.ts`.
+There is one user, `u1`.
+
+| INPUT: a new row | OUTPUT |
+| --- | --- |
+| `m1`, `u1`, `user`, `Hi` | saved |
+| `m2`, `nobody`, `user`, `Hi` | error: no such user |
+| `m2`, `u1`, `system`, `Hi` | error: wrong role |
+| `m2`, `u1`, `user`, `null` | error: no content |

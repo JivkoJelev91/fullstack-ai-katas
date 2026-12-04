@@ -13,4 +13,13 @@ describe("INT-003", () => {
   it("returns fewer when there are not enough", () => {
     expect(topQuestions(["a", "A"], 5)).toEqual(["a"]);
   });
+
+  it.each([
+    [[], 3, []],
+    [["A", "b", "B"], 1, ["b"]],
+    [["x", "y", "z"], 2, ["x", "y"]],
+    [["y", "x", "x", "y"], 2, ["y", "x"]],
+  ] as Array<[string[], number, string[]]>)("%j, count %d → %j", (questions, count, expected) => {
+    expect(topQuestions(questions, count)).toEqual(expected);
+  });
 });

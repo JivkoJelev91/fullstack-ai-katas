@@ -33,4 +33,13 @@ describe("BASIC-012", () => {
       content: "Error: No data for Mars",
     });
   });
+
+  it.each([
+    ["a text", "ok", '"ok"'],
+    ["a number", 5, "5"],
+    ["a list", ["a", "b"], '["a","b"]'],
+    ["false", false, "false"],
+  ])("a tool can return %s", async (_name, result, content) => {
+    expect(await runTool(call("id", "myTool", {}), { myTool: async () => result })).toEqual({ role: "tool", toolCallId: "id", content });
+  });
 });

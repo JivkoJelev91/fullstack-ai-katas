@@ -1,69 +1,46 @@
-import request from "supertest";
 import { describe, expect, it } from "vitest";
-import { createApp, MODEL } from "../../src/backend/task14/task14";
-import { expectError, expectStatus } from "../support/http";
+import { ask } from "../../src/backend/task14/task14";
 import { reply, scriptedLLM } from "../support/mock-llm";
 
-const answer = reply("Sure!", { usage: { inputTokens: 1000, outputTokens: 2000 } }); // costs 0.0035 USD
-
-function setup(budgetUsd: number, ...steps: Parameters<typeof scriptedLLM>) {
-  const fake = scriptedLLM(...steps);
-  const app = createApp({ llm: fake.llm, budgetUsd });
-  return {
-    ...fake,
-    chat: (prompt: unknown, userId = "u1") => request(app).post("/chat").set("x-user-id", userId).send({ prompt }),
-    usage: (userId = "u1") => request(app).get("/usage").set("x-user-id", userId),
-  };
-}
-
 describe("BACKEND-014", () => {
-  describe("POST /chat", () => {
-    it("returns the text and the cost of the call", async () => {
-      const { chat, calls } = setup(1, answer);
-      const res = await chat("Write a haiku");
-      expectStatus(res, 200, "A valid prompt must return 200.");
-      expect(res.body.text, "text must be the model's text").toBe("Sure!");
-      expect(res.body.costUsd, "1000 input × 0.5/1M + 2000 output × 1.5/1M = 0.0035").toBeCloseTo(0.0035, 10);
-      expect(calls[0]?.model, `model must be "${MODEL}"`).toBe(MODEL);
-      expect(calls[0]?.messages, "The prompt must be sent as one user message").toEqual([{ role: "user", content: "Write a haiku" }]);
-    });
-
-    it("returns 402 once the budget is used up, without calling the model", async () => {
-      const { chat, complete } = setup(0.005, answer);
-      expectStatus(await chat("one"), 200, "1st call: spent 0 < 0.005, allowed.");
-      expectStatus(await chat("two"), 200, "2nd call: spent 0.0035 < 0.005, allowed.");
-      expectError(await chat("three"), 402, "3rd call: spent 0.007 >= 0.005, must return 402.");
-      expect(complete, "The model must not be called once the budget is used up").toHaveBeenCalledTimes(2);
-    });
-
-    it("returns 400 for an empty prompt", async () => {
-      const { chat, complete } = setup(1, answer);
-      expectError(await chat(""), 400, "An empty prompt must return 400.");
-      expect(complete, "The model must not be called").not.toHaveBeenCalled();
-    });
-
-    it("returns 502 when the model fails, without changing the usage", async () => {
-      const { chat, usage } = setup(1, new Error("provider down"));
-      expectError(await chat("Hi"), 502, "A failing model call must return 502.");
-      expect((await usage()).body, "A failed call must not be counted").toEqual({ requests: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 });
-    });
+  it("answers until the budget is used up", async () => {
+    const { llm, complete } = scriptedLLM(reply("Hello!", { usage: { inputTokens: 1, outputTokens: 2 } }));
+    const spent = new Map<string, number>();
+    expect(await ask("ann", "Hi", llm, spent, 5)).toBe("Hello!");
+    expect(spent.get("ann"), "after the 1st call").toBe(3);
+    expect(await ask("ann", "Hi", llm, spent, 5)).toBe("Hello!");
+    expect(spent.get("ann"), "after the 2nd call").toBe(6);
+    await expect(ask("ann", "Hi", llm, spent, 5), "the 3rd call must throw").rejects.toThrow();
+    expect(complete, "the 3rd call must not reach the model").toHaveBeenCalledTimes(2);
   });
 
-  describe("GET /usage", () => {
-    it("adds up the caller's requests, tokens and cost", async () => {
-      const { chat, usage } = setup(1, answer);
-      await chat("one");
-      await chat("two");
-      const res = await usage();
-      expectStatus(res, 200, "GET /usage must return 200.");
-      expect(res.body, "Totals after 2 calls").toMatchObject({ requests: 2, inputTokens: 2000, outputTokens: 4000 });
-      expect(res.body.costUsd, "Total cost after 2 calls is 0.007").toBeCloseTo(0.007, 10);
-    });
+  const hello = () => scriptedLLM(reply("Hello!", { usage: { inputTokens: 1, outputTokens: 2 } }));
 
-    it("keeps each user's usage separate", async () => {
-      const { chat, usage } = setup(1, answer);
-      await chat("one", "u1");
-      expect((await usage("u2")).body, "u2 made no calls, so all values are 0").toEqual({ requests: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 });
-    });
+  it.each([
+    ["nothing", undefined, 5, true],
+    ["4 of 5", 4, 5, true],
+    ["exactly the budget", 5, 5, false],
+    ["more than the budget", 6, 5, false],
+  ] as const)("a user who has spent %s", async (_name, before, budget, allowed) => {
+    const { llm, complete } = hello();
+    const spent = new Map<string, number>(before === undefined ? [] : [["ann", before]]);
+    const result = await ask("ann", "Hi", llm, spent, budget).catch(() => "error");
+    expect(result).toBe(allowed ? "Hello!" : "error");
+    expect(complete).toHaveBeenCalledTimes(allowed ? 1 : 0);
+    expect(await ask("eve", "Hi", llm, spent, budget), "another user can still ask").toBe("Hello!");
+  });
+
+  it("counts every user separately", async () => {
+    const spent = new Map<string, number>();
+    const { llm } = hello();
+    await ask("ann", "Hi", llm, spent, 5);
+    await ask("bob", "Hi", llm, spent, 5);
+    expect([...spent]).toEqual([["ann", 3], ["bob", 3]]);
+  });
+
+  it("sends the question to the model", async () => {
+    const { llm, calls } = hello();
+    await ask("ann", "What is RAG?", llm, new Map(), 5);
+    expect(calls[0]!.messages).toEqual([{ role: "user", content: "What is RAG?" }]);
   });
 });

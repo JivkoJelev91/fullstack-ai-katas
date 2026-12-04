@@ -10,4 +10,13 @@ describe("BASIC-018", () => {
   ])("found %j, relevant %j, count %d → %d", (found, relevant, count, expected) => {
     expect(recallAt(found, relevant, count)).toBe(expected);
   });
+
+  it.each([
+    [["a", "b", "c"], ["a", "b", "c"], 3, 1],
+    [["a", "b", "c", "d"], ["a", "b", "c", "d"], 1, 0.25],
+    [["a"], ["a", "b"], 5, 0.5],
+    [[], ["a"], 3, 0],
+  ] as Array<[string[], string[], number, number]>)("found %j, relevant %j, count %d → %d", (found, relevant, count, expected) => {
+    expect(recallAt(found, relevant, count)).toBe(expected);
+  });
 });

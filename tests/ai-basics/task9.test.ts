@@ -10,4 +10,14 @@ describe("BASIC-009", () => {
   ])("%j, size %d, overlap %d → %j", (text, size, overlap, expected) => {
     expect(splitText(text, size, overlap)).toEqual(expected);
   });
+
+  it.each([
+    ["a", 3, 1, ["a"]],
+    ["a b c", 3, 1, ["a b c"]],
+    ["a b c d", 2, 1, ["a b", "b c", "c d"]],
+    ["a b c", 1, 0, ["a", "b", "c"]],
+    ["a b c d e f g", 4, 2, ["a b c d", "c d e f", "e f g"]],
+  ])("%j, size %d, overlap %d → %j", (text, size, overlap, expected) => {
+    expect(splitText(text, size, overlap)).toEqual(expected);
+  });
 });

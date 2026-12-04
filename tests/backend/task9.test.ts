@@ -1,66 +1,41 @@
-import type { Express } from "express";
 import request from "supertest";
-import { beforeEach, describe, expect, it } from "vitest";
-import { createApp, type Conversation } from "../../src/backend/task9/task9";
-import { expectError, expectStatus } from "../support/http";
+import { describe, expect, it } from "vitest";
+import { createApp, findMine, type Conversation } from "../../src/backend/task9/task9";
+import { expectError } from "../support/http";
 
-const sample = (): Conversation[] => [
+const conversations: Conversation[] = [
   { id: "c1", userId: "u1", title: "Trip" },
-  { id: "c2", userId: "u1", title: "Work" },
   { id: "c3", userId: "u2", title: "Bob's notes" },
 ];
 
-let app: Express;
-const as = (userId: string) => ({
-  get: (url: string) => request(app).get(url).set("x-user-id", userId),
-  delete: (url: string) => request(app).delete(url).set("x-user-id", userId),
-});
-
-beforeEach(() => {
-  app = createApp(sample());
-});
-
 describe("BACKEND-009", () => {
-  describe("GET /conversations", () => {
-    it("returns only the caller's conversations", async () => {
-      const res = await as("u1").get("/conversations");
-      expectStatus(res, 200, "GET /conversations must return 200.");
-      expect(res.body, "u1 must see only c1 and c2").toEqual({ data: sample().slice(0, 2) });
-    });
+  it("returns the user's own conversation", () => {
+    expect(findMine(conversations, "c1", "u1")).toEqual({ id: "c1", userId: "u1", title: "Trip" });
   });
 
-  describe("GET /conversations/:id", () => {
-    it("returns the caller's own conversation", async () => {
-      const res = await as("u1").get("/conversations/c1");
-      expectStatus(res, 200, "u1 owns c1, so it must return 200.");
-      expect(res.body, "The body must be the c1 conversation").toEqual(sample()[0]);
-    });
-
-    it("returns 404 for another user's conversation", async () => {
-      const res = await as("u1").get("/conversations/c3");
-      expectError(res, 404, "c3 belongs to u2, so u1 must get 404 (not 200, not 403).");
-    });
-
-    it("returns 404 for an unknown id", async () => {
-      const res = await as("u1").get("/conversations/xyz");
-      expectError(res, 404, "An unknown id must return 404.");
-    });
+  it("returns undefined for another user's conversation", () => {
+    expect(findMine(conversations, "c3", "u1")).toBeUndefined();
   });
 
-  describe("DELETE /conversations/:id", () => {
-    it("deletes the caller's own conversation", async () => {
-      const res = await as("u1").delete("/conversations/c1");
-      expectStatus(res, 204, "u1 owns c1, so DELETE must return 204.");
-      expect(res.text ?? "", "A 204 response has an empty body").toBe("");
-      const after = await as("u1").get("/conversations/c1");
-      expectError(after, 404, "After the delete, c1 must be gone.");
-    });
+  it("returns undefined for an unknown id", () => {
+    expect(findMine(conversations, "xyz", "u1")).toBeUndefined();
+  });
 
-    it("returns 404 for another user's conversation and keeps it", async () => {
-      const res = await as("u1").delete("/conversations/c3");
-      expectError(res, 404, "u1 may not delete u2's conversation: 404.");
-      const owner = await as("u2").get("/conversations/c3");
-      expectStatus(owner, 200, "c3 must still exist for its owner u2.");
-    });
+  it("protects the endpoint: u1 gets 404 for u2's conversation", async () => {
+    expectError(await request(createApp(conversations)).get("/conversations/c3").set("x-user-id", "u1"), 404, "c3 belongs to u2.");
+  });
+
+  it.each([
+    ["c3", "u2", "Bob's notes"],
+    ["c1", "u2", undefined],
+    ["c1", "nobody", undefined],
+    ["", "u1", undefined],
+  ])("id %s, user %s → %s", (id, userId, title) => {
+    expect(findMine(conversations, id, userId)?.title).toBe(title);
+  });
+
+  it("the endpoint returns the user's own conversation", async () => {
+    const res = await request(createApp(conversations)).get("/conversations/c1").set("x-user-id", "u1");
+    expect(res.body).toEqual(conversations[0]);
   });
 });

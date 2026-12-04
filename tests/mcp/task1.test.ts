@@ -23,4 +23,13 @@ describe("MCP-001", () => {
   it("says when nothing is found", async () => {
     expect(await search("pizza")).toEqual([{ type: "text", text: "No notes found" }]);
   });
+
+  it.each([
+    ["MILK", "Buy milk\nMilk is cheap"],
+    ["ana", "Call Ana"],
+    ["cheap", "Milk is cheap"],
+    ["mil", "Buy milk\nMilk is cheap"],
+  ])("the word %s", async (word, expected) => {
+    expect(await search(word)).toEqual([{ type: "text", text: expected }]);
+  });
 });

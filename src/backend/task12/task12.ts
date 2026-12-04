@@ -8,45 +8,21 @@
 import express, { type Express } from "express";
 import type { ChatMessage, LLMClient } from "../shared";
 
-export const SYSTEM_PROMPT = "You are a helpful assistant.";
-export const MODEL = "chat-small";
-export const MAX_TOKENS = 500;
-
-export interface StoredMessage {
-  role: "user" | "assistant";
-  content: string;
+// Call the model like this:
+//   const answer = await llm.complete({ model: "small", maxTokens: 200, messages });
+//   answer.text is what the model wrote
+export async function sendMessage(messages: ChatMessage[], content: string, llm: LLMClient): Promise<string> {
+  throw new Error("Not implemented: sendMessage");
 }
 
-export interface Conversation {
-  id: string;
-  userId: string;
-  messages: StoredMessage[];
-}
-
-export function createApp(deps: { llm: LLMClient; conversations: Conversation[] }): Express {
+// Everything below is done.
+export function createApp(llm: LLMClient): Express {
   const app = express();
   app.use(express.json());
+  const messages: ChatMessage[] = [];
 
-  // Stand-in for authentication (BACKEND-007): the caller's user id comes from the x-user-id header.
-  app.use((req, res, next) => {
-    const userId = req.header("x-user-id");
-    if (!userId) {
-      res.status(401).json({ error: "Unauthorized" });
-      return;
-    }
-    res.locals.userId = userId;
-    next();
-  });
-
-  // Storage: key = conversation id, value = the conversation (with its messages).
-  const conversations = new Map<string, Conversation>(deps.conversations.map((c) => [c.id, c]));
-  void conversations;
-
-  app.post("/conversations/:id/messages", async (_req, _res) => {
-    // Call the model: await deps.llm.complete({ model, maxTokens, messages }) -> { text, usage, stopReason }
-    const messages: ChatMessage[] = [];
-    void messages;
-    throw new Error("Not implemented: POST /conversations/:id/messages");
+  app.post("/messages", async (req, res) => {
+    res.json({ reply: await sendMessage(messages, req.body.content, llm) });
   });
 
   return app;

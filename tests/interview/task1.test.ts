@@ -36,4 +36,17 @@ describe("INT-001", () => {
   it("returns an empty list for no students", () => {
     expect(coursesByStudent([], courses, [])).toEqual([]);
   });
+
+  it.each([
+    ["nobody has courses", [], [[], [], []]],
+    ["everybody has Art", ["s1-c2", "s2-c2", "s3-c2"], [["Art"], ["Art"], ["Art"]]],
+    ["only Vera has courses", ["s3-c1", "s3-c2"], [[], [], ["Math", "Art"]]],
+  ] as Array<[string, string[], string[][]]>)("%s", (_name, rows, expected) => {
+    const enrollments = rows.map((row) => ({ studentId: row.split("-")[0]!, courseId: row.split("-")[1]! }));
+    expect(coursesByStudent(students, courses, enrollments).map((student) => student.courses)).toEqual(expected);
+  });
+
+  it("keeps the order of the students", () => {
+    expect(coursesByStudent([...students].reverse(), courses, []).map((student) => student.name)).toEqual(["Vera", "Boris", "Ana"]);
+  });
 });

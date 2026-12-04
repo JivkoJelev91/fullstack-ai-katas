@@ -21,4 +21,15 @@ describe("BASIC-006", () => {
     expect(await collectStream(stream(), (text) => shown.push(text))).toBe("");
     expect(shown).toEqual([]);
   });
+
+  it.each([
+    [["Hi"], ["Hi"]],
+    [["a", "b", "c", "d"], ["a", "ab", "abc", "abcd"]],
+    [["one ", "two"], ["one ", "one two"]],
+    [["a", "", "b"], ["a", "a", "ab"]],
+  ])("pieces %j → the calls %j", async (pieces, expected) => {
+    const shown: string[] = [];
+    expect(await collectStream(stream(...pieces), (text) => shown.push(text))).toBe(pieces.join(""));
+    expect(shown).toEqual(expected);
+  });
 });

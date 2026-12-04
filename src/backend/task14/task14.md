@@ -1,49 +1,22 @@
-# Usage and Budget Tracking
+# Stop at the Budget
 
-**Task ID:** BACKEND-014 · **Level:** 2 · **File:** `src/backend/task14/task14.ts` · **Tests:** `npm run test:backend:14`
+**Task ID:** BACKEND-014 · **Level:** 1 · **File:** `src/backend/task14/task14.ts` · **Tests:** `npm run test:backend:14`
 
-LLM providers bill per **token** (roughly ¾ of a word), with different prices for input (what you send) and output (what the model writes). A real AI backend records every call's tokens and cost per user, and stops a user who reaches their budget before they cost more.
+Every user has a budget. When it is used up, you don't call the model any more.
 
-The app receives an `LLMClient` and `budgetUsd`, the maximum spend per user. The caller's id is in `res.locals.userId`.
+## ask(userId, question, llm, spent, budget)
 
-## Cost formula
+**REQUIREMENT:** `spent` is a `Map`: user id → how many cents this user has spent (nothing yet for a new user).
 
-```text
-cost = inputTokens × 0.5 / 1,000,000  +  outputTokens × 1.5 / 1,000,000
-```
+1. If the user has already spent `budget` or more, throw an `Error` (any message). Don't call the model.
+2. Call the model with the question.
+3. Add the cost of the call to what the user has spent. `costOf` is written for you.
+4. Return the answer.
 
-The prices are in `PRICE`. Example: 1000 input + 2000 output tokens = 0.0005 + 0.003 = **0.0035** USD.
+**INPUT and OUTPUT:** `budget` is 5, every call costs 3
 
-## 1. POST /chat
-
-**REQUIREMENT:**
-
-1. `prompt` must be a non-empty string. Otherwise `400` `{ "error": "<any message>" }`.
-2. **Budget check before the call:** if the user's `costUsd` so far is already **at or above** `budgetUsd`, respond `402` `{ "error": "<any message>" }` and don't call the model.
-3. Call `deps.llm.complete({ model: MODEL, maxTokens: 500, messages: [{ role: "user", content: prompt }] })`.
-4. Add to the user's usage: `requests + 1`, the tokens, and the cost of this call.
-5. Respond `200` with `{ "text": <model text>, "costUsd": <cost of this call> }`.
-6. If the model fails: `502` `{ "error": "<any message>" }`, and the usage doesn't change.
-
-## 2. GET /usage
-
-**REQUIREMENT:** Return the caller's totals: `{ "requests", "inputTokens", "outputTokens", "costUsd" }`. A user with no calls gets all zeros.
-
-**Example:** `budgetUsd: 0.005`, every call uses 1000 input + 2000 output tokens (0.0035 USD)
-
-| Request (as `u1`) | Output |
-| --- | --- |
-| `POST /chat` | `200` `{ "text": "…", "costUsd": 0.0035 }` (spent so far: 0.0035) |
-| `POST /chat` | `200` (0.0035 < 0.005, so allowed; spent now: 0.007) |
-| `POST /chat` | `402` (0.007 ≥ 0.005), the model is not called |
-| `GET /usage` | `{ "requests": 2, "inputTokens": 2000, "outputTokens": 4000, "costUsd": 0.007 }` |
-
-`402 Payment Required` is the usual status for "you are out of credit".
-
-## How to check your work
-
-Run `npm run test:backend:14`. Costs are compared with a small tolerance, because decimals like 0.0035 aren't exact in floating point.
-
-## Rules
-
-- Edit only `task14.ts`.
+| Call | OUTPUT | `spent` after it |
+| --- | --- | --- |
+| Ann, 1st | the answer | `ann → 3` |
+| Ann, 2nd | the answer (3 is less than 5) | `ann → 6` |
+| Ann, 3rd | an `Error`, no model call | `ann → 6` |

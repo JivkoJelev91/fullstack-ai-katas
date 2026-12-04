@@ -18,7 +18,7 @@ The model sometimes puts the JSON between a first line ```` ```json ```` and a l
 | INPUT | OUTPUT |
 | --- | --- |
 | `{"category":"bug","urgent":true}` | `{ category: "bug", urgent: true }` |
-| the same JSON between ```` ```json ```` and ```` ``` ```` | `{ category: "bug", urgent: true }` |
+| `{"category":"billing","urgent":false}` between ```` ```json ```` and ```` ``` ```` | `{ category: "billing", urgent: false }` |
 | `I can't help with that` | `null` |
 | `{"category":"pizza","urgent":true}` | `null` |
 | `{"category":"bug"}` | `null` |

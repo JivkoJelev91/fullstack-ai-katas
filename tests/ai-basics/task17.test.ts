@@ -27,4 +27,17 @@ describe("BASIC-017", () => {
     await expect(judge("Thank you!", "Be polite", llm)).rejects.toThrow();
     expect(complete).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    ["  PASS  ", { passed: true, reason: "" }],
+    ["FAIL: Too long: 5 lines", { passed: false, reason: "Too long: 5 lines" }],
+  ])("reads %j", async (text, expected) => {
+    expect(await judge("Hi", "Be polite", scriptedLLM(reply(text)).llm)).toEqual(expected);
+  });
+
+  it.each(["", "I think PASS", "PASS because it is nice"])("throws for %j", async (text) => {
+    const { llm, complete } = scriptedLLM(reply(text));
+    await expect(judge("Hi", "Be polite", llm)).rejects.toThrow();
+    expect(complete).toHaveBeenCalledTimes(1);
+  });
 });

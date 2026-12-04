@@ -22,4 +22,15 @@ describe("SDK-002", () => {
     const model = sdkModel(text('{"name":"Ana"}'));
     await expect(readContact("Hi, I am Ana.", model)).rejects.toBeInstanceOf(NoObjectGeneratedError);
   });
+
+  it.each([
+    { name: "Boris", company: "Globex" },
+    { name: "Вера", company: "Тест ООД" },
+  ])("returns %j", async (contact) => {
+    expect(await readContact("Hi", sdkModel(text(JSON.stringify(contact))))).toEqual(contact);
+  });
+
+  it.each(["not JSON", '{"company":"Acme"}', '{"name":5,"company":"Acme"}'])("throws for the answer %s", async (answer) => {
+    await expect(readContact("Hi", sdkModel(text(answer)))).rejects.toBeInstanceOf(NoObjectGeneratedError);
+  });
 });

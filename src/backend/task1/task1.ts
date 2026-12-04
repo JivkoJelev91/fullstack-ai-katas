@@ -14,9 +14,9 @@ export const CreateConversationSchema = z.object({
 });
 
 export function validateBody(schema: z.ZodType): RequestHandler {
-  return (_req, _res, _next) => {
+  return (req, res, next) => {
     // schema.safeParse(value) returns { success: true, data } or { success: false, error }.
-    // error.issues[i].path is the path of an invalid field, e.g. ["title"] or ["user", "name"].
+    // error.issues[i].path is the path of an invalid field, e.g. ["title"].
     throw new Error("Not implemented: validateBody");
   };
 }

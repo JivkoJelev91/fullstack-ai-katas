@@ -27,6 +27,5 @@ app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
 
 app.listen(PORT, () => {
   console.log(`EXPRESS-013 running on http://localhost:${PORT} with notes n1 … n4`);
-  console.log("Tokens: token-alice, token-bob, token-root (admin)");
   console.log("Send requests from src/express/task13/requests.http");
 });

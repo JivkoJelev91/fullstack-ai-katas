@@ -28,4 +28,19 @@ describe("SDK-004", () => {
     expect(response.status).toBe(400);
     expect(model.doStreamCalls).toHaveLength(0);
   });
+
+  it.each([
+    [["Hi"], "Hi"],
+    [["a", "b", "c", "d"], "abcd"],
+    [["one ", "two"], "one two"],
+  ])("the pieces %j → %j", async (pieces, expected) => {
+    const response = await request(createApp(sdkStreamModel(...pieces))).post("/chat").send({ prompt: "Hi" });
+    expect(response.text).toBe(expected);
+  });
+
+  it("returns 400 and an error for an empty prompt", async () => {
+    const response = await request(createApp(sdkStreamModel("Hi"))).post("/chat").send({ prompt: "" });
+    expect(response.status).toBe(400);
+    expect(typeof response.body.error).toBe("string");
+  });
 });

@@ -8,7 +8,7 @@ You have 100 texts to send to a model. All at once gives error 429. One by one i
 
 **REQUIREMENT:** A job is a function that returns a promise. Run all jobs, but never more than `limit` at the same time. When one ends, start the next one right away. Return the results in the order of `jobs`.
 
-**INPUT:** 3 jobs that take 30, 10 and 10 ms and return `"a"`, `"b"`, `"c"`, limit `2`
+**INPUT:** 3 jobs that take 60, 10 and 10 ms and return `"a"`, `"b"`, `"c"`, limit `2`
 
 **OUTPUT:** `["a", "b", "c"]`
 

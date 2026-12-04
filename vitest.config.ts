@@ -11,7 +11,8 @@ export default defineConfig({
           environment: "node",
           include: ["tests/**/*.test.ts"],
           exclude: ["tests/postgresql-prisma/**"],
-          testTimeout: 10_000,
+          setupFiles: ["./tests/support/record-requests.ts"],
+          testTimeout: 2_000,
         },
       },
       {

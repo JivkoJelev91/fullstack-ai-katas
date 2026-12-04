@@ -57,7 +57,7 @@ export function createApp(initialNotes: Note[] = []): Express {
     next();
   });
 
-  app.get("/admin/stats", (_req, _res) => {
+  app.get("/admin/stats", (req, res) => {
     throw new Error("Not implemented: GET /admin/stats");
   });
 

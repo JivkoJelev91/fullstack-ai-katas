@@ -29,4 +29,9 @@ describe("BASIC-001", () => {
     buildMessages("Be short.", copy, "What is RAG?");
     expect(copy, "history must stay as it was").toEqual(history);
   });
+
+  it.each([1, 3, 4, 6])("keeps the order of %d old messages", (count) => {
+    const old = Array.from({ length: count }, (_, i): ChatMessage => ({ role: i % 2 ? "assistant" : "user", content: "message " + i }));
+    expect(buildMessages("Be short.", old, "Next?")).toEqual([{ role: "system", content: "Be short." }, ...old, { role: "user", content: "Next?" }]);
+  });
 });

@@ -1,73 +1,29 @@
-import express from "express";
-import request from "supertest";
 import { describe, expect, it } from "vitest";
-import { rateLimit } from "../../src/backend/task11/task11";
-import { expectError, expectStatus } from "../support/http";
-
-function setup() {
-  const clock = { now: 0 };
-  let handled = 0;
-  const app = express();
-  app.get(
-    "/chat",
-    rateLimit({ limit: 3, windowMs: 60_000, keyOf: (req) => req.header("x-user-id") ?? "anonymous", now: () => clock.now }),
-    (_req, res) => {
-      handled++;
-      res.json({ ok: true });
-    },
-  );
-  const send = (userId = "u1") => request(app).get("/chat").set("x-user-id", userId);
-  return { clock, send, handled: () => handled };
-}
+import { createLimiter } from "../../src/backend/task11/task11";
 
 describe("BACKEND-011", () => {
-  describe("rateLimit", () => {
-    it("allows up to the limit", async () => {
-      const { send } = setup();
-      for (let i = 1; i <= 3; i++) expectStatus(await send(), 200, `Request ${i} of 3 is within the limit and must be allowed.`);
-    });
+  it("allows 2 requests per minute for every user", () => {
+    const limiter = createLimiter(2);
+    expect(limiter.allow("ann", 0), "ann, second 0: 1 of 2").toBe(true);
+    expect(limiter.allow("ann", 10), "ann, second 10: 2 of 2").toBe(true);
+    expect(limiter.allow("ann", 20), "ann, second 20: too many").toBe(false);
+    expect(limiter.allow("bob", 20), "bob, second 20: his first").toBe(true);
+    expect(limiter.allow("ann", 60), "ann, second 60: a new minute").toBe(true);
+  });
 
-    it("returns 429 over the limit and does not run the handler", async () => {
-      const { send, handled } = setup();
-      for (let i = 0; i < 3; i++) await send();
-      expectError(await send(), 429, "The 4th request in the window must return 429.");
-      expect(handled(), "Only the 3 allowed requests may reach the handler").toBe(3);
-    });
+  it.each([
+    ["limit 1", 1, [0, 1, 2], [true, false, false]],
+    ["limit 3", 3, [0, 1, 2, 3], [true, true, true, false]],
+    ["second 59 is the same minute", 1, [0, 59, 60], [true, false, true]],
+    ["the minute starts with the first request", 1, [30, 80, 90], [true, false, true]],
+    ["a new minute has the whole limit", 2, [0, 1, 2, 60, 61, 62], [true, true, false, true, true, false]],
+  ] as Array<[string, number, number[], boolean[]]>)("%s", (_name, limit, times, expected) => {
+    const limiter = createLimiter(limit);
+    expect(times.map((time) => limiter.allow("ann", time))).toEqual(expected);
+  });
 
-    it("sets Retry-After to the seconds left in the window", async () => {
-      const { clock, send } = setup();
-      await send();
-      clock.now = 1000;
-      await send();
-      clock.now = 2000;
-      await send();
-      clock.now = 15_000;
-      const res = await send();
-      expectStatus(res, 429, "The 4th request must return 429.");
-      expect(res.headers["retry-after"], "The window started at 0 and ends at 60000, so 45 seconds are left").toBe("45");
-    });
-
-    it("rounds Retry-After up to whole seconds", async () => {
-      const { clock, send } = setup();
-      for (let i = 0; i < 3; i++) await send();
-      clock.now = 59_500;
-      const res = await send();
-      expect(res.headers["retry-after"], "500 ms left must be sent as 1 second (round up)").toBe("1");
-    });
-
-    it("counts each user separately", async () => {
-      const { send } = setup();
-      for (let i = 0; i < 3; i++) await send("u1");
-      expectStatus(await send("u2"), 200, "u2 has their own counter and must be allowed.");
-    });
-
-    it("starts a new window when the old one is over", async () => {
-      const { clock, send } = setup();
-      for (let i = 0; i < 3; i++) await send();
-      expectStatus(await send(), 429, "The 4th request must return 429.");
-      clock.now = 60_000;
-      for (let i = 1; i <= 3; i++) expectStatus(await send(), 200, `In the new window, request ${i} of 3 must be allowed.`);
-      expectStatus(await send(), 429, "The new window also allows only 3 requests.");
-    });
+  it("a limited user doesn't stop the others", () => {
+    const limiter = createLimiter(1);
+    expect(["ann", "ann", "bob", "eve"].map((user) => limiter.allow(user, 0))).toEqual([true, false, true, true]);
   });
 });

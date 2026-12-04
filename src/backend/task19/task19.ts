@@ -22,22 +22,18 @@ export interface Job {
 
 export type JobHandler = (job: Job) => Promise<void>;
 
-export function createQueue(_handler: JobHandler, options: { maxAttempts?: number } = {}) {
+export function createQueue(handler: JobHandler, options: { maxAttempts?: number } = {}) {
   const { maxAttempts = 3 } = options;
   // Storage: all jobs by id, and the ids waiting to run, oldest first.
   const jobs = new Map<string, Job>();
   const waiting: string[] = [];
-  void maxAttempts;
-  void jobs;
-  void waiting;
-  void randomUUID;
 
   return {
-    enqueue(_type: string, _payload: unknown): Job {
+    enqueue(type: string, payload: unknown): Job {
       throw new Error("Not implemented: enqueue");
     },
 
-    get(_id: string): Job | undefined {
+    get(id: string): Job | undefined {
       throw new Error("Not implemented: get");
     },
 

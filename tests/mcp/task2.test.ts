@@ -35,4 +35,23 @@ describe("MCP-002", () => {
     const { order } = await shop(1);
     expect(await order("car", 1)).toEqual({ text: "Unknown product: car", isError: true });
   });
+
+  it("can order until nothing is left", async () => {
+    const { stock, order } = await shop(3);
+    expect([await order("pen", 1), await order("pen", 2), await order("pen", 1)]).toEqual([
+      { text: "Ordered 1", isError: false },
+      { text: "Ordered 2", isError: false },
+      { text: "Only 0 left", isError: true },
+    ]);
+    expect(stock.get("pen")).toBe(0);
+  });
+
+  it.each([
+    [1, 1, "Ordered 1"],
+    [5, 6, "Only 5 left"],
+    [0, 1, "Only 0 left"],
+  ])("%d left, order %d → %s", async (left, count, text) => {
+    const { order } = await shop(left);
+    expect((await order("pen", count)).text).toBe(text);
+  });
 });

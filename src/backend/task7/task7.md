@@ -4,7 +4,7 @@
 
 Protected routes need to know who is calling. The client sends a token in the `Authorization` header, and a middleware checks it before the route runs. Write `requireAuth(verifier)`.
 
-How a token is checked is not this task's job: the app receives a `TokenVerifier` (BACKEND-008 builds a real one with JWT). The starter has a `GET /me` route that uses your middleware and returns `res.locals.user`.
+How a token is checked is not this task's job: the app receives a `TokenVerifier`. The starter has a `GET /me` route that uses your middleware and returns `res.locals.user`.
 
 ## requireAuth(verifier)
 

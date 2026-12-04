@@ -19,5 +19,5 @@ If the model was called `maxSteps` times and still wants tools, throw an `Error`
 
 | Step | The model answers | You do |
 | --- | --- | --- |
-| 1 | call `getWeather` with `{ "city": "Sofia" }` | run it, add `{"temperature":21}` |
+| 1 | call `getWeather` with `{ "city": "Sofia" }` | run it, add `{"city":"Sofia","temperature":21}` |
 | 2 | `"It is 21 degrees."` | return `"It is 21 degrees."` |

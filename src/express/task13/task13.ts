@@ -1,5 +1,5 @@
 /**
- * EXPRESS-013: Edit and Delete Notes
+ * EXPRESS-013: Edit a Note
  * Specification: ./task13.md (in this folder)
  * Run the tests:  npm run test:express:13
  * Run the server: npm run dev:express:13
@@ -7,6 +7,7 @@
  * Keep the exported names and the createApp signature unchanged; the tests depend on them.
  */
 import express, { type Express } from "express";
+import z from "zod";
 
 export type Role = "member" | "admin";
 
@@ -15,19 +16,23 @@ export interface AuthUser {
   role: Role;
 }
 
-export type Visibility = "private" | "team";
-
 export interface Note {
   id: string;
   ownerId: string;
   title: string;
   body: string;
-  visibility: Visibility;
+  visibility: "private" | "team";
   /** ISO 8601 timestamp */
   createdAt: string;
   /** ISO 8601 timestamp */
   updatedAt: string;
 }
+
+const NoteSchema = z.object({
+  title: z.string().trim().min(1).max(200).optional(),
+  body: z.string().max(10000).optional(),
+  visibility: z.enum(["private" , "team"]).optional(),
+});
 
 /** The logged-in users, by token. */
 export const USERS: Record<string, AuthUser> = {
@@ -40,7 +45,7 @@ export function createApp(initialNotes: Note[] = []): Express {
   const app = express();
   app.use(express.json()); // parses a JSON request body into req.body
 
-  // Storage (no database), filled with initialNotes, in the order they were added.
+  // All notes are here.
   const notes: Note[] = [...initialNotes];
 
   // Login: already done for you (you built it in EXPRESS-010).
@@ -57,12 +62,20 @@ export function createApp(initialNotes: Note[] = []): Express {
     next();
   });
 
-  app.patch("/notes/:id", (_req, _res) => {
-    throw new Error("Not implemented: PATCH /notes/:id");
-  });
+  app.patch("/notes/:id", (req, res) => {
+    const currentNote = notes.find((note) => note.id === req.params.id);
+    if (!currentNote) return res.status(404).send({ error: "Note not found" });
 
-  app.delete("/notes/:id", (_req, _res) => {
-    throw new Error("Not implemented: DELETE /notes/:id");
+    const result = NoteSchema.safeParse(req.body);
+    if (!result.success) return res.status(400).send({ error: "Invalid input" });
+
+    // A field that was not sent keeps its old value.
+    const { title = currentNote.title, body = currentNote.body, visibility = currentNote.visibility } = result.data;
+    currentNote.title = title;
+    currentNote.body = body;
+    currentNote.visibility = visibility;
+    currentNote.updatedAt = new Date().toISOString();
+    return res.send(currentNote);
   });
 
   return app;

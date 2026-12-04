@@ -13,6 +13,7 @@ const sampleNotes: Note[] = [
   { id: "n2", ownerId: "u-alice", title: "Alice team", body: "shared", visibility: "team", createdAt: "2026-03-01T10:01:00.000Z", updatedAt: "2026-03-01T10:01:00.000Z" },
   { id: "n3", ownerId: "u-bob", title: "Bob private", body: "bob secret", visibility: "private", createdAt: "2026-03-01T10:02:00.000Z", updatedAt: "2026-03-01T10:02:00.000Z" },
   { id: "n4", ownerId: "u-bob", title: "Bob team", body: "bob shared", visibility: "team", createdAt: "2026-03-01T10:03:00.000Z", updatedAt: "2026-03-01T10:03:00.000Z" },
+  { id: "n5", ownerId: "u-alice", title: "Alice private 2", body: "secret", visibility: "private", createdAt: "2026-03-01T10:04:00.000Z", updatedAt: "2026-03-01T10:04:00.000Z" },
 ];
 
 const app = createApp(sampleNotes);
@@ -26,7 +27,7 @@ app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`EXPRESS-014 running on http://localhost:${PORT} with notes n1 … n4`);
+  console.log(`EXPRESS-014 running on http://localhost:${PORT} with notes n1 … n5`);
   console.log("Tokens: token-alice, token-bob, token-root (admin)");
   console.log("Send requests from src/express/task14/requests.http");
 });

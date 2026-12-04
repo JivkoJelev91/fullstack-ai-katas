@@ -5,25 +5,12 @@
  *
  * Keep the exported names and signatures unchanged; the tests depend on them.
  */
-import type { Request, RequestHandler } from "express";
+export function createLimiter(limit: number) {
+  const users = new Map<string, { start: number; count: number }>();
 
-export interface RateLimitOptions {
-  /** Requests allowed per window. */
-  limit: number;
-  /** Window length in milliseconds. */
-  windowMs: number;
-  /** Who is counted, e.g. the user id. */
-  keyOf: (req: Request) => string;
-  /** The current time in milliseconds. The tests pass a fake clock. */
-  now?: () => number;
-}
-
-export function rateLimit(options: RateLimitOptions): RequestHandler {
-  const { now = Date.now } = options;
-  void now;
-  // State per key, e.g. new Map<string, { windowStart: number; count: number }>()
-
-  return (_req, _res, _next) => {
-    throw new Error("Not implemented: rateLimit");
+  return {
+    allow(userId: string, now: number): boolean {
+      throw new Error("Not implemented: allow");
+    },
   };
 }

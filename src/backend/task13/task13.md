@@ -1,55 +1,32 @@
 # Streaming Replies over SSE
 
-**Task ID:** BACKEND-013 · **Level:** 2 · **File:** `src/backend/task13/task13.ts` · **Tests:** `npm run test:backend:13`
+**Task ID:** BACKEND-013 · **Level:** 1 · **File:** `src/backend/task13/task13.ts` · **Tests:** `npm run test:backend:13`
 
-A long AI answer can take 20 seconds. Instead of a blank screen, chat apps show the answer while it's being written. The model sends small text pieces, and the backend forwards each one to the browser right away with **Server-Sent Events (SSE)**: one HTTP response that stays open and receives one event after another.
+The browser shows the answer while the model writes it. The server keeps the response open and sends one small event for every piece. This format is called **SSE**.
 
-The app receives a `StreamingLLM` (its `stream()` yields text pieces) and a `MessageStore`.
+## Explanation
 
-## SSE format
+Normally a response is sent once. With SSE it stays open, and you send small events while you have something new.
 
-The response has the header `Content-Type: text/event-stream`. Each event is two lines followed by an empty line:
+An event is the word `data:`, a space, the JSON, and **two** new lines (`\n\n`).
 
-```text
-event: token
-data: {"text":"Hel"}
+| What | What it does |
+| --- | --- |
+| `res.type("text/event-stream")` | tells the browser that events are coming |
+| `res.write(text)` | sends a piece and keeps the response open |
+| `res.end()` | closes it |
 
-```
+## POST /chat
 
-## POST /conversations/:id/stream
+**REQUIREMENT:** `answer` gives you the pieces. For every piece, send an event with `{ "text": <piece> }`. At the end, close the response.
 
-**REQUIREMENT:**
+**INPUT:** the pieces `"Hel"` and `"lo"`
 
-1. `content` must be a non-empty string. Otherwise respond with normal JSON: `400` `{ "error": "<any message>" }`. Don't start a stream or call the model.
-2. Save the user message: `await store.save(id, "user", content)`.
-3. Set `Content-Type: text/event-stream` and `Cache-Control: no-cache`.
-4. For each piece from `deps.llm.stream({ model: MODEL, messages: [{ role: "user", content }] })`, write a `token` event with `{"text": piece}`.
-5. When the stream ends: save the **whole** answer (all pieces joined) with `store.save(id, "assistant", fullText)`, then write `event: done` with `data: {}` and end the response.
-6. If the stream throws: write `event: error` with `data: {"error":"<any message>"}`, end the response, and **don't** save the assistant message. The status is already `200` and can't be changed once streaming has started, so errors are sent as an event.
-
-**Example:** the model yields `"Hel"`, `"lo"`, `"!"`
+**OUTPUT:**
 
 ```text
-event: token
 data: {"text":"Hel"}
 
-event: token
 data: {"text":"lo"}
 
-event: token
-data: {"text":"!"}
-
-event: done
-data: {}
-
 ```
-
-Saved: `("c1", "user", "Hi")`, then `("c1", "assistant", "Hello!")`.
-
-## How to check your work
-
-Run `npm run test:backend:13`.
-
-## Rules
-
-- Edit only `task13.ts`.

@@ -29,4 +29,20 @@ describe("BASIC-014", () => {
     expect(await compact(messages, 3, llm)).toEqual(messages);
     expect(complete).not.toHaveBeenCalled();
   });
+
+  it("keeps the last 2 messages", async () => {
+    const { llm, calls } = scriptedLLM(reply("Ana said hi."));
+    expect(await compact(messages, 2, llm)).toEqual([{ role: "user", content: "Summary: Ana said hi." }, ...messages.slice(1)]);
+    expect(calls.map((call) => call.messages)).toEqual([[{ role: "user", content: "user: I am Ana" }]]);
+  });
+
+  it.each([4, 100])("does nothing when keep is %d", async (keep) => {
+    const { llm, complete } = scriptedLLM(reply("x"));
+    expect(await compact(messages, keep, llm)).toEqual(messages);
+    expect(complete).not.toHaveBeenCalled();
+  });
+
+  it("works with no messages", async () => {
+    expect(await compact([], 1, scriptedLLM(reply("x")).llm)).toEqual([]);
+  });
 });

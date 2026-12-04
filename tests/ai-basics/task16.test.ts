@@ -22,4 +22,13 @@ describe("BASIC-016", () => {
   it("ignores an example that is missing in after", () => {
     expect(findRegressions([passed("a")], [])).toEqual([]);
   });
+
+  it.each([
+    ["everything still passes", [passed("a"), passed("b")], [passed("a"), passed("b")], []],
+    ["one is fixed", [failed("a")], [passed("a")], []],
+    ["everything is broken", [passed("a"), passed("b"), passed("c")], [failed("a"), failed("b"), failed("c")], ["a", "b", "c"]],
+    ["a new example fails", [], [failed("a")], []],
+  ])("%s", (_name, before, after, expected) => {
+    expect(findRegressions(before, after)).toEqual(expected);
+  });
 });

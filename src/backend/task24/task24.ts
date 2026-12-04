@@ -22,6 +22,6 @@ export interface TokenVerifier {
   verify(token: string): Promise<AuthUser | null>;
 }
 
-export function createAiBackend(_deps: { verifier: TokenVerifier; llm: LLMClient }): Express {
+export function createAiBackend(deps: { verifier: TokenVerifier; llm: LLMClient }): Express {
   throw new Error("Not implemented: createAiBackend");
 }

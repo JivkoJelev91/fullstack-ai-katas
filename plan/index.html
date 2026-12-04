@@ -135,10 +135,16 @@ details p { padding: 0 0 12px 24px }
 .task { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; border-bottom: 1px solid var(--line); padding: 10px 0 14px }
 .task label { font-weight: 600; font-size: 17px; line-height: 1.35; cursor: pointer; padding-block: 6px }
 .task .meta { grid-column: 2; font-size: 14px; color: var(--soft); overflow-wrap: anywhere }
-.task > .btn { grid-column: 3; grid-row: 1 / span 2; min-width: 104px }
-.btn[aria-disabled=true] { opacity: .6; cursor: default }
+.go { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px }
+.go .btn { min-width: 104px }
+.task > .go { grid-column: 3; grid-row: 1 / span 2 }
+.score { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap }.btn[aria-disabled=true] { opacity: .6; cursor: default }
 .run { grid-column: 2 / -1; margin-top: 8px; background: var(--mist); border: 0 !important; border-radius: 10px; padding: 0 16px }
 .run[open] { padding-bottom: 14px }
+.run > summary { justify-content: space-between; padding-block: 8px }
+.run > summary::before { display: none }
+.run > summary::after { content: "Покажи ▼"; flex: none; min-height: 44px; display: grid; place-items: center; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg) }
+.run[open] > summary::after { content: "Скрий ▲" }
 .run ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
 .run li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 2px 8px; overflow-wrap: anywhere }
 .run li > b { color: var(--link) }
@@ -161,7 +167,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   .band .wrap { grid-template-columns: minmax(0, 1fr) }
   .band { padding-block: 20px }
   .task { grid-template-columns: 28px minmax(0, 1fr) }
-  .task > .btn { grid-column: 2; grid-row: auto; justify-self: start }
+  .task > .go { grid-column: 2; grid-row: auto; justify-self: start; justify-content: flex-start }
   .run { grid-column: 1 / -1 }
   .lang { margin-left: 0 }
   pre { font-size: 13px }
@@ -229,7 +235,14 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   let current = fromHash() ?? nextStep()?.stage ?? STAGES[0];
   if (!fromHash() && nextStep()?.task) tab = "tasks";
 
-  const runButton = (task, top) => `<button class="btn main"${top ? "" : ` id="run-${task.id}"`} data-run="${task.id}" aria-label="Run: ${esc(task.title)}" aria-disabled="${!!runs[task.id]?.busy}">${runs[task.id]?.busy ? "Работи…" : "▶ Run"}</button>`;
+  // How many tests passed in the last run. Kept in this browser.
+  const scores = local.get("ai-path-scores", {});
+  const score = (id) => {
+    const last = scores[id];
+    if (!last) return "";
+    return `<span class="score" role="img" aria-label="Минават ${last.passed} от ${last.total} теста">${last.passed}/${last.total}</span>`;
+  };
+  const runButton = (task, top) => `<div class="go">${score(task.id)}<button class="btn" data-open="${task.id}" aria-label="Отвори във VS Code: ${esc(task.title)}">Отвори</button><button class="btn main"${top ? "" : ` id="run-${task.id}"`} data-run="${task.id}" aria-label="Run: ${esc(task.title)}" aria-disabled="${!!runs[task.id]?.busy}">${runs[task.id]?.busy ? "Работи…" : "▶ Run"}</button></div>`;
 
   function renderTop() {
     const all = STAGES.flatMap(needed);
@@ -267,6 +280,10 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
       <label for="${task.id}">${esc(task.title)}</label>${task.how ? `<p class="how">${esc(task.how)}</p>${task.example ? `<details class="run"><summary>Пример</summary><pre tabindex="0">${esc(task.example)}</pre></details>` : ""}</div>` : `<div class="meta">${task.id}, ниво ${esc(task.level)}. Условие: ${esc(task.file)}</div>${runButton(task)}${runHtml(task.id)}</div>`}`;
   }
 
+  // A very long test name shows only its start and end, with a button for the rest.
+  const shorten = (text) => text.length <= 200 ? esc(text)
+    : `${esc(text.slice(0, 80))}<span>…</span><span hidden>${esc(text.slice(80, -40))}</span>${esc(text.slice(-40))}<br><button class="btn" data-more aria-expanded="false">Покажи още</button>`;
+
   function runHtml(id) {
     const run = runs[id];
     if (!run || run.busy) return "";
@@ -275,7 +292,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     const passed = run.tests.filter((test) => test.state === "PASS").length;
     const marks = { PASS: ["✓", "минава"], FAIL: ["✗", "не минава"], ERROR: ["✗", "грешка"], SKIP: ["–", "пропуснат"] };
     return box(passed === run.tests.length ? `✓ Всички тестове минават (${passed})` : `Минават ${passed} от ${run.tests.length}`, `<ul>${run.tests.map((test) =>
-      `<li class="${test.state === "FAIL" || test.state === "ERROR" ? "bad" : ""}"><b role="img" aria-label="${marks[test.state][1]}">${marks[test.state][0]}</b><span>${esc(test.title)}</span>${test.error.length ? `<pre tabindex="0">${esc(test.error.join("\n"))}</pre>` : ""}</li>`).join("")}</ul>`);
+      `<li class="${test.state === "FAIL" || test.state === "ERROR" ? "bad" : ""}"><b role="img" aria-label="${marks[test.state][1]}">${marks[test.state][0]}</b><span>${shorten(test.title)}</span>${test.error.length ? `<pre tabindex="0">${esc(test.error.join("\n"))}</pre>` : ""}</li>`).join("")}</ul>`);
   }
 
   function renderStage() {
@@ -314,7 +331,17 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     const button = event.target.closest("button");
     if (!button) return;
     if (button.dataset.run) return runTask(button.dataset.run, !button.id);
+    if (button.dataset.open) return openTask(button.dataset.open);
     if (button.dataset.app) return appAction(button.dataset.app);
+    if ("more" in button.dataset) {
+      const open = button.getAttribute("aria-expanded") !== "true";
+      const [dots, rest] = button.parentElement.querySelectorAll("span");
+      dots.hidden = open;
+      rest.hidden = !open;
+      button.setAttribute("aria-expanded", open);
+      button.textContent = open ? "Скрий" : "Покажи още";
+      return;
+    }
     if (button.dataset.go) go(button.dataset.go, button.dataset.tab);
     if (button.id === "tab-theory" || button.id === "tab-tasks") { tab = button.id.slice(4); renderStage(); }
     if (button.dataset.lang) { lang = Number(button.dataset.lang); local.set("ai-path-lang", lang); renderStage(); }
@@ -360,7 +387,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   }
 
   // Run: works only in the installed desktop app, where the page may start the tests of this project.
-  const FOLDER = "~/Desktop/coding-practice";
+  const FOLDER = "~/Desktop/AI-Engineer";
   let desktop = null, install = "unavailable";
   const desktopReady = (async () => {
     desktop = window.claude?.use ? await window.claude.use("desktop").catch(() => null) : null;
@@ -400,6 +427,26 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     if (focused) $(`run-${task.id}`)?.focus({ preventScroll: true });
   }
 
+  // What to show when the page is not in the installed app, where Run and Open work.
+  const needsApp = (name, command) => install === "installed" ? { note: `${name} работи в приложението на тази страница.`, action: ["open", "Отвори приложението"] }
+    : install === "available" ? { note: `${name} работи, когато страницата е инсталирана като приложение.`, action: ["request", "Инсталирай приложението"] }
+    : { note: `${name} работи само в приложението. Отвори тази страница в Claude за компютър и от менюто ѝ избери „Install as app“. Дотогава пусни това в терминала:`, details: command };
+
+  // Opens the task's code and its text (the text is in front) in the VS Code window of this project.
+  async function openTask(id) {
+    const task = STAGES.flatMap((stage) => stage.tasks).find((t) => t.id === id);
+    const command = `code . "${task.code ?? task.file.replace(/md$/, "ts")}" "${task.file}"`;
+    await desktopReady;
+    if (!desktop?.childProcess) return showRun(task, needsApp("Отвори", command));
+    try {
+      const result = await desktop.childProcess.exec(command, { cwd: FOLDER, timeout: 30000 });
+      if (result.code) showRun(task, { note: "VS Code не се отвори.", details: result.stderr || result.stdout });
+    } catch (error) {
+      const denied = String(error?.message).startsWith("EPERM");
+      showRun(task, denied ? { note: "Приложението няма разрешение да отваря файлове.", action: ["manage", "Промени разрешението"] } : { note: "VS Code не се отвори.", details: String(error?.message ?? error) });
+    }
+  }
+
   async function runTask(id, fromTop) {
     const stage = STAGES.find((s) => s.tasks.some((t) => t.id === id));
     const task = stage.tasks.find((t) => t.id === id);
@@ -408,16 +455,18 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     showRun(task, { busy: true });
     await desktopReady;
     if (!desktop?.childProcess) {
-      return showRun(task, install === "installed" ? { note: "Run работи в приложението на тази страница.", action: ["open", "Отвори приложението"] }
-        : install === "available" ? { note: "Run работи, когато страницата е инсталирана като приложение.", action: ["request", "Инсталирай приложението"] }
-        : { note: "Run работи само в приложението. Отвори тази страница в Claude за компютър и от менюто ѝ избери „Install as app“. Дотогава пусни това в терминала:", details: task.test });
+      return showRun(task, needsApp("Run", task.test));
     }
     try {
       const result = await desktop.childProcess.exec(task.test, { cwd: FOLDER, timeout: 120000 });
       const tests = readTests(result.stdout);
       if (result.signal) return showRun(task, { note: "Тестовете не свършиха за 2 минути. Провери дали кодът не чака нещо безкрайно." });
       if (!tests.length) return showRun(task, { note: "Тестовете не тръгнаха.", details: (result.stderr + "\n" + result.stdout).replace(/\x1b\[[0-9;]*m/g, "").trim().slice(0, 3000) });
-      const passed = result.code === 0 && tests.every((test) => test.state === "PASS");
+      if (tests.every((test) => test.state !== "ERROR")) {
+        scores[id] = { passed: tests.filter((test) => test.state === "PASS").length, total: tests.length };
+        local.set("ai-path-scores", scores);
+      }
+      const passed = result.code === 0 &&tests.every((test) => test.state === "PASS");
       if (passed && !done[id]) { done[id] = true; local.set("ai-path-done", done); save(); }
       showRun(task, { tests });
     } catch (error) {

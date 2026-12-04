@@ -1,39 +1,32 @@
-# Cursor Pagination
+# Load More Messages
 
-**Task ID:** BACKEND-005 · **Level:** 2 · **File:** `src/backend/task5/task5.ts` · **Tests:** `npm run test:backend:5`
+**Task ID:** BACKEND-005 · **Level:** 1 · **File:** `src/backend/task5/task5.ts` · **Tests:** `npm run test:backend:5`
 
-A long conversation can have thousands of messages, so the API returns them in pages. Write `listMessagesPage(db, conversationId, { limit, cursor })`.
+A long conversation is loaded in parts. The screen says "I have everything up to number 2, give me the next ones".
 
-This uses a **cursor** instead of `OFFSET`. The cursor says "continue after this message", so the query is `WHERE seq > $cursor`. That stays fast on big tables and doesn't skip or repeat messages when new ones arrive between two page requests.
+## Explanation
 
-The tests create the tables from `CHAT_SCHEMA` in `src/backend/shared.ts`. Every message has a `seq` number that increases with every insert.
+The client remembers the last message it has and asks for what comes after it. New messages don't move the old ones, so nothing is shown twice.
 
-## listMessagesPage(db, conversationId, { limit, cursor })
-
-**REQUIREMENT:**
-
-- Return the conversation's messages ordered by `seq`, at most `limit` of them, as `{ items, nextCursor }`. Each item is `{ id, seq, role, content }`.
-- `limit` defaults to `20` (`DEFAULT_LIMIT`). A value above `50` is treated as `50` (`MAX_LIMIT`).
-- Without `cursor`, start at the first message. With `cursor`, return only messages with `seq` greater than it.
-- `nextCursor` is the `seq` of the last item, as a string, **only if more messages exist after it**. Otherwise it is `null`.
-
-To know whether more exist, fetch `limit + 1` rows. If you get the extra row, there is a next page; don't return that extra row.
-
-**Example:** a conversation with 5 messages (seq 1–5), `limit: 2`
-
-| Call | Returns |
+| What | What it does |
 | --- | --- |
-| `{ limit: 2 }` | items seq `1, 2`, `nextCursor: "2"` |
-| `{ limit: 2, cursor: "2" }` | items seq `3, 4`, `nextCursor: "4"` |
-| `{ limit: 2, cursor: "4" }` | items seq `5`, `nextCursor: null` |
-| `{}` | items seq `1–5`, `nextCursor: null` |
+| `ORDER BY` | sorts the rows |
+| `LIMIT` | the most rows you want |
 
-With exactly 4 messages, the second page (`cursor: "2"`) returns seq `3, 4` and `nextCursor: null`, because nothing comes after it.
+## messagesAfter(db, conversationId, after, limit)
 
-## How to check your work
+**REQUIREMENT:** Return the messages of this conversation with `seq` bigger than `after`, sorted by `seq`, at most `limit` of them. Return `seq` and `content`.
 
-Run `npm run test:backend:5`.
+The table `messages`:
 
-## Rules
+| seq | conversation_id | content |
+| --- | --- | --- |
+| 1 | c1 | one |
+| 2 | c1 | two |
+| 3 | c1 | three |
+| 4 | c2 | other |
 
-- Edit only `task5.ts`.
+| INPUT | OUTPUT |
+| --- | --- |
+| `messagesAfter(db, "c1", 0, 2)` | `[{ seq: 1, content: "one" }, { seq: 2, content: "two" }]` |
+| `messagesAfter(db, "c1", 2, 2)` | `[{ seq: 3, content: "three" }]` |

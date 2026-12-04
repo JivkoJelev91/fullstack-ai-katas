@@ -26,4 +26,13 @@ describe("BASIC-002", () => {
   it("returns {} when there are no calls", () => {
     expect(costByModel([], prices)).toEqual({});
   });
+
+  it.each([
+    ["only input", [{ model: "small", inputTokens: million, outputTokens: 0 }], { small: 1 }],
+    ["two models", [{ model: "big", inputTokens: million, outputTokens: 0 }, { model: "small", inputTokens: 0, outputTokens: million }], { big: 5, small: 4 }],
+    ["three calls of one model", Array(3).fill({ model: "big", inputTokens: million, outputTokens: 0 }), { big: 15 }],
+    ["a call without tokens", [{ model: "small", inputTokens: 0, outputTokens: 0 }], { small: 0 }],
+  ])("%s", (_name, calls, expected) => {
+    expect(costByModel(calls, prices)).toEqual(expected);
+  });
 });

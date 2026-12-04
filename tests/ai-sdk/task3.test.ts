@@ -23,4 +23,23 @@ describe("SDK-003", () => {
     await askAboutOrder("Where is order A1?", model, async () => ({ status: "shipped" }));
     expect(model.doGenerateCalls).toHaveLength(5);
   });
+
+  it("doesn't call findOrder when the model answers at once", async () => {
+    const findOrder = vi.fn(async () => ({ status: "shipped" }));
+    expect(await askAboutOrder("Hi", sdkModel(text("Hello!")), findOrder)).toBe("Hello!");
+    expect(findOrder).not.toHaveBeenCalled();
+  });
+
+  it.each(["B2", "C3"])("looks for order %s", async (orderId) => {
+    const findOrder = vi.fn(async () => ({ status: "lost" }));
+    await askAboutOrder("Where is it?", sdkModel(toolCall("getOrder", { orderId }), text("Lost.")), findOrder);
+    expect(findOrder).toHaveBeenCalledExactlyOnceWith(orderId);
+  });
+
+  it("can look for two orders", async () => {
+    const findOrder = vi.fn(async () => ({ status: "shipped" }));
+    const model = sdkModel(wantsOrder, toolCall("getOrder", { orderId: "B2" }), text("Both are shipped."));
+    expect(await askAboutOrder("A1 and B2?", model, findOrder)).toBe("Both are shipped.");
+    expect(findOrder.mock.calls).toEqual([["A1"], ["B2"]]);
+  });
 });

@@ -35,4 +35,23 @@ describe("BASIC-013", () => {
     await expect(runAgent("Weather in Sofia?", model, tools, 3)).rejects.toThrow();
     expect(chat, "the model must be called exactly maxSteps times").toHaveBeenCalledTimes(3);
   });
+
+  it("can use tools in two steps", async () => {
+    const wantsVarna = assistant("", [call("call_2", "getWeather", { city: "Varna" })]);
+    const { model, requests } = scriptedToolModel(wantsSofia, wantsVarna, assistant("Both are warm."));
+    expect(await runAgent("Sofia and Varna?", model, tools, 5)).toBe("Both are warm.");
+    expect(requests.map((request) => request.messages.length)).toEqual([1, 3, 5]);
+  });
+
+  it("needs only one step when the model answers at once", async () => {
+    const { model, chat } = scriptedToolModel(assistant("Hello!"));
+    expect(await runAgent("Hi", model, tools, 1)).toBe("Hello!");
+    expect(chat).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([1, 2])("stops after %d steps", async (maxSteps) => {
+    const { model, chat } = scriptedToolModel(wantsSofia);
+    await expect(runAgent("Weather?", model, tools, maxSteps)).rejects.toThrow();
+    expect(chat).toHaveBeenCalledTimes(maxSteps);
+  });
 });

@@ -14,11 +14,16 @@ const yellow = (t: string) => paint(33, t);
 const dim = (t: string) => paint(2, t);
 const bold = (t: string) => paint(1, t);
 
+/** In a terminal, 10001 times "x" is printed as "xxxxxxxxxx…(10001 characters)". The plan page gets the full text and has a button for it. */
+const shorten = (text: string) =>
+  process.stdout.isTTY ? text.replace(/(.)\1{39,}/g, (run, char: string) => `${char.repeat(10)}…(${run.length} characters)`) : text;
+
 interface ErrorLike {
   message?: string;
   name?: string;
   expected?: string;
   actual?: string;
+  diff?: string;
   stacks?: Array<{ file: string; line: number; column: number }>;
 }
 
@@ -35,7 +40,7 @@ function describePath(testCase: TestCase): string[] {
 function label(testCase: TestCase): { id: string; title: string } {
   const suites = describePath(testCase);
   const id = suites[0] ?? path.basename(testCase.module.moduleId);
-  const title = [...suites.slice(1), testCase.name].join(" > ");
+  const title = shorten([...suites.slice(1), testCase.name].join(" > "));
   return { id, title };
 }
 
@@ -46,12 +51,36 @@ function indent(text: string, prefix = "      "): string {
     .join("\n");
 }
 
+/** For objects and arrays: only the fields that are different, or the whole value when they are nested. */
+function describeDifference(diff: string | undefined): string[] | null {
+  const body = (diff ?? "").replace(/\x1b\[[0-9;]*m/g, "").split("\n").slice(3);
+  const changed = body.filter((line) => /^[-+]/.test(line));
+  if (body.length < 3 || changed.length === 0) return null;
+  const row = (line: string, text: string) => (line.startsWith("-") ? green(`Expected: ${text}`) : red(`Received: ${text}`));
+
+  const fields = new Map<string, string[]>();
+  for (const line of changed) {
+    const field = /^[-+]   "([^"]+)": (.*[^[{]),$/.exec(line);
+    if (!field) return [`${green("- Expected")}  ${red("+ Received")}`, ...truncate(body.join("\n")).split("\n").map((l) => (l.startsWith("-") ? green(l) : l.startsWith("+") ? red(l) : l))];
+    fields.set(field[1]!, [...(fields.get(field[1]!) ?? []), line]);
+  }
+  return [...fields].flatMap(([name, both]) => {
+    const value = (sign: string) => both.find((line) => line.startsWith(sign))?.replace(/^[-+]   "[^"]+": (.*),$/, "$1") ?? "(missing)";
+    return [`${bold(name)}`, `  ${row("-", value("-"))}`, `  ${row("+", value("+"))}`];
+  });
+}
+
 function formatError(error: ErrorLike, root: string): string {
   const lines: string[] = [];
   const name = error.name && error.name !== "AssertionError" && error.name !== "Error" ? `${error.name}: ` : "";
-  const message = (error.message ?? String(error)).replace(" // Object.is equality", "").trim();
+  let message = (error.message ?? String(error)).replace(" // Object.is equality", "").trim();
+  const difference = describeDifference(error.diff);
+  // Vitest's own text ("expected { id: 'n1', …(5) } to match object …") hides the fields, so the difference replaces it.
+  if (difference) message = message.replace(/(^|: )expected [^]* to (match object|deeply equal|strictly equal|equal) [^]*$/, "") || "Wrong result";
   lines.push(`${name}${message}`);
-  if (error.expected !== undefined && error.actual !== undefined && !message.includes("\n")) {
+  if (difference) {
+    lines.push(...difference);
+  } else if (error.expected !== undefined && error.actual !== undefined && !message.includes("\n")) {
     lines.push(`${green("Expected:")} ${truncate(error.expected)}`);
     lines.push(`${red("Received:")} ${truncate(error.actual)}`);
   }
@@ -62,7 +91,7 @@ function formatError(error: ErrorLike, root: string): string {
   if (testFrame) {
     lines.push(dim(`at ${path.relative(root, testFrame.file).replace(/\\/g, "/")}:${testFrame.line}`));
   }
-  return lines.join("\n");
+  return shorten(lines.join("\n"));
 }
 
 function truncate(text: string, max = 1500): string {
@@ -88,6 +117,8 @@ export default class TaskReporter implements Reporter {
     } else if (result.state === "failed") {
       this.failed++;
       console.log(`${red("FAIL")} ${bold(id)}: ${title}`);
+      const { requests = [] } = testCase.meta() as { requests?: string[] };
+      for (const request of requests.slice(-5)) console.log(indent(shorten(`INPUT: ${request}`)));
       for (const error of result.errors ?? []) {
         console.log(indent(formatError(error as ErrorLike, this.root)));
       }
@@ -112,7 +143,7 @@ export default class TaskReporter implements Reporter {
       console.log(indent(formatError(error, this.root)));
     }
 
-    const parts = [`${this.passed} passed`, `${this.failed} failed`];
+    const parts = [`${this.passed}/${this.passed + this.failed} tests pass`, `${this.failed} failed`];
     if (this.skipped > 0) parts.push(`${this.skipped} skipped`);
     if (moduleErrors > 0) parts.push(`${moduleErrors} file(s) could not run`);
     const ok = this.failed === 0 && moduleErrors === 0 && unhandledErrors.length === 0 && this.passed > 0;

@@ -6,6 +6,7 @@ import {
   BadRequestError,
   createApp,
   errorHandler,
+  NotFoundError,
   type ConversationRepository,
 } from "../../src/backend/task2/task2";
 import { expectError, expectStatus } from "../support/http";
@@ -38,6 +39,12 @@ describe("BACKEND-002", () => {
       expect(res.body, 'The body must be { "error": "Already exists" }').toEqual({ error: "Already exists" });
     });
 
+    it("handles NotFoundError", async () => {
+      const res = await request(appThrowing(new NotFoundError("Conversation not found"))).get("/fail");
+      expectStatus(res, 404, "A NotFoundError must return 404.");
+      expect(res.body, 'The body must be { "error": "Conversation not found" }').toEqual({ error: "Conversation not found" });
+    });
+
     it("handles subclasses like BadRequestError", async () => {
       const res = await request(appThrowing(new BadRequestError("Title too long"))).get("/fail");
       expectStatus(res, 400, "A BadRequestError must return 400.");
@@ -51,20 +58,7 @@ describe("BACKEND-002", () => {
     });
   });
 
-  describe("notFoundHandler", () => {
-    it("returns 404 for a URL no route matches", async () => {
-      const res = await request(createApp(found)).get("/no-such-route");
-      expectError(res, 404, "An unknown URL must return 404 with { error } (register notFoundHandler after the routes).");
-    });
-  });
-
-  describe("GET /conversations/:id", () => {
-    it("returns the conversation", async () => {
-      const res = await request(createApp(found)).get("/conversations/c1");
-      expectStatus(res, 200, "An existing conversation must return 200.");
-      expect(res.body, "The body must be the conversation").toEqual({ id: "c1", title: "Trip ideas" });
-    });
-
+  describe("in the app", () => {
     it("returns 404 when the conversation does not exist", async () => {
       const res = await request(createApp(found)).get("/conversations/xyz");
       expectError(res, 404, "A missing conversation must throw NotFoundError, which becomes 404.");

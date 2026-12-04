@@ -17,8 +17,8 @@ export interface TokenVerifier {
   verify(token: string): Promise<AuthUser | null>;
 }
 
-export function requireAuth(_verifier: TokenVerifier): RequestHandler {
-  return async (_req, _res, _next) => {
+export function requireAuth(verifier: TokenVerifier): RequestHandler {
+  return async (req, res, next) => {
     // The header value: req.header("authorization") -> e.g. "Bearer abc123" or undefined
     throw new Error("Not implemented: requireAuth");
   };
@@ -28,7 +28,7 @@ export function createApp(verifier: TokenVerifier): Express {
   const app = express();
   app.use(express.json());
 
-  app.get("/me", requireAuth(verifier), (_req, res) => {
+  app.get("/me", requireAuth(verifier), (req, res) => {
     res.json(res.locals.user);
   });
 

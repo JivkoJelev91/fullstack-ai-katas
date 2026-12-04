@@ -1,43 +1,32 @@
-# Conversation Repository
+# Count the Messages
 
-**Task ID:** BACKEND-004 · **Level:** 1–2 · **File:** `src/backend/task4/task4.ts` · **Tests:** `npm run test:backend:4`
+**Task ID:** BACKEND-004 · **Level:** 1 · **File:** `src/backend/task4/task4.ts` · **Tests:** `npm run test:backend:4`
 
-A repository is the only place that talks SQL. The rest of the app calls its functions and gets back plain TypeScript objects. Write the four functions of `createConversationRepository(db)`.
+One conversation has many messages. With `JOIN` you read both tables in one query.
 
-The tests create the tables from `CHAT_SCHEMA` in `src/backend/shared.ts` and add users `u1` and `u2`. Note the column names: the database uses `snake_case` (`user_id`, `created_at`), and your objects use `camelCase` (`userId`, `createdAt`). Converting between the two is the repository's job.
+## Explanation
 
-## 1. createConversation(userId, title)
-
-**REQUIREMENT:** Insert a conversation with a new id (`randomUUID()`) and return it.
-
-| Call | Returns |
+| What | What it does |
 | --- | --- |
-| `createConversation("u1", "Bob's plan")` | `{ id: "3f2a…", userId: "u1", title: "Bob's plan", createdAt: Date }` |
+| `LEFT JOIN ... ON ...` | adds the rows of a second table, and keeps a row that has no pair |
+| `GROUP BY` | makes one row from many |
+| `COUNT(column)::int` | how many rows are in the group, as a number |
+| `$1` | the place of a value. The values are sent separately, so a user can't send SQL |
 
-Always pass values as **parameters** (`$1`, `$2`), never by building the SQL string. A title like `Bob's plan` contains a quote that would break, or attack, a string-built query.
+## listConversations(db, userId)
 
-## 2. addMessage(conversationId, role, content)
+**REQUIREMENT:** Return the user's conversations with `title` and `messages` (how many), sorted by title.
 
-**REQUIREMENT:** Insert a message with a new id and return it: `{ id, conversationId, role, content, createdAt }`. If the conversation doesn't exist, the database rejects the insert (foreign key), and the promise rejects.
+**INPUT:** `listConversations(db, "u1")`
 
-## 3. listMessages(conversationId)
+| conversations: id | user_id | title | | messages: id | conversation_id |
+| --- | --- | --- | --- | --- | --- |
+| c1 | u1 | Trip | | c1-m1 | c1 |
+| c2 | u1 | Empty | | c1-m2 | c1 |
+| c3 | u2 | Bob | | | |
 
-**REQUIREMENT:** Return the conversation's messages, oldest first. Order by the `seq` column, which increases with every insert.
+**OUTPUT:**
 
-## 4. listConversations(userId)
-
-**REQUIREMENT:** Return the user's conversations, newest first (by `created_at`), each with its message count and the time of its last message. Use one query: `LEFT JOIN` messages, `GROUP BY` the conversation, `COUNT(messages.id)` and `MAX(messages.created_at)`.
-
-| Call | Returns |
-| --- | --- |
-| `listConversations("u1")` | `[ { id: "c2", title: "Empty", messageCount: 0, lastMessageAt: null }, { id: "c1", title: "Trip", messageCount: 2, lastMessageAt: Date } ]` |
-
-Only `u1`'s conversations are returned. A `LEFT JOIN` (not `JOIN`) keeps conversations that have no messages.
-
-## How to check your work
-
-Run `npm run test:backend:4`.
-
-## Rules
-
-- Edit only `task4.ts`.
+```ts
+[ { title: "Empty", messages: 0 }, { title: "Trip", messages: 2 } ]
+```

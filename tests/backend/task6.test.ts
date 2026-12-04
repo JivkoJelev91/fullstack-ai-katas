@@ -1,69 +1,42 @@
-import type { PGlite } from "@electric-sql/pglite";
+import { PGlite } from "@electric-sql/pglite";
 import { beforeEach, describe, expect, it } from "vitest";
-import { saveExchange, type Exchange } from "../../src/backend/task6/task6";
-import { createChatDb, insertConversation } from "../support/chat-db";
+import { saveExchange } from "../../src/backend/task6/task6";
 
 let db: PGlite;
-const OLD = "2020-01-01T00:00:00.000Z";
+const rows = async () => (await db.query("SELECT role, content FROM messages ORDER BY id")).rows;
+const saved = [{ role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" }];
 
 beforeEach(async () => {
-  db = await createChatDb();
-  await insertConversation(db, "c1", "u1");
-  await db.query("UPDATE conversations SET updated_at = $1 WHERE id = 'c1'", [OLD]);
-});
-
-const messages = async () =>
-  (await db.query<{ role: string; content: string }>("SELECT role, content FROM messages WHERE conversation_id = 'c1' ORDER BY seq")).rows;
-
-/** A valid exchange in another conversation, so the failure tests also need a working saveExchange. */
-async function savesValidExchange() {
-  await insertConversation(db, "c0", "u1");
-  await saveExchange(db, { conversationId: "c0", userContent: "Works", assistantContent: "Yes" });
-}
-const updatedAt = async () =>
-  (await db.query<{ updated_at: Date }>("SELECT updated_at FROM conversations WHERE id = 'c1'")).rows[0]!.updated_at.toISOString();
-
-async function rejects(exchange: Exchange): Promise<boolean> {
-  try {
-    await saveExchange(db, exchange);
-    return false;
-  } catch {
-    return true;
-  }
-}
+  db = await PGlite.create();
+  await db.exec("CREATE TABLE messages (id SERIAL PRIMARY KEY, role TEXT NOT NULL, content TEXT NOT NULL)");
+}, 20_000);
 
 describe("BACKEND-006", () => {
-  describe("saveExchange", () => {
-    it("saves the user message, then the assistant message", async () => {
-      const result = await saveExchange(db, { conversationId: "c1", userContent: "Hi", assistantContent: "Hello!" });
-      expect(await messages(), "Both messages must be saved, user first").toEqual([
-        { role: "user", content: "Hi" },
-        { role: "assistant", content: "Hello!" },
-      ]);
-      expect(result.userMessage, "userMessage must be { id, role, content }").toMatchObject({ role: "user", content: "Hi" });
-      expect(result.assistantMessage, "assistantMessage must be { id, role, content }").toMatchObject({ role: "assistant", content: "Hello!" });
-      expect(typeof result.userMessage.id, "Each message needs an id").toBe("string");
-    });
+  it("saves the question and the answer", async () => {
+    await saveExchange(db, "Hi", "Hello!");
+    expect(await rows()).toEqual(saved);
+  });
 
-    it("updates the conversation's updated_at", async () => {
-      await saveExchange(db, { conversationId: "c1", userContent: "Hi", assistantContent: "Hello!" });
-      expect(await updatedAt(), "updated_at must be set to now()").not.toBe(OLD);
-    });
+  it("saves nothing when the answer fails", async () => {
+    await saveExchange(db, "Hi", "Hello!");
+    await expect(saveExchange(db, "Hi", null)).rejects.toThrow();
+    expect(await rows(), "the question of the failed call must not be saved").toEqual(saved);
+  });
 
-    it("saves nothing when the assistant message fails", async () => {
-      await savesValidExchange();
-      const failed = await rejects({ conversationId: "c1", userContent: "Hi", assistantContent: null as unknown as string });
-      expect(failed, "A null assistantContent violates NOT NULL, so saveExchange must reject").toBe(true);
-      expect(await messages(), "The user message must be rolled back too (use one transaction and tx)").toEqual([]);
-      expect(await updatedAt(), "updated_at must not change when the exchange fails").toBe(OLD);
-    });
+  it("keeps the order of two exchanges", async () => {
+    await saveExchange(db, "Hi", "Hello!");
+    await saveExchange(db, "Bye", "See you!");
+    expect(await rows()).toEqual([...saved, { role: "user", content: "Bye" }, { role: "assistant", content: "See you!" }]);
+  });
 
-    it("saves nothing for an unknown conversation", async () => {
-      await savesValidExchange();
-      const failed = await rejects({ conversationId: "nope", userContent: "Hi", assistantContent: "Hello!" });
-      expect(failed, "An unknown conversation must make saveExchange reject").toBe(true);
-      const all = await db.query("SELECT 1 FROM messages WHERE conversation_id = 'nope'");
-      expect(all.rows, "No message may be saved").toEqual([]);
-    });
+  it("works after a failed call", async () => {
+    await saveExchange(db, "Lost", null).catch(() => {});
+    await saveExchange(db, "Hi", "Hello!");
+    expect(await rows()).toEqual(saved);
+  });
+
+  it.each(["It's fine", 'He said "no"', "'); DROP TABLE messages; --"])("saves the text %s exactly", async (text) => {
+    await saveExchange(db, text, text);
+    expect(await rows(), "use $1 and $2 for the values").toEqual([{ role: "user", content: text }, { role: "assistant", content: text }]);
   });
 });

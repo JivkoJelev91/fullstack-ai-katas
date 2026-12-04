@@ -24,4 +24,18 @@ describe("INT-007", () => {
   it("throws for a circle", () => {
     expect(() => stepOrder([{ name: "a", needs: ["b"] }, { name: "b", needs: ["a"] }])).toThrow(/^Circle$/);
   });
+
+  it.each([
+    ["no steps", [], []],
+    ["nothing to wait for", [["a"], ["b"], ["c"]], ["a", "b", "c"]],
+    ["a long line", [["c", "b"], ["b", "a"], ["a"]], ["a", "b", "c"]],
+    ["two need the same step", [["x", "z"], ["y", "z"], ["z"]], ["z", "x", "y"]],
+  ] as Array<[string, string[][], string[]]>)("%s", (_name, rows, expected) => {
+    expect(stepOrder(rows.map(([name, ...needs]) => ({ name: name!, needs })))).toEqual(expected);
+  });
+
+  it("throws for a circle of three, also when another step is fine", () => {
+    const steps = [{ name: "ok", needs: [] }, { name: "a", needs: ["b"] }, { name: "b", needs: ["c"] }, { name: "c", needs: ["a"] }];
+    expect(() => stepOrder(steps)).toThrow(/^Circle$/);
+  });
 });

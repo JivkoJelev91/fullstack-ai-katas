@@ -13,6 +13,11 @@ export interface Conversation {
   title: string;
 }
 
+export function findMine(conversations: Conversation[], id: string, userId: string): Conversation | undefined {
+  throw new Error("Not implemented: findMine");
+}
+
+// Everything below is done.
 export function createApp(initialConversations: Conversation[] = []): Express {
   const app = express();
   app.use(express.json());
@@ -28,21 +33,15 @@ export function createApp(initialConversations: Conversation[] = []): Express {
     next();
   });
 
-  // Storage: key = conversation id, value = the conversation.
-  const conversations = new Map<string, Conversation>(initialConversations.map((c) => [c.id, c]));
-  void conversations;
+  const conversations = [...initialConversations];
 
-  app.get("/conversations", (_req, _res) => {
-    // The caller: res.locals.userId
-    throw new Error("Not implemented: GET /conversations");
-  });
-
-  app.get("/conversations/:id", (_req, _res) => {
-    throw new Error("Not implemented: GET /conversations/:id");
-  });
-
-  app.delete("/conversations/:id", (_req, _res) => {
-    throw new Error("Not implemented: DELETE /conversations/:id");
+  app.get("/conversations/:id", (req, res) => {
+    const conversation = findMine(conversations, req.params.id, res.locals.userId);
+    if (!conversation) {
+      res.status(404).json({ error: "Conversation not found" });
+      return;
+    }
+    res.json(conversation);
   });
 
   return app;

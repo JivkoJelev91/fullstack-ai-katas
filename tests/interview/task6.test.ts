@@ -40,4 +40,20 @@ describe("INT-006", () => {
   it("works with no jobs", async () => {
     expect(await runAll([], 2)).toEqual([]);
   });
+
+  it("runs one by one when the limit is 1", async () => {
+    const { jobs, log } = makeJobs([10, 5, 5]);
+    expect(await runAll(jobs, 1)).toEqual(["a", "b", "c"]);
+    expect(log).toEqual(["start a", "end a", "start b", "end b", "start c", "end c"]);
+  });
+
+  it("works when the limit is bigger than the number of jobs", async () => {
+    expect(await runAll(makeJobs([10, 5]).jobs, 10)).toEqual(["a", "b"]);
+  });
+
+  it("runs every job once", async () => {
+    const { jobs, log } = makeJobs([5, 5, 5, 5, 5, 5]);
+    await runAll(jobs, 3);
+    expect(log.filter((line) => line.startsWith("start")).sort()).toEqual(["a", "b", "c", "d", "e", "f"].map((name) => "start " + name));
+  });
 });

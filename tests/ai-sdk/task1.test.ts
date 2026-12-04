@@ -16,4 +16,13 @@ describe("SDK-001", () => {
       { role: "user", content: [{ type: "text", text: "What is RAG?" }] },
     ]);
   });
+
+  it.each([
+    ["Hi", "Hello."],
+    ["How much is 2 + 2?", "4"],
+    ["Say nothing", ""],
+    ["Who are you?", "A model."],
+  ])("question %j → %j", async (question, answer) => {
+    expect((await ask(question, sdkModel(text(answer)))).text).toBe(answer);
+  });
 });

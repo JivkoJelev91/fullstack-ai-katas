@@ -32,4 +32,14 @@ describe("INT-009", () => {
   it("part 3: never pays less than 0", () => {
     expect(bill([{ ...ana, freeTokens: 100 }], models, [request("r1", "u1", "big", 4)])).toEqual([{ name: "Ana", total: 0 }]);
   });
+
+  it("part 2: the same id of two users' requests in a row counts once for each id", () => {
+    const requests = [request("r1", "u1", "small", 1), request("r2", "u2", "small", 2), request("r1", "u1", "small", 1), request("r2", "u2", "small", 2)];
+    expect(bill([ana, boris], models, requests)).toEqual([{ name: "Ana", total: 1 }, { name: "Boris", total: 2 }]);
+  });
+
+  it("part 3: free tokens are for every user separately", () => {
+    const requests = [request("r1", "u1", "small", 5), request("r2", "u2", "small", 5)];
+    expect(bill([{ ...ana, freeTokens: 2 }, { ...boris, freeTokens: 4 }], models, requests)).toEqual([{ name: "Ana", total: 3 }, { name: "Boris", total: 1 }]);
+  });
 });

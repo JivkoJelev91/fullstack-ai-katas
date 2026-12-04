@@ -6,13 +6,21 @@ Write `validateBody(schema)`: an Express middleware that checks `req.body` with 
 
 The starter already has the app, the `CreateConversationSchema` and a `POST /conversations` route that uses your middleware and returns `req.body`.
 
+## Explanation
+
+A **middleware** is a function that runs before the handler. It has two choices: send a response (and the handler never runs), or call `next()` to let the request through.
+
+This way the check is written once and every route can use it.
+
+`schema.safeParse(value)` checks a value and doesn't throw. It tells you if the value is good, and which fields are wrong.
+
 ## validateBody(schema)
 
 **REQUIREMENT:**
 
 - If `req.body` is valid: replace `req.body` with the **parsed** data (defaults filled in, unknown fields removed) and call `next()`.
 - If it is invalid: respond `400` with `{ "error": "<any message>", "fields": [...] }` and do **not** call `next()`, so the handler never runs.
-- `fields` lists each invalid field once. A nested field is written with dots, for example `"user.name"`.
+- `fields` lists the names of the invalid fields.
 
 **INPUT:** valid, without `model`
 

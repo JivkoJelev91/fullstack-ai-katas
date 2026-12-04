@@ -44,4 +44,8 @@ describe("BACKEND-007", () => {
       expectError(res, 401, "verify returned null, so the request must return 401.");
     });
   });
+
+  it.each(["Bearer", "Token good-token", "good-token"])("returns 401 for the header %s", async (header) => {
+    expectError(await request(createApp(makeVerifier())).get("/me").set("Authorization", header), 401, "The header must be: Bearer <token>.");
+  });
 });

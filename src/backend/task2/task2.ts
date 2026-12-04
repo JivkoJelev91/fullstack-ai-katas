@@ -42,24 +42,28 @@ export interface ConversationRepository {
   findById(id: string): Promise<Conversation | null>;
 }
 
-export const errorHandler: ErrorRequestHandler = (_err, _req, _res, _next) => {
+export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
   throw new Error("Not implemented: errorHandler");
 };
 
-export const notFoundHandler: RequestHandler = (_req, _res) => {
-  throw new Error("Not implemented: notFoundHandler");
+// Everything below is done.
+
+export const notFoundHandler: RequestHandler = (req, res) => {
+  res.status(404).json({ error: "Not found" });
 };
 
 export function createApp(repo: ConversationRepository): Express {
   const app = express();
-  app.use(express.json());
 
-  app.get("/conversations/:id", async (_req, _res) => {
-    // Use repo.findById(req.params.id)
-    throw new Error("Not implemented: GET /conversations/:id");
+  app.get("/conversations/:id", async (req, res) => {
+    const conversation = await repo.findById(req.params.id);
+    if (!conversation) throw new NotFoundError("Conversation not found");
+    res.json(conversation);
   });
 
-  // TODO: register notFoundHandler and errorHandler (see "Wiring" in task2.md)
+  // The order matters: first the routes, then these two.
+  app.use(notFoundHandler);
+  app.use(errorHandler);
 
   return app;
 }

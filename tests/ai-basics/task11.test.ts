@@ -24,4 +24,18 @@ describe("BASIC-011", () => {
     expect(await answerFromSources(question, [], llm)).toBe("I don't know.");
     expect(complete).not.toHaveBeenCalled();
   });
+
+  it.each([
+    [["One."], "[1] One.\n\nQuestion: Why?"],
+    [["One.", "Two.", "Three."], "[1] One.\n[2] Two.\n[3] Three.\n\nQuestion: Why?"],
+  ])("the message for the sources %j", async (list, content) => {
+    const { llm, calls } = scriptedLLM(reply("Because."));
+    expect(await answerFromSources("Why?", list, llm)).toBe("Because.");
+    expect(calls.map((call) => call.messages)).toEqual([[{ role: "user", content }]]);
+  });
+
+  it("knows nothing without sources, whatever the question is", async () => {
+    const { llm } = scriptedLLM(reply("42"));
+    expect([await answerFromSources("", [], llm), await answerFromSources("Why?", [], llm)]).toEqual(["I don't know.", "I don't know."]);
+  });
 });
