@@ -18,6 +18,7 @@ export interface Product {
   tags: string[];
 }
 
+// initialProducts comes from the caller: ./server.ts (npm run dev:express:5) or the tests in tests/express/task5.test.ts.
 export function createApp(initialProducts: Product[] = []): Express {
   const app = express();
 

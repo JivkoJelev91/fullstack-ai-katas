@@ -40,7 +40,9 @@ export const canSee = (user: AuthUser, note: Note) =>
   note.ownerId === user.id || note.visibility === "team" || user.role === "admin";
 
 export function editStatus(user: AuthUser, note: Note): 200 | 403 | 404 {
-  throw new Error("Not implemented: editStatus");
+  if (!canSee(user, note)) return 404;
+  if (note.ownerId !== user.id && user.role !== "admin") return 403;
+  return 200;
 }
 
 export function createApp(initialNotes: Note[] = []): Express {
@@ -48,6 +50,8 @@ export function createApp(initialNotes: Note[] = []): Express {
   app.use(express.json()); // parses a JSON request body into req.body
 
   // Storage (no database), filled with initialNotes, in the order they were added.
+  // initialNotes comes from the caller: sampleNotes in ./server.ts (npm run dev:express:15),
+  // The tests don't call createApp: they give the notes straight to editStatus.
   const notes: Note[] = [...initialNotes];
 
   // Login: already done for you (you built it in EXPRESS-010).

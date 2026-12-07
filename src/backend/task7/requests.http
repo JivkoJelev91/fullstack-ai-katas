@@ -1,0 +1,24 @@
+# BACKEND-007 manual requests.
+# 1. Start the server: npm run dev:backend:7
+# 2. Click "Send Request" above a request (VS Code extension "REST Client").
+
+@host = http://localhost:3000
+
+### Valid token (expect 200 { "id": "u1", "email": "ana@example.com" })
+GET {{host}}/me
+Authorization: Bearer good-token
+
+### No Authorization header (expect 401 { "error": "Missing token" })
+GET {{host}}/me
+
+### Another scheme (expect 401 { "error": "Missing token" })
+GET {{host}}/me
+Authorization: Basic YW5hOnB3
+
+### Empty token (expect 401 { "error": "Missing token" })
+GET {{host}}/me
+Authorization: Bearer 
+
+### verify returns null (expect 401 { "error": "Invalid token" })
+GET {{host}}/me
+Authorization: Bearer expired-token

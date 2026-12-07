@@ -21,4 +21,15 @@ describe("AI-002", () => {
   ])("an answer after %d ms, the limit is %d ms → %s", async (time, limit, expected) => {
     expect(await withTimeout(after(time, expected), limit).catch((error: Error) => error.message + "!")).toBe(expected === "Too slow" ? "Too slow!" : expected);
   });
+
+  it("throws the answer's own error when it fails in time", async () => {
+    const failing = new Promise<string>((_resolve, reject) => setTimeout(() => reject(new Error("Down")), 1));
+    await expect(withTimeout(failing, 50)).rejects.toThrow("Down");
+  });
+
+  it("does not wait for the limit when the answer is ready", async () => {
+    const start = Date.now();
+    await withTimeout(Promise.resolve("Hi"), 1000);
+    expect(Date.now() - start).toBeLessThan(500);
+  });
 });

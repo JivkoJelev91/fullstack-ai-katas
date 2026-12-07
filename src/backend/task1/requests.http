@@ -1,0 +1,17 @@
+# BACKEND-001 manual requests.
+# 1. Start the server: npm run dev:backend:1
+# 2. Click "Send Request" above a request (VS Code extension "REST Client").
+
+@host = http://localhost:3000
+
+### Valid, without model (expect 201 { "title": "Trip ideas", "model": "fast" })
+POST {{host}}/conversations
+Content-Type: application/json
+
+{ "title": "Trip ideas", "extra": 1 }
+
+### Two invalid fields (expect 400 { "error": "Validation failed", "fields": ["title", "model"] })
+POST {{host}}/conversations
+Content-Type: application/json
+
+{ "title": "", "model": "huge" }

@@ -21,6 +21,8 @@ This way the check is written once and every route can use it.
 - If `req.body` is valid: replace `req.body` with the **parsed** data (defaults filled in, unknown fields removed) and call `next()`.
 - If it is invalid: respond `400` with `{ "error": "<any message>", "fields": [...] }` and do **not** call `next()`, so the handler never runs.
 - `fields` lists the names of the invalid fields.
+- It works with **any** schema passed to it, not only `CreateConversationSchema`.
+- Nothing may throw after `next()`.
 
 **INPUT:** valid, without `model`
 
@@ -50,6 +52,34 @@ POST /conversations
 { "error": "Validation failed", "fields": ["title", "model"] }
 ```
 
+**INPUT:** another route, `validateBody(z.object({ name: z.string() }))`
+
+```http
+POST /items
+{ "name": 42 }
+```
+
+**OUTPUT:**
+
+```http
+400 Bad Request
+{ "error": "Validation failed", "fields": ["name"] }
+```
+
+**INPUT:** the same route, valid body
+
+```http
+POST /items
+{ "name": "Pen" }
+```
+
+**OUTPUT:** the handler runs
+
+```http
+201 Created
+{ "name": "Pen" }
+```
+
 ## How to check your work
 
 Run `npm run test:backend:1`. A failed test names the rule it checks and shows what your app returned. For a `500`, it shows the error your code threw.
@@ -57,3 +87,7 @@ Run `npm run test:backend:1`. A failed test names the rule it checks and shows w
 ## Rules
 
 - Edit only `task1.ts`.
+
+## Try it by hand
+
+Run `npm run dev:backend:1` and wait for `BACKEND-001 running on http://localhost:3000`. It has the `POST /conversations` route from the starter. Send the requests in `requests.http`. `console.log` prints in the server's terminal, not in the response.

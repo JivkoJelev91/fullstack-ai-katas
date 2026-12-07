@@ -34,3 +34,7 @@ Run `npm run test:backend:7`.
 ## Rules
 
 - Edit only `task7.ts`.
+
+## Try it by hand
+
+Run `npm run dev:backend:7` and wait for `BACKEND-007 running on http://localhost:3000`. `good-token` is Ana (`u1`). Every other token is invalid: `verify` returns `null`. Send the requests in `requests.http`. `console.log` prints in the server's terminal, not in the response.

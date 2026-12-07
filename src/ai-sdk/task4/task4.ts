@@ -14,6 +14,7 @@ import express, { type Express } from "express";
 // res.type("text/plain")  sets the Content-Type
 // res.write(piece)        sends one piece
 // res.end()               closes the response
+// model comes from the caller: ./server.ts (npm run dev:sdk:4) or the tests in tests/ai-sdk/task4.test.ts.
 export function createApp(model: LanguageModel): Express {
   const app = express();
   app.use(express.json());

@@ -114,11 +114,11 @@ export default class TaskReporter implements Reporter {
     if (result.state === "passed") {
       this.passed++;
       console.log(`${green("PASS")} ${bold(id)}: ${title}`);
+      this.printRequests(testCase);
     } else if (result.state === "failed") {
       this.failed++;
       console.log(`${red("FAIL")} ${bold(id)}: ${title}`);
-      const { requests = [] } = testCase.meta() as { requests?: string[] };
-      for (const request of requests.slice(-5)) console.log(indent(shorten(`INPUT: ${request}`)));
+      this.printRequests(testCase);
       for (const error of result.errors ?? []) {
         console.log(indent(formatError(error as ErrorLike, this.root)));
       }
@@ -126,6 +126,14 @@ export default class TaskReporter implements Reporter {
       this.skipped++;
       console.log(`${yellow("SKIP")} ${bold(id)}: ${title}`);
     }
+  }
+
+  /** What the test sent and got back, and the line of the test, where its data is. */
+  private printRequests(testCase: TestCase): void {
+    const { requests = [] } = testCase.meta() as { requests?: string[] };
+    for (const line of requests.slice(-10)) console.log(indent(shorten(line)));
+    const line = testCase.location?.line;
+    if (line) console.log(indent(dim(`test: ${path.relative(this.root, testCase.module.moduleId).replace(/\\/g, "/")}:${line}`)));
   }
 
   onTestRunEnd(testModules: ReadonlyArray<TestModule>, unhandledErrors: ReadonlyArray<ErrorLike>): void {

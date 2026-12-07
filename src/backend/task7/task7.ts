@@ -24,6 +24,7 @@ export function requireAuth(verifier: TokenVerifier): RequestHandler {
   };
 }
 
+// verifier comes from the caller: ./server.ts (npm run dev:backend:7) or the tests in tests/backend/task7.test.ts.
 export function createApp(verifier: TokenVerifier): Express {
   const app = express();
   app.use(express.json());

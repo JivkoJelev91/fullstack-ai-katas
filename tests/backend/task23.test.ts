@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const read = (name: string) => readFileSync(new URL(`../../src/backend/task23/${name}`, import.meta.url), "utf8");
+/** Reads your file, and shows its lines as the INPUT of the test. */
+const read = (name: string) => {
+  const text = readFileSync(new URL(`../../src/backend/task23/${name}`, import.meta.url), "utf8");
+  const lines = text.split(/\r?\n/).map((line) => line.trim()).filter((line) => line !== "" && !line.startsWith("#"));
+  (globalThis as { testLog?: string[] }).testLog?.push(`INPUT:  ${name}: ${lines.join(" | ") || "(empty)"}`);
+  return text;
+};
 
 /** The Dockerfile's instructions, without comments and blank lines. */
 const instructions = () =>

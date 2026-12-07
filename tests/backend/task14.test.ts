@@ -43,4 +43,19 @@ describe("BACKEND-014", () => {
     await ask("ann", "What is RAG?", llm, new Map(), 5);
     expect(calls[0]!.messages).toEqual([{ role: "user", content: "What is RAG?" }]);
   });
+
+  it("does not change what the user spent when the call is refused", async () => {
+    const { llm } = hello();
+    const spent = new Map<string, number>([["ann", 4]]);
+    expect(await ask("ann", "Hi", llm, spent, 5), "4 of 5: allowed").toBe("Hello!");
+    await expect(ask("ann", "Hi", llm, spent, 5), "7 of 5: refused").rejects.toThrow();
+    expect(spent.get("ann")).toBe(7);
+  });
+
+  it("uses costOf with the tokens of the answer", async () => {
+    const { llm } = scriptedLLM(reply("Hello!", { usage: { inputTokens: 10, outputTokens: 5 } }));
+    const spent = new Map<string, number>([["ann", 1]]);
+    await ask("ann", "Hi", llm, spent, 100);
+    expect(spent.get("ann")).toBe(16);
+  });
 });

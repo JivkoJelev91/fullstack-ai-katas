@@ -7,6 +7,7 @@
  */
 import express, { type Express } from "express";
 
+// answer comes from the caller: ./server.ts (npm run dev:backend:13) or the tests in tests/backend/task13.test.ts.
 export function createApp(answer: AsyncIterable<string>): Express {
   const app = express();
 

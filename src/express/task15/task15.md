@@ -27,3 +27,7 @@ The notes:
 | Bob | n2 | `403` | A team note: Bob sees it, but it is Alice's. |
 | Alice | n1 | `200` | It is hers. |
 | Root (admin) | n1 | `200` | An admin may change everything. |
+
+## Try it by hand
+
+Run `npm run dev:express:15` and wait for `EXPRESS-015 running on http://localhost:3000`. It starts with the notes n1 and n2 above. Send the requests in `requests.http`. `console.log` prints in the server's terminal, not in the response.

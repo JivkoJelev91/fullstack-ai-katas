@@ -113,7 +113,10 @@ pre { margin: 0; background: var(--code); color: var(--code-ink); border-radius:
 .id-c1 { background: light-dark(#e5d4ff, #4b2f7a) } .id-c2 { background: light-dark(#ffd2dc, #74293c) }
 .chips { display: flex; flex-wrap: wrap; gap: 4px }
 .chips span { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; font-family: "JetBrains Mono", Consolas, monospace }
-.theory .videos { list-style: none; padding: 0 }
+.theory .videos { list-style: none; padding: 0; display: grid; gap: 8px }
+.videos li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 12px; align-items: center }
+.videos li > p { grid-column: 2 }
+.videos .seen a { opacity: .6 }
 .videos a { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); text-decoration: none }
 .videos a::before { content: "▶"; color: var(--link); grid-row: 1 / span 2 }
 .videos a:hover { background: var(--mist) }
@@ -268,7 +271,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     return `<article class="theory" lang="${lang ? "en" : "bg"}">
       <p class="idea">${say(theory.idea)}</p>
       ${theory.parts.map((part) => `<section><h3>${say(part.h)}</h3><p>${say(part.p)}</p>${part.pic ? window.picture(part.pic, lang) : ""}${part.code ? `<pre tabindex="0">${esc(part.code)}</pre>` : ""}</section>`).join("")}
-      <section><h3>${lang ? "Videos" : "Клипчета"}</h3><ul class="videos">${theory.videos.map((video) => `<li><a href="https://www.youtube.com/watch?v=${esc(video.id)}" target="_blank" rel="noopener"><b>${esc(video.title)}</b><span>${esc(video.by)}, ${video.minutes} ${lang ? "min" : "мин"}</span></a>${video.note ? `<p>${say(video.note)}</p>` : ""}</li>`).join("")}</ul></section>
+      <section><h3>${lang ? "Videos" : "Клипчета"}</h3><ul class="videos">${theory.videos.map((video) => `<li${done[`video-${video.id}`] ? ' class="seen"' : ""}><input type="checkbox" id="video-${esc(video.id)}" data-done="video-${esc(video.id)}" aria-label="${lang ? "Watched" : "Изгледано"}: ${esc(video.title)}"${done[`video-${video.id}`] ? " checked" : ""}><a href="https://www.youtube.com/watch?v=${esc(video.id)}" target="_blank" rel="noopener"><b>${esc(video.title)}</b><span>${esc(video.by)}, ${video.minutes} ${lang ? "min" : "мин"}</span></a>${video.note ? `<p>${say(video.note)}</p>` : ""}</li>`).join("")}</ul></section>
       <section><h3>${words[0]}</h3><ul>${theory.traps.map((trap) => `<li>${say(trap)}</li>`).join("")}</ul></section>
       <section><h3>${words[1]}</h3><p>${words[2]}</p><div>${theory.qa.map((qa) => `<details><summary>${rich(qa[lang])}</summary><p>${rich(qa[2 + lang])}</p></details>`).join("")}</div></section>
       <label class="read"><input type="checkbox" id="${theoryId(stage)}" data-done="${theoryId(stage)}"${done[theoryId(stage)] ? " checked" : ""}>${words[3]}</label>

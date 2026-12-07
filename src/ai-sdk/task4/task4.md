@@ -23,3 +23,7 @@ Content-Type: text/plain; charset=utf-8
 
 Hello
 ```
+
+## Try it by hand
+
+Run `npm run dev:sdk:4` and wait for `SDK-004 running on http://localhost:3000`. A fake model (no API key) streams `"Hel"`, then `"lo"`, half a second apart. Send the requests in `requests.http`. `console.log` prints in the server's terminal, not in the response.

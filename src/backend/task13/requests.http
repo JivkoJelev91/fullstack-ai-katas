@@ -1,0 +1,10 @@
+# BACKEND-013 manual requests.
+# 1. Start the server: npm run dev:backend:13
+# 2. Click "Send Request" above a request (VS Code extension "REST Client").
+
+@host = http://localhost:3000
+
+### Expect two events, half a second apart:
+### data: {"text":"Hel"}
+### data: {"text":"lo"}
+POST {{host}}/chat

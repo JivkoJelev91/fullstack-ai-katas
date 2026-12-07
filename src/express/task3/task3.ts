@@ -32,6 +32,7 @@ const TaskSchema = z.object({
 // POST: no status; priority gets a default
 const PatchTaskSchema = TaskSchema.partial();
 
+// initialTasks comes from the caller: ./server.ts (npm run dev:express:3) or the tests in tests/express/task3.test.ts.
 export function createApp(initialTasks: Task[] = []): Express {
   const app = express();
   app.use(express.json()); // parses a JSON request body into req.body

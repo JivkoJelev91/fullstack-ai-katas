@@ -32,4 +32,16 @@ describe("BASIC-006", () => {
     expect(await collectStream(stream(...pieces), (text) => shown.push(text))).toBe(pieces.join(""));
     expect(shown).toEqual(expected);
   });
+
+  it("calls onText after every piece, before the next one arrives", async () => {
+    const order: string[] = [];
+    async function* watched() {
+      for (const piece of ["a", "b"]) {
+        order.push("piece " + piece);
+        yield piece;
+      }
+    }
+    await collectStream(watched(), (text) => order.push("onText " + text));
+    expect(order).toEqual(["piece a", "onText a", "piece b", "onText ab"]);
+  });
 });

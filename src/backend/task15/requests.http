@@ -1,0 +1,27 @@
+# BACKEND-015 manual requests.
+# 1. Start the server: npm run dev:backend:15
+# 2. Click "Send Request" above a request (VS Code extension "REST Client").
+
+@host = http://localhost:3000
+# The queue keeps its documents until the server restarts.
+
+### Text (expect 202 {})
+POST {{host}}/documents
+Content-Type: application/json
+
+{ "type": "text", "content": "Cats purr." }
+
+### Wrong type (expect 415 {})
+POST {{host}}/documents
+Content-Type: application/json
+
+{ "type": "video", "content": "Cats purr." }
+
+### Too long (expect 413 {})
+POST {{host}}/documents
+Content-Type: application/json
+
+{ "type": "text", "content": "A text with more than 20 characters" }
+
+### What is in the queue (expect ["Cats purr."] after the requests above)
+GET {{host}}/queue

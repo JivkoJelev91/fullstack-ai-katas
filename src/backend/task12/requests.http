@@ -1,0 +1,18 @@
+# BACKEND-012 manual requests.
+# 1. Start the server: npm run dev:backend:12
+# 2. Click "Send Request" above a request (VS Code extension "REST Client").
+
+@host = http://localhost:3000
+# The server remembers the conversation until it restarts. The fake model answers with the number of messages it saw.
+
+### First message (expect 200 { "reply": "I saw 1 message(s)." })
+POST {{host}}/messages
+Content-Type: application/json
+
+{ "content": "Where should I go?" }
+
+### Second message: the model gets the whole conversation (expect 200 { "reply": "I saw 3 message(s)." })
+POST {{host}}/messages
+Content-Type: application/json
+
+{ "content": "And in winter?" }

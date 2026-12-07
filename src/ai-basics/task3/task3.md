@@ -22,3 +22,5 @@ maxTokens: 6
 ```
 
 **Why:** D is 3. C makes it 5. B would make it 10, so we stop. A is not added, even though it is small: a conversation with a hole in the middle confuses the model.
+
+No messages → `[]`.

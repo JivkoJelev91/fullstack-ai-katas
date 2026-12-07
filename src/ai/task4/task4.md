@@ -10,7 +10,7 @@ In BACKEND-013 you sent events. Now you read them. The network cuts the text any
 
 1. Keep a text `buffer`. Add every chunk to it.
 2. While there is a `\n\n` in the buffer, take the event before it out of the buffer, and read its JSON.
-3. When there are no more chunks, return the texts.
+3. When there are no more chunks, return the texts. Text left in the buffer without `\n\n` after it is not a complete event: leave it out.
 
 **INPUT:** two chunks. The first one ends in the middle of an event
 
@@ -20,3 +20,8 @@ In BACKEND-013 you sent events. Now you read them. The network cuts the text any
 ```
 
 **OUTPUT:** `["Hel", "lo"]`
+
+| INPUT: chunks | OUTPUT |
+| --- | --- |
+| `'data: {"text":"Hi"}\n\ndata: {"te'` (the stream stops here) | `["Hi"]` |
+| no chunks | `[]` |

@@ -91,26 +91,43 @@ token: "Bearer abc" → userId = "ana"        ✓ проверено / checked`,
       {
         h: ["JSON вместо свободен текст", "JSON instead of free text"],
         p: [
-          "Кодът ти има нужда от данни, не от изречение. Искаш JSON по схема и пак го проверяваш, защото може да е отрязан или с грешна стойност.",
-          "Your code needs data, not a sentence. You ask for JSON with a schema and still check it, because it can be cut off or have a wrong value.",
+          "Кодът ти има нужда от данни, не от изречение. Моделът връща текст, който може да не е JSON или да е с грешна стойност. Проверяваш на две стъпки: `JSON.parse` (хвърля грешка, ако не е JSON) и Zod `safeParse` (казва дали стойността пасва на схемата).",
+          "Your code needs data, not a sentence. The model returns text that may not be JSON or may have a wrong value. You check in two steps: `JSON.parse` (throws if it isn't JSON) and Zod `safeParse` (says whether the value fits the schema).",
         ],
         code: `INPUT:  "Платих два пъти!" / "I paid twice!"
 OUTPUT: { "category": "billing", "urgent": true }`,
       },
       {
-        h: ["Temperature", "Temperature"],
-        pic: "temperature",
+        h: ["Питаш още веднъж", "Ask once more"],
         p: [
-          "Колко случайно избира думите. Ниска стойност за данни и класификация, по-висока за идеи. И при 0 отговорът може леко да се различава. Някои нови модели не приемат тази настройка.",
-          "How randomly it picks words. Low for data and classification, higher for ideas. Even at 0 the answer can differ a little. Some newer models don't accept this setting.",
+          "Ако отговорът не минава проверката, пращаш отново: въпроса, лошия отговор като `assistant` и `user` съобщение какво е грешно. Това оправя повечето лоши отговори. Ако и вторият е лош, спираш с грешка, вместо да питаш безкрайно.",
+          "If the answer fails the check, you call again: the question, the bad answer as `assistant`, and a `user` message that says what is wrong. This fixes most bad answers. If the second one is bad too, you stop with an error instead of asking forever.",
+        ],
+      },
+      {
+        h: ["Текст и картинки", "Text and pictures"],
+        p: [
+          "Едно съобщение може да има няколко части: текст и картинки. Идеята е еднаква навсякъде, но всеки доставчик иска частите в свой формат, затова кодът ти ги превежда.",
+          "One message can have several parts: text and pictures. The idea is the same everywhere, but every provider wants the parts in its own format, so your code translates them.",
+        ],
+        code: `твоята част / your part:  { type: "image", url: "cat.png" }
+OpenAI:                   { type: "image_url", image_url: { url: "cat.png" } }`,
+      },
+      {
+        h: ["Последната дума е твоя", "You have the last word"],
+        p: [
+          "Моделът предлага, кодът ти решава. Той може да каже и колко е сигурен за всяко поле (`confidence` от 0 до 1). Сигурните полета записваш веднага, а съмнителните отиват при човек. Това е human-in-the-loop: човекът проверява 2 полета, а не 20.",
+          "The model suggests, your code decides. It can also say how sure it is about each field (`confidence` from 0 to 1). You save the sure fields right away and send the doubtful ones to a person. This is human-in-the-loop: the person checks 2 fields instead of 20.",
         ],
       },
     ],
     videos: [
-      {"id":"LPZh9BOjkQs","title":"Large Language Models explained briefly","by":"3Blue1Brown","minutes":8},
-      {"id":"nKSk_TiR8YA","title":"Most devs don't understand how LLM tokens work","by":"Matt Pocock","minutes":11},
-      {"id":"-uW5-TaVXu4","title":"Most devs don’t understand how context windows work","by":"Matt Pocock","minutes":10},
-      {"id":"7xTGNNLPyMI","title":"Deep Dive into LLMs like ChatGPT","by":"Andrej Karpathy","minutes":211},
+      {"id":"k-KvWsTqW4o","title":"LLMs Are Stateless?! The Hidden Truth About AI Memory (With Live API Demo)","by":"Learnx-Tech","minutes":4,"note":["За „Три роли“: показва в код, че при всяка заявка пращаш цялата история. Задачи BASIC-001 и BACKEND-012.","For “Three roles”: shows in code that you send the whole history in every request. Tasks BASIC-001 and BACKEND-012."]},
+      {"id":"nKSk_TiR8YA","title":"Most devs don't understand how LLM tokens work","by":"Matt Pocock","minutes":11,"note":["За „Токени и цена“. Задача BASIC-002.","For “Tokens and cost”. Task BASIC-002."]},
+      {"id":"-uW5-TaVXu4","title":"Most devs don’t understand how context windows work","by":"Matt Pocock","minutes":10,"note":["За „Прозорец на контекста“. Задача BASIC-003.","For “Context window”. Task BASIC-003."]},
+      {"id":"O0OkcpfkflQ","title":"Zod Input Validation in Node.js (Beginner Tutorial)","by":"Ben Swordfire","minutes":5,"note":["За „JSON вместо свободен текст“: `safeParse` в Express и TypeScript. Тук проверява заявка, ти със същия код проверяваш отговора на модела. Задачи BASIC-004 и BASIC-005.","For “JSON instead of free text”: `safeParse` in Express and TypeScript. It checks a request here; you check the model's answer with the same code. Tasks BASIC-004 and BASIC-005."]},
+      {"id":"zKO5QTAaA7U","title":"How to Input Image in OpenAI API with Node JS Javascript Tutorial","by":"United Top Tech","minutes":6,"note":["За „Текст и картинки“: как изглежда съобщение с картинка към OpenAI. Задача AI-003.","For “Text and pictures”: what a message with a picture to OpenAI looks like. Task AI-003."]},
+      {"id":"BFUZaiAMyMs","title":"What is Human-in-the-Loop (HITL) in AI Document Processing?","by":"Unstract","minutes":4,"note":["За „Последната дума е твоя“: при ниска сигурност документът отива при човек. Задачи AI-006 и AI-001.","For “You have the last word”: when confidence is low, the document goes to a person. Tasks AI-006 and AI-001."]},
     ],
     traps: [
       ["Текст от потребителя в `system` съобщението: така той може да пренапише правилата ти.", "User text inside the `system` message: the user can then rewrite your rules."],
@@ -119,6 +136,7 @@ OUTPUT: { "category": "billing", "urgent": true }`,
     qa: [
       ["Как един чат помни разговора?", "How does a chat remember the conversation?", "Моделът не помни. Приложението пази съобщенията и ги праща отново при всяко извикване.", "The model doesn't remember. The app stores the messages and sends them again in every call."],
       ["Какво е халюцинация и как я намаляваш?", "What is a hallucination and how do you reduce it?", "Уверен, но неверен отговор. Давам източници, искам цитати, позволявам „не знам“ и меря резултата с тестови примери.", "A confident but wrong answer. I give sources, ask for citations, allow \"I don't know\" and measure the result with test examples."],
+      ["Какво прави temperature?", "What does temperature do?", "Колко случайно моделът избира думите. Ниска за данни и класификация, по-висока за идеи. И при 0 отговорът може леко да се различава, а някои нови модели не приемат тази настройка.", "How randomly the model picks words. Low for data and classification, higher for ideas. Even at 0 the answer can differ a little, and some newer models don't accept this setting."],
       ["Как получаваш надежден JSON?", "How do you get reliable JSON?", "Structured output със схема, проверка със Zod и един нов опит, в който показвам грешката на модела.", "Structured output with a schema, a Zod check, and one retry that shows the model its mistake."],
     ],
   },
@@ -225,7 +243,7 @@ tools + stopWhen        агент                   / an agent`,
       },
     ],
     videos: [
-      {"id":"mojZpktAiYQ","title":"A Complete Guide To Vercel’s AI SDK // The ESSENTIAL Tool For Shipping AI Apps","by":"Matt Pocock","minutes":38,"note":["Кодът е за по-стара версия. Гледай идеите, имената вземи от задачите.","The code is for an older version. Watch for the ideas and take the names from the tasks."]},
+      {"id":"ihHLs6v7Lko","title":"AI SDK v5: A Crash Course","by":"Matt Pocock","minutes":23,"note":["Кодът е за v5, а тук ползваме v7. Гледай идеите, имената вземи от задачите.","The code is for v5 and we use v7 here. Watch for the ideas and take the names from the tasks."]},
     ],
     traps: [
       ["Без `stopWhen` цикълът спира след първата стъпка: инструментът се изпълнява, но няма финален текст.", "Without `stopWhen` the loop stops after the first step: the tool runs, but there is no final text."],
@@ -422,9 +440,13 @@ LIMIT 5`,
         h: ["Няколко агента", "Several agents"],
         pic: "team",
         p: [
-          "Един главен агент дава части от работата на други, всеки със собствен контекст. Полезно за паралелно търсене. Струва повече токени, затова започни с един.",
-          "One main agent gives parts of the work to others, each with its own context. Useful for parallel research. It costs more tokens, so start with one.",
+          "Един главен агент дава части от работата на други, всеки със собствен контекст. Полезно за паралелно търсене. Струва повече токени, затова започни с един. Най-простият вариант е рутер: малък, евтин модел само казва кой специалист да отговори. Ако отговори нещо непознато или падне, въпросът отива при общия агент.",
+          "One main agent gives parts of the work to others, each with its own context. Useful for parallel research. It costs more tokens, so start with one. The simplest kind is a router: a small, cheap model only says which specialist should answer. If it says something unknown or fails, the question goes to the general agent.",
         ],
+        code: `"Къде ми е фактурата?" / "Where is my invoice?"
+рутер / router:  billing
+billing агент / agent:  има свой prompt и инструменти за фактури
+                        has its own prompt and invoice tools`,
       },
     ],
     videos: [

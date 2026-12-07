@@ -20,6 +20,7 @@ export interface TokenVerifier {
   verify(token: string): Promise<AuthUser | null>;
 }
 
+// deps comes from the caller: ./server.ts (npm run dev:express:10) or the tests in tests/express/task10.test.ts.
 export function createApp(deps: { tokens: TokenVerifier }): Express {
   const app = express();
 

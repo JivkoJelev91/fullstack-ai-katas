@@ -41,6 +41,7 @@ Workflow for every task: read the spec → open the starter file → implement �
 | BASIC-005 | Ask Again | 1 | [task5.md](src/ai-basics/task5/task5.md) | [src/ai-basics/task5/task5.ts](src/ai-basics/task5/task5.ts) | `npm run test:basics:5` |
 | BACKEND-012 | Chat Endpoint | 1 | [task12.md](src/backend/task12/task12.md) | [src/backend/task12/task12.ts](src/backend/task12/task12.ts) | `npm run test:backend:12` |
 | AI-003 | Send a Picture | 1 | [task3.md](src/ai/task3/task3.md) | [src/ai/task3/task3.ts](src/ai/task3/task3.ts) | `npm run test:ai:3` |
+| AI-006 | Which Fields Need a Person | 1 | [task6.md](src/ai/task6/task6.md) | [src/ai/task6/task6.ts](src/ai/task6/task6.ts) | `npm run test:ai:6` |
 | AI-001 | Who Needs Help First | 2 | [task1.md](src/ai/task1/task1.md) | [src/ai/task1/task1.ts](src/ai/task1/task1.ts) | `npm run test:ai:1` |
 
 ## Streaming и грешки
@@ -104,6 +105,7 @@ Workflow for every task: read the spec → open the starter file → implement �
 | BACKEND-020 | Wait for Approval | 1 | [task20.md](src/backend/task20/task20.md) | [src/backend/task20/task20.ts](src/backend/task20/task20.ts) | `npm run test:backend:20` |
 | AGENT-001 | Describe a Tool | 1 | [task1.md](src/agents/task1/task1.md) | [src/agents/task1/task1.ts](src/agents/task1/task1.ts) | `npm run test:agents:1` |
 | AGENT-002 | May It Run | 1 | [task2.md](src/agents/task2/task2.md) | [src/agents/task2/task2.ts](src/agents/task2/task2.ts) | `npm run test:agents:2` |
+| AGENT-004 | Route to the Right Agent | 1 | [task4.md](src/agents/task4/task4.md) | [src/agents/task4/task4.ts](src/agents/task4/task4.ts) | `npm run test:agents:4` |
 | BACKEND-019 | Background Job Queue | 2 | [task19.md](src/backend/task19/task19.md) | [src/backend/task19/task19.ts](src/backend/task19/task19.ts) | `npm run test:backend:19` |
 | AGENT-003 | Make a New Plan | 2 | [task3.md](src/agents/task3/task3.md) | [src/agents/task3/task3.ts](src/agents/task3/task3.ts) | `npm run test:agents:3` |
 
@@ -151,6 +153,7 @@ Workflow for every task: read the spec → open the starter file → implement �
 | AIOPS-001 | A Dangerous Text | 1 | [task1.md](src/ai-production/task1/task1.md) | [src/ai-production/task1/task1.ts](src/ai-production/task1/task1.ts) | `npm run test:aiops:1` |
 | AIOPS-002 | How Slow Is It | 1 | [task2.md](src/ai-production/task2/task2.md) | [src/ai-production/task2/task2.ts](src/ai-production/task2/task2.ts) | `npm run test:aiops:2` |
 | AIOPS-005 | A New Model for Some Users | 1 | [task5.md](src/ai-production/task5/task5.md) | [src/ai-production/task5/task5.ts](src/ai-production/task5/task5.ts) | `npm run test:aiops:5` |
+| AIOPS-006 | Trace an Agent Run | 1 | [task6.md](src/ai-production/task6/task6.md) | [src/ai-production/task6/task6.ts](src/ai-production/task6/task6.ts) | `npm run test:aiops:6` |
 | BACKEND-010 | API Keys | 1 | [task10.md](src/backend/task10/task10.md) | [src/backend/task10/task10.ts](src/backend/task10/task10.ts) | `npm run test:backend:10` |
 | BACKEND-008 | JSON Web Tokens (HS256) | 2 | [task8.md](src/backend/task8/task8.md) | [src/backend/task8/task8.ts](src/backend/task8/task8.ts) | `npm run test:backend:8` |
 | AIOPS-003 | The Same Question at Once | 2 | [task3.md](src/ai-production/task3/task3.md) | [src/ai-production/task3/task3.ts](src/ai-production/task3/task3.ts) | `npm run test:aiops:3` |
@@ -162,7 +165,7 @@ Workflow for every task: read the spec → open the starter file → implement �
 | BACKEND-024 | Capstone 1: Chat API | 2 | [task24.md](src/backend/task24/task24.md) | [src/backend/task24/task24.ts](src/backend/task24/task24.ts) | `npm run test:backend:24` |
 | BACKEND-025 | Capstone 2: Documents and Q&A | 2 | [task25.md](src/backend/task25/task25.md) | [src/backend/task25/task25.ts](src/backend/task25/task25.ts) | `npm run test:backend:25` |
 
-## Fine-tuning
+## Fine-tuning (по желание)
 
 | Task ID | Title | Level | Spec | Starter file (edit this) | Test command |
 | --- | --- | --- | --- | --- | --- |

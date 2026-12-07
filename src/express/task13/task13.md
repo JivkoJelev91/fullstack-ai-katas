@@ -57,3 +57,7 @@ Authorization: Bearer token-alice
 | `PATCH /notes/n2` with `{ "body": "" }` | `body` is now empty |
 | `PATCH /notes/n2` with `{}` | only `updatedAt` is new |
 | `PATCH /notes/n2` with `{ "ownerId": "u-bob" }` | `ownerId` is still `u-alice` (`id`, `ownerId` and `createdAt` never change) |
+
+## Try it by hand
+
+Run `npm run dev:express:13` and wait for `EXPRESS-013 running on http://localhost:3000`. It starts with the notes from `server.ts`. Send the header `Authorization: Bearer token-alice`, `token-bob` or `token-root`. Send the requests in `requests.http`. `console.log` prints in the server's terminal, not in the response.

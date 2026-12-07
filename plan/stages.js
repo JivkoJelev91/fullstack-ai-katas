@@ -30,6 +30,7 @@ window.STAGES = [
     {"id":"BASIC-005","title":"Ask Again","level":"1","file":"src/ai-basics/task5/task5.md","test":"npm run test:basics:5"},
     {"id":"BACKEND-012","title":"Chat Endpoint","level":"1","file":"src/backend/task12/task12.md","test":"npm run test:backend:12"},
     {"id":"AI-003","title":"Send a Picture","level":"1","file":"src/ai/task3/task3.md","test":"npm run test:ai:3"},
+    {"id":"AI-006","title":"Which Fields Need a Person","level":"1","file":"src/ai/task6/task6.md","test":"npm run test:ai:6"},
     {"id":"AI-001","title":"Who Needs Help First","level":"2","file":"src/ai/task1/task1.md","test":"npm run test:ai:1","extra":true},
   ] },
   { id: "streaming", name: "Streaming и грешки", goal: "Показваш отговора на парчета и оцеляваш, когато моделът падне", tasks: [
@@ -78,6 +79,7 @@ window.STAGES = [
     {"id":"BACKEND-020","title":"Wait for Approval","level":"1","file":"src/backend/task20/task20.md","test":"npm run test:backend:20"},
     {"id":"AGENT-001","title":"Describe a Tool","level":"1","file":"src/agents/task1/task1.md","test":"npm run test:agents:1"},
     {"id":"AGENT-002","title":"May It Run","level":"1","file":"src/agents/task2/task2.md","test":"npm run test:agents:2"},
+    {"id":"AGENT-004","title":"Route to the Right Agent","level":"1","file":"src/agents/task4/task4.md","test":"npm run test:agents:4"},
     {"id":"BACKEND-019","title":"Background Job Queue","level":"2","file":"src/backend/task19/task19.md","test":"npm run test:backend:19","extra":true},
     {"id":"AGENT-003","title":"Make a New Plan","level":"2","file":"src/agents/task3/task3.md","test":"npm run test:agents:3","extra":true},
   ] },
@@ -113,18 +115,19 @@ window.STAGES = [
     {"id":"AIOPS-001","title":"A Dangerous Text","level":"1","file":"src/ai-production/task1/task1.md","test":"npm run test:aiops:1"},
     {"id":"AIOPS-002","title":"How Slow Is It","level":"1","file":"src/ai-production/task2/task2.md","test":"npm run test:aiops:2"},
     {"id":"AIOPS-005","title":"A New Model for Some Users","level":"1","file":"src/ai-production/task5/task5.md","test":"npm run test:aiops:5"},
+    {"id":"AIOPS-006","title":"Trace an Agent Run","level":"1","file":"src/ai-production/task6/task6.md","test":"npm run test:aiops:6"},
     {"id":"BACKEND-010","title":"API Keys","level":"1","file":"src/backend/task10/task10.md","test":"npm run test:backend:10"},
     {"id":"BACKEND-008","title":"JSON Web Tokens (HS256)","level":"2","file":"src/backend/task8/task8.md","test":"npm run test:backend:8","extra":true},
     {"id":"AIOPS-003","title":"The Same Question at Once","level":"2","file":"src/ai-production/task3/task3.md","test":"npm run test:aiops:3","extra":true},
   ] },
-  { id: "project", name: "Големият проект", goal: "Събираш всичко в един AI backend", tasks: [
+  { id: "project", name: "Големият проект", goal: "Събираш всичко в един AI backend: чат и въпроси по документи", tasks: [
     {"id":"BACKEND-024","title":"Capstone 1: Chat API","level":"2","file":"src/backend/task24/task24.md","test":"npm run test:backend:24"},
-    {"id":"BACKEND-025","title":"Capstone 2: Documents and Q&A","level":"2","file":"src/backend/task25/task25.md","test":"npm run test:backend:25","extra":true},
+    {"id":"BACKEND-025","title":"Capstone 2: Documents and Q&A","level":"2","file":"src/backend/task25/task25.md","test":"npm run test:backend:25"},
   ] },
-  { id: "finetuning", name: "Fine-tuning", goal: "Знаеш кога има смисъл и как се подготвят данните", tasks: [
-    {"id":"FT-001","title":"Prompting, RAG or Fine-Tuning","level":"1","file":"src/fine-tuning/task1/task1.md","test":"npm run test:ft:1"},
-    {"id":"FT-002","title":"Clean the Examples","level":"1","file":"src/fine-tuning/task2/task2.md","test":"npm run test:ft:2"},
-    {"id":"FT-003","title":"What the Model Learns","level":"1","file":"src/fine-tuning/task3/task3.md","test":"npm run test:ft:3"},
+  { id: "finetuning", name: "Fine-tuning (по желание)", goal: "Знаеш кога има смисъл. Никоя от 10-те обяви не го иска, затова всичко тук е по желание", tasks: [
+    {"id":"FT-001","title":"Prompting, RAG or Fine-Tuning","level":"1","file":"src/fine-tuning/task1/task1.md","test":"npm run test:ft:1","extra":true},
+    {"id":"FT-002","title":"Clean the Examples","level":"1","file":"src/fine-tuning/task2/task2.md","test":"npm run test:ft:2","extra":true},
+    {"id":"FT-003","title":"What the Model Learns","level":"1","file":"src/fine-tuning/task3/task3.md","test":"npm run test:ft:3","extra":true},
     {"id":"FT-004","title":"Wait for the Training","level":"2","file":"src/fine-tuning/task4/task4.md","test":"npm run test:ft:4","extra":true},
   ] },
   { id: "interview", name: "Нова роля: интервю", goal: "Показваш какво можеш и минаваш интервю за AI engineer", tasks: [
@@ -139,6 +142,7 @@ window.STAGES = [
     {"id":"INT-009","title":"Mock Interview: The Model Bill","level":"2","file":"src/interview/task9/task9.md","test":"npm run test:interview:9"},
     {"id":"JOB-001","title":"Направи чат екран с React","group":"Покажи какво можеш","how":"Свържи го със сървъра от „Големият проект“. Текстът идва на парчета, има бутон „Спри“ и ясно съобщение при грешка."},
     {"id":"JOB-002","title":"Сложи истински модел","group":"Покажи какво можеш","how":"За задачите фалшивият стига, но проектът трябва да отговаря наистина. Ползвай малък модел с лимит за харчене или безплатен модел на твоя компютър (например с Ollama)."},
+    {"id":"JOB-017","title":"Направи го AI асистент за документи","group":"Покажи какво можеш","how":"Това искат обявите: агент с инструменти, а не само чат. Добави към проекта по една част от тези задачи и провери всяка, преди да минеш на следващата.","example":"документ → полета по Zod схема, съмнителните ги проверява човек   AI-006\nвъпрос → отговор с цитати                                      Capstone 2\nинструменти през твой MCP сървър, опасните чакат одобрение      MCP-003, BACKEND-020\nрутер към 2 агента                                              AGENT-004\nрезервен модел, когато първият падне                            AI-005\ntrace на всяко изпълнение с цената му                           AIOPS-006"},
     {"id":"JOB-003","title":"Измери го с 20 въпроса","group":"Покажи какво можеш","how":"Запиши резултата преди и след едно подобрение. Това число ще го питат на интервюто.","example":"въпрос:  \"Колко дни отпуск имам?\"\nвярно:   \"25\"\n\nпреди: 13 от 20    след хибридно търсене: 17 от 20   (примерни числа)"},
     {"id":"JOB-004","title":"Пусни го онлайн","group":"Покажи какво можеш","how":"Всеки да може да го пробва за 1 минута. Сложи лимит на въпросите, за да не ти изхарчат парите за модела."},
     {"id":"JOB-005","title":"Напиши README на английски","group":"Покажи какво можеш","how":"Една страница, която отговаря на въпросите, преди да ги зададат.","example":"What it does      1 sentence + a screenshot\nHow it works      a small picture: React → API → Postgres → model\nMy choices        3 choices and why\nEvals             the score before and after\nWhat is missing   be honest"},

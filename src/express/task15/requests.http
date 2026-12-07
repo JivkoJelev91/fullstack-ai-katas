@@ -1,0 +1,33 @@
+# EXPRESS-015 manual requests.
+# 1. Start the server: npm run dev:express:15  (starts with notes n1 = Alice private, n2 = Alice team)
+# 2. Click "Send Request" above a request (VS Code extension "REST Client").
+
+@host = http://localhost:3000
+
+### Bob, Alice's private note (expect 404)
+PATCH {{host}}/notes/n1
+Authorization: Bearer token-bob
+Content-Type: application/json
+
+{ "title": "Changed by Bob" }
+
+### Bob, Alice's team note (expect 403)
+PATCH {{host}}/notes/n2
+Authorization: Bearer token-bob
+Content-Type: application/json
+
+{ "title": "Changed by Bob" }
+
+### Alice, her own note (expect 200 and the note with the new title)
+PATCH {{host}}/notes/n1
+Authorization: Bearer token-alice
+Content-Type: application/json
+
+{ "title": "Changed by Alice" }
+
+### Root, an admin (expect 200)
+PATCH {{host}}/notes/n1
+Authorization: Bearer token-root
+Content-Type: application/json
+
+{ "title": "Changed by Root" }

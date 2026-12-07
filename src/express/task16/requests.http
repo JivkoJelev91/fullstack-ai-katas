@@ -1,0 +1,18 @@
+# EXPRESS-016 manual requests.
+# 1. Start the server: npm run dev:express:16  (starts with notes n1 = Alice private, n2 = Alice team)
+# 2. Click "Send Request" above a request (VS Code extension "REST Client").
+# A deleted note stays deleted until the server restarts (save a file, or start it again).
+
+@host = http://localhost:3000
+
+### Bob, Alice's team note (expect 403 { "error": "Not your note" })
+DELETE {{host}}/notes/n2
+Authorization: Bearer token-bob
+
+### Alice, her note (expect 204, empty body)
+DELETE {{host}}/notes/n1
+Authorization: Bearer token-alice
+
+### Alice, the same note a second time (expect 404 { "error": "Note not found" })
+DELETE {{host}}/notes/n1
+Authorization: Bearer token-alice

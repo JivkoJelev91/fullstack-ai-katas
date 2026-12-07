@@ -26,6 +26,7 @@ export interface Pagination {
   totalPages: number;
 }
 
+// initialProducts comes from the caller: ./server.ts (npm run dev:express:8) or the tests in tests/express/task8.test.ts.
 export function createApp(initialProducts: Product[] = []): Express {
   const app = express();
 

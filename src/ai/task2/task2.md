@@ -12,9 +12,10 @@ You can't stop a promise, but you can stop **waiting** for it.
 
 ## withTimeout(answer, ms)
 
-**REQUIREMENT:** `answer` is a promise. If it finishes in `ms` milliseconds, return its value. Otherwise throw `Error("Too slow")`.
+**REQUIREMENT:** `answer` is a promise. If it finishes in `ms` milliseconds, return its value. If it fails in this time, throw its error. Otherwise throw `Error("Too slow")`.
 
 | INPUT | OUTPUT |
 | --- | --- |
 | an answer `"Hi"` after 1 ms, `ms` is 50 | `"Hi"` |
 | an answer that never comes, `ms` is 50 | throws `Error("Too slow")` |
+| an answer that fails with `Error("Down")` after 1 ms, `ms` is 50 | throws `Error("Down")` |

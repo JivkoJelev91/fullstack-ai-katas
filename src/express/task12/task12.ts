@@ -41,6 +41,8 @@ export function createApp(initialNotes: Note[] = []): Express {
   app.use(express.json()); // parses a JSON request body into req.body
 
   // Storage (no database), filled with initialNotes, in the order they were added.
+  // initialNotes comes from the caller: sampleNotes in ./server.ts (npm run dev:express:12),
+  // or the notes each test makes in tests/express/task12.test.ts.
   const notes: Note[] = [...initialNotes];
 
   // Login: already done for you (you built it in EXPRESS-010).

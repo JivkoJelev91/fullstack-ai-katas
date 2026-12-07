@@ -41,6 +41,8 @@ export function createApp(initialNotes: Note[] = []): Express {
   app.use(express.json()); // parses a JSON request body into req.body
 
   // Storage (no database), filled with initialNotes, in the order they were added.
+  // initialNotes comes from the caller: sampleNotes in ./server.ts (npm run dev:express:14),
+  // or the notes each test makes in tests/express/task14.test.ts.
   const notes: Note[] = [...initialNotes];
 
   // Login: already done for you (you built it in EXPRESS-010).
@@ -58,7 +60,18 @@ export function createApp(initialNotes: Note[] = []): Express {
   });
 
   app.get("/admin/stats", (req, res) => {
-    throw new Error("Not implemented: GET /admin/stats");
+    const user = res.locals.user as AuthUser;
+    if (user.role !== "admin") return res.status(403).json({ error: "Admins only" });
+
+    const counts = { private: 0, team: 0 };
+    const byOwner: Record<string, number> = {};
+
+    for (const note of notes) {
+      counts[note.visibility]++;
+      byOwner[note.ownerId] = (byOwner[note.ownerId] ?? 0) + 1;
+    }
+
+    return res.json({ totalNotes: notes.length, ...counts, byOwner });
   });
 
   return app;

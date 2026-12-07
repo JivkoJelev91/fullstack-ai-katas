@@ -5,6 +5,7 @@
  *
  * Keep the exported names and signatures unchanged; the tests depend on them.
  */
+import e from "express";
 import express, { type ErrorRequestHandler, type Express, type RequestHandler } from "express";
 
 /** An error that is safe to show to the client, with the HTTP status to use. */
@@ -43,7 +44,11 @@ export interface ConversationRepository {
 }
 
 export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
-  throw new Error("Not implemented: errorHandler");
+  if (err instanceof AppError) {
+    res.status(err.status).json({ error: err.message });
+    return;
+  }
+  res.status(500).json({ error: "Internal server error" });
 };
 
 // Everything below is done.
@@ -52,6 +57,7 @@ export const notFoundHandler: RequestHandler = (req, res) => {
   res.status(404).json({ error: "Not found" });
 };
 
+// repo comes from the caller: ./server.ts (npm run dev:backend:2) or the tests in tests/backend/task2.test.ts.
 export function createApp(repo: ConversationRepository): Express {
   const app = express();
 

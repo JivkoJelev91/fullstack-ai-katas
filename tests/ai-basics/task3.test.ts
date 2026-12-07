@@ -35,4 +35,13 @@ describe("BASIC-003", () => {
   ])("maxTokens %d → %j", (maxTokens, expected) => {
     expect(texts(maxTokens)).toEqual(expected);
   });
+
+  it("returns [] when there are no messages", () => {
+    expect(fitHistory([], 10)).toEqual([]);
+  });
+
+  it("does not add an older message after one that did not fit", () => {
+    const list = [{ text: "old", tokens: 1 }, { text: "big", tokens: 50 }, { text: "new", tokens: 2 }];
+    expect(fitHistory(list, 10).map((message) => message.text)).toEqual(["new"]);
+  });
 });

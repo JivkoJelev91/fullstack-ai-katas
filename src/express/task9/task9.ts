@@ -29,6 +29,7 @@ export interface ProductCatalog {
   getAll(): Promise<Product[]>;
 }
 
+// deps comes from the caller: ./server.ts (npm run dev:express:9) or the tests in tests/express/task9.test.ts.
 export function createApp(deps: { catalog: ProductCatalog }): Express {
   const app = express();
 

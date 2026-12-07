@@ -48,7 +48,28 @@ describe("BACKEND-001", () => {
 
       const res = await request(app).post("/items").send({ name: 42 });
       expectStatus(res, 400, "An invalid body must return 400.");
+      expect(res.body.fields, 'fields must be ["name"]: validate with the schema passed to validateBody').toEqual(["name"]);
       expect(handler, "The handler must not run when the body is invalid (do not call next())").not.toHaveBeenCalled();
+    });
+  });
+
+  describe("any schema", () => {
+    it("lets a valid body through with the schema passed to it, and nothing fails after next()", async () => {
+      const errors: unknown[] = [];
+      const app = express();
+      app.use(express.json());
+      app.post("/items", validateBody(z.object({ name: z.string() })), (req, res) => {
+        res.status(201).json(req.body);
+      });
+      app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+        errors.push(error);
+        if (!res.headersSent) res.status(500).json({ error: String(error) });
+      });
+
+      const res = await request(app).post("/items").send({ name: "Pen" });
+      expectStatus(res, 201, "A body valid for the schema passed to validateBody must reach the handler.");
+      expect(res.body, "req.body must be the parsed data").toEqual({ name: "Pen" });
+      expect(errors.map(String), "validateBody must not throw after next()").toEqual([]);
     });
   });
 });

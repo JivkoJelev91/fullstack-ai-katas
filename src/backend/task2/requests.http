@@ -1,0 +1,17 @@
+# BACKEND-002 manual requests.
+# 1. Start the server: npm run dev:backend:2
+# 2. Click "Send Request" above a request (VS Code extension "REST Client").
+
+@host = http://localhost:3000
+
+### It exists (expect 200 { "id": "c1", "title": "Trip ideas" })
+GET {{host}}/conversations/c1
+
+### The route throws NotFoundError (expect 404 { "error": "Conversation not found" })
+GET {{host}}/conversations/xyz
+
+### The repository throws an Error with a secret (expect 500 { "error": "Internal server error" })
+GET {{host}}/conversations/broken
+
+### No such route (expect 404 { "error": "Not found" }, already done)
+GET {{host}}/nothing-here

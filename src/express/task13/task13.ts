@@ -41,6 +41,7 @@ export const USERS: Record<string, AuthUser> = {
   "token-root": { id: "u-root", role: "admin" },
 };
 
+// initialNotes comes from the caller: ./server.ts (npm run dev:express:13) or the tests in tests/express/task13.test.ts.
 export function createApp(initialNotes: Note[] = []): Express {
   const app = express();
   app.use(express.json()); // parses a JSON request body into req.body

@@ -30,3 +30,7 @@ The logged-in user is `res.locals.user`. The notes:
 | `DELETE /notes/n1` as Alice | `204`, empty body |
 | `DELETE /notes/n1` as Alice, a second time | `404` `{ "error": "Note not found" }` |
 | `DELETE /notes/n2` as Bob | `403` `{ "error": "Not your note" }` |
+
+## Try it by hand
+
+Run `npm run dev:express:16` and wait for `EXPRESS-016 running on http://localhost:3000`. It starts with the notes n1 and n2 above. Send the requests in `requests.http`. `console.log` prints in the server's terminal, not in the response.

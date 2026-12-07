@@ -23,6 +23,7 @@ export interface Task {
 }
 
 
+// initialTasks comes from the caller: ./server.ts (npm run dev:express:2) or the tests in tests/express/task2.test.ts.
 export function createApp(initialTasks: Task[] = []): Express {
   const app = express();
   app.use(express.json()); // parses a JSON request body into req.body

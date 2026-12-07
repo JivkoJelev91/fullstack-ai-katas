@@ -1,0 +1,20 @@
+# BACKEND-009 manual requests.
+# 1. Start the server: npm run dev:backend:9
+# 2. Click "Send Request" above a request (VS Code extension "REST Client").
+
+@host = http://localhost:3000
+
+### u1, its own conversation (expect 200 { "id": "c1", "userId": "u1", "title": "Trip" })
+GET {{host}}/conversations/c1
+x-user-id: u1
+
+### u1, the conversation of u2 (expect 404)
+GET {{host}}/conversations/c3
+x-user-id: u1
+
+### u1, an unknown id (expect 404)
+GET {{host}}/conversations/xyz
+x-user-id: u1
+
+### No x-user-id (expect 401, already done)
+GET {{host}}/conversations/c1

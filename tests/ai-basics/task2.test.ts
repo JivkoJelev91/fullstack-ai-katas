@@ -35,4 +35,9 @@ describe("BASIC-002", () => {
   ])("%s", (_name, calls, expected) => {
     expect(costByModel(calls, prices)).toEqual(expected);
   });
+
+  it("adds part of a million output tokens", () => {
+    const costs = costByModel([{ model: "big", inputTokens: 0, outputTokens: 250_000 }, { model: "big", inputTokens: 100_000, outputTokens: 0 }], prices);
+    expect(costs.big).toBeCloseTo(5.5);
+  });
 });

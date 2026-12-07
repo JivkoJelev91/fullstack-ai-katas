@@ -19,3 +19,7 @@ Every response has an empty JSON body: `res.status(202).json({})`.
 | `{ "type": "text", "content": "Cats purr." }` | `202` | `["Cats purr."]` |
 | `{ "type": "video", "content": "Cats purr." }` | `415` | `[]` |
 | `{ "type": "text", "content": "A text with more than 20 characters" }` | `413` | `[]` |
+
+## Try it by hand
+
+Run `npm run dev:backend:15` and wait for `BACKEND-015 running on http://localhost:3000`. The queue starts empty. `GET /queue` (only in `server.ts`) shows what is in it. Send the requests in `requests.http`. `console.log` prints in the server's terminal, not in the response.

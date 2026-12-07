@@ -46,4 +46,32 @@ describe("BASIC-019", () => {
     await retry(call, 3, makeWait());
     expect(call).toHaveBeenCalledTimes(1);
   });
+
+  it("waits until wait() is done before it tries again", async () => {
+    const order: string[] = [];
+    let first = true;
+    const call = vi.fn(async () => {
+      order.push("call");
+      if (first) {
+        first = false;
+        throw new Error("busy");
+      }
+      return "ok";
+    });
+    const wait = vi.fn(async (seconds: number) => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      order.push("waited " + seconds);
+    });
+    expect(await retry(call, 3, wait)).toBe("ok");
+    expect(order).toEqual(["call", "waited 1", "call"]);
+  });
+
+  it("throws the error of the last try", async () => {
+    const errors = [new Error("first"), new Error("second"), new Error("third")];
+    let index = 0;
+    const call = vi.fn(async (): Promise<string> => {
+      throw errors[index++]!;
+    });
+    await expect(retry(call, 3, makeWait())).rejects.toBe(errors[2]);
+  });
 });

@@ -18,6 +18,7 @@ export function findMine(conversations: Conversation[], id: string, userId: stri
 }
 
 // Everything below is done.
+// initialConversations comes from the caller: ./server.ts (npm run dev:backend:9) or the tests in tests/backend/task9.test.ts.
 export function createApp(initialConversations: Conversation[] = []): Express {
   const app = express();
   app.use(express.json());

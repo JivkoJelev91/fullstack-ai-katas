@@ -1,8 +1,11 @@
 import { defineConfig } from "vitest/config";
+import { logCalls } from "./tests/support/log-calls-plugin.ts";
 
 export default defineConfig({
+  plugins: [logCalls()],
   test: {
     reporters: ["./tests/support/reporter.ts"],
+    includeTaskLocation: true,
     projects: [
       {
         extends: true,
@@ -11,7 +14,7 @@ export default defineConfig({
           environment: "node",
           include: ["tests/**/*.test.ts"],
           exclude: ["tests/postgresql-prisma/**"],
-          setupFiles: ["./tests/support/record-requests.ts"],
+          setupFiles: ["./tests/support/record-requests.ts", "./tests/support/log-calls.ts"],
           testTimeout: 2_000,
         },
       },

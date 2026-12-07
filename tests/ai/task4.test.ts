@@ -21,4 +21,16 @@ describe("AI-004", () => {
   it("returns [] when there are no chunks", async () => {
     expect(await readTexts(stream())).toEqual([]);
   });
+
+  it("leaves out an event that is not complete at the end", async () => {
+    expect(await readTexts(stream('data: {"text":"Hi"}\n\ndata: {"te'))).toEqual(["Hi"]);
+  });
+
+  it("reads several events from one chunk", async () => {
+    expect(await readTexts(stream('data: {"text":"a"}\n\ndata: {"text":"b"}\n\ndata: {"text":"c"}\n\n'))).toEqual(["a", "b", "c"]);
+  });
+
+  it("keeps spaces and new lines inside a text", async () => {
+    expect(await readTexts(stream('data: {"text":" a\\nb "}\n\n'))).toEqual([" a\nb "]);
+  });
 });

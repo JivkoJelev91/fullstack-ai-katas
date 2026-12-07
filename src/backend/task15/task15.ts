@@ -7,6 +7,7 @@
  */
 import express, { type Express } from "express";
 
+// queue comes from the caller: ./server.ts (npm run dev:backend:15) or the tests in tests/backend/task15.test.ts.
 export function createApp(queue: string[]): Express {
   const app = express();
   app.use(express.json());

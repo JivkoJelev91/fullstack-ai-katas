@@ -25,4 +25,10 @@ describe("AI-001", () => {
     await triage("Where is my order?", "free", llm);
     expect(calls.map((call) => call.messages)).toEqual([[{ role: "user", content: "Where is my order?" }]]);
   });
+
+  it("calls the model once", async () => {
+    const { llm, complete } = scriptedLLM(reply('{"priority":"high"}'));
+    await triage("Help!", "paid", llm);
+    expect(complete).toHaveBeenCalledTimes(1);
+  });
 });

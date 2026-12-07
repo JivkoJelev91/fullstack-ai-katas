@@ -31,4 +31,20 @@ describe("BASIC-004", () => {
   ])("%s → %j", (text, expected) => {
     expect(readTicket(text)).toEqual(expected);
   });
+
+  it("leaves out fields that are not in the schema", () => {
+    expect(readTicket('{"category":"bug","urgent":true,"note":"crash"}')).toEqual({ category: "bug", urgent: true });
+  });
+
+  it("reads JSON with several lines between ```json and ```", () => {
+    expect(readTicket('```json\n{\n  "category": "other",\n  "urgent": true\n}\n```')).toEqual({ category: "other", urgent: true });
+  });
+
+  it("returns null for a wrong ticket between ```json and ```", () => {
+    expect(readTicket('```json\n{"category":"pizza","urgent":true}\n```')).toBeNull();
+  });
+
+  it("returns null for JSON that is not an object", () => {
+    expect(readTicket('["bug", true]')).toBeNull();
+  });
 });
