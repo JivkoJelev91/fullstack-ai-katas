@@ -70,8 +70,33 @@ function describeDifference(diff: string | undefined): string[] | null {
   });
 }
 
+/** `expected "verify" to not be called at all, but actually been called 1 times` + the calls → Expected / Received lines. */
+function describeUnwantedCalls(message: string): string | null {
+  const found = /^(?:(.*?): )?expected "(.+?)" to not be called at all, but actually been called (\d+) times/.exec(message);
+  if (!found) return null;
+  const [, rule, mock, count] = found;
+  const name = mock === "vi.fn()" || mock === "spy" ? "the function" : mock!;
+  const calls = [...message.matchAll(/call:\s*\n\s*Array \[([^]*?)\n\s*\]/g)].map(
+    ([, args]) => `${name}(${args!.split("\n").map((arg) => arg.trim().replace(/,$/, "")).filter(Boolean).join(", ")})`,
+  );
+  return [
+    ...(rule ? [`${rule}.`] : []),
+    `${green("Expected:")} ${name} is not called`,
+    `${red("Received:")} called ${count} time${count === "1" ? "" : "s"}${calls.length ? `: ${calls.join(", ")}` : ""}`,
+  ].join("\n");
+}
+
+/** "returns 401 without an Authorization header" → "status 401, body { "error": ... } with any text". */
+function expectedFromName(name: string): string {
+  const status = /\b(?:returns?|answers?|responds?(?: with)?) ([1-5]\d\d)\b/.exec(name)?.[1];
+  if (!status) return name;
+  return Number(status) >= 400 ? `status ${status}, body { "error": ... } with any text` : `status ${status}`;
+}
+
 function formatError(error: ErrorLike, root: string): string {
   const lines: string[] = [];
+  const unwanted = describeUnwantedCalls(error.message ?? "");
+  if (unwanted) error = { ...error, message: unwanted, expected: undefined, actual: undefined, diff: undefined };
   const name = error.name && error.name !== "AssertionError" && error.name !== "Error" ? `${error.name}: ` : "";
   let message = (error.message ?? String(error)).replace(" // Object.is equality", "").trim();
   const difference = describeDifference(error.diff);
@@ -118,9 +143,16 @@ export default class TaskReporter implements Reporter {
     } else if (result.state === "failed") {
       this.failed++;
       console.log(`${red("FAIL")} ${bold(id)}: ${title}`);
-      this.printRequests(testCase);
-      for (const error of result.errors ?? []) {
-        console.log(indent(formatError(error as ErrorLike, this.root)));
+      const errors = (result.errors ?? []) as ErrorLike[];
+      const timedOut = errors.some((error) => /^Test timed out in/.test(error.message ?? ""));
+      // A timeout stops the test before it checks the answer, so the expected answer comes from the test's name.
+      this.printRequests(testCase, timedOut ? [`EXPECTED: ${expectedFromName(testCase.name)}`] : []);
+      for (const error of errors) {
+        if (/^Test timed out in/.test(error.message ?? "")) {
+          console.log(indent(`The test waited ${testCase.project.config.testTimeout / 1000} s for an answer and stopped.`));
+          continue;
+        }
+        console.log(indent(formatError(error, this.root)));
       }
     } else if (result.state === "skipped") {
       this.skipped++;
@@ -129,9 +161,9 @@ export default class TaskReporter implements Reporter {
   }
 
   /** What the test sent and got back, and the line of the test, where its data is. */
-  private printRequests(testCase: TestCase): void {
+  private printRequests(testCase: TestCase, extra: string[] = []): void {
     const { requests = [] } = testCase.meta() as { requests?: string[] };
-    for (const line of requests.slice(-10)) console.log(indent(shorten(line)));
+    for (const line of [...requests.slice(-10), ...extra]) console.log(indent(shorten(line)));
     const line = testCase.location?.line;
     if (line) console.log(indent(dim(`test: ${path.relative(this.root, testCase.module.moduleId).replace(/\\/g, "/")}:${line}`)));
   }

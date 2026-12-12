@@ -19,8 +19,22 @@ export interface TokenVerifier {
 
 export function requireAuth(verifier: TokenVerifier): RequestHandler {
   return async (req, res, next) => {
-    // The header value: req.header("authorization") -> e.g. "Bearer abc123" or undefined
-    throw new Error("Not implemented: requireAuth");
+    const token = req.header("authorization");
+    const [authorization, processToken] = token?.split(" ") ?? [];
+
+    if (authorization !== "Bearer" || !processToken) {
+      res.status(401).send({ error: "Missing Token!" });
+      return;
+    }
+
+    const verifiedUser = await verifier.verify(processToken);
+    if (!verifiedUser) {
+      res.status(401).send({ error: "Token not verified!" });
+      return;
+    }
+
+    res.locals.user = verifiedUser;
+    next();
   };
 }
 

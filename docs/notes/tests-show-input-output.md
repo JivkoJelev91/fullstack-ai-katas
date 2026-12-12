@@ -8,3 +8,6 @@ Every test must print INPUT and OUTPUT in the results (terminal and plan page), 
 **Why:** the user can't tell which case failed without seeing what went in and what came out.
 
 **How to apply:** it is automatic: HTTP requests via tests/support/record-requests.ts; calls of exported functions, classes and objects of src/ via tests/support/log-calls.ts + log-calls-plugin.ts (wired in vitest.config.ts); PGlite db.query/exec too. A test that only reads a file must push its own INPUT line to globalThis.testLog (see tests/backend/task23.test.ts). Related: [[task-quality-bar]]
+
+**EXPECTED (2026-12-12):** the user kept asking "what does this test expect?". Now: `expectStatus`/`expectError` (tests/support/http.ts) add an `EXPECTED:` line; a request with no answer shows `OUTPUT: no response …` (record-requests.ts logs at send time); a timeout prints `EXPECTED: <test name>`; `not.toHaveBeenCalled` failures print Expected/Received with the calls (reporter.ts). Give mocks a `.mockName("verify")` so the name shows. Never `git stash` to compare runs: it hides the user's solution while tests run.
+INPUT must name every piece of data of the test, also what is missing: a request without headers prints `(no headers)`. On a timeout, EXPECTED is built from the test name ("returns 401 …" → `status 401, body { "error": ... }`), so test names must start with "returns <status>".
