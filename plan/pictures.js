@@ -14,9 +14,9 @@
     ] },
 
     // ---------- llm ----------
-    memory: { cap: ["Моделът вижда само това, което му пращаш сега.", "The model sees only what you send now."], chat: [
-      { h: ["Пращаш целия разговор", "You send the whole chat"], m: [["user", ["Казвам се Ана.", "My name is Ana."]], ["assistant", ["Здравей, Ана!", "Hi Ana!"]], ["user", ["Как се казвам?", "What is my name?"]], [ok, ["Ана", "Ana"]]] },
-      { h: ["Пращаш само последния въпрос", "You send only the last question"], m: [["user", ["Как се казвам?", "What is my name?"]], [bad, ["Не знам.", "I don't know."]]] },
+    memory: { cap: ["Едно и също трето извикване. Вляво моделът вижда, че човекът е Ана. Вдясно старите съобщения липсват и няма откъде да знае.", "The same third call. On the left the model sees that the person is Ana. On the right the old messages are missing, so it can't know."], chat: [
+      { h: ["Пращаш целия разговор", "You send the whole chat"], m: [["system", ["Отговаряй кратко.", "Answer briefly."]], ["user", ["Казвам се Ана.", "My name is Ana."]], ["assistant", ["Здравей, Ана!", "Hi Ana!"]], ["user", ["Как се казвам?", "What is my name?"]], [ok, ["Ана", "Ana"]]] },
+      { h: ["Пращаш само последния въпрос", "You send only the last question"], m: [["system", ["Отговаряй кратко.", "Answer briefly."]], ["user", ["Как се казвам?", "What is my name?"]], [bad, ["Не знам.", "I don't know."]]] },
     ] },
     tokens: { cap: ["Примерно разделяне: 4 думи, 6 токена. Всеки модел реже малко различно.", "An example: 4 words, 6 tokens. Every model cuts a little differently."], chips: ["I", "love", "program", "ming", "chat", "bots"] },
     context: { cap: ["Пример за пълен прозорец. Повече история значи по-малко място за останалото.", "An example of a full window. More history leaves less room for the rest."], bars: [{ rows: [
@@ -164,7 +164,7 @@
     const body = pic.flow ? title(pic.h) + flow(pic.flow, pic.back) + (pic.flow2 ? title(pic.h2) + flow(pic.flow2) : "")
       : pic.time ? `<div class="time">${pic.time.map(([label, parts]) => `${label ? `<span>${say(label)}</span>` : ""}<div${label ? "" : ' class="wide"'}>${parts.map(([from, size, text, tone]) => `<i class="${tone}" style="left:${from}%;width:${size}%">${say(text)}</i>`).join("")}</div>`).join("")}</div>`
       : pic.bars ? `<div class="groups">${pic.bars.map((group) => `<div>${title(group.h)}<div class="bars">${group.rows.map(([label, size, value, tone]) => `<span>${say(label)}</span><div><i class="${tone ?? ""}" style="width:${size}%"></i></div><b>${value ?? size + "%"}</b>`).join("")}</div></div>`).join("")}</div>`
-      : pic.chat ? `<div class="groups">${pic.chat.map((side) => `<div>${title(side.h)}<div class="chat">${side.m.map(([role, text]) => `<p class="${role}">${say(text)}</p>`).join("")}</div></div>`).join("")}</div>`
+      : pic.chat ? `<div class="groups">${pic.chat.map((side) => `<div>${title(side.h)}<div class="chat">${side.m.map(([role, text]) => `<p class="${role}"><small>${role === "ok" || role === "bad" ? "assistant" : role}</small>${say(text)}</p>`).join("")}</div></div>`).join("")}</div>`
       : pic.tables ? `<div class="tables">${pic.tables.map((table) => `<table class="${table.tone ?? ""}"><caption>${say(table.h)}</caption><thead><tr>${table.c.map((c) => `<th>${say(c)}</th>`).join("")}</tr></thead><tbody>${table.r.map((row) => `<tr>${row.map(cell).join("")}</tr>`).join("")}</tbody></table>`).join("")}</div>`
       : pic.chips ? `<p class="chips">${pic.chips.map((chip) => `<span>${say(chip)}</span>`).join("")}</p>`
       : pic.svg(say);

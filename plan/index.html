@@ -101,6 +101,11 @@ pre { margin: 0; background: var(--code); color: var(--code-ink); border-radius:
 .chat p { justify-self: start; background: var(--bg); border: 1px solid var(--line); border-radius: 12px 12px 12px 2px; padding: 6px 12px; font-size: 15px }
 .chat .user { justify-self: end; border-radius: 12px 12px 2px 12px }
 .chat .ok { border: 2px solid var(--green) }
+.chat small { display: block; font-size: 11px; color: var(--soft); font-family: ui-monospace, monospace }
+.chat .system { justify-self: stretch; border-style: dashed; border-radius: 12px; font-size: 14px; color: var(--soft) }
+.theory .for { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px; color: var(--soft) }
+.theory .for .chip { font: inherit; font-size: 13px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--mist); color: var(--ink); cursor: pointer }
+.theory .for .chip:hover { border-color: var(--green) }
 .chat .bad { border: 2px solid var(--bad) }
 .tables { display: flex; flex-wrap: wrap; gap: 16px 20px; align-items: start }
 .tables table { border-collapse: collapse; background: var(--bg); font-size: 14px; flex: 1 1 auto }
@@ -270,7 +275,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     const words = [["Чести грешки", "Common mistakes"], ["Въпроси от интервю", "Interview questions"], ["Кажи отговора на глас, после отвори.", "Say the answer out loud, then open it."], ["Прочетох теорията", "I have read the theory"]].map((pair) => pair[lang]);
     return `<article class="theory" lang="${lang ? "en" : "bg"}">
       <p class="idea">${say(theory.idea)}</p>
-      ${theory.parts.map((part) => `<section><h3>${say(part.h)}</h3><p>${say(part.p)}</p>${part.pic ? window.picture(part.pic, lang) : ""}${part.code ? `<pre tabindex="0">${esc(part.code)}</pre>` : ""}</section>`).join("")}
+      ${theory.parts.map((part) => `<section><h3>${say(part.h)}</h3>${part.tasks ? `<p class="for">${lang ? "Tasks" : "Задачи"}: ${part.tasks.map((id) => `<button class="chip" data-go="${stage.id}" data-tab="tasks">${esc(id)}</button>`).join("")}</p>` : ""}${part.p[lang].split("\n\n").map((text) => `<p>${rich(text).replace(/\n/g, "<br>")}</p>`).join("")}${part.pic ? window.picture(part.pic, lang) : ""}${part.code ? `<pre tabindex="0">${esc(part.code)}</pre>` : ""}</section>`).join("")}
       <section><h3>${lang ? "Videos" : "Клипчета"}</h3><ul class="videos">${theory.videos.map((video) => `<li${done[`video-${video.id}`] ? ' class="seen"' : ""}><input type="checkbox" id="video-${esc(video.id)}" data-done="video-${esc(video.id)}" aria-label="${lang ? "Watched" : "Изгледано"}: ${esc(video.title)}"${done[`video-${video.id}`] ? " checked" : ""}><a href="https://www.youtube.com/watch?v=${esc(video.id)}" target="_blank" rel="noopener"><b>${esc(video.title)}</b><span>${esc(video.by)}, ${video.minutes} ${lang ? "min" : "мин"}</span></a>${video.note ? `<p>${say(video.note)}</p>` : ""}</li>`).join("")}</ul></section>
       <section><h3>${words[0]}</h3><ul>${theory.traps.map((trap) => `<li>${say(trap)}</li>`).join("")}</ul></section>
       <section><h3>${words[1]}</h3><p>${words[2]}</p><div>${theory.qa.map((qa) => `<details><summary>${rich(qa[lang])}</summary><p>${rich(qa[2 + lang])}</p></details>`).join("")}</div></section>
