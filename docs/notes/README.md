@@ -16,3 +16,4 @@
 - [old-programming-tasks-task-spec-style.md](old-programming-tasks-task-spec-style.md): Task spec style: short, clear specs like the React tasks; scope matches the level
 - [old-programming-tasks-coding-practice-repo-conventions.md](old-programming-tasks-coding-practice-repo-conventions.md): Coding practice repo conventions: starter-file, test and no-assistance rules for every task
 - [real-work-tickets.md](real-work-tickets.md) — етапът „Истинска работа“: тикети в готово приложение, тестовете „still works“
+- [fast-path-to-march.md](fast-path-to-march.md) — бърз път до март 2027: кои задачи са задължителни, срокове, таймер за помощ, истински модел в проекта

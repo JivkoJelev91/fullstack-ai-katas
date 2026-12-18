@@ -2,58 +2,82 @@
 
 Обновява се с всяка нова обява. Повтаряща се обява (същият текст на друг сайт или през агенция) не се брои втори път. Обява, която е само общ текст, тежи по-малко.
 
-Последно обновено: 2026-12-07 · **10 обяви**
+Последно обновено: 2026-12-18 · **12 обяви**
 
 ## Обявите
 
 | # | Позиция | Фирма | Езици | Бележка |
 | --- | --- | --- | --- | --- |
 | 1 | Full-Stack AI Engineer (Mid/Senior) | Lexis Solutions | TypeScript, Vue/React, Koa | PDF → структурирани данни |
-| 2 | Senior Engineer, AI Systems | Tryzens (София) | Python или TypeScript | evals, сигурност. Същата обява и през агенция: не се брои |
+| 2 | Senior Engineer, AI Systems | Tryzens (София) | Python или TypeScript | evals, сигурност. |
 | 3 | AI Agent Engineer | ID Robots (Пловдив) | TypeScript и Python | собствен agent loop, MCP сървър |
-| 4 | AI Engineer (агенти, US екип) | неизвестна | Python, Java или TypeScript | MCP сървъри, RAG. Пусната и на втори сайт |
-| 5 | Software AI & Data Engineer | TechPods (за UK proptech) | Python, TypeScript, SQL | извличане от документи, човек проверява. Пусната и на втори сайт |
+| 4 | AI Engineer (агенти, US екип) | неизвестна | Python, Java или TypeScript | MCP сървъри, RAG. |
+| 5 | Software AI & Data Engineer | TechPods (за UK proptech) | Python, TypeScript, SQL | извличане от документи, човек проверява. |
 | 6 | Mid/Senior AI Engineer | Eurobank (София) | React/TS отпред, Python FastAPI отзад | общ текст, тежи по-малко |
 | 7 | AI Engineer | неизвестна (София) | само Python | OpenTelemetry, evals, guardrails |
 | 8 | AI Automation Engineer | FIRST (София) | JS/TS и/или Python | чатботове, автоматизация |
-| 9 | AI Solution Engineer | Playtech (София) | не е посочен | агенти, MCP, evals, прототипи |
+| 9 | AI Solution Engineer | Playtech (София) | не е посочен | агенти, MCP, evals, прототипи. |
 | 10 | AI Engineer | Juma (remote) | целият стек TypeScript (Next.js) | всъщност full-stack, LangChain, Zod |
+| 11 | Senior AI Developer | през агенция (дигитална агенция за eCommerce) | Python и/или TypeScript | агенти и LLM в production: evals, tracing, цена, fallback, prompt injection. Най-подробната обява досега |
+| 12 | AI Full Stack Developer | HS Financial Technologies (финанси) | Python или TypeScript, Angular | full-stack с агенти, SQL и NoSQL, тестове, CI/CD, Docker, AWS, OAuth/JWT, MCP и A2A |
 
 ## Какво се търси
 
 | Умение | Обяви | Къде е в плана |
 | --- | --- | --- |
-| Агенти: tool calling, agent loop | 8/10 | етап „Агенти“ |
-| TypeScript + Node | 8/10 (в 1 само за frontend) | целият план |
-| Python | 7/10 (в 5 от тях „или TypeScript“) | няма, засега не трябва |
-| Structured output + валидация (Zod) | 6/10 | BASIC-004, SDK-002, AI-006 |
-| MCP | 5/10 (задължителен в 2) | етап „MCP“ |
-| Evals | 5/10 | етап „Evals“ |
-| Fallback, повторен опит, timeout | 4/10 | AI-005, BASIC-019, AI-002 |
-| RAG, embeddings, векторна база | 4/10 | етап „RAG“ |
-| Tracing / observability | 4/10 | BACKEND-021, AIOPS-002, AIOPS-006 |
-| Docker | 4/10 | BACKEND-023 |
-| React / Vue / Next | 4/10 | JOB-001 |
-| Human-in-the-loop | 3/10 | BACKEND-020, LC-007, AI-006 |
-| Сигурност: prompt injection, изолация | 3/10 | AIOPS-001, BACKEND-009, BASIC-010 |
-| Много агенти, рутер | 3/10 | AGENT-004, LC-006 |
-| Маршрутизиране между модели, цена | 3/10 | BASIC-002, AIOPS-005 |
-| PostgreSQL | 3/10 | етап „База данни“ |
-| Чатбот / асистент | 2/10 | BACKEND-012, Capstone 1 |
-| Документ → структурирани данни | 2/10 | SDK-002, AI-006 |
-| LangChain | 2/10 | етап „LangGraph“ |
-| Облак: AWS, GCP, Azure OpenAI | 4/10, винаги „желано“ | JOB-004 |
-| Fine-tuning | 0/10 | етапът е по желание |
+| Агенти: tool calling, agent loop | 10/12 | етап „Агенти“ |
+| TypeScript + Node | 10/12 (в 1 само за frontend) | целият план |
+| Python | 9/12 (в 7 от тях „или TypeScript“) | няма, засега не трябва |
+| Structured output + валидация (Zod) | 7/12 | BASIC-004, SDK-002, AI-006 |
+| MCP | 7/12 (задължителен в 2) | етап „MCP“ |
+| Evals | 6/12 | етап „Evals“, WORK-004 |
+| Tracing / observability | 6/12 | BACKEND-021, AIOPS-002, AIOPS-006 |
+| Облак: AWS, GCP, Azure OpenAI, Bedrock | 6/12, винаги „желано“ | JOB-004 |
+| Fallback, повторен опит, timeout | 5/12 | AI-005, BASIC-019, AI-002, WORK-005 |
+| RAG, embeddings, векторна база | 5/12 | етап „RAG“, WORK-001 |
+| Docker | 5/12 | BACKEND-023 |
+| Frontend: React / Vue / Angular / Next | 5/12 | JOB-001 (React) |
+| Human-in-the-loop | 4/12 | BACKEND-020, LC-007, AI-006, WORK-002 |
+| Сигурност: prompt injection, изтичане на данни, опасни tools | 4/12 | AIOPS-001, BACKEND-009, BASIC-010, WORK-006 |
+| Маршрутизиране между модели, цена | 4/12 | BASIC-002, AIOPS-005, SDK-007, WORK-003, WORK-007 |
+| PostgreSQL (и NoSQL) | 4/12 | етап „База данни“ |
+| Много агенти, рутер | 3/12 | AGENT-004, LC-006 |
+| Чатбот / асистент | 2/12 | BACKEND-012, Capstone 1 |
+| Документ → структурирани данни | 2/12 | SDK-002, AI-006 |
+| LangChain | 2/12 | етап „LangGraph“ |
+| Тестове, CI/CD | 1/12 изрично (всички го очакват) | всяка задача има тестове, CI няма |
+| Auth: OAuth, JWT | 1/12 | BACKEND-008 (JWT) |
+| Опашки, idempotency, дълга работа | 1/12, „желано“ | BACKEND-019, AIOPS-003, етап „LangGraph“ |
+| Hybrid search, reranking | 1/12, „желано“ | няма |
+| Агент към агент: A2A, ACP | 1/12, „желано“ | няма |
+| Кога LLM не е правилното решение | 1/12 | FT-001, WORK-007 |
+| Fine-tuning | 0/12 (обява 11 изрично казва „не обучаваме модели“) | етап „Fine-tuning“: в бързия път само FT-001 |
 
 ## Два вида работа
 
-- **AI продуктов инженер** (обяви 1, 5, 10): документ или чат → structured output → валидация → човек проверява. Повече full-stack.
-- **Инженер на агенти** (обяви 2, 3, 4, 7): agent loop, tools, MCP, RAG, evals, tracing. Без frontend.
+- **AI продуктов инженер** (обяви 1, 5, 10, 12): документ или чат → structured output → валидация → човек проверява. Повече full-stack.
+- **Инженер на агенти** (обяви 2, 3, 4, 7, 11): agent loop, tools, MCP, RAG, evals, tracing. Без frontend.
+- **AI solution инженер** (обява 9): прототипи с клиенти и бизнеса, после до production. Иска добър английски и продуктово мислене.
+
+## С какво да започнеш
+
+Подредено по това колко обяви го искат. Първите шест стигат за повечето интервюта:
+
+1. **Агенти и tool calling** (10/12): agent loop, инструменти, одобрение от човек.
+2. **Structured output и Zod** (7/12): моделът връща JSON, кодът го проверява.
+3. **MCP** (7/12): поне един твой MCP сървър.
+4. **Evals** (6/12): тестов списък, число преди и след промяна.
+5. **Tracing и цена** (6/12): виждаш какво е направил агентът и колко е струвало.
+6. **RAG и fallback** (по 5/12): отговори от документи и оцеляване при грешка на доставчика.
+
+После: Docker и облак (желано почти навсякъде), сигурност (prompt injection), база данни. Последни: LangChain, много агенти, fine-tuning.
 
 ## Изводи
 
 1. Планът покрива ядрото: агенти, tools, MCP, structured output, RAG, evals, fallback.
-2. Добавени на 2026-12-07: AI-006 (човек проверява полетата), AGENT-004 (рутер), AIOPS-006 (trace с OpenTelemetry). Fine-tuning стана по желание. Capstone 2 стана задължителен.
-3. Крайният проект: AI асистент за документи (JOB-017). Две обяви искат да разкажеш свой проект с агенти: архитектура, компромиси, какво се е счупило.
-4. Python: 8 от 10 обяви приемат TypeScript. Python отваря още 2 (обяви 6 и 7), затова е добра следваща стъпка след плана.
-5. Повечето обяви искат „production опит с LLM“. Планът не може да го даде. Най-близкото е проект с истински модел, пуснат онлайн, с evals и числа.
+2. Добавени на 2026-12-07: AI-006 (човек проверява полетата), AGENT-004 (рутер), AIOPS-006 (trace с OpenTelemetry). Capstone 2 стана задължителен. На 2026-12-18 планът мина на бърз път до март 2027: задължително е само това, което обявите искат често. От Fine-tuning остава FT-001, LangGraph е по желание.
+3. Крайният проект: AI асистент за документи (JOB-017). Две обяви искат да разкажеш свой проект с агенти: архитектура, компромиси, какво се е счупило. Етапът „Истинска работа“ (WORK-001…007) дава точно такива истории.
+4. Python: 10 от 12 обяви приемат TypeScript. Python отваря още 2 (обяви 6 и 7), затова е добра следваща стъпка след плана.
+5. Повечето обяви искат „production опит с LLM“. Обява 11 иска система, ползвана от хора **извън екипа**. Планът не може да го даде с фалшив модел. Най-близкото е проект с истински модел, пуснат онлайн, с evals и числа, и поне няколко истински потребители.
+6. Обяви 9, 11 и 12 искат 4–5+ години опит като програмист. Годините ти във frontend се броят: в CV-то ги пишеш като опит в софтуерно инженерство, а AI частта я показваш с проекта.
+7. Нови, но само в по една обява и „желано“: hybrid search и reranking, A2A/ACP, опашки и idempotency. Още не са причина за нова задача. Ако се появят в още 2 обяви, правим задача.

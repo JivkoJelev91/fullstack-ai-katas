@@ -239,7 +239,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   const oldRead = (stage) => done[theoryId(stage)] && !partIds(stage).some((id) => done[id]);
   const partRead = (stage, id) => Boolean(done[id] || oldRead(stage));
   // What counts for the progress: the theory and the tasks that are not optional.
-  const needed = (stage) => [theoryId(stage), ...stage.tasks.filter((task) => !task.extra).map((task) => task.id)];
+  const needed = (stage) => stage.optional ? [] : [theoryId(stage), ...stage.tasks.filter((task) => !task.extra).map((task) => task.id)];
 
   const runs = {}; // the last run of each task: { busy } or { tests } or { note, action }
   let done = local.get("ai-path-done", {});
@@ -248,6 +248,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   const doneCount = (stage) => needed(stage).filter((id) => done[id]).length;
   const nextStep = () => {
     for (const stage of STAGES) {
+      if (stage.optional) continue;
       const task = stage.tasks.find((t) => !t.extra && !done[t.id]);
       if (!done[theoryId(stage)] && !stage.tasks.some((t) => done[t.id])) return { stage };
       if (task) return { stage, task };
@@ -280,8 +281,9 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
         : `<div>Следваща стъпка<b>Теория: ${esc(step.stage.name)}</b></div><div class="row"><button class="btn main" data-go="${step.stage.id}" data-tab="theory">Прочети</button></div>`;
     $("route").innerHTML = STAGES.map((stage, i) => {
       const total = needed(stage).length, ok = doneCount(stage);
-      return `<button class="stop${ok === total ? " full" : ""}" data-go="${stage.id}"${stage === current ? ' aria-current="true"' : ""}>
-        <span class="dot" style="--p:${(ok / total) * 100}"><i>${ok === total ? "✓" : i + 1}</i></span><span class="name">${esc(stage.name)}</span><span>${ok}/${total}</span></button>`;
+      const full = total > 0 && ok === total;
+      return `<button class="stop${full ? " full" : ""}" data-go="${stage.id}"${stage === current ? ' aria-current="true"' : ""}>
+        <span class="dot" style="--p:${total ? (ok / total) * 100 : 0}"><i>${full ? "✓" : i + 1}</i></span><span class="name">${esc(stage.name)}</span><span>${total ? `${ok}/${total}` : "—"}</span></button>`;
     }).join("");
   }
 
@@ -330,17 +332,17 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
 
   function renderStage() {
     $("name").textContent = current.name;
-    $("goal").textContent = current.goal;
+    $("goal").textContent = current.goal + (current.due ? ` · Срок: ${current.due}` : "");
     $("tab-theory").setAttribute("aria-pressed", tab === "theory");
     $("tab-tasks").setAttribute("aria-pressed", tab === "tasks");
     const core = current.tasks.filter((task) => !task.extra && !task.how), extra = current.tasks.filter((task) => task.extra);
-    const groups = Map.groupBy ? Map.groupBy(current.tasks.filter((task) => task.how), (task) => task.group) : new Map();
+    const groups = Map.groupBy ? Map.groupBy(current.tasks.filter((task) => task.how && !task.extra), (task) => task.group) : new Map();
     const must = current.tasks.filter((task) => !task.extra);
     $("tab-tasks").textContent = must.length ? `Задачи ${must.filter((task) => done[task.id]).length}/${must.length}` : "Задачи";
     $("lang").hidden = tab !== "theory";
     for (const button of $("lang").children) button.setAttribute("aria-pressed", Number(button.dataset.lang) === lang);
     $("body").innerHTML = tab === "theory" ? theoryHtml(current)
-      : `<div class="tasks"><h3>${groups.size ? "Код като на интервю" : "Задължителни, по ред"}</h3>${core.map(taskHtml).join("")}${[...groups].map(([name, list]) => `<h3>${esc(name)}</h3>${list.map(taskHtml).join("")}`).join("")}${extra.length ? `<h3>По желание, по-трудни</h3>${extra.map(taskHtml).join("")}` : ""}</div>`;
+      : `<div class="tasks"><h3>${groups.size ? "Код като на интервю" : "Задължителни, по ред"}</h3>${core.map(taskHtml).join("")}${[...groups].map(([name, list]) => `<h3>${esc(name)}</h3>${list.map(taskHtml).join("")}`).join("")}${extra.length ? `<h3>По желание: след март или ако има време</h3>${extra.map(taskHtml).join("")}` : ""}</div>`;
   }
   const render = () => { renderTop(); renderStage(); };
 
