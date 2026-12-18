@@ -16,11 +16,11 @@ Set a timer for 45 minutes and talk out loud, in English. Do part 1, run the tes
 
 ```
 users:    Ana (u1, 5 free tokens), Boris (u2, 0 free tokens)
-models:   small price 1, big price 10
-requests: r1 u1 small 3 tokens
-          r2 u1 big   4 tokens
-          r2 u1 big   4 tokens      saved twice
-          r3 u2 small 7 tokens
+models:   claude-haiku-5-5 price 1, claude-opus-5-5 price 10
+requests: r1 u1 claude-haiku-5-5 3 tokens
+          r2 u1 claude-opus-5-5   4 tokens
+          r2 u1 claude-opus-5-5   4 tokens      saved twice
+          r3 u2 claude-haiku-5-5 7 tokens
 ```
 
 **OUTPUT:**

@@ -1,0 +1,41 @@
+# WORK-007: Which model for the classifier?
+
+**Task ID:** WORK-007 · **Level:** 2 · **Code:** `src/real-work/shop-assistant/model-choice.ts` · **Tests:** `npm run test:work:7` · **Repro:** `npm run try:work:7`
+
+> **From:** Viktor, tech lead · **Priority:** medium
+>
+> The classifier will soon sort 50 000 tickets a day. We ran the eval on 200 tickets with every model we could use, and with Haiku and the new prompt v2 (`evals/model-results.ts`). Pick one, and write down why, so that in half a year nobody has to ask again. Support needs at least 90% right, and the ticket form waits for the answer, so 95% of the answers must come in under 1 second.
+
+This ticket has no bug. It is a decision with numbers, and a short note about it. Both are a normal part of the work.
+
+## The numbers
+
+```
+model                          accuracy   p95 ms   $ per 1000
+claude-haiku-5-5                 0.88       300      0.03
+claude-haiku-5-5 + prompt v2     0.91       320      0.03
+claude-haiku-4-5                 0.90       600      0.33
+claude-sonnet-5-5                0.95       900      0.65
+claude-opus-5-5                  0.97      2600      1.30
+```
+
+The prices are made up for the exercise. In real work you take them from the provider's price list.
+
+## Done when
+
+1. `pickModel(results, needs)` returns the **cheapest** model with `accuracy >= needs.minAccuracy` and `p95Ms <= needs.maxP95Ms`.
+2. When two of them cost the same, the one with the higher accuracy wins.
+3. When no model meets the needs, it returns `null`.
+4. It doesn't change the array it gets.
+5. **The note.** Write `src/real-work/task7/decision.md` with four short parts: *Context* (what the classifier does and the two needs), *Options* (the table), *Decision* (the model and its cost for 50 000 tickets a day), *Consequences* (what we give up, and when to look at it again). There is no test for it: it is the part a tech lead reads.
+
+## Example
+
+```
+pickModel(MODEL_RESULTS, { minAccuracy: 0.9, maxP95Ms: 1000 })   → claude-haiku-5-5 + prompt v2
+pickModel(MODEL_RESULTS, { minAccuracy: 0.8, maxP95Ms: 3000 })   → claude-haiku-5-5 + prompt v2   (the same price as claude-haiku-5-5, more accurate)
+pickModel(MODEL_RESULTS, { minAccuracy: 0.94, maxP95Ms: 3000 })  → claude-sonnet-5-5
+pickModel(MODEL_RESULTS, { minAccuracy: 0.85, maxP95Ms: 310 })   → claude-haiku-5-5
+pickModel(MODEL_RESULTS, { minAccuracy: 0.97, maxP95Ms: 2600 })  → claude-opus-5-5   (exactly at the limits is OK)
+pickModel(MODEL_RESULTS, { minAccuracy: 0.96, maxP95Ms: 1000 })  → null
+```

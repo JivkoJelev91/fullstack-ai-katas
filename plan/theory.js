@@ -446,11 +446,11 @@ step 2  toolCalls: []           15 tokens   ← usage
         h: ["Евтин модел за кратки въпроси","A cheap model for short questions"],
         tasks: ["SDK-007"],
         p: [
-          "Повечето въпроси в чат за поддръжка са кратки и малкият, евтин модел им отговаря добре. Само дългите и сложните имат нужда от големия. Затова приложенията често имат **два модела** и избират по едно правило: дължина, тип на въпроса, план на клиента.\n\nОстаналият код не трябва да знае кой доставчик и коя версия стоят отзад. Той иска модел по **твое име**, например `\"fast\"` или `\"smart\"`, а само едно място казва кой истински модел е всяко име. В AI SDK това е `customProvider`. Когато излезе нов модел, сменяш един ред.",
-          "Most questions in a support chat are short, and a small, cheap model answers them well. Only long and hard ones need the big one. So apps often have **two models** and pick by a rule: length, type of question, the customer's plan.\n\nThe rest of the code should not know which provider and which version are behind them. It asks for a model by **your own name**, like `\"fast\"` or `\"smart\"`, and only one place says which real model each name is. In the AI SDK that is `customProvider`. When a new model comes out, you change one line.",
+          "Повечето въпроси в чат за поддръжка са кратки и малкият, евтин модел (например Claude Haiku) им отговаря добре. Само дългите и сложните имат нужда от големия (Claude Sonnet или Opus). Затова приложенията често имат **два модела** и избират по едно правило: дължина, тип на въпроса, план на клиента.\n\nОстаналият код не трябва да знае кой доставчик и коя версия стоят отзад. Той иска модел по **твое име**, например `\"fast\"` или `\"smart\"`, а само едно място казва кой истински модел е всяко име. В AI SDK това е `customProvider`. Когато излезе нов модел, сменяш един ред.",
+          "Most questions in a support chat are short, and a small, cheap model (for example Claude Haiku) answers them well. Only long and hard ones need the big one (Claude Sonnet or Opus). So apps often have **two models** and pick by a rule: length, type of question, the customer's plan.\n\nThe rest of the code should not know which provider and which version are behind them. It asks for a model by **your own name**, like `\"fast\"` or `\"smart\"`, and only one place says which real model each name is. In the AI SDK that is `customProvider`. When a new model comes out, you change one line.",
         ],
-        code: `"Where is my order?"   (18)   → fast    евтин / cheap
-a question of 101 characters  → smart   скъп / expensive`,
+        code: `"Where is my order?"   (18)   → fast    claude-haiku-5-5   евтин / cheap
+a question of 101 characters  → smart   claude-opus-5-5    скъп / expensive`,
       },
     ],
     videos: [
@@ -749,8 +749,8 @@ parts: [
         tasks: ["AGENT-004"],
         pic: "team",
         p: [
-          "Един агент за всичко получава дълъг prompt и много инструменти и започва да ги бърка. Затова работата се дели: малък, евтин модел, **рутер**, само чете въпроса и казва кой специалист да отговори. Всеки специалист има свой кратък prompt и само своите инструменти.\n\nРутерът може да сгреши или да каже име, което го няма. Тогава въпросът отива при общ агент, никога в нищото.",
-          "One agent for everything gets a long prompt and many tools, and it starts mixing them up. So the work is split: a small, cheap model, a **router**, only reads the question and says which specialist should answer. Each specialist has its own short prompt and only its own tools.\n\nThe router can be wrong or say a name that doesn't exist. Then the question goes to a general agent, never into nothing.",
+          "Един агент за всичко получава дълъг prompt и много инструменти и започва да ги бърка. Затова работата се дели: малък, евтин модел (например Claude Haiku), **рутер**, само чете въпроса и казва кой специалист да отговори. Всеки специалист има свой кратък prompt и само своите инструменти.\n\nРутерът може да сгреши или да каже име, което го няма. Тогава въпросът отива при общ агент, никога в нищото.",
+          "One agent for everything gets a long prompt and many tools, and it starts mixing them up. So the work is split: a small, cheap model (for example Claude Haiku), a **router**, only reads the question and says which specialist should answer. Each specialist has its own short prompt and only its own tools.\n\nThe router can be wrong or say a name that doesn't exist. Then the question goes to a general agent, never into nothing.",
         ],
         code: `"Къде ми е фактурата?" / "Where is my invoice?"
 рутер / router:  billing
@@ -1240,6 +1240,146 @@ p50: 1 s, p95: 60 s`,
     ],
   },
 
+  work: {
+    "idea": [
+      "Досега писа функции от нулата по точно условие. В работата почти винаги влизаш в код, който вече съществува и който е писал друг. Задачата идва като тикет: някой се оплаква, а ти откриваш защо. Тук всички тикети са в едно готово приложение, support асистент на малък магазин. Оправяш го точно както би го оправял в екип: повтаряш проблема, намираш причината, поправяш я и доказваш поправката с тест и с числа.",
+      "So far you wrote functions from zero to an exact spec. At work you almost always step into code that already exists and that someone else wrote. The task comes as a ticket: somebody complains and you find out why. Here all tickets are in one ready app, the support assistant of a small shop. You fix it exactly as you would in a team: reproduce the problem, find the cause, fix it and prove the fix with a test and with numbers."
+    ],
+    "parts": [
+      {
+        "h": [
+          "Първият ден в чужд код",
+          "Your first day in someone else's code"
+        ],
+        "tasks": [
+          "WORK-001",
+          "WORK-002"
+        ],
+        "p": [
+          "Не четеш всичко. Започваш от README: какво прави приложението и през кои файлове минава една заявка. После следваш **един** път от входа до отговора и гледаш само файловете по него.\n\nПреди да напишеш нов код, търсиш нещо подобно, което вече е там. Ако има инструмент, който прави почти същото, новият следва същата форма: същите имена, същите грешки, същата проверка. Код, който изглежда като останалия, се преглежда и поддържа по-лесно. Не преправяш неща, които тикетът не иска: малката промяна е по-лесна за преглед и по-безопасна.",
+          "You don't read everything. You start from the README: what the app does and which files one request goes through. Then you follow **one** path from the input to the answer and look only at the files on it.\n\nBefore you write new code, you look for something similar that is already there. If a tool does almost the same thing, the new one follows the same shape: the same names, the same errors, the same check. Code that looks like the rest is easier to review and to maintain. You don't rewrite things the ticket doesn't ask for: a small change is easier to review and safer."
+        ],
+        "code": "customer question\n   │\n   ├─ assistant.ts → chunker.ts → retriever.ts → prompts.ts → llm-client.ts\n   ├─ agent.ts     → tools.ts, history.ts\n   └─ classifier.ts"
+      },
+      {
+        "h": [
+          "От оплакване до причина",
+          "From a complaint to the cause"
+        ],
+        "tasks": [
+          "WORK-001",
+          "WORK-003",
+          "WORK-006"
+        ],
+        "p": [
+          "Тикетът казва какво вижда човекът, не къде е грешката. Първо го **повтаряш**: пускаш същия вход и виждаш същия лош резултат. Докато не можеш да го повториш, не знаеш дали после си го оправил.\n\nПосле вървиш по пътя на данните стъпка по стъпка и гледаш какво излиза от всяка: какво е намерило търсенето, какво точно е стигнало до модела, какво е върнал инструментът. Търсиш **първата** стъпка, чийто изход е грешен. Причината е там или преди нея, не в стъпките след нея. В AI приложение често се оказва, че моделът е направил точно каквото му е казано, а грешни са данните, които си му дал.",
+          "A ticket says what a person sees, not where the bug is. First you **reproduce** it: you run the same input and see the same bad result. Until you can reproduce it, you don't know whether you fixed it later.\n\nThen you walk the path of the data step by step and look at what comes out of each one: what the search found, what exactly reached the model, what the tool returned. You look for the **first** step whose output is wrong. The cause is there or before it, not in the steps after it. In an AI app it often turns out that the model did exactly what it was told, and what was wrong is the data you gave it."
+        ],
+        "code": "1. повтори / reproduce      npm run try:work:N\n2. виж всяка стъпка / look at every step     console.log след всяка / after each\n3. първата грешна стъпка / the first wrong step   → там е причината / the cause is there"
+      },
+      {
+        "h": [
+          "Поправка с доказателство",
+          "A fix with proof"
+        ],
+        "tasks": [
+          "WORK-001",
+          "WORK-003",
+          "WORK-004"
+        ],
+        "p": [
+          "Поправката е готова, когато имаш тест, който **пада без нея** и минава с нея. Такъв тест пази бъга да не се върне, когато някой промени кода след половин година.\n\nВторото е да не счупиш нищо друго. В тикетите има тестове с „still works“: те минават още преди поправката и трябва да минават и след нея. Ако поправката счупи един от тях, тя е грешна, дори основният тест да минава.\n\nКогато тикетът е за поведение на модела, за цена или за бързина, доказателството е число **преди** и **след**: колко токена, колко верни отговора в eval-а. „Мисля, че е по-добре“ не е доказателство.",
+          "A fix is done when you have a test that **fails without it** and passes with it. Such a test keeps the bug from coming back when somebody changes the code half a year later.\n\nThe second thing is not to break anything else. The tickets have \"still works\" tests: they pass already before the fix and must still pass after it. If the fix breaks one of them, it is wrong, even when the main test passes.\n\nWhen the ticket is about the model's behaviour, the cost or the speed, the proof is a number **before** and **after**: how many tokens, how many right answers in the eval. \"I think it is better\" is not proof."
+        ],
+        "code": "преди / before   main test ✗   still works ✓\nслед / after     main test ✓   still works ✓   ← готово / done\n                 input tokens 21868 → ?     eval 8/20 → ?"
+      },
+      {
+        "h": [
+          "Регресия: какво се промени?",
+          "A regression: what changed?"
+        ],
+        "tasks": [
+          "WORK-004"
+        ],
+        "p": [
+          "„Преди работеше, сега не работи“ е най-добрата новина в тикет, защото причината е в това, което се е променило между двата момента. Търсиш release-а, commit-а или настройката от този ден и гледаш само тях.\n\nЗаписаният eval е твоята мярка. В него има истинските отговори на модела и верният отговор, проверен от човек. **Никога** не променяш тези данни, за да мине eval-ът: тогава вече не мериш нищо. Ако един случай остане грешен, проверяваш чия е грешката. Понякога е на модела, не на твоя код, и честният отговор е да го кажеш в коментар, вместо да го скриеш.",
+          "\"It worked before and now it doesn't\" is the best news in a ticket, because the cause is in what changed between the two moments. You look for the release, the commit or the setting of that day and look only at them.\n\nThe recorded eval is your measure. It has the model's real answers and the right answer, checked by a person. You **never** change this data to make the eval pass: then you no longer measure anything. If one case stays wrong, you check whose mistake it is. Sometimes it is the model's, not your code's, and the honest answer is to say so in a comment instead of hiding it."
+        ]
+      },
+      {
+        "h": [
+          "Инцидент: първо спри щетата",
+          "An incident: first stop the damage"
+        ],
+        "tasks": [
+          "WORK-005"
+        ],
+        "p": [
+          "При инцидент хората не могат да ползват приложението **сега**. Първата цел е да работи пак, а красивото решение идва после. Затова гледаш какво казва доставчикът и логовете: каква грешка, от кой модел, от колко време.\n\nГрешките на доставчика са два вида. Временните (претоварен, твърде много заявки) минават след малко: за тях има повторение с изчакване, а ако не минат, резервен модел. Другите (грешна заявка, грешен ключ) няма да минат, колкото и пъти да опиташ, затова се хвърлят веднага. Ако ги повтаряш, само чакаш повече и плащаш повече.\n\nСлед инцидента пишеш кратко какво е станало и какво си променил, за да не се повтори.",
+          "In an incident people can't use the app **now**. The first goal is to make it work again, and the nice solution comes later. So you look at what the provider and the logs say: what error, from which model, since when.\n\nProvider errors are of two kinds. Temporary ones (overloaded, too many requests) pass after a while: for them there is a retry with a wait, and if they don't pass, a backup model. The others (a bad request, a wrong key) won't pass however many times you try, so they are thrown at once. If you retry them, you only wait longer and pay more.\n\nAfter the incident you write briefly what happened and what you changed so it doesn't happen again."
+        ],
+        "code": "временна / temporary:  429, 5xx, 529  → опитай пак / retry → резервен модел / backup model\nпостоянна / permanent: 400, 401        → хвърли веднага / throw at once"
+      },
+      {
+        "h": [
+          "Моделът не е границата",
+          "The model is not the boundary"
+        ],
+        "tasks": [
+          "WORK-006",
+          "WORK-002"
+        ],
+        "p": [
+          "Потребителят пише каквото си иска, а моделът прави каквото му кажат. Затова „кажи на модела да не показва чужди поръчки“ не е защита: следващият клиент ще намери как да го заобиколи. Защитата е в **кода на инструмента**: той знае кой е влязъл (от входа, не от модела) и не връща нищо, което не е негово.\n\nПроверката е на едно място, там, където се търси записът. Тогава и следващият инструмент, който някой добави, я получава сам. Чуждият запис връща същото като несъществуващия, за да не може никой да разбере кои номера съществуват.\n\nИнструмент, който променя нещо (връщане на пари, отмяна), иска и одобрение от човек, и проверка на собственика. Двете не се заменят една с друга.",
+          "The user writes whatever they want, and the model does what it is told. So \"tell the model not to show other people's orders\" is not protection: the next customer will find a way around it. The protection is in **the tool's code**: it knows who is logged in (from the login, not from the model) and returns nothing that isn't theirs.\n\nThe check is in one place, where the record is looked up. Then the next tool somebody adds gets it on its own. Someone else's record returns the same as one that doesn't exist, so nobody can learn which numbers exist.\n\nA tool that changes something (a refund, a cancel) needs both a person's approval and the owner check. One doesn't replace the other."
+        ],
+        "code": "session.customerId  ← от входа / from the login\nargs.orderId        ← от модела / from the model: не му вярвай / don't trust it\nчужда или няма / not yours or missing → \"Order not found\""
+      },
+      {
+        "h": [
+          "Решение с числа",
+          "A decision with numbers"
+        ],
+        "tasks": [
+          "WORK-007"
+        ],
+        "p": [
+          "Не всеки тикет е бъг. Често въпросът е „кое да ползваме“: кой модел, колко контекст, кой доставчик. Започваш от **изискванията**, а не от моделите: какво е най-малкото, което е приемливо (точност), и какво е най-лошото, което търпим (време, цена). Модел, който не ги покрива, отпада, колкото и да е добър в друго. От останалите избираш най-евтиния, защото при хиляди заявки на ден разликата е голяма.\n\nРешението записваш кратко (ADR, Architecture Decision Record): контекст, варианти, решение, последици. След половин година някой ще пита „защо този модел“, и отговорът ще е там, заедно с това кога трябва да се преразгледа.",
+          "Not every ticket is a bug. Often the question is \"which one do we use\": which model, how much context, which provider. You start from the **needs**, not from the models: what is the least that is acceptable (accuracy) and what is the worst we accept (time, cost). A model that doesn't meet them is out, however good it is at something else. From the rest you pick the cheapest, because at thousands of requests a day the difference is big.\n\nYou write the decision down briefly (an ADR, Architecture Decision Record): context, options, decision, consequences. Half a year later somebody will ask \"why this model\", and the answer will be there, together with when it should be looked at again."
+        ],
+        "code": "# ADR-001: модел за класификатора / model for the classifier\nContext       ...\nOptions       таблицата / the table\nDecision      ... , $X на ден / per day\nConsequences  ... , преразгледай, когато / look again when ..."
+      }
+    ],
+    "videos": [],
+    "traps": [
+      [
+        "Поправяш симптома, не причината: например сменяш prompt-а, когато грешни са данните, които моделът получава.",
+        "You fix the symptom, not the cause: for example you change the prompt when what is wrong is the data the model gets."
+      ],
+      [
+        "Променяш записаните данни на eval-а, за да мине. Тогава eval-ът вече не мери нищо.",
+        "You change the recorded data of the eval so that it passes. Then the eval no longer measures anything."
+      ],
+      [
+        "Поправка без тест, който пада без нея: след половин година бъгът се връща и никой не забелязва.",
+        "A fix without a test that fails without it: half a year later the bug comes back and nobody notices."
+      ]
+    ],
+    "qa": [
+      [
+        "Как започваш работа в код, който не познаваш?",
+        "How do you start working in code you don't know?",
+        "Чета README и следвам една заявка от входа до отговора. Повтарям проблема от тикета, преди да променя каквото и да е, и търся подобен код, който вече е там.",
+        "I read the README and follow one request from the input to the answer. I reproduce the problem from the ticket before I change anything, and I look for similar code that is already there."
+      ],
+      [
+        "Как разбираш дали проблемът е в модела или в твоя код?",
+        "How do you know whether the problem is in the model or in your code?",
+        "Гледам какво точно е стигнало до модела. Ако с тези данни и човек би отговорил грешно, проблемът е в данните, тоест в моя код. Ако данните са верни, а отговорът не, е в модела или в prompt-а.",
+        "I look at exactly what reached the model. If a person would answer wrong with that data too, the problem is in the data, so in my code. If the data is right and the answer isn't, it is in the model or the prompt."
+      ]
+    ]
+  },
   project: {
     idea: [
       "Събираш всичко в едно приложение. На интервю говориш най-дълго за него, затова е по-важно да можеш да обясниш избора си, отколкото да има много функции.",

@@ -15,3 +15,4 @@
 - [job-market-tracking.md](job-market-tracking.md): Job market tracking: user sends postings; update JOB-MARKET.md, skip duplicates
 - [old-programming-tasks-task-spec-style.md](old-programming-tasks-task-spec-style.md): Task spec style: short, clear specs like the React tasks; scope matches the level
 - [old-programming-tasks-coding-practice-repo-conventions.md](old-programming-tasks-coding-practice-repo-conventions.md): Coding practice repo conventions: starter-file, test and no-assistance rules for every task
+- [real-work-tickets.md](real-work-tickets.md) — етапът „Истинска работа“: тикети в готово приложение, тестовете „still works“

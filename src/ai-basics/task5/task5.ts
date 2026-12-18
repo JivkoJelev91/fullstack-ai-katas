@@ -25,7 +25,7 @@ export function readTicket(text: string): Ticket | null {
 }
 
 // Call the model like this:
-//   const answer = await llm.complete({ model: "small", maxTokens: 200, messages });
+//   const answer = await llm.complete({ model: "claude-haiku-5-5", maxTokens: 200, messages });
 //   answer.text is what the model wrote
 export async function askForTicket(question: string, llm: LLMClient): Promise<Ticket> {
   throw new Error("Not implemented: askForTicket");

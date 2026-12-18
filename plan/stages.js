@@ -139,6 +139,15 @@ window.STAGES = [
     {"id":"BACKEND-008","title":"JSON Web Tokens (HS256)","level":"2","file":"src/backend/task8/task8.md","test":"npm run test:backend:8","extra":true},
     {"id":"AIOPS-003","title":"The Same Question at Once","level":"2","file":"src/ai-production/task3/task3.md","test":"npm run test:aiops:3","extra":true},
   ] },
+  { id: "work", name: "Истинска работа", goal: "Работиш в готово AI приложение: намираш бъгове по тикет и доказваш поправката с тестове и числа", tasks: [
+    {"id":"WORK-001","title":"The Bot Says 14 Days for Returns","level":"2","file":"src/real-work/task1/task1.md","test":"npm run test:work:1"},
+    {"id":"WORK-002","title":"Customers Want to Cancel an Order","level":"2","file":"src/real-work/task2/task2.md","test":"npm run test:work:2"},
+    {"id":"WORK-003","title":"The Model Bill Doubled","level":"2","file":"src/real-work/task3/task3.md","test":"npm run test:work:3"},
+    {"id":"WORK-004","title":"Tickets End Up in Other","level":"2","file":"src/real-work/task4/task4.md","test":"npm run test:work:4"},
+    {"id":"WORK-005","title":"Incident: the Provider Is Overloaded","level":"2","file":"src/real-work/task5/task5.md","test":"npm run test:work:5"},
+    {"id":"WORK-006","title":"A Customer Saw Someone Else's Order","level":"2","file":"src/real-work/task6/task6.md","test":"npm run test:work:6"},
+    {"id":"WORK-007","title":"Which Model for the Classifier?","level":"2","file":"src/real-work/task7/task7.md","test":"npm run test:work:7"},
+  ] },
   { id: "project", name: "Големият проект", goal: "Събираш всичко в един AI backend: чат и въпроси по документи", tasks: [
     {"id":"BACKEND-024","title":"Capstone 1: Chat API","level":"2","file":"src/backend/task24/task24.md","test":"npm run test:backend:24"},
     {"id":"BACKEND-025","title":"Capstone 2: Documents and Q&A","level":"2","file":"src/backend/task25/task25.md","test":"npm run test:backend:25"},

@@ -19,34 +19,36 @@ inputTokens / 1000000 * input price  +  outputTokens / 1000000 * output price
 **INPUT:**
 
 ```
-calls:  [ { model: "small", inputTokens: 2000000, outputTokens: 0 },
-          { model: "big",   inputTokens: 3000000, outputTokens: 5000000 },
-          { model: "small", inputTokens: 6000000, outputTokens: 7000000 } ]
-prices: { small: { input: 1, output: 4 }, big: { input: 5, output: 20 } }
+calls:  [ { model: "claude-haiku-5-5", inputTokens: 2000000, outputTokens: 0 },
+          { model: "claude-opus-5-5",   inputTokens: 3000000, outputTokens: 5000000 },
+          { model: "claude-haiku-5-5", inputTokens: 6000000, outputTokens: 7000000 } ]
+prices: { "claude-haiku-5-5": { input: 1, output: 4 }, "claude-opus-5-5": { input: 5, output: 20 } }
 ```
+
+The model names are real Claude models, but the prices are made up so the sums stay simple. The real prices are on the provider's price list.
 
 **OUTPUT:**
 
 ```
-{ small: 36, big: 115 }
+{ "claude-haiku-5-5": 36, "claude-opus-5-5": 115 }
 ```
 
 **Why:**
 
 | Call | Cost |
 | --- | --- |
-| 1, `small` | 2000000 / 1000000 * 1 + 0 / 1000000 * 4 = **2** |
-| 2, `big` | 3000000 / 1000000 * 5 + 5000000 / 1000000 * 20 = **115** |
-| 3, `small` | 6000000 / 1000000 * 1 + 7000000 / 1000000 * 4 = **34** |
+| 1, `claude-haiku-5-5` | 2000000 / 1000000 * 1 + 0 / 1000000 * 4 = **2** |
+| 2, `claude-opus-5-5` | 3000000 / 1000000 * 5 + 5000000 / 1000000 * 20 = **115** |
+| 3, `claude-haiku-5-5` | 6000000 / 1000000 * 1 + 7000000 / 1000000 * 4 = **34** |
 
-`small` = 2 + 34 = 36, `big` = 115.
+`claude-haiku-5-5` = 2 + 34 = 36, `claude-opus-5-5` = 115.
 
 **Less than 1 million tokens:**
 
 | calls | OUTPUT |
 | --- | --- |
-| `small`: input 500000, output 0 | `{ small: 0.5 }` (500000 / 1000000 * 1) |
-| `big`: input 0, output 250000, and `big`: input 100000, output 0 | `{ big: 5.5 }` (5 + 0.5) |
+| `claude-haiku-5-5`: input 500000, output 0 | `{ "claude-haiku-5-5": 0.5 }` (500000 / 1000000 * 1) |
+| `claude-opus-5-5`: input 0, output 250000, and `claude-opus-5-5`: input 100000, output 0 | `{ "claude-opus-5-5": 5.5 }` (5 + 0.5) |
 
 ## See your logs
 

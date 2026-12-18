@@ -4,7 +4,7 @@
 
 Most questions in a support chat are short ("Where is my order?") and a small, cheap model answers them well. Only long questions need the big, expensive model. So an app often has **two models** and picks one for every question.
 
-The rest of the code should not know which provider or which model version is behind them. It asks for a model by **your own name**, `"fast"` or `"smart"`, and only one place in the app says which real model each name is. Changing a model later is then one line.
+The rest of the code should not know which provider or which model version is behind them. It asks for a model by **your own name**, `"fast"` or `"smart"`, and only one place in the app says which real model each name is. Changing a model later is then one line. For example, `"fast"` can be `claude-haiku-5-5` and `"smart"` can be `claude-opus-5-5`. When a new version comes out, you change only that one place.
 
 ## Explanation
 

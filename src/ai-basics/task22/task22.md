@@ -13,7 +13,7 @@ When an answer was cut off, you don't throw it away. You send it back as the mod
 
 **REQUIREMENT:** Ask the model the question and return the **whole** answer.
 
-1. Call `llm.complete` with `model: "small"`, `maxTokens: 50`, `temperature: 0` and the messages `[{ role: "user", content: question }]`. These three numbers are already in the starter.
+1. Call `llm.complete` with `model: "claude-haiku-5-5"`, `maxTokens: 50`, `temperature: 0` and the messages `[{ role: "user", content: question }]`. These three numbers are already in the starter.
 2. If the answer has `stopReason: "end"`, return all the texts so far, joined without anything between them.
 3. If it has `stopReason: "max_tokens"`, add two messages: `{ role: "assistant", content: <the text it wrote> }` and `{ role: "user", content: "Continue" }`. Call the model again with **all** messages and the same settings, and go back to step 2.
 

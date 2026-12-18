@@ -3,7 +3,7 @@ import { askUntilDone } from "../../src/ai-basics/task22/task22";
 import { reply, scriptedLLM } from "../support/mock-llm";
 
 const cut = (text: string) => reply(text, { stopReason: "max_tokens" });
-const settings = { model: "small", maxTokens: 50, temperature: 0 };
+const settings = { model: "claude-haiku-5-5", maxTokens: 50, temperature: 0 };
 
 describe("BASIC-022", () => {
   it("returns the answer after one call when it is not cut off", async () => {

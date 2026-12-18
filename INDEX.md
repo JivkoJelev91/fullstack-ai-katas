@@ -175,6 +175,20 @@ Workflow for every task: read the spec → open the starter file → implement �
 | BACKEND-008 | JSON Web Tokens (HS256) | 2 | [task8.md](src/backend/task8/task8.md) | [src/backend/task8/task8.ts](src/backend/task8/task8.ts) | `npm run test:backend:8` |
 | AIOPS-003 | The Same Question at Once | 2 | [task3.md](src/ai-production/task3/task3.md) | [src/ai-production/task3/task3.ts](src/ai-production/task3/task3.ts) | `npm run test:aiops:3` |
 
+## Истинска работа
+
+Всички тикети са в едно приложение: [src/real-work/shop-assistant/README.md](src/real-work/shop-assistant/README.md). Прочети го първо.
+
+| Task ID | Title | Level | Spec | Code (edit this) | Test command |
+| --- | --- | --- | --- | --- | --- |
+| WORK-001 | The Bot Says 14 Days for Returns | 2 | [task1.md](src/real-work/task1/task1.md) | [src/real-work/shop-assistant/](src/real-work/shop-assistant/README.md) | `npm run test:work:1` |
+| WORK-002 | Customers Want to Cancel an Order | 2 | [task2.md](src/real-work/task2/task2.md) | [src/real-work/shop-assistant/](src/real-work/shop-assistant/README.md) | `npm run test:work:2` |
+| WORK-003 | The Model Bill Doubled | 2 | [task3.md](src/real-work/task3/task3.md) | [src/real-work/shop-assistant/](src/real-work/shop-assistant/README.md) | `npm run test:work:3` |
+| WORK-004 | Tickets End Up in Other | 2 | [task4.md](src/real-work/task4/task4.md) | [src/real-work/shop-assistant/](src/real-work/shop-assistant/README.md) | `npm run test:work:4` |
+| WORK-005 | Incident: the Provider Is Overloaded | 2 | [task5.md](src/real-work/task5/task5.md) | [src/real-work/shop-assistant/](src/real-work/shop-assistant/README.md) | `npm run test:work:5` |
+| WORK-006 | A Customer Saw Someone Else's Order | 2 | [task6.md](src/real-work/task6/task6.md) | [src/real-work/shop-assistant/](src/real-work/shop-assistant/README.md) | `npm run test:work:6` |
+| WORK-007 | Which Model for the Classifier? | 2 | [task7.md](src/real-work/task7/task7.md) | [src/real-work/shop-assistant/](src/real-work/shop-assistant/README.md) | `npm run test:work:7` |
+
 ## Големият проект
 
 | Task ID | Title | Level | Spec | Starter file (edit this) | Test command |

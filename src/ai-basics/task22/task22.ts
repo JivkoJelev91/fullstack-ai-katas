@@ -7,7 +7,7 @@
  */
 import type { ChatMessage, LLMClient } from "../../ai/shared/llm";
 
-const MODEL = "small";
+const MODEL = "claude-haiku-5-5";
 const MAX_TOKENS = 50; // the model writes at most 50 tokens per call
 const TEMPERATURE = 0; // 0 = (almost) the same answer every time
 const MAX_CALLS = 3; // never call the model more than 3 times

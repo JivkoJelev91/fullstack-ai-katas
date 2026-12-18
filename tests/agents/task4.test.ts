@@ -29,7 +29,7 @@ describe("AGENT-004", () => {
     await route("Where is my invoice?", agents, router.llm);
     expect(router.complete).toHaveBeenCalledTimes(1);
     expect(router.calls[0]).toMatchObject({
-      model: "small",
+      model: "claude-haiku-5-5",
       maxTokens: 20,
       messages: [
         { role: "system", content: routerPrompt(agents) },

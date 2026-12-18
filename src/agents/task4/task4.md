@@ -16,7 +16,7 @@ The router is a normal model call through `LLMClient`, the same as in AI-005.
 
 **REQUIREMENT:**
 
-1. Call `llm.complete` once with `model: "small"`, `maxTokens: 20` and two messages: the system message `routerPrompt(agents)`, then the user message with the question.
+1. Call `llm.complete` once with `model: "claude-haiku-5-5"`, `maxTokens: 20` and two messages: the system message `routerPrompt(agents)`, then the user message with the question.
 2. Take the model's text, trim it and make it lower case. The chosen agent is the one with exactly this `name`.
 3. If no agent has this name, choose the first agent.
 4. If `llm.complete` throws, choose the first agent. Don't throw.

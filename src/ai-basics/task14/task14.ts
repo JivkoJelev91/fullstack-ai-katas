@@ -8,7 +8,7 @@
 import type { ChatMessage, LLMClient } from "../../ai/shared/llm";
 
 // Call the model like this:
-//   const answer = await llm.complete({ model: "small", maxTokens: 200, messages });
+//   const answer = await llm.complete({ model: "claude-haiku-5-5", maxTokens: 200, messages });
 //   answer.text is what the model wrote
 export async function compact(messages: ChatMessage[], keep: number, llm: LLMClient): Promise<ChatMessage[]> {
   throw new Error("Not implemented: compact");

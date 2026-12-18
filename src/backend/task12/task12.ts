@@ -9,7 +9,7 @@ import express, { type Express } from "express";
 import type { ChatMessage, LLMClient } from "../shared";
 
 // Call the model like this:
-//   const answer = await llm.complete({ model: "small", maxTokens: 200, messages });
+//   const answer = await llm.complete({ model: "claude-haiku-5-5", maxTokens: 200, messages });
 //   answer.text is what the model wrote
 export async function sendMessage(messages: ChatMessage[], content: string, llm: LLMClient): Promise<string> {
   throw new Error("Not implemented: sendMessage");
