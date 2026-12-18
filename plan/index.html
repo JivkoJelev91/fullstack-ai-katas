@@ -135,6 +135,11 @@ summary::-webkit-details-marker { display: none }
 summary::before { content: "+"; font-weight: 700; color: var(--link); width: 14px; flex: none; text-align: center }
 details[open] summary::before { content: "–" }
 details p { padding: 0 0 12px 24px }
+.parts-read { font-size: 14px; color: var(--soft) }
+.part-read { display: flex; gap: 10px; align-items: center; justify-self: start; font-size: 14px; font-weight: 600; color: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer }
+.part-read:hover { border-color: var(--green) }
+.part.is-read .part-read { color: var(--green); border-color: var(--green) }
+.part h3 .tick { color: var(--green); margin-right: 8px }
 .read { display: flex; gap: 12px; align-items: center; background: var(--mist); border-radius: 10px; padding: 12px 16px; font-weight: 600; cursor: pointer }
 
 .tasks { display: grid; gap: 12px }
@@ -222,6 +227,11 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   };
   const STAGES = window.STAGES, THEORY = window.THEORY;
   const theoryId = (stage) => `theory-${stage.id}`;
+  // Every theory part is ticked on its own. All parts ticked = the theory is read.
+  const partId = (stage, part) => `part-${stage.id}-${part.h[1].toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+  const partIds = (stage) => THEORY[stage.id].parts.map((part) => partId(stage, part));
+  const oldRead = (stage) => done[theoryId(stage)] && !partIds(stage).some((id) => done[id]);
+  const partRead = (stage, id) => Boolean(done[id] || oldRead(stage));
   // What counts for the progress: the theory and the tasks that are not optional.
   const needed = (stage) => [theoryId(stage), ...stage.tasks.filter((task) => !task.extra).map((task) => task.id)];
 
@@ -273,9 +283,11 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     const theory = THEORY[stage.id];
     const say = (pair) => rich(pair[lang]);
     const words = [["Чести грешки", "Common mistakes"], ["Въпроси от интервю", "Interview questions"], ["Кажи отговора на глас, после отвори.", "Say the answer out loud, then open it."], ["Прочетох теорията", "I have read the theory"]].map((pair) => pair[lang]);
+    const read = partIds(stage).filter((id) => partRead(stage, id)).length;
     return `<article class="theory" lang="${lang ? "en" : "bg"}">
       <p class="idea">${say(theory.idea)}</p>
-      ${theory.parts.map((part) => `<section><h3>${say(part.h)}</h3>${part.tasks ? `<p class="for">${lang ? "Tasks" : "Задачи"}: ${part.tasks.map((id) => `<button class="chip" data-go="${stage.id}" data-tab="tasks">${esc(id)}</button>`).join("")}</p>` : ""}${part.p[lang].split("\n\n").map((text) => `<p>${rich(text).replace(/\n/g, "<br>")}</p>`).join("")}${part.pic ? window.picture(part.pic, lang) : ""}${part.code ? `<pre tabindex="0">${esc(part.code)}</pre>` : ""}</section>`).join("")}
+      <p class="parts-read">${lang ? "Parts read" : "Прочетени части"}: <b>${read} / ${theory.parts.length}</b></p>
+      ${theory.parts.map((part) => { const id = partId(stage, part); return `<section class="part${partRead(stage, id) ? " is-read" : ""}"><h3>${partRead(stage, id) ? '<span class="tick" aria-hidden="true">✓</span>' : ""}${say(part.h)}</h3>${part.tasks ? `<p class="for">${lang ? "Tasks" : "Задачи"}: ${part.tasks.map((id) => `<button class="chip" data-go="${stage.id}" data-tab="tasks">${esc(id)}</button>`).join("")}</p>` : ""}${part.p[lang].split("\n\n").map((text) => `<p>${rich(text).replace(/\n/g, "<br>")}</p>`).join("")}${part.pic ? window.picture(part.pic, lang) : ""}${part.code ? `<pre tabindex="0">${esc(part.code)}</pre>` : ""}<label class="part-read"><input type="checkbox" id="${id}" data-done="${id}"${partRead(stage, id) ? " checked" : ""}>${lang ? "I have read this part" : "Прочетох тази част"}</label></section>`; }).join("")}
       <section><h3>${lang ? "Videos" : "Клипчета"}</h3><ul class="videos">${theory.videos.map((video) => `<li${done[`video-${video.id}`] ? ' class="seen"' : ""}><input type="checkbox" id="video-${esc(video.id)}" data-done="video-${esc(video.id)}" aria-label="${lang ? "Watched" : "Изгледано"}: ${esc(video.title)}"${done[`video-${video.id}`] ? " checked" : ""}><a href="https://www.youtube.com/watch?v=${esc(video.id)}" target="_blank" rel="noopener"><b>${esc(video.title)}</b><span>${esc(video.by)}, ${video.minutes} ${lang ? "min" : "мин"}</span></a>${video.note ? `<p>${say(video.note)}</p>` : ""}</li>`).join("")}</ul></section>
       <section><h3>${words[0]}</h3><ul>${theory.traps.map((trap) => `<li>${say(trap)}</li>`).join("")}</ul></section>
       <section><h3>${words[1]}</h3><p>${words[2]}</p><div>${theory.qa.map((qa) => `<details><summary>${rich(qa[lang])}</summary><p>${rich(qa[2 + lang])}</p></details>`).join("")}</div></section>
@@ -361,7 +373,12 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   document.addEventListener("change", (event) => {
     const id = event.target.dataset.done;
     if (!id) return;
+    const owner = id.startsWith("part-") && STAGES.find((stage) => partIds(stage).includes(id));
+    if (owner && oldRead(owner)) for (const part of partIds(owner)) done[part] = true;
     if (event.target.checked) done[id] = true; else delete done[id];
+    if (owner) { if (partIds(owner).every((part) => done[part])) done[theoryId(owner)] = true; else delete done[theoryId(owner)]; }
+    const whole = STAGES.find((stage) => theoryId(stage) === id);
+    if (whole) for (const part of partIds(whole)) { if (event.target.checked) done[part] = true; else delete done[part]; }
     local.set("ai-path-done", done);
     render();
     $(id)?.focus({ preventScroll: true });

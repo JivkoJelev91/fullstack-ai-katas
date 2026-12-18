@@ -22,6 +22,6 @@
 - Задачата се решава без помощ: обяснение с думи на една нова идея, без код за копиране, останалото е готово в стартера (`tasks-teach-without-help.md`).
 - Всеки тест показва INPUT и OUTPUT (автоматично чрез `tests/support/log-calls.ts`) (`tests-show-input-output.md`).
 - Express задача: `server.ts`, `requests.http`, `dev:express:N`, „Try it by hand“ с всеки URL и OUTPUT (`express-task-has-server.md`).
-- Теорията на етапа покрива точно задачите му; по едно кратко практично видео от 2025+ на част (`theory-matches-stage-tasks.md`).
+- Теорията на етапа покрива точно задачите му; по едно кратко практично видео от 2025+ на част, с TypeScript (не Python), от известен канал с много гледания (`theory-matches-stage-tasks.md`).
 - Планът се отваря в инсталираното приложение: след публикуване не пращай линка (`uses-installed-plan-app.md`).
 - Обява за работа → ред в `JOB-MARKET.md`, без дубликати (`job-market-tracking.md`).

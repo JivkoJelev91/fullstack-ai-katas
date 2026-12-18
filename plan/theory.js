@@ -197,12 +197,12 @@ OpenAI:                   { type: "image_url", image_url: { url: "cat.png" } }`,
       },
     ],
     videos: [
-      {"id":"k-KvWsTqW4o","title":"LLMs Are Stateless?! The Hidden Truth About AI Memory (With Live API Demo)","by":"Learnx-Tech","minutes":4,"note":["За „Съобщения и три роли“: показва в код, че при всяка заявка пращаш цялата история. Задачи BASIC-001 и BACKEND-012.","For “Messages and three roles”: shows in code that you send the whole history in every request. Tasks BASIC-001 and BACKEND-012."]},
+      {"id":"FPkgrLr0KBU","title":"Calling OpenAI using TypeScript and Node.js","by":"Dan Wahlin","minutes":14,"note":["За „Съобщения и три роли“: масивът `messages` с `system` и `user` в TypeScript. Задачи BASIC-001 и BACKEND-012. Кодът е за по-стара версия на SDK-то. Гледай идеите, имената вземи от задачите.","For “Messages and three roles”: the `messages` array with `system` and `user` in TypeScript. Tasks BASIC-001 and BACKEND-012. The code is for an older version of the SDK. Watch for the ideas and take the names from the tasks."]},
       {"id":"nKSk_TiR8YA","title":"Most devs don't understand how LLM tokens work","by":"Matt Pocock","minutes":11,"note":["За „Токени и цена“. Задача BASIC-002.","For “Tokens and cost”. Task BASIC-002."]},
       {"id":"-uW5-TaVXu4","title":"Most devs don’t understand how context windows work","by":"Matt Pocock","minutes":10,"note":["За „Прозорец на контекста“. Задача BASIC-003.","For “Context window”. Task BASIC-003."]},
-      {"id":"O0OkcpfkflQ","title":"Zod Input Validation in Node.js (Beginner Tutorial)","by":"Ben Swordfire","minutes":5,"note":["За „JSON вместо свободен текст“: `safeParse` в Express и TypeScript. Тук проверява заявка, ти със същия код проверяваш отговора на модела. Задачи BASIC-004 и BASIC-005.","For “JSON instead of free text”: `safeParse` in Express and TypeScript. It checks a request here; you check the model's answer with the same code. Tasks BASIC-004 and BASIC-005."]},
-      {"id":"zKO5QTAaA7U","title":"How to Input Image in OpenAI API with Node JS Javascript Tutorial","by":"United Top Tech","minutes":6,"note":["За „Текст и картинки“: как изглежда съобщение с картинка към OpenAI. Задача AI-003.","For “Text and pictures”: what a message with a picture to OpenAI looks like. Task AI-003."]},
-      {"id":"BFUZaiAMyMs","title":"What is Human-in-the-Loop (HITL) in AI Document Processing?","by":"Unstract","minutes":4,"note":["За „Последната дума е твоя“: при ниска сигурност документът отива при човек. Задачи AI-006 и AI-001.","For “You have the last word”: when confidence is low, the document goes to a person. Tasks AI-006 and AI-001."]},
+      {"id":"9UVPk0Ulm6U","title":"Zod Makes TypeScript Even Better","by":"Web Dev Simplified","minutes":7,"note":["За „JSON вместо свободен текст“: Zod схема и `safeParse`. Със същия код проверяваш отговора на модела. Задачи BASIC-004 и BASIC-005.","For “JSON instead of free text”: a Zod schema and `safeParse`. With the same code you check the model's answer. Tasks BASIC-004 and BASIC-005."]},
+      {"id":"ZjkS11DSeEk","title":"OpenAI Vision API Tutorial: Extract JSON Data from Images (Node.js)","by":"Leon van Zyl","minutes":14,"note":["За „Текст и картинки“: съобщение с текст и картинка в Node.js, а отговорът е JSON. Задача AI-003.","For “Text and pictures”: a message with text and a picture in Node.js, and the answer is JSON. Task AI-003."]},
+      {"id":"9iS-YYLIXiw","title":"What is Human In The Loop with AI? How HITL Shapes AI Systems","by":"IBM Technology","minutes":11,"note":["За „Последната дума е твоя“: кога човек проверява решението на модела. Без код. Задачи AI-006 и AI-001.","For “You have the last word”: when a person checks the model's decision. No code. Tasks AI-006 and AI-001."]},
     ],
     traps: [
       ["Текст от потребителя в `system` съобщението: така той може да пренапише правилата ти.", "User text inside the `system` message: the user can then rewrite your rules."],
@@ -733,7 +733,7 @@ HTTP    приложението вика / the app calls:      https://example.
     ],
     videos: [
       {"id":"eur8dUO9mvE","title":"What is MCP? Integrate AI Agents with Databases & APIs","by":"IBM Technology","minutes":4},
-      {"id":"tzrwxLNHtRY","title":"Model Context Protocol Clearly Explained | MCP Beyond the Hype","by":"codebasics","minutes":15},
+      {"id":"HyzlYwjoXOQ","title":"Claude's Model Context Protocol is here... Let's test it","by":"Fireship","minutes":8,"note":["За „Какво има в сървъра“: MCP сървър с инструмент в TypeScript, свързан с Claude. Задачи MCP-001 и MCP-002.","For “What is in a server”: an MCP server with a tool in TypeScript, connected to Claude. Tasks MCP-001 and MCP-002."]},
     ],
     traps: [
       ["`console.log` в stdio сървър разваля връзката, защото по нея минават съобщенията. Ползвай `console.error`.", "`console.log` in a stdio server breaks the connection, because messages travel there. Use `console.error`."],
@@ -901,7 +901,7 @@ refunds    4 / 10  40%   ← тук е проблемът / the problem is here
     ],
     videos: [
       {"id":"GL0XhAj5LPE","title":"LLM Evals: Common Mistakes","by":"Hamel Husain","minutes":28},
-      {"id":"J7N9FMouSKg","title":"How to Build AI Evals in 2026 (Step-by-Step, No Hype)","by":"Aakash Gupta","minutes":67},
+      {"id":"12WN6u2DrBk","title":"You’ll Finally Understand AI Evals After Watching This","by":"Mastra","minutes":17,"note":["За „Eval“ и „Модел като съдия“: какво е eval и как се оценява с код и с модел, в TypeScript. Задачи BASIC-015 и BASIC-017.","For “An eval” and “A model as a judge”: what an eval is and how to grade with code and with a model, in TypeScript. Tasks BASIC-015 and BASIC-017."]},
     ],
     traps: [
       ["Съдията е модел и също греши. Сравни го с човешка оценка на 20–30 примера.", "The judge is a model and makes mistakes too. Compare it with a person's score on 20–30 examples."],
