@@ -64,6 +64,9 @@ Workflow for every task: read the spec → open the starter file → implement �
 | SDK-002 | Typed Output | 1 | [task2.md](src/ai-sdk/task2/task2.md) | [src/ai-sdk/task2/task2.ts](src/ai-sdk/task2/task2.ts) | `npm run test:sdk:2` |
 | SDK-003 | An Agent with a Tool | 1 | [task3.md](src/ai-sdk/task3/task3.md) | [src/ai-sdk/task3/task3.ts](src/ai-sdk/task3/task3.ts) | `npm run test:sdk:3` |
 | SDK-004 | Stream to the Browser | 1 | [task4.md](src/ai-sdk/task4/task4.md) | [src/ai-sdk/task4/task4.ts](src/ai-sdk/task4/task4.ts) | `npm run test:sdk:4` |
+| SDK-005 | Chat with History | 1 | [task5.md](src/ai-sdk/task5/task5.md) | [src/ai-sdk/task5/task5.ts](src/ai-sdk/task5/task5.ts) | `npm run test:sdk:5` |
+| SDK-006 | What the Agent Did | 1 | [task6.md](src/ai-sdk/task6/task6.md) | [src/ai-sdk/task6/task6.ts](src/ai-sdk/task6/task6.ts) | `npm run test:sdk:6` |
+| SDK-007 | A Cheap Model for Short Questions | 1 | [task7.md](src/ai-sdk/task7/task7.md) | [src/ai-sdk/task7/task7.ts](src/ai-sdk/task7/task7.ts) | `npm run test:sdk:7` |
 
 ## База данни
 
@@ -108,6 +111,8 @@ Workflow for every task: read the spec → open the starter file → implement �
 | AGENT-004 | Route to the Right Agent | 1 | [task4.md](src/agents/task4/task4.md) | [src/agents/task4/task4.ts](src/agents/task4/task4.ts) | `npm run test:agents:4` |
 | BACKEND-019 | Background Job Queue | 2 | [task19.md](src/backend/task19/task19.md) | [src/backend/task19/task19.ts](src/backend/task19/task19.ts) | `npm run test:backend:19` |
 | AGENT-003 | Make a New Plan | 2 | [task3.md](src/agents/task3/task3.md) | [src/agents/task3/task3.ts](src/agents/task3/task3.ts) | `npm run test:agents:3` |
+| AGENT-005 | The Same Call Again | 1 | [task5.md](src/agents/task5/task5.md) | [src/agents/task5/task5.ts](src/agents/task5/task5.ts) | `npm run test:agents:5` |
+| AGENT-006 | Cut a Long Tool Result | 1 | [task6.md](src/agents/task6/task6.md) | [src/agents/task6/task6.ts](src/agents/task6/task6.ts) | `npm run test:agents:6` |
 
 ## MCP
 
@@ -116,6 +121,9 @@ Workflow for every task: read the spec → open the starter file → implement �
 | MCP-001 | A Server with One Tool | 1 | [task1.md](src/mcp/task1/task1.md) | [src/mcp/task1/task1.ts](src/mcp/task1/task1.ts) | `npm run test:mcp:1` |
 | MCP-002 | A Tool That Can Fail | 1 | [task2.md](src/mcp/task2/task2.md) | [src/mcp/task2/task2.ts](src/mcp/task2/task2.ts) | `npm run test:mcp:2` |
 | MCP-003 | An Agent That Uses MCP | 1 | [task3.md](src/mcp/task3/task3.md) | [src/mcp/task3/task3.ts](src/mcp/task3/task3.ts) | `npm run test:mcp:3` |
+| MCP-004 | Notes as Resources | 1 | [task4.md](src/mcp/task4/task4.md) | [src/mcp/task4/task4.ts](src/mcp/task4/task4.ts) | `npm run test:mcp:4` |
+| MCP-005 | A Prompt from the Server | 1 | [task5.md](src/mcp/task5/task5.md) | [src/mcp/task5/task5.ts](src/mcp/task5/task5.ts) | `npm run test:mcp:5` |
+| MCP-006 | Tools from Two Servers | 2 | [task6.md](src/mcp/task6/task6.md) | [src/mcp/task6/task6.ts](src/mcp/task6/task6.ts) | `npm run test:mcp:6` |
 
 ## LangGraph
 
@@ -128,6 +136,8 @@ Workflow for every task: read the spec → open the starter file → implement �
 | LC-007 | Wait for a Person | 1 | [task7.md](src/langchain/task7/task7.md) | [src/langchain/task7/task7.ts](src/langchain/task7/task7.ts) | `npm run test:langchain:7` |
 | LC-003 | Repeat Until It Is Good | 2 | [task3.md](src/langchain/task3/task3.md) | [src/langchain/task3/task3.ts](src/langchain/task3/task3.ts) | `npm run test:langchain:3` |
 | LC-004 | Remember Every Conversation | 2 | [task4.md](src/langchain/task4/task4.md) | [src/langchain/task4/task4.ts](src/langchain/task4/task4.ts) | `npm run test:langchain:4` |
+| LC-008 | A State That Adds Up | 1 | [task8.md](src/langchain/task8/task8.md) | [src/langchain/task8/task8.ts](src/langchain/task8/task8.ts) | `npm run test:langchain:8` |
+| LC-009 | Two Steps at Once | 1 | [task9.md](src/langchain/task9/task9.md) | [src/langchain/task9/task9.ts](src/langchain/task9/task9.ts) | `npm run test:langchain:9` |
 
 ## Evals
 
@@ -150,6 +160,13 @@ Workflow for every task: read the spec → open the starter file → implement �
 | BACKEND-023 | Docker Image | 1 | [task23.md](src/backend/task23/task23.md) | [src/backend/task23/Dockerfile](src/backend/task23/Dockerfile) | `npm run test:backend:23` |
 | BASIC-020 | Hide the Emails | 1 | [task20.md](src/ai-basics/task20/task20.md) | [src/ai-basics/task20/task20.ts](src/ai-basics/task20/task20.ts) | `npm run test:basics:20` |
 | BASIC-021 | Don't Pay Twice | 1 | [task21.md](src/ai-basics/task21/task21.md) | [src/ai-basics/task21/task21.ts](src/ai-basics/task21/task21.ts) | `npm run test:basics:21` |
+| BASIC-022 | Finish a Cut-Off Answer | 1 | [task22.md](src/ai-basics/task22/task22.md) | [src/ai-basics/task22/task22.ts](src/ai-basics/task22/task22.ts) | `npm run test:basics:22` |
+| BASIC-023 | Fill a Prompt Template | 1 | [task23.md](src/ai-basics/task23/task23.md) | [src/ai-basics/task23/task23.ts](src/ai-basics/task23/task23.ts) | `npm run test:basics:23` |
+| BASIC-024 | Examples in the Prompt | 1 | [task24.md](src/ai-basics/task24/task24.md) | [src/ai-basics/task24/task24.ts](src/ai-basics/task24/task24.ts) | `npm run test:basics:24` |
+| BASIC-025 | Stop When Nobody Listens | 1 | [task25.md](src/ai-basics/task25/task25.md) | [src/ai-basics/task25/task25.ts](src/ai-basics/task25/task25.ts) | `npm run test:basics:25` |
+| BASIC-026 | At Most N at Once | 2 | [task26.md](src/ai-basics/task26/task26.md) | [src/ai-basics/task26/task26.ts](src/ai-basics/task26/task26.ts) | `npm run test:basics:26` |
+| BASIC-027 | Prompt A or Prompt B | 1 | [task27.md](src/ai-basics/task27/task27.md) | [src/ai-basics/task27/task27.ts](src/ai-basics/task27/task27.ts) | `npm run test:basics:27` |
+| BASIC-028 | Cost and Speed in the Report | 1 | [task28.md](src/ai-basics/task28/task28.md) | [src/ai-basics/task28/task28.ts](src/ai-basics/task28/task28.ts) | `npm run test:basics:28` |
 | AIOPS-001 | A Dangerous Text | 1 | [task1.md](src/ai-production/task1/task1.md) | [src/ai-production/task1/task1.ts](src/ai-production/task1/task1.ts) | `npm run test:aiops:1` |
 | AIOPS-002 | How Slow Is It | 1 | [task2.md](src/ai-production/task2/task2.md) | [src/ai-production/task2/task2.ts](src/ai-production/task2/task2.ts) | `npm run test:aiops:2` |
 | AIOPS-005 | A New Model for Some Users | 1 | [task5.md](src/ai-production/task5/task5.md) | [src/ai-production/task5/task5.ts](src/ai-production/task5/task5.ts) | `npm run test:aiops:5` |
@@ -164,8 +181,10 @@ Workflow for every task: read the spec → open the starter file → implement �
 | --- | --- | --- | --- | --- | --- |
 | BACKEND-024 | Capstone 1: Chat API | 2 | [task24.md](src/backend/task24/task24.md) | [src/backend/task24/task24.ts](src/backend/task24/task24.ts) | `npm run test:backend:24` |
 | BACKEND-025 | Capstone 2: Documents and Q&A | 2 | [task25.md](src/backend/task25/task25.md) | [src/backend/task25/task25.ts](src/backend/task25/task25.ts) | `npm run test:backend:25` |
+| BACKEND-028 | Messages per Day | 1 | [task28.md](src/backend/task28/task28.md) | [src/backend/task28/task28.ts](src/backend/task28/task28.ts) | `npm run test:backend:28` |
+| BACKEND-029 | Last Message of Every Chat | 2 | [task29.md](src/backend/task29/task29.md) | [src/backend/task29/task29.ts](src/backend/task29/task29.ts) | `npm run test:backend:29` |
 
-## Fine-tuning (по желание)
+## Fine-tuning
 
 | Task ID | Title | Level | Spec | Starter file (edit this) | Test command |
 | --- | --- | --- | --- | --- | --- |
@@ -173,6 +192,8 @@ Workflow for every task: read the spec → open the starter file → implement �
 | FT-002 | Clean the Examples | 1 | [task2.md](src/fine-tuning/task2/task2.md) | [src/fine-tuning/task2/task2.ts](src/fine-tuning/task2/task2.ts) | `npm run test:ft:2` |
 | FT-003 | What the Model Learns | 1 | [task3.md](src/fine-tuning/task3/task3.md) | [src/fine-tuning/task3/task3.ts](src/fine-tuning/task3/task3.ts) | `npm run test:ft:3` |
 | FT-004 | Wait for the Training | 2 | [task4.md](src/fine-tuning/task4/task4.md) | [src/fine-tuning/task4/task4.ts](src/fine-tuning/task4/task4.ts) | `npm run test:ft:4` |
+| FT-005 | The Training File | 1 | [task5.md](src/fine-tuning/task5/task5.md) | [src/fine-tuning/task5/task5.ts](src/fine-tuning/task5/task5.ts) | `npm run test:ft:5` |
+| FT-006 | Keep Some for the Test | 1 | [task6.md](src/fine-tuning/task6/task6.md) | [src/fine-tuning/task6/task6.ts](src/fine-tuning/task6/task6.ts) | `npm run test:ft:6` |
 
 ## Нова роля: интервю
 

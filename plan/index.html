@@ -336,7 +336,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     const core = current.tasks.filter((task) => !task.extra && !task.how), extra = current.tasks.filter((task) => task.extra);
     const groups = Map.groupBy ? Map.groupBy(current.tasks.filter((task) => task.how), (task) => task.group) : new Map();
     const must = current.tasks.filter((task) => !task.extra);
-    $("tab-tasks").textContent = `Задачи ${must.filter((task) => done[task.id]).length}/${must.length}`;
+    $("tab-tasks").textContent = must.length ? `Задачи ${must.filter((task) => done[task.id]).length}/${must.length}` : "Задачи";
     $("lang").hidden = tab !== "theory";
     for (const button of $("lang").children) button.setAttribute("aria-pressed", Number(button.dataset.lang) === lang);
     $("body").innerHTML = tab === "theory" ? theoryHtml(current)
