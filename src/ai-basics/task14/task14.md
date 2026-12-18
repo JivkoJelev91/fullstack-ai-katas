@@ -35,3 +35,9 @@ assistant: Hi Ana
 ```
 
 `keep` is at least 1.
+
+## See your logs
+
+Put `console.log(...)` anywhere in your function and run `npm run try:basics:14`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
+
+With `npm run test:basics:14`, your logs are under every test, in the lines that start with `LOG:`.

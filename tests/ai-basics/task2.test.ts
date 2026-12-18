@@ -7,11 +7,11 @@ const million = 1_000_000;
 describe("BASIC-002", () => {
   it("adds the calls of the same model together", () => {
     const calls = [
-      { model: "small", inputTokens: million, outputTokens: 0 },
-      { model: "big", inputTokens: million, outputTokens: million },
-      { model: "small", inputTokens: million, outputTokens: million },
+      { model: "small", inputTokens: 2 * million, outputTokens: 0 },
+      { model: "big", inputTokens: 3 * million, outputTokens: 5 * million },
+      { model: "small", inputTokens: 6 * million, outputTokens: 7 * million },
     ];
-    expect(costByModel(calls, prices)).toEqual({ small: 6, big: 25 });
+    expect(costByModel(calls, prices)).toEqual({ small: 36, big: 115 });
   });
 
   it("uses different prices for input and output", () => {

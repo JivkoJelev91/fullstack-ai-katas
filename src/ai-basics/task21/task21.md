@@ -17,3 +17,9 @@ Many users ask the same question. Save the answer, and the next time you don't p
 | --- | --- | --- |
 | `cachedAsk("How long?", cache, llm)` | `"5 days"` | 1 |
 | the same call again | `"5 days"` | still 1 |
+
+## See your logs
+
+Put `console.log(...)` anywhere in your function and run `npm run try:basics:21`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
+
+With `npm run test:basics:21`, your logs are under every test, in the lines that start with `LOG:`.

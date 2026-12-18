@@ -6,7 +6,7 @@ How do you know your prompt is good? You run it on many examples with a known co
 
 ## scoreByCategory(results)
 
-**REQUIREMENT:** For every category, return the percent of correct answers. An answer is correct when `actual` is equal to `expected`.
+**REQUIREMENT:** For every category, return the percent of correct answers: correct answers in the category / all answers in the category × 100. An answer is correct when `actual` is equal to `expected`. The results of one category can be anywhere in the list, not only next to each other.
 
 **INPUT:**
 
@@ -24,4 +24,10 @@ How do you know your prompt is good? You run it on many examples with a known co
 
 **Why:** 1 of 2 `billing` answers is correct, and 1 of 1 `bug` answers is correct.
 
-No results → `{}`. Don't round.
+No results → `{}`. Don't round: 1 correct of 3 → `33.333...`.
+
+## See your logs
+
+Put `console.log(...)` anywhere in your function and run `npm run try:basics:15`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
+
+With `npm run test:basics:15`, your logs are under every test, in the lines that start with `LOG:`.

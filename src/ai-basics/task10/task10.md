@@ -25,3 +25,9 @@ access:    [ { userId: "u1", documentId: "d1" },
 ```
 
 **Why:** rows 1 and 3 are for u1, row 2 is for u2, and no row is for u3.
+
+## See your logs
+
+Put `console.log(...)` anywhere in your function and run `npm run try:basics:10`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
+
+With `npm run test:basics:10`, your logs are under every test, in the lines that start with `LOG:`.

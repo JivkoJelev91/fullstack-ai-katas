@@ -19,4 +19,12 @@ A model can send its answer in small pieces while it writes. The screen shows th
 | `"!"` | `onText("Hello!")` |
 | end | return `"Hello!"` |
 
+Call `onText` right after each piece arrives, before you read the next one. An empty piece `""` is a piece too: call `onText` again with the same text.
+
 No pieces → return `""` and don't call `onText`.
+
+## See your logs
+
+Put `console.log(...)` anywhere in your function and run `npm run try:basics:6`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
+
+With `npm run test:basics:6`, your logs are under every test, in the lines that start with `LOG:`.

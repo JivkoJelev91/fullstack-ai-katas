@@ -10,7 +10,8 @@ Sometimes the model is busy and the call fails. You wait a little and try again,
 
 1. Run `await call()`. If it works, return the result.
 2. If it throws, `await wait(1)` and try again. After the second failure `await wait(2)`, after the third `await wait(3)`, and so on.
-3. Try at most `tries` times. When the last try fails, throw its error and don't wait.
+3. Try at most `tries` times. When the last try fails, throw the error of the last try (not the first one) and don't wait. With `tries` 1 there is no waiting at all.
+4. Wait until `wait(...)` is done before you try again.
 
 **INPUT:** `tries` is 3
 
@@ -19,3 +20,9 @@ Sometimes the model is busy and the call fails. You wait a little and try again,
 | returns `"ok"` | `"ok"` | none |
 | throws, throws, returns `"ok"` | `"ok"` | `wait(1)`, `wait(2)` |
 | always throws `Error("busy")` | throws `Error("busy")` | `wait(1)`, `wait(2)` |
+
+## See your logs
+
+Put `console.log(...)` anywhere in your function and run `npm run try:basics:19`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
+
+With `npm run test:basics:19`, your logs are under every test, in the lines that start with `LOG:`.

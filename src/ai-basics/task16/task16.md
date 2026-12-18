@@ -22,3 +22,9 @@ after:  [ { id: "e3", passed: true }, { id: "e2", passed: false }, { id: "e1", p
 ```
 
 **Why:** e1 still passes, e2 is broken now, e3 is fixed, e4 is new.
+
+## See your logs
+
+Put `console.log(...)` anywhere in your function and run `npm run try:basics:16`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
+
+With `npm run test:basics:16`, your logs are under every test, in the lines that start with `LOG:`.

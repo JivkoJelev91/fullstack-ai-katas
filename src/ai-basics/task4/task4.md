@@ -18,7 +18,9 @@ Two steps, and both can fail:
 | Field | Rule |
 | --- | --- |
 | `category` | `"billing"`, `"bug"` or `"other"` |
-| `urgent` | `true` or `false` |
+| `urgent` | `true` or `false`, without quotes: the text `"true"` is not valid |
+
+The JSON must be an object with these two fields. Any other JSON (`null`, a list, a number) → `null`. An empty text → `null`.
 
 The model sometimes puts the JSON between a first line ```` ```json ```` and a last line ```` ``` ````. That is valid too. The JSON between them can have several lines.
 
@@ -29,4 +31,12 @@ The model sometimes puts the JSON between a first line ```` ```json ```` and a l
 | `I can't help with that` | `null` |
 | `{"category":"pizza","urgent":true}` | `null` |
 | `{"category":"bug"}` | `null` |
+| `{"category":"bug","urgent":"true"}` | `null` (`"true"` is a text, not `true`) |
+| `["bug", true]` | `null` (a list, not an object) |
 | `{"category":"bug","urgent":true,"note":"crash"}` | `{ category: "bug", urgent: true }` (no `note`) |
+
+## See your logs
+
+Put `console.log(...)` anywhere in your function and run `npm run try:basics:4`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
+
+With `npm run test:basics:4`, your logs are under every test, in the lines that start with `LOG:`.

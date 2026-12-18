@@ -26,3 +26,9 @@ question:     "What is RAG?"
 ```
 
 With an empty `history`, the output has only the system message and the question.
+
+## See your logs
+
+Put `console.log(...)` anywhere in your function and run `npm run try:basics:1`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
+
+With `npm run test:basics:1`, your logs are under every test, in the lines that start with `LOG:`.

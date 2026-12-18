@@ -99,7 +99,9 @@ function formatError(error: ErrorLike, root: string): string {
   if (unwanted) error = { ...error, message: unwanted, expected: undefined, actual: undefined, diff: undefined };
   const name = error.name && error.name !== "AssertionError" && error.name !== "Error" ? `${error.name}: ` : "";
   let message = (error.message ?? String(error)).replace(" // Object.is equality", "").trim();
-  const difference = describeDifference(error.diff);
+  // A field-by-field difference makes sense only when both sides are objects or arrays; otherwise (e.g. undefined) show both whole.
+  const isObject = (text?: string) => /^(Object|Array|Map|Set|\{|\[)/.test((text ?? "").trim());
+  const difference = isObject(error.expected) && isObject(error.actual) ? describeDifference(error.diff) : null;
   // Vitest's own text ("expected { id: 'n1', …(5) } to match object …") hides the fields, so the difference replaces it.
   if (difference) message = message.replace(/(^|: )expected [^]* to (match object|deeply equal|strictly equal|equal) [^]*$/, "") || "Wrong result";
   lines.push(`${name}${message}`);
@@ -129,8 +131,25 @@ export default class TaskReporter implements Reporter {
   private skipped = 0;
   private root = process.cwd();
 
+  /** console.log from the task's code, kept per test until that test's result is printed. */
+  private logs = new Map<string, string[]>();
+
   onInit(vitest: { config: { root: string } }): void {
     this.root = vitest.config.root;
+  }
+
+  onUserConsoleLog(log: { content: string; taskId?: string }): void {
+    const key = log.taskId ?? "";
+    const lines = this.logs.get(key) ?? [];
+    lines.push(log.content.replace(/\n$/, ""));
+    this.logs.set(key, lines);
+  }
+
+  private printLogs(key: string): void {
+    for (const content of this.logs.get(key) ?? []) {
+      for (const line of content.split("\n")) console.log(indent(`${bold("LOG:")} ${line}`));
+    }
+    this.logs.delete(key);
   }
 
   onTestCaseResult(testCase: TestCase): void {
@@ -162,6 +181,7 @@ export default class TaskReporter implements Reporter {
 
   /** What the test sent and got back, and the line of the test, where its data is. */
   private printRequests(testCase: TestCase, extra: string[] = []): void {
+    this.printLogs(testCase.id);
     const { requests = [] } = testCase.meta() as { requests?: string[] };
     for (const line of [...requests.slice(-10), ...extra]) console.log(indent(shorten(line)));
     const line = testCase.location?.line;
@@ -169,6 +189,8 @@ export default class TaskReporter implements Reporter {
   }
 
   onTestRunEnd(testModules: ReadonlyArray<TestModule>, unhandledErrors: ReadonlyArray<ErrorLike>): void {
+    if (this.logs.size > 0) console.log(`\n${bold("Other logs:")}`);
+    for (const key of [...this.logs.keys()]) this.printLogs(key);
     let moduleErrors = 0;
     for (const testModule of testModules) {
       const errors = testModule.errors();

@@ -5,6 +5,7 @@
 - [express-task-has-server.md](express-task-has-server.md): Express task has server: server.ts, requests.http, dev script, initialNotes source comment; 'Try it by hand' lists every URL with OUTPUT; answer 'where' questions without adding files
 - [task-quality-bar.md](task-quality-bar.md): Task quality bar: every example is in the tests, every tested rule is in the spec, verified with a solution
 - [tasks-teach-without-help.md](tasks-teach-without-help.md): Tasks teach without help: explain one new idea in words, no solution code; the rest is already written
+- [task-has-try-script.md](task-has-try-script.md): Every task has try.ts + `try:<category>:N`: runs the function with the .md example, shows only the user's logs and OUTPUT, no tests
 - [tests-show-input-output.md](tests-show-input-output.md): Tests show INPUT/OUTPUT: every test, also direct function calls, automatic, see log-calls.ts
 - [theory-matches-stage-tasks.md](theory-matches-stage-tasks.md): Theory matches stage tasks: every task has a theory part, one practical recent video per part, nothing from later stages
 - [uses-installed-plan-app.md](uses-installed-plan-app.md): Uses the installed plan app: don't send the web link after publishing
