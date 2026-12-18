@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Път до AI engineer</title>
+<meta name="claude:search" content="A learning route for becoming an AI engineer with TypeScript, drawn as a line of stages from backend basics to agents. Each stage has theory with videos and a list of coding tasks with Run and Open buttons and test results. Solved tasks show a short explanation of what they taught. Like a course syllabus or a study roadmap with progress tracking.">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
@@ -161,6 +163,9 @@ details p { padding: 0 0 12px 24px }
 .run ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
 .run li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 2px 8px; overflow-wrap: anywhere }
 .run li > b { color: var(--link) }
+.learned dl { margin: 0; display: grid; gap: 10px }
+.learned dt { font-weight: 600 }
+.learned dd { margin: 2px 0 0 }
 .run li.bad > b { color: var(--bad) }
 .run pre { font-size: 13px; white-space: pre-wrap; padding: 10px 12px; max-height: 320px; overflow-y: auto }
 .run li pre { grid-column: 2 }
@@ -216,6 +221,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
 <script src="stages.js"></script>
 <script src="theory.js"></script>
 <script src="pictures.js"></script>
+<script src="learned.js"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -297,7 +303,14 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
 
   function taskHtml(task) {
     return `<div class="task${done[task.id] ? " done" : ""}" id="task-${task.id}"><input type="checkbox" id="${task.id}" data-done="${task.id}"${done[task.id] ? " checked" : ""}>
-      <label for="${task.id}">${esc(task.title)}</label>${task.how ? `<p class="how">${esc(task.how)}</p>${task.example ? `<details class="run"><summary>Пример</summary><pre tabindex="0">${esc(task.example)}</pre></details>` : ""}</div>` : `<div class="meta">${task.id}, ниво ${esc(task.level)}. Условие: ${esc(task.file)}</div>${runButton(task)}${runHtml(task.id)}</div>`}`;
+      <label for="${task.id}">${esc(task.title)}</label>${task.how ? `<p class="how">${esc(task.how)}</p>${task.example ? `<details class="run"><summary>Пример</summary><pre tabindex="0">${esc(task.example)}</pre></details>` : ""}</div>` : `<div class="meta">${task.id}, ниво ${esc(task.level)}. Условие: ${esc(task.file)}</div>${runButton(task)}${learnedHtml(task)}${runHtml(task.id)}</div>`}`;
+  }
+
+  // "На какво те учи": shown for a solved task that has an explanation in learned.js.
+  function learnedHtml(task) {
+    const items = done[task.id] && window.LEARNED?.[task.id];
+    if (!items) return "";
+    return `<details class="run learned"><summary>На какво те учи</summary><dl>${items.map(([label, text]) => `<div><dt>${esc(label)}</dt><dd>${esc(text)}</dd></div>`).join("")}</dl></details>`;
   }
 
   // A very long test name shows only its start and end, with a button for the rest.
