@@ -342,7 +342,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     $("lang").hidden = tab !== "theory";
     for (const button of $("lang").children) button.setAttribute("aria-pressed", Number(button.dataset.lang) === lang);
     $("body").innerHTML = tab === "theory" ? theoryHtml(current)
-      : `<div class="tasks"><h3>${groups.size ? "Код като на интервю" : "Задължителни, по ред"}</h3>${core.map(taskHtml).join("")}${[...groups].map(([name, list]) => `<h3>${esc(name)}</h3>${list.map(taskHtml).join("")}`).join("")}${extra.length ? `<h3>По желание: след март или ако има време</h3>${extra.map(taskHtml).join("")}` : ""}</div>`;
+      : `<div class="tasks"><h3>${groups.size ? "Код като на интервю" : "Задължителни, по ред"}</h3>${core.map(taskHtml).join("")}${[...groups].map(([name, list]) => `<h3>${esc(name)}</h3>${list.map(taskHtml).join("")}`).join("")}${extra.length ? `<h3>По желание</h3>${extra.map(taskHtml).join("")}` : ""}</div>`;
   }
   const render = () => { renderTop(); renderStage(); };
 

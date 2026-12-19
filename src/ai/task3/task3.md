@@ -1,26 +1,21 @@
 # Send a Picture
 
-**Task ID:** AI-003 · **Level:** 1 · **File:** `src/ai/task3/task3.ts` · **Tests:** `npm run test:ai:3`
+**Task ID:** AI-003 · **File:** `src/ai/task3/task3.ts` · **Tests:** `npm run test:ai:3`
+## INPUT
 
-A message can have text and pictures. Every provider wants them in its own format.
+`parts`: a list of text parts `{ type: "text", text }` and picture parts `{ type: "image", url }`.
 
-## toOpenAI(parts)
+## OUTPUT
 
-**REQUIREMENT:** Change every part to the format of OpenAI, in the same order:
+The same list in OpenAI's format, in the same order.
 
-| Your part | OpenAI's part |
+| INPUT | OUTPUT |
 | --- | --- |
-| `{ type: "text", text: "Hi" }` | the same |
-| `{ type: "image", url: "cat.png" }` | `{ type: "image_url", image_url: { url: "cat.png" } }` |
+| `[{ type: "text", text: "What is this?" }, { type: "image", url: "cat.png" }]` | `[{ type: "text", text: "What is this?" }, { type: "image_url", image_url: { url: "cat.png" } }]` |
+| `[]` | `[]` |
 
-**INPUT:**
+## EXPLANATION
 
-```ts
-[ { type: "text", text: "What is this?" }, { type: "image", url: "cat.png" } ]
-```
-
-**OUTPUT:**
-
-```ts
-[ { type: "text", text: "What is this?" }, { type: "image_url", image_url: { url: "cat.png" } } ]
-```
+1. Go through `parts` with `map`.
+2. A text part → return it as it is.
+3. A picture part → return `{ type: "image_url", image_url: { url } }` with its `url`.

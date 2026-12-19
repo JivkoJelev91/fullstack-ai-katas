@@ -1,26 +1,23 @@
 # Ask Again
 
-**Task ID:** BASIC-005 · **Level:** 1 · **File:** `src/ai-basics/task5/task5.ts` · **Tests:** `npm run test:basics:5`
+**Task ID:** BASIC-005 · **File:** `src/ai-basics/task5/task5.ts` · **Tests:** `npm run test:basics:5` · **Try:** `npm run try:basics:5`
 
-When the model's answer is invalid, show it the bad answer and ask once more. This fixes most bad answers. `readTicket` from BASIC-004 is already written for you.
+## INPUT
 
-## askForTicket(question, llm)
+`question`: the user's text. `llm`: the model.
 
-**REQUIREMENT:**
+## OUTPUT
 
-1. Call the model with one message: `{ role: "user", content: question }`.
-2. If the answer is a valid ticket (`readTicket` doesn't return `null`), return it.
-3. If not, call the model a second time with three messages: the question as `user`, the model's first text exactly as it wrote it as `assistant`, and a `user` message that says what is wrong (any text).
-4. If the second answer is invalid too, throw an `Error` (any message).
+The ticket from the model's answer. If the first answer is not a ticket, ask the model once more. If the second is not a ticket either, throw an `Error`.
 
-| First answer | Second answer | Result |
+| First answer | Second answer | OUTPUT |
 | --- | --- | --- |
 | `{"category":"bug","urgent":true}` | (no second call) | `{ category: "bug", urgent: true }` |
 | `Sure!` | `{"category":"bug","urgent":true}` | `{ category: "bug", urgent: true }` |
 | `Sure!` | `Sorry!` | throws an `Error` |
 
-## See your logs
+## EXPLANATION
 
-Put `console.log(...)` anywhere in your function and run `npm run try:basics:5`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
-
-With `npm run test:basics:5`, your logs are under every test, in the lines that start with `LOG:`.
+1. Call the model with `[{ role: "user", content: question }]`. `readTicket(answer.text)` (done for you) gives the ticket or `null`. Not `null` → return it.
+2. Call the model again with three messages: `question` as `user`, the first `answer.text` as `assistant`, and a `user` message saying what is wrong (any text).
+3. `readTicket` the second answer. Not `null` → return it. `null` → throw an `Error`.
