@@ -1,6 +1,6 @@
 # Ask Another Model
 
-**Task ID:** AI-005 · **File:** `src/ai/task5/task5.ts` · **Tests:** `npm run test:ai:5`
+**Task ID:** AI-005 · **File:** `src/ai/task5/task5.ts` · **Tests:** `npm run test:ai:5` · **Try:** F5 or `npm run try:ai:5`
 
 ## REQUIREMENT
 
@@ -41,3 +41,7 @@ OUTPUT: throws Error("B")
 ```
 
 **Explanation:** every model is down, so the last one's error is thrown.
+
+## See your logs
+
+Put `console.log` anywhere in `task5.ts`, then run `npm run try:ai:5` (or open `task5.ts` and press **F5**). It calls `askAny` once, with Example 1, and shows only your `console.log`.

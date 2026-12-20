@@ -1,6 +1,6 @@
 # Read a Broken Stream
 
-**Task ID:** AI-004 · **File:** `src/ai/task4/task4.ts` · **Tests:** `npm run test:ai:4`
+**Task ID:** AI-004 · **File:** `src/ai/task4/task4.ts` · **Tests:** `npm run test:ai:4` · **Try:** F5 or `npm run try:ai:4`
 
 ## REQUIREMENT
 
@@ -30,3 +30,7 @@ OUTPUT: ["Hi"]
 INPUT:  no chunks
 OUTPUT: []
 ```
+
+## See your logs
+
+Put `console.log` anywhere in `task4.ts`, then run `npm run try:ai:4` (or open `task4.ts` and press **F5**). It calls `readTexts` once, with Example 1, and shows only your `console.log`.

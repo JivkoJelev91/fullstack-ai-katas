@@ -1,6 +1,6 @@
 # Who Needs Help First
 
-**Task ID:** AI-001 · **File:** `src/ai/task1/task1.ts` · **Tests:** `npm run test:ai:1`
+**Task ID:** AI-001 · **File:** `src/ai/task1/task1.ts` · **Tests:** `npm run test:ai:1` · **Try:** F5 or `npm run try:ai:1`
 
 ## REQUIREMENT
 
@@ -50,3 +50,7 @@ OUTPUT: { priority: "low", human: false }
 ```
 
 **Explanation:** nothing to change, and free plan → no person.
+
+## See your logs
+
+Put `console.log` anywhere in `task1.ts`, then run `npm run try:ai:1` (or open `task1.ts` and press **F5**). It calls `triage` once, with Example 1, and shows only your `console.log`.

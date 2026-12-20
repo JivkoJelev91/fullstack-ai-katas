@@ -1,6 +1,6 @@
 # Which Fields Need a Person
 
-**Task ID:** AI-006 · **File:** `src/ai/task6/task6.ts` · **Tests:** `npm run test:ai:6`
+**Task ID:** AI-006 · **File:** `src/ai/task6/task6.ts` · **Tests:** `npm run test:ai:6` · **Try:** F5 or `npm run try:ai:6`
 
 ## REQUIREMENT
 
@@ -44,3 +44,7 @@ OUTPUT: { accepted: {}, check: [] }
 ```
 
 **Explanation:** no fields, both groups are empty.
+
+## See your logs
+
+Put `console.log` anywhere in `task6.ts`, then run `npm run try:ai:6` (or open `task6.ts` and press **F5**). It calls `splitForReview` once, with Example 1, and shows only your `console.log`.
