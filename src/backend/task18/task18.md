@@ -1,23 +1,34 @@
 # Answers with Citations
 
-**Task ID:** BACKEND-018 · **Level:** 1 · **File:** `src/backend/task18/task18.ts` · **Tests:** `npm run test:backend:18`
+**Task ID:** BACKEND-018 · **File:** `src/backend/task18/task18.ts` · **Tests:** `npm run test:backend:18`
 
-The model writes `[1]` or `[2]` after a fact. You show the user which documents these are.
+## REQUIREMENT
 
-## Explanation
+The model writes `[1]` or `[2]` after a fact; you show which documents these are. Write `citedSources(answer, sources)`: return the sources the answer uses, in the order they first appear, each once. `[1]` is the first source. Ignore a number without a source (the model sometimes invents one). Use a regex with `matchAll`; write `\[` and `\]` for real brackets.
 
-The numbers are inside a text, so you look for them with a regex. `matchAll` finds every match, not only the first one.
+`sources` in every example: `["cats.md", "dogs.md"]`.
 
-In a regex, `[` and `]` have a special meaning. To find the real ones, write `\[` and `\]`.
+## Example 1
 
-## citedSources(answer, sources)
+```text
+INPUT:  answer = "Dogs walk [2]. Cats sleep [1]. Dogs bark [2]."
+OUTPUT: ["dogs.md", "cats.md"]
+```
 
-**REQUIREMENT:** Return the sources that the answer uses, in the order they appear. `[1]` is the first source. Every source appears once. Ignore a number that has no source, because the model sometimes invents one.
+**Explanation:** [2] comes first; the second [2] is not added again.
 
-`sources` is `["cats.md", "dogs.md"]`:
+## Example 2
 
-| INPUT: answer | OUTPUT |
-| --- | --- |
-| `Dogs walk [2]. Cats sleep [1]. Dogs bark [2].` | `["dogs.md", "cats.md"]` |
-| `Maybe [2] or [7].` | `["dogs.md"]` |
-| `No idea.` | `[]` |
+```text
+INPUT:  answer = "Maybe [2] or [7]."
+OUTPUT: ["dogs.md"]
+```
+
+**Explanation:** there is no source 7.
+
+## Example 3
+
+```text
+INPUT:  answer = "No idea."
+OUTPUT: []
+```

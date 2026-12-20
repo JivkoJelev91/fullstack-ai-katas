@@ -1,15 +1,16 @@
 # Most Asked Questions
 
-**Task ID:** INT-003 · **Level:** 1 · **File:** `src/interview/task3/task3.ts` · **Tests:** `npm run test:interview:3`
+**Task ID:** INT-003 · **File:** `src/interview/task3/task3.ts` · **Tests:** `npm run test:interview:3`
 
-Your chat saves every question. You want to see what people ask most.
+## REQUIREMENT
 
-## topQuestions(questions, count)
+Write `topQuestions(questions, count)`: return the `count` most asked questions in lower case, the most asked first; upper/lower case is the same question. Equally often → the one asked first comes first.
 
-**REQUIREMENT:** Return the `count` most asked questions, the most asked first. Big and small letters are the same. If two are asked equally often, the one that was asked first comes first. Return them in small letters.
+## Example 1
 
-**INPUT:** `["Price?", "Delivery?", "price?", "Returns?"]`, `2`
+```text
+INPUT:  questions = ["Price?", "Delivery?", "price?", "Returns?"], count = 2
+OUTPUT: ["price?", "delivery?"]
+```
 
-**OUTPUT:** `["price?", "delivery?"]`
-
-`price?` was asked 2 times. `delivery?` and `returns?` were asked once, and `delivery?` came first.
+**Explanation:** price? 2 times; delivery? and returns? once each, and delivery? came first.

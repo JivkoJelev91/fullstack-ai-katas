@@ -10,17 +10,7 @@ The tool is named `getOrder`. Its input is `{ orderId: string }` (a Zod schema) 
 
 When the model asks for the tool, `generateText` itself runs it, sends the result to the model and calls the model again. Your code calls `generateText` once; the model is called at most 5 times in all, because of `isStepCount(5)`.
 
-## INPUT
-
-`question`: what the user asks. `model`: the model; you only pass it to `generateText`. `findOrder(orderId)`: finds an order, returns `{ status }`.
-
-## OUTPUT
-
-The model's final text.
-
-## EXPLANATION
-
-### Example
+## Example 1
 
 ```text
 INPUT:  question = "Where is order A1?"
@@ -29,8 +19,8 @@ INPUT:  question = "Where is order A1?"
 OUTPUT: "It is shipped."
 ```
 
-The model is called 2 times. The first time it asks for `getOrder` with `{ "orderId": "A1" }`, so your tool returns `findOrder("A1")` = `{ status: "shipped" }`. The second time it gets that status and writes `"It is shipped."` without asking for a tool, so that is the final text.
+**Explanation:** the model is called 2 times. The first time it asks for `getOrder` with `{ "orderId": "A1" }`, so your tool returns `findOrder("A1")` = `{ status: "shipped" }`. The second time it gets that status and writes `"It is shipped."` without asking for a tool, so that is the final text.
 
 ## See your logs
 
-Open `task3.ts` and press **F5**. It calls `askAboutOrder` once, with the example above, and shows only your `console.log`.
+Put `console.log` anywhere in `task3.ts`, then run `npm run try:sdk:3` (or open `task3.ts` and press **F5**). It calls `askAboutOrder` once, with Example 1, and shows only your `console.log`.

@@ -1,30 +1,37 @@
 # What Got Worse
 
-**Task ID:** BASIC-016 · **Level:** 1 · **File:** `src/ai-basics/task16/task16.ts` · **Tests:** `npm run test:basics:16`
+**Task ID:** BASIC-016 · **File:** `src/ai-basics/task16/task16.ts` · **Tests:** `npm run test:basics:16` · **Try:** F5 or `npm run try:basics:16`
 
-You changed the prompt. The total score went up, but some examples that worked before may now be broken. These are called regressions.
+## REQUIREMENT
 
-## findRegressions(before, after)
+You changed the prompt; some examples that worked may now be broken (regressions). Write `findRegressions(before, after)`: return the ids that passed in `before` and don't pass in `after`, in the order of `after`. The arrays can be in different orders. An id that is only in one of them is not a regression.
 
-**REQUIREMENT:** Return the ids of the examples that passed in `before` and don't pass in `after`, in the order of `after`. The two arrays can be in a different order. An example that exists only in one of them is not a regression.
+## Example 1
 
-**INPUT:**
-
-```
-before: [ { id: "e1", passed: true }, { id: "e2", passed: true }, { id: "e3", passed: false } ]
-after:  [ { id: "e3", passed: true }, { id: "e2", passed: false }, { id: "e1", passed: true }, { id: "e4", passed: false } ]
-```
-
-**OUTPUT:**
-
-```
-[ "e2" ]
+```text
+INPUT:  before = [ { id: "e1", passed: true }, { id: "e2", passed: true }, { id: "e3", passed: false } ]
+        after  = [ { id: "e3", passed: true }, { id: "e2", passed: false }, { id: "e1", passed: true }, { id: "e4", passed: false } ]
+OUTPUT: ["e2"]
 ```
 
-**Why:** e1 still passes, e2 is broken now, e3 is fixed, e4 is new.
+**Explanation:** e1 still passes, e2 broke, e3 is fixed, e4 is new.
+
+## Example 2
+
+```text
+INPUT:  before = [ a ✓, b ✓, c ✓ ], after = [ a ✗, b ✗, c ✗ ]
+OUTPUT: ["a", "b", "c"]
+```
+
+## Example 3
+
+```text
+INPUT:  before = [], after = [ a ✗ ]
+OUTPUT: []
+```
+
+**Explanation:** `a` is new, it never passed before.
 
 ## See your logs
 
-Put `console.log(...)` anywhere in your function and run `npm run try:basics:16`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
-
-With `npm run test:basics:16`, your logs are under every test, in the lines that start with `LOG:`.
+Put `console.log` anywhere in `task16.ts`, then run `npm run try:basics:16` (or open `task16.ts` and press **F5**). It calls `findRegressions` once, with Example 1, and shows only your `console.log`.

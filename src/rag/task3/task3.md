@@ -1,23 +1,16 @@
 # Join Two Searches
 
-**Task ID:** RAG-003 · **Level:** 2 · **File:** `src/rag/task3/task3.ts` · **Tests:** `npm run test:rag:3`
+**Task ID:** RAG-003 · **File:** `src/rag/task3/task3.ts` · **Tests:** `npm run test:rag:3`
 
-Search by words finds exact names. Search by meaning finds similar texts. The best results come from both together.
+## REQUIREMENT
 
-## joinResults(byWords, byMeaning)
+Search by words finds exact names, search by meaning finds similar texts; together they are best. Write `joinResults(byWords, byMeaning)`: both are id lists, best first. Every id gets points for its place in a list: 1st = `1`, 2nd = `1/2`, 3rd = `1/3` …; an id in both lists gets the sum. Return all ids once, most points first.
 
-**REQUIREMENT:** Both lists have ids, the best first.
+## Example 1
 
-1. Every id gets points for its place in a list: 1st place is `1`, 2nd is `1/2`, 3rd is `1/3`, and so on.
-2. An id that is in both lists gets the sum.
-3. Return all ids once, the most points first.
+```text
+INPUT:  byWords = ["a", "b", "c"], byMeaning = ["c", "a"]
+OUTPUT: ["a", "c", "b"]
+```
 
-**INPUT:** `byWords: ["a", "b", "c"]`, `byMeaning: ["c", "a"]`
-
-| id | byWords | byMeaning | Points |
-| --- | --- | --- | --- |
-| a | 1 | 1/2 | 1.5 |
-| b | 1/2 | – | 0.5 |
-| c | 1/3 | 1 | 1.33 |
-
-**OUTPUT:** `["a", "c", "b"]`
+**Explanation:** a = 1 + 1/2 = 1.5, c = 1/3 + 1 = 1.33, b = 1/2.

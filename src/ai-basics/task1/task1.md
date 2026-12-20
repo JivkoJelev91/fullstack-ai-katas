@@ -1,34 +1,35 @@
 # Build the Messages
 
-**Task ID:** BASIC-001 · **Level:** 1 · **File:** `src/ai-basics/task1/task1.ts` · **Tests:** `npm run test:basics:1`
+**Task ID:** BASIC-001 · **File:** `src/ai-basics/task1/task1.ts` · **Tests:** `npm run test:basics:1` · **Try:** F5 or `npm run try:basics:1`
 
-A model has no memory. Every call must send the whole conversation again: first the system prompt, then the old messages, then the new question.
+## REQUIREMENT
 
-## buildMessages(systemPrompt, history, question)
+A model has no memory, so every call sends the whole conversation again. Write `buildMessages(systemPrompt, history, question)`: return one array with the system message, then all of `history` in the same order, then `question` as a `user` message. Don't change the `history` array.
 
-**REQUIREMENT:** Return one array: the system message, all messages from `history` in the same order, and the question as a `user` message. Don't change the `history` array.
+## Example 1
 
-**INPUT:**
-
-```
-systemPrompt: "Be short."
-history:      [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" } ]
-question:     "What is RAG?"
-```
-
-**OUTPUT:**
-
-```
-[ { role: "system",    content: "Be short." },
-  { role: "user",      content: "Hi" },
-  { role: "assistant", content: "Hello!" },
-  { role: "user",      content: "What is RAG?" } ]
+```text
+INPUT:  systemPrompt = "Be short."
+        history      = [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" } ]
+        question     = "What is RAG?"
+OUTPUT: [ { role: "system",    content: "Be short." },
+          { role: "user",      content: "Hi" },
+          { role: "assistant", content: "Hello!" },
+          { role: "user",      content: "What is RAG?" } ]
 ```
 
-With an empty `history`, the output has only the system message and the question.
+**Explanation:** system first, then the 2 old messages, then the question.
+
+## Example 2
+
+```text
+INPUT:  systemPrompt = "Be short.", history = [], question = "What is RAG?"
+OUTPUT: [ { role: "system", content: "Be short." },
+          { role: "user",   content: "What is RAG?" } ]
+```
+
+**Explanation:** no history, so only the system message and the question.
 
 ## See your logs
 
-Put `console.log(...)` anywhere in your function and run `npm run try:basics:1`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
-
-With `npm run test:basics:1`, your logs are under every test, in the lines that start with `LOG:`.
+Put `console.log` anywhere in `task1.ts`, then run `npm run try:basics:1` (or open `task1.ts` and press **F5**). It calls `buildMessages` once, with Example 1, and shows only your `console.log`.

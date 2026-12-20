@@ -4,47 +4,54 @@
 
 ## REQUIREMENT
 
-Write `askForTicket(question, llm)`. It sends `question` to the model and returns the ticket from the model's answer.
+Write `askForTicket(question, llm)`: send `question` to the model and return the ticket from its answer. The model is asked **at most two times**:
 
-A ticket is JSON where `category` is `"billing"`, `"bug"` or `"other"` and `urgent` is `true` or `false`, for example `{"category":"bug","urgent":true}`. Sometimes the model answers with something else, so the model is asked **at most two times**:
+- the first answer is a ticket → return it;
+- it is not → ask again with the whole conversation (the question, the bad answer, and your message saying what is wrong, any text); the second answer is a ticket → return it;
+- the second answer is not a ticket either → throw an `Error`.
 
-- The first answer is a ticket → return it. The model is asked once.
-- The first answer is not a ticket → ask a second time. The model remembers nothing, so send the whole conversation: the question, the model's first answer, and your message saying what is wrong (any text). The second answer is a ticket → return it.
-- The second answer is not a ticket either → throw an `Error`.
+A ticket is JSON like `{"category":"bug","urgent":true}`, `category` is `"billing"`, `"bug"` or `"other"`. Ready in the starter: `ask(llm, messages)` returns the model's text, `readTicket(text)` returns the ticket or `null`.
 
-Ready in the starter: `ask(llm, messages)` sends messages to the model and returns its text. `readTicket(text)` returns the ticket, or `null` when the text is not a ticket.
-
-## INPUT
-
-`question`: what the user wrote. `llm`: the model; you only pass it to `ask`.
-
-## OUTPUT
-
-The ticket `{ category, urgent }`.
-
-## EXPLANATION
-
-### Example
+## Example 1
 
 ```text
 INPUT:  question = "I was charged twice"
+        the model answers: "Sure!", then '{"category":"billing","urgent":false}'
 OUTPUT: { category: "billing", urgent: false }
 ```
 
-The model's first answer is `"Sure!"`: plain text, not JSON, so it is not a ticket (`readTicket` gives `null`). The second time the model gets these 3 messages:
+**Explanation:** `"Sure!"` is not a ticket, so the model is asked again with 3 messages: `"I was charged twice"` (user), `"Sure!"` (assistant), your correction (user). The second answer is a ticket.
 
-```ts
-[
-  { role: "user", content: "I was charged twice" },
-  { role: "assistant", content: "Sure!" },
-  { role: "user", content: "That is not a ticket. Answer with JSON only." },
-]
+## Example 2
+
+```text
+INPUT:  question = "The app crashes"
+        the model answers: '{"category":"bug","urgent":true}'
+OUTPUT: { category: "bug", urgent: true }
 ```
 
-and answers `'{"category":"billing","urgent":false}'`. That is a ticket, so it is returned.
+**Explanation:** the first answer is already a ticket, so the model is asked once.
 
-If the model had answered `"Sorry!"` the second time too, `askForTicket` would throw an `Error`.
+## Example 3
+
+```text
+INPUT:  question = "Hello?"
+        the model answers: "Hm", then "Sorry!"
+OUTPUT: throws an Error
+```
+
+**Explanation:** two answers, neither is a ticket, and the model is not asked a third time.
+
+## Example 4
+
+```text
+INPUT:  question = "Help"
+        the model answers: '{"category":"pizza","urgent":true}', then '{"category":"bug","urgent":true}'
+OUTPUT: { category: "bug", urgent: true }
+```
+
+**Explanation:** the first answer is JSON, but `"pizza"` is not a category, so it is not a ticket and the model is asked again.
 
 ## See your logs
 
-Open `task5.ts` and press **F5**. It calls `askForTicket` once, with the example above, and shows only your `console.log`.
+Put `console.log` anywhere in `task5.ts`, then run `npm run try:basics:5` (or open `task5.ts` and press **F5**). It calls `askForTicket` once, with Example 1, and shows only your `console.log`.

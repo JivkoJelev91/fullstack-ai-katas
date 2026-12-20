@@ -1,41 +1,41 @@
 # User Isolation
 
-**Task ID:** BACKEND-009 · **Level:** 1 · **File:** `src/backend/task9/task9.ts` · **Tests:** `npm run test:backend:9`
+**Task ID:** BACKEND-009 · **File:** `src/backend/task9/task9.ts` · **Tests:** `npm run test:backend:9` · **Server:** `npm run dev:backend:9`
 
-One user must never read another user's data. The routes are done, but they need your function to find a conversation safely.
+## REQUIREMENT
 
-## Explanation
+If you look only for the id, `u1` can type the id of `u2`'s conversation and read it. Write `findMine(conversations, id, userId)`: return the conversation with this `id` only if it belongs to `userId`, otherwise `undefined`.
 
-If you look only for the id, user `u1` can type the id of `u2`'s conversation and read it. This is one of the most common security bugs.
+`conversations` in every example: `{ id: "c1", userId: "u1", title: "Trip" }`, `{ id: "c3", userId: "u2", title: "Bob's notes" }`.
 
-For `u1`, a conversation of `u2` must look the same as one that doesn't exist.
+## Example 1
 
-## findMine(conversations, id, userId)
+```text
+INPUT:  id = "c1", userId = "u1"
+OUTPUT: { id: "c1", userId: "u1", title: "Trip" }
+```
 
-**REQUIREMENT:** Return the conversation with this `id`, but only if it belongs to `userId`. Otherwise return `undefined`.
+## Example 2
 
-The conversations:
+```text
+INPUT:  id = "c3", userId = "u1"
+OUTPUT: undefined
+```
 
-| id | userId | title |
-| --- | --- | --- |
-| c1 | u1 | Trip |
-| c3 | u2 | Bob's notes |
+**Explanation:** c3 belongs to `u2`. For `u1` it looks the same as a conversation that doesn't exist.
 
-| INPUT | OUTPUT |
-| --- | --- |
-| `findMine(conversations, "c1", "u1")` | `{ id: "c1", userId: "u1", title: "Trip" }` |
-| `findMine(conversations, "c3", "u1")` | `undefined` (it belongs to `u2`) |
-| `findMine(conversations, "xyz", "u1")` | `undefined` |
+## Example 3
+
+```text
+INPUT:  id = "xyz", userId = "u1"
+OUTPUT: undefined
+```
 
 ## Try it by hand
 
-Run `npm run dev:backend:9` and wait for `BACKEND-009 running on http://localhost:3000`. It starts with the conversations c1 (`u1`) and c3 (`u2`) above. Send the header `x-user-id: u1` or `u2`. `console.log` prints in the server's terminal, not in the response.
+Not part of the task. Run `npm run dev:backend:9` and send the requests in `requests.http` (header `x-user-id: u1` or `u2`):
 
-The same requests are in `requests.http`:
-
-| INPUT | What happens | OUTPUT |
-| --- | --- | --- |
-| `GET http://localhost:3000/conversations/c1`, `x-user-id: u1` | u1 reads its own conversation | `200` `{ "id": "c1", "userId": "u1", "title": "Trip" }` |
-| `GET http://localhost:3000/conversations/c3`, `x-user-id: u1` | u1 tries to read u2's conversation | `404` `{ "error": "Conversation not found" }` |
-| `GET http://localhost:3000/conversations/xyz`, `x-user-id: u1` | the id does not exist | `404` `{ "error": "Conversation not found" }` |
-| `GET http://localhost:3000/conversations/c1`, no header | already done for you | `401` `{ "error": "Unauthorized" }` |
+| Request you send | Response you get |
+|---|---|
+| `GET /conversations/c1`, `x-user-id: u1` | `200 { "id": "c1", "userId": "u1", "title": "Trip" }` |
+| `GET /conversations/c3`, `x-user-id: u1` | `404 { "error": "Conversation not found" }` |

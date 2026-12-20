@@ -1,18 +1,21 @@
 # A Server with One Tool
 
-**Task ID:** MCP-001 · **Level:** 1 · **File:** `src/mcp/task1/task1.ts` · **Tests:** `npm run test:mcp:1`
+**Task ID:** MCP-001 · **File:** `src/mcp/task1/task1.ts` · **Tests:** `npm run test:mcp:1`
 
-**MCP** (Model Context Protocol) is a standard way to give tools to any AI app. You write the server once, and Claude, VS Code, Cursor and others can use its tools.
+## REQUIREMENT
 
-## createServer(notes)
+MCP is a standard way to give tools to any AI app (Claude, VS Code, Cursor …). Write `createServer(notes)`: return an MCP server with one tool `search_notes` that takes `{ word: string }` and returns the notes containing the word (case ignored), one per line, or the text `No notes found`.
 
-**REQUIREMENT:** Return an MCP server with one tool named `search_notes`. It takes `{ word: string }` and returns the notes that contain the word, one note per line. Big and small letters don't matter. If there are none, it returns the text `No notes found`.
+## Example 1
 
-**INPUT:** notes `["Buy milk", "Call Ana", "Milk is cheap"]`, tool call `{ "word": "milk" }`
-
-**OUTPUT:** the text of the result
-
+```text
+INPUT:  notes = ["Buy milk", "Call Ana", "Milk is cheap"], tool call { "word": "milk" }
+OUTPUT: "Buy milk\nMilk is cheap"
 ```
-Buy milk
-Milk is cheap
+
+## Example 2
+
+```text
+INPUT:  same notes, tool call { "word": "pizza" }
+OUTPUT: "No notes found"
 ```

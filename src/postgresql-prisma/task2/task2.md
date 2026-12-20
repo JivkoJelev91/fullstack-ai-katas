@@ -1,17 +1,17 @@
 # Order Placement with Inventory
 
-**Task ID:** PRISMA-002 · **Level:** 2–3 · **File:** `src/postgresql-prisma/task2/task2.ts` · **Tests:** `npm run test:prisma:2`
+**Task ID:** PRISMA-002 · **File:** `src/postgresql-prisma/task2/task2.ts` · **Tests:** `npm run test:prisma:2`
 
 Place and cancel shop orders. Stock must stay correct even when many orders arrive at the same time. Use database transactions for this.
 
-## Setup
+## REQUIREMENT
 
 - The tables `Customer`, `Product`, `Order` and `OrderItem` already exist in `prisma/schema.prisma`.
 - Each function gets a `PrismaClient` as `db`. Use it, and don't create your own client.
 - Don't use in-memory locks or queues. Correctness must come from the database.
 - The tests need a test database. See "Database setup" in `README.md`.
 
-## Errors
+**Errors**
 
 | Error                    | Where it comes from    | When |
 | ------------------------ | ---------------------- | ---- |
@@ -22,7 +22,7 @@ Place and cancel shop orders. Stock must stay correct even when many orders arri
 
 When a function throws, nothing may be written to the database.
 
-## Validation (`placeOrder`)
+**Validation (`placeOrder`)**
 
 | Input        | Rule                                          |
 | ------------ | --------------------------------------------- |
@@ -31,7 +31,7 @@ When a function throws, nothing may be written to the database.
 | `productId`  | positive integer                              |
 | `quantity`   | integer 1–100                                 |
 
-## Functions
+**Functions**
 
 | Function | What it does | Returns |
 | -------- | ------------ | ------- |
@@ -43,57 +43,64 @@ When a function throws, nothing may be written to the database.
 - With 3 units in stock and 10 orders of 1 unit at the same time, exactly 3 succeed and 7 throw `InsufficientStockError`. Stock ends at 0, never below.
 - If the same order is cancelled several times at the same time, exactly one call succeeds and the others throw `InvalidStateError`. Stock is restored only once.
 
-## Examples
+Starting data in every example: product 1 (1200 cents, stock 5, active), product 2 (2500, stock 1, active), product 3 (900, stock 10, not active). The examples run one after another.
 
-Starting data:
+## Example 1
 
-| Product id | priceCents | stock | active |
-| ---------- | ---------- | ----- | ------ |
-| 1          | 1200       | 5     | true   |
-| 2          | 2500       | 1     | true   |
-| 3          | 900        | 10    | false  |
-
-**placeOrder**
-
-```ts
-await placeOrder(db, { customerId: 1, items: [{ productId: 1, quantity: 2 }, { productId: 2, quantity: 1 }] });
-// → { id: 1, customerId: 1, status: "PLACED", totalCents: 4900, createdAt: Date, cancelledAt: null,
-//     items: [ { productId: 1, quantity: 2, unitPriceCents: 1200 }, { productId: 2, quantity: 1, unitPriceCents: 2500 } ] }
-// stock now: product 1 → 3, product 2 → 0
-
-await placeOrder(db, { customerId: 1, items: [{ productId: 1, quantity: 1 }, { productId: 2, quantity: 1 }] });
-// → throws InsufficientStockError (productId 2). Product 1 stock stays 3 and no order is created.
-
-await placeOrder(db, { customerId: 1, items: [{ productId: 3, quantity: 1 }] });
-// → throws NotFoundError (product 3 is not active)
-
-await placeOrder(db, { customerId: 1, items: [{ productId: 1, quantity: 0 }] });
-// → throws ValidationError
+```text
+INPUT:  placeOrder(db, { customerId: 1, items: [ { productId: 1, quantity: 2 }, { productId: 2, quantity: 1 } ] })
+OUTPUT: { id: 1, customerId: 1, status: "PLACED", totalCents: 4900, createdAt: Date, cancelledAt: null,
+          items: [ { productId: 1, quantity: 2, unitPriceCents: 1200 }, { productId: 2, quantity: 1, unitPriceCents: 2500 } ] }
 ```
 
-**getOrder**
+**Explanation:** 2 × 1200 + 1 × 2500 = 4900; stock is now product 1 → 3, product 2 → 0.
 
-```ts
-await getOrder(db, 1);
-// → { id: 1, customerId: 1, status: "PLACED", totalCents: 4900, createdAt: Date, cancelledAt: null,
-//     items: [ { productId: 1, quantity: 2, unitPriceCents: 1200 }, { productId: 2, quantity: 1, unitPriceCents: 2500 } ] }
+## Example 2
 
-await getOrder(db, 999);
-// → throws NotFoundError
+```text
+INPUT:  placeOrder(db, { customerId: 1, items: [ { productId: 1, quantity: 1 }, { productId: 2, quantity: 1 } ] })
+OUTPUT: throws InsufficientStockError (productId 2)
 ```
 
-**cancelOrder**
+**Explanation:** the whole transaction is undone: product 1 stays 3 and no order is created.
 
-```ts
-await cancelOrder(db, 1);
-// → { id: 1, customerId: 1, status: "CANCELLED", totalCents: 4900, createdAt: Date, cancelledAt: Date, items: [...] }
-// stock now: product 1 → 5, product 2 → 1
+## Example 3
 
-await cancelOrder(db, 1);
-// → throws InvalidStateError
+```text
+INPUT:  placeOrder(db, { customerId: 1, items: [ { productId: 3, quantity: 1 } ] })
+OUTPUT: throws NotFoundError
+```
 
-await cancelOrder(db, 999);
-// → throws NotFoundError
+**Explanation:** product 3 is not active.
+
+## Example 4
+
+```text
+INPUT:  placeOrder(db, { customerId: 1, items: [ { productId: 1, quantity: 0 } ] })
+OUTPUT: throws ValidationError
+```
+
+## Example 5
+
+```text
+INPUT:  getOrder(db, 1)   /   getOrder(db, 999)
+OUTPUT: the order of Example 1   /   throws NotFoundError
+```
+
+## Example 6
+
+```text
+INPUT:  cancelOrder(db, 1)
+OUTPUT: { id: 1, customerId: 1, status: "CANCELLED", totalCents: 4900, createdAt: Date, cancelledAt: Date, items: [...] }
+```
+
+**Explanation:** stock goes back: product 1 → 5, product 2 → 1.
+
+## Example 7
+
+```text
+INPUT:  cancelOrder(db, 1) again   /   cancelOrder(db, 999)
+OUTPUT: throws InvalidStateError   /   throws NotFoundError
 ```
 
 ## Rules

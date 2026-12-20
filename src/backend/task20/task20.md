@@ -1,22 +1,27 @@
 # Wait for Approval
 
-**Task ID:** BACKEND-020 · **Level:** 1 · **File:** `src/backend/task20/task20.ts` · **Tests:** `npm run test:backend:20`
+**Task ID:** BACKEND-020 · **File:** `src/backend/task20/task20.ts` · **Tests:** `npm run test:backend:20`
 
-An agent does its steps one by one. Before a risky step (send an email, pay money) it must stop and wait for a person.
+## REQUIREMENT
 
-## continueRun(steps, run, approved)
+Before a risky step (send an email, pay) an agent stops and waits for a person. Write `continueRun(steps, run, approved)`: starting from step `run.next`, while steps are left: a `risky` step with `approved` = `false` → `run.status = "waiting"` and return `run`. Otherwise `await step.execute()`, add the result to `run.results`, `run.next + 1`; after a risky step set `approved` to `false` (one approval = one step). No steps left → `run.status = "done"`, return `run`.
 
-**REQUIREMENT:** `run.next` is the position of the next step. Repeat while there are steps left:
+`steps` in every example: `search` → "found", `email` (risky) → "sent", `log` → "logged".
 
-1. If the step is `risky` and `approved` is `false`, set `run.status` to `"waiting"` and return `run`.
-2. Do the step: `await step.execute()`. Add the result to `run.results` and add 1 to `run.next`.
-3. The approval is only for one risky step, so after a risky step set `approved` to `false`.
+## Example 1
 
-When no steps are left, set `run.status` to `"done"` and return `run`.
+```text
+INPUT:  run = { next: 0, results: [], status: "new" }, approved = false
+OUTPUT: { next: 1, results: ["found"], status: "waiting" }
+```
 
-**INPUT:** the steps `search`, `email` (risky) and `log`. The run starts as `{ next: 0, results: [], status: "new" }`
+**Explanation:** `search` runs; `email` is risky and not approved, so it waits.
 
-| Call | OUTPUT |
-| --- | --- |
-| `continueRun(steps, run, false)` | `{ next: 1, results: ["found"], status: "waiting" }` |
-| `continueRun(steps, run, true)` | `{ next: 3, results: ["found", "sent", "logged"], status: "done" }` |
+## Example 2
+
+```text
+INPUT:  run = { next: 1, results: ["found"], status: "waiting" }, approved = true
+OUTPUT: { next: 3, results: ["found", "sent", "logged"], status: "done" }
+```
+
+**Explanation:** the approval lets `email` run, then `log`.

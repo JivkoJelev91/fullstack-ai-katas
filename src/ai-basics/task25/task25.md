@@ -1,37 +1,45 @@
 # Stop When Nobody Listens
 
-**Task ID:** BASIC-025 · **Level:** 1 · **File:** `src/ai-basics/task25/task25.ts` · **Tests:** `npm run test:basics:25`
+**Task ID:** BASIC-025 · **File:** `src/ai-basics/task25/task25.ts` · **Tests:** `npm run test:basics:25` · **Try:** F5 or `npm run try:basics:25`
 
-You stream the model's answer to the browser piece by piece. When the user closes the tab, nobody reads the answer any more, but the model keeps writing and you keep **paying** for every token. So you must stop reading the stream.
+## REQUIREMENT
 
-## Explanation
+When the user closes the tab, the model keeps writing and you keep paying, so stop reading. Write `relay(pieces, send, signal)`: read the pieces one by one; before each one check `signal.aborted`. `true` → don't send it, leave the loop (that closes the stream) and return `"stopped"`. Otherwise `send(piece)`. All pieces sent → `"done"`.
 
-The server tells you that the user left with an `AbortSignal`: `signal.aborted` is `false` while the user is there and becomes `true` when they leave.
+## Example 1
 
-When you leave a `for await` loop early (with `break` or `return`), JavaScript **closes** the stream for you. A real model stream stops writing when it is closed. If you only stop sending and keep reading, the model goes on writing.
+```text
+INPUT:  pieces = "Hel", "lo", " wor", "ld"; the user leaves while "lo" is sent
+OUTPUT: "stopped"
+```
 
-## relay(pieces, send, signal)
+**Explanation:** `send("Hel")`, `send("lo")`; before `" wor"` `signal.aborted` is `true`, so stop.
 
-**REQUIREMENT:** Read the pieces one by one and send each one with `send(piece)`.
+## Example 2
 
-- Before you send a piece, check `signal.aborted`. If it is `true`, don't send that piece, stop reading (leave the loop, so the stream is closed) and return `"stopped"`.
-- If all pieces were sent, return `"done"`.
-- If the signal is already aborted at the start, send nothing and return `"stopped"`.
+```text
+INPUT:  pieces = "Hel", "lo", " wor", "ld"; the user stays
+OUTPUT: "done"
+```
 
-**INPUT:** the pieces `"Hel"`, `"lo"`, `" wor"`, `"ld"`. The user leaves while `"lo"` is being sent.
+**Explanation:** all 4 pieces are sent.
 
-| Piece | `signal.aborted` | You do |
-| --- | --- | --- |
-| `"Hel"` | `false` | `send("Hel")` |
-| `"lo"` | `false` | `send("lo")`, and the user leaves |
-| `" wor"` | `true` | don't send, stop reading |
+## Example 3
 
-**OUTPUT:** `"stopped"`. Only `"Hel"` and `"lo"` were sent, and the stream is closed.
+```text
+INPUT:  pieces = "a", "b"; the user already left
+OUTPUT: "stopped"
+```
 
-The user never leaves → every piece is sent and the result is `"done"`.
+**Explanation:** nothing is sent.
+
+## Example 4
+
+```text
+INPUT:  no pieces; the user stays
+OUTPUT: "done"
+```
 
 ## See your logs
 
-Put `console.log(...)` anywhere in your function and run `npm run try:basics:25`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
-
-With `npm run test:basics:25`, your logs are under every test, in the lines that start with `LOG:`.
+Put `console.log` anywhere in `task25.ts`, then run `npm run try:basics:25` (or open `task25.ts` and press **F5**). It calls `relay` once, with Example 1, and shows only your `console.log`.

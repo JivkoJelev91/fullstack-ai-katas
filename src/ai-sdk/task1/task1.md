@@ -8,17 +8,7 @@ Write `ask(question, model)`. Call `generateText` from the AI SDK (npm package `
 
 The starter shows the call and where the text (`result.text`) and the tokens (`result.usage.totalTokens`) are.
 
-## INPUT
-
-`question`: what the user asks. `model`: the model; you only pass it to `generateText`.
-
-## OUTPUT
-
-`{ text, totalTokens }`.
-
-## EXPLANATION
-
-### Example
+## Example 1
 
 ```text
 INPUT:  question = "What is RAG?"
@@ -26,8 +16,8 @@ INPUT:  question = "What is RAG?"
 OUTPUT: { text: "Search, then answer.", totalTokens: 15 }
 ```
 
-`text` is what the model wrote. `totalTokens` is input + output: 10 + 5 = 15. The model gets two messages: `INSTRUCTIONS` as the system message and `"What is RAG?"` as the user message.
+**Explanation:** `text` is what the model wrote. `totalTokens` is input + output: 10 + 5 = 15. The model gets two messages: `INSTRUCTIONS` as the system message and `"What is RAG?"` as the user message.
 
 ## See your logs
 
-Open `task1.ts` and press **F5**. It calls `ask` once, with the example above, and shows only your `console.log`.
+Put `console.log` anywhere in `task1.ts`, then run `npm run try:sdk:1` (or open `task1.ts` and press **F5**). It calls `ask` once, with Example 1, and shows only your `console.log`.

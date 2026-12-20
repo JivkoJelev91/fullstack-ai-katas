@@ -1,23 +1,30 @@
 # A Tool That Can Fail
 
-**Task ID:** MCP-002 · **Level:** 1 · **File:** `src/mcp/task2/task2.ts` · **Tests:** `npm run test:mcp:2`
+**Task ID:** MCP-002 · **File:** `src/mcp/task2/task2.ts` · **Tests:** `npm run test:mcp:2`
 
-A tool changes data, and sometimes it must refuse. The model has to see **why**, so it can fix its request. In MCP, this is a normal result with `isError: true`.
+## REQUIREMENT
 
-## createServer(stock)
+When a tool refuses, the model must see why, as a normal result with `isError: true`. Write `createServer(stock)`: one tool `order` with `{ product: string, count: number }`; `stock` is a `Map` product → how many are left. Unknown product → `Unknown product: <product>`, `isError: true`. Not enough → `Only <left> left`, `isError: true`. Enough → `Ordered <count>` and the stock gets smaller.
 
-**REQUIREMENT:** Return an MCP server with one tool named `order`. It takes `{ product: string, count: number }`. `stock` is a `Map`: product → how many are left.
+In every example `stock` starts with `pen` → 3; the examples run one after another.
 
-| Situation | `text` | `isError` |
-| --- | --- | --- |
-| The product doesn't exist | `Unknown product: <product>` | `true` |
-| There are not enough | `Only <left> left` | `true` |
-| There are enough | `Ordered <count>`, and the stock gets smaller | not set |
+## Example 1
 
-**Example:** `stock` has `pen` → `3`
+```text
+INPUT:  { product: "pen", count: 2 }
+OUTPUT: "Ordered 2"   (pen → 1)
+```
 
-| Tool call | Result | `pen` after it |
-| --- | --- | --- |
-| `{ product: "pen", count: 2 }` | `Ordered 2` | 1 |
-| `{ product: "pen", count: 2 }` | `Only 1 left`, `isError: true` | 1 |
-| `{ product: "car", count: 1 }` | `Unknown product: car`, `isError: true` | 1 |
+## Example 2
+
+```text
+INPUT:  { product: "pen", count: 2 }
+OUTPUT: "Only 1 left", isError: true   (pen stays 1)
+```
+
+## Example 3
+
+```text
+INPUT:  { product: "car", count: 1 }
+OUTPUT: "Unknown product: car", isError: true
+```

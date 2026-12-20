@@ -4,24 +4,9 @@
 
 ## REQUIREMENT
 
-Write `findBest(questionVector, documents, count)`. This is semantic search: compare the question's vector with every document's vector, and return the ids of the `count` most similar documents, the most similar first.
+Semantic search: write `findBest(questionVector, documents, count)`. Compare the question's vector with every document's vector and return the ids of the `count` most similar documents, the most similar first. Fewer documents than `count` → all of them. Don't change `documents` (sort a copy). `cosineSimilarity(a, b)` is ready in the starter.
 
-- Fewer documents than `count` → return all of them, the most similar first. `count` = 0 → `[]`.
-- The `documents` array stays as it was, because the caller uses it again for the next question. Sort a copy.
-
-`cosineSimilarity(a, b)` from BASIC-007 is ready in the starter.
-
-## INPUT
-
-`questionVector`: the question's vector. `documents`: `{ id, vector }` items. `count`: how many ids to return.
-
-## OUTPUT
-
-A list of ids.
-
-## EXPLANATION
-
-### Example
+## Example 1
 
 ```text
 INPUT:  questionVector = [1, 0], count = 2
@@ -29,8 +14,33 @@ INPUT:  questionVector = [1, 0], count = 2
 OUTPUT: ["refunds", "prices"]
 ```
 
-The similarities with `[1, 0]` are: cats 0, refunds 1, prices 0.8. Sorted from the most similar: refunds, prices, cats. The first 2 are returned.
+**Explanation:** similarities: cats 0, refunds 1, prices 0.8. The best 2 are refunds, prices.
+
+## Example 2
+
+```text
+INPUT:  questionVector = [0, 1], documents = same as Example 1, count = 1
+OUTPUT: ["cats"]
+```
+
+**Explanation:** another question, another best document.
+
+## Example 3
+
+```text
+INPUT:  questionVector = [1, 0], documents = same as Example 1, count = 10
+OUTPUT: ["refunds", "prices", "cats"]
+```
+
+**Explanation:** only 3 documents, so all of them, best first.
+
+## Example 4
+
+```text
+INPUT:  questionVector = [1, 0], documents = same as Example 1, count = 0
+OUTPUT: []
+```
 
 ## See your logs
 
-Open `task8.ts` and press **F5**. It calls `findBest` once, with the example above, and shows only your `console.log`.
+Put `console.log` anywhere in `task8.ts`, then run `npm run try:basics:8` (or open `task8.ts` and press **F5**). It calls `findBest` once, with Example 1, and shows only your `console.log`.

@@ -1,29 +1,45 @@
 # A Model as a Judge
 
-**Task ID:** BASIC-017 · **Level:** 1 · **File:** `src/ai-basics/task17/task17.ts` · **Tests:** `npm run test:basics:17`
+**Task ID:** BASIC-017 · **File:** `src/ai-basics/task17/task17.ts` · **Tests:** `npm run test:basics:17` · **Try:** F5 or `npm run try:basics:17`
 
-"Is this answer polite?" can't be checked with `===`. So you ask a second model to judge the answer. It must answer in a fixed form that your code can read.
+## REQUIREMENT
 
-## judge(answer, rule, llm)
+"Is this answer polite?" can't be checked with `===`, so a second model judges. Write `judge(answer, rule, llm)`: call the model once with one `user` message that contains `answer` and `rule` (the rest of the text is yours). Ignoring spaces around it: `PASS` → `{ passed: true, reason: "" }`; `FAIL: <reason>` → `{ passed: false, reason }` (everything after the first `FAIL: `); anything else → throw an `Error`.
 
-**REQUIREMENT:** Call the model once with one `user` message that contains the `answer` and the `rule` (the rest of the text is yours). Read what it wrote:
+## Example 1
 
-| The model writes | OUTPUT |
-| --- | --- |
-| `PASS` | `{ passed: true, reason: "" }` |
-| `FAIL: It is rude.` | `{ passed: false, reason: "It is rude." }` |
-| anything else | throw an `Error` (any message) |
+```text
+INPUT:  answer = "Go away", rule = "Be polite", the model writes "FAIL: It is rude."
+OUTPUT: { passed: false, reason: "It is rude." }
+```
 
-Spaces and new lines around the model's text don't matter. Otherwise the text must be exactly `PASS`, or start with `FAIL: `:
+## Example 2
 
-| The model writes | OUTPUT |
-| --- | --- |
-| `  PASS  ` | `{ passed: true, reason: "" }` |
-| `FAIL: Too long: 5 lines` | `{ passed: false, reason: "Too long: 5 lines" }` (the reason is everything after the first `FAIL: `) |
-| `I think PASS`, `PASS because it is nice`, an empty text | throw an `Error` |
+```text
+INPUT:  the model writes "  PASS  "
+OUTPUT: { passed: true, reason: "" }
+```
+
+**Explanation:** spaces around don't matter.
+
+## Example 3
+
+```text
+INPUT:  the model writes "FAIL: Too long: 5 lines"
+OUTPUT: { passed: false, reason: "Too long: 5 lines" }
+```
+
+**Explanation:** only the first `FAIL: ` is cut off.
+
+## Example 4
+
+```text
+INPUT:  the model writes "I think PASS"   (or "PASS because it is nice", or "")
+OUTPUT: throws an Error
+```
+
+**Explanation:** not exactly `PASS` and doesn't start with `FAIL: `.
 
 ## See your logs
 
-Put `console.log(...)` anywhere in your function and run `npm run try:basics:17`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
-
-With `npm run test:basics:17`, your logs are under every test, in the lines that start with `LOG:`.
+Put `console.log` anywhere in `task17.ts`, then run `npm run try:basics:17` (or open `task17.ts` and press **F5**). It calls `judge` once, with Example 1, and shows only your `console.log`.

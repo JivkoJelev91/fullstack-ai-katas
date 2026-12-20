@@ -1,40 +1,55 @@
 # Fit the History
 
-**Task ID:** BASIC-003 · **Level:** 1 · **File:** `src/ai-basics/task3/task3.ts` · **Tests:** `npm run test:basics:3`
+**Task ID:** BASIC-003 · **File:** `src/ai-basics/task3/task3.ts` · **Tests:** `npm run test:basics:3` · **Try:** F5 or `npm run try:basics:3`
 
-A model can read only a limited number of tokens. When the conversation is too long, send only the **newest** messages.
+## REQUIREMENT
 
-## fitHistory(messages, maxTokens)
+A model reads only a limited number of tokens, so send only the newest messages. Write `fitHistory(messages, maxTokens)`: go from the last message back, keep messages while their tokens together are at most `maxTokens`, and stop at the first one that doesn't fit. Return the kept messages in their original order.
 
-**REQUIREMENT:** Start from the last message and go back. Keep messages while their tokens together are at most `maxTokens`. Stop at the first message that doesn't fit. Return the kept messages in their original order.
+## Example 1
 
-**INPUT:**
-
-```
-messages:  [ { text: "A", tokens: 1 }, { text: "B", tokens: 5 }, { text: "C", tokens: 2 }, { text: "D", tokens: 3 } ]
-maxTokens: 6
-```
-
-**OUTPUT:**
-
-```
-[ { text: "C", tokens: 2 }, { text: "D", tokens: 3 } ]
+```text
+INPUT:  messages  = [ { text: "A", tokens: 1 }, { text: "B", tokens: 5 }, { text: "C", tokens: 2 }, { text: "D", tokens: 3 } ]
+        maxTokens = 6
+OUTPUT: [ { text: "C", tokens: 2 }, { text: "D", tokens: 3 } ]
 ```
 
-**Why:** D is 3. C makes it 5. B would make it 10, so we stop. A is not added, even though it is small: a conversation with a hole in the middle confuses the model.
+**Explanation:** D = 3, plus C = 5, plus B would be 10 > 6, so stop. A is not added even though it is small: a hole in the middle confuses the model.
 
-More examples with the same `messages`:
+## Example 2
 
-| maxTokens | OUTPUT | Why |
-| --- | --- | --- |
-| 10 | B, C, D | 3 + 2 + 5 = 10, exactly `maxTokens`: it fits |
-| 11 | A, B, C, D | 3 + 2 + 5 + 1 = 11 |
-| 2 | `[]` | the last message, D, is 3: already more than 2 |
+```text
+INPUT:  messages = same as Example 1, maxTokens = 10
+OUTPUT: [ B, C, D ]   (the 3 objects of Example 1)
+```
 
-No messages → `[]`.
+**Explanation:** 3 + 2 + 5 = 10, exactly `maxTokens`, so B fits.
+
+## Example 3
+
+```text
+INPUT:  messages = same as Example 1, maxTokens = 11
+OUTPUT: [ A, B, C, D ]
+```
+
+**Explanation:** 3 + 2 + 5 + 1 = 11: everything fits.
+
+## Example 4
+
+```text
+INPUT:  messages = same as Example 1, maxTokens = 2
+OUTPUT: []
+```
+
+**Explanation:** the last message, D, is already 3 > 2.
+
+## Example 5
+
+```text
+INPUT:  messages = [], maxTokens = 6
+OUTPUT: []
+```
 
 ## See your logs
 
-Put `console.log(...)` anywhere in your function and run `npm run try:basics:3`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
-
-With `npm run test:basics:3`, your logs are under every test, in the lines that start with `LOG:`.
+Put `console.log` anywhere in `task3.ts`, then run `npm run try:basics:3` (or open `task3.ts` and press **F5**). It calls `fitHistory` once, with Example 1, and shows only your `console.log`.

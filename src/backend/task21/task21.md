@@ -1,18 +1,21 @@
 # Log Every Request
 
-**Task ID:** BACKEND-021 · **Level:** 1 · **File:** `src/backend/task21/task21.ts` · **Tests:** `npm run test:backend:21`
+**Task ID:** BACKEND-021 · **File:** `src/backend/task21/task21.ts` · **Tests:** `npm run test:backend:21`
 
-When something breaks, the log shows what happened. One middleware writes a line for every request.
+## REQUIREMENT
 
-## Explanation
+Write `requestLogger(log)`: a middleware that lets every request through and, when the response is finished, calls `log({ method, path, status })`. At the start there is no status yet; `res.on("finish", ...)` runs your function when the response is sent.
 
-When the middleware starts, there is no response yet, so you don't know the status. Express tells you when the response is sent: `res.on("finish", ...)` runs your function at that moment.
+## Example 1
 
-## requestLogger(log)
+```text
+INPUT:  GET /hello   (the route answers 200)
+OUTPUT: log({ method: "GET", path: "/hello", status: 200 })
+```
 
-**REQUIREMENT:** Return a middleware that lets every request through. When the response is finished, call `log` with the method, the path and the status.
+## Example 2
 
-| INPUT | OUTPUT: the call |
-| --- | --- |
-| `GET /hello` | `log({ method: "GET", path: "/hello", status: 200 })` |
-| `GET /nothing` | `log({ method: "GET", path: "/nothing", status: 404 })` |
+```text
+INPUT:  GET /nothing   (no such route)
+OUTPUT: log({ method: "GET", path: "/nothing", status: 404 })
+```

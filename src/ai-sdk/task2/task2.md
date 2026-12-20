@@ -8,17 +8,7 @@ Write `readContact(email, model)`. Call `generateText` **once** with `email` as 
 
 When the model's answer does not match the schema, `generateText` throws a `NoObjectGeneratedError`. Don't catch it: `readContact` throws it too.
 
-## INPUT
-
-`email`: the text of an email. `model`: the model; you only pass it to `generateText`.
-
-## OUTPUT
-
-`{ name, company }`, both strings.
-
-## EXPLANATION
-
-### Example 1
+## Example 1
 
 ```text
 INPUT:  email = "Hi, I am Ana from Acme."
@@ -26,9 +16,9 @@ INPUT:  email = "Hi, I am Ana from Acme."
 OUTPUT: { name: "Ana", company: "Acme" }
 ```
 
-The answer is JSON with a string `name` and a string `company`, so it matches `contactSchema` and is returned as an object.
+**Explanation:** the answer is JSON with a string `name` and a string `company`, so it matches `contactSchema` and is returned as an object.
 
-### Example 2
+## Example 2
 
 ```text
 INPUT:  email = "Hi, I am Ana."
@@ -36,8 +26,8 @@ INPUT:  email = "Hi, I am Ana."
 OUTPUT: throws NoObjectGeneratedError
 ```
 
-`company` is missing, so the answer doesn't match `contactSchema`. `generateText` throws, and so does `readContact`.
+**Explanation:** `company` is missing, so the answer doesn't match `contactSchema`. `generateText` throws, and so does `readContact`.
 
 ## See your logs
 
-Open `task2.ts` and press **F5**. It calls `readContact` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task2.ts`, then run `npm run try:sdk:2` (or open `task2.ts` and press **F5**). It calls `readContact` once, with Example 1, and shows only your `console.log`.

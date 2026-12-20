@@ -1,18 +1,23 @@
 # Save or Update
 
-**Task ID:** BACKEND-026 · **Level:** 1 · **File:** `src/backend/task26/task26.ts` · **Tests:** `npm run test:backend:26`
+**Task ID:** BACKEND-026 · **File:** `src/backend/task26/task26.ts` · **Tests:** `npm run test:backend:26`
 
-A user saves a setting. If it is there, change it. If not, add it. SQL can do both in one query.
+## REQUIREMENT
 
-## Explanation
+Write `saveSetting(db, key, value)`: save the setting in `settings` (`key` is the primary key, `value`); if the key is already there, change its value. One query: `INSERT ... ON CONFLICT (key) DO UPDATE SET ...`.
 
-A normal `INSERT` fails when the primary key is already there. `ON CONFLICT (column) DO UPDATE SET ...`, written after it, says what to do instead.
+## Example 1
 
-## saveSetting(db, key, value)
+```text
+INPUT:  settings is empty; saveSetting(db, "theme", "dark")
+OUTPUT: settings: theme = dark
+```
 
-**REQUIREMENT:** Save the setting in the table `settings`. Its columns are `key` (the primary key) and `value`.
+## Example 2
 
-| INPUT, one after the other | OUTPUT: the table |
-| --- | --- |
-| `saveSetting(db, "theme", "dark")` | `theme: dark` |
-| `saveSetting(db, "theme", "light")` | `theme: light` (one row, not two) |
+```text
+INPUT:  settings: theme = dark; saveSetting(db, "theme", "light")
+OUTPUT: settings: theme = light
+```
+
+**Explanation:** one row, not two: the conflict on `key` updates it.

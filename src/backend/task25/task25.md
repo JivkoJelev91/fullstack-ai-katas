@@ -1,45 +1,49 @@
 # Capstone 2: Documents and Q&A
 
-**Task ID:** BACKEND-025 · **Level:** 2 · **File:** `src/backend/task25/task25.ts` · **Tests:** `npm run test:backend:25`
+**Task ID:** BACKEND-025 · **File:** `src/backend/task25/task25.ts` · **Tests:** `npm run test:backend:25`
 
-The second half of the AI backend: users upload documents and ask questions about them, and the answers cite their sources. This joins the whole RAG pipeline (BACKEND-015 to 018) behind authentication. Data is kept in memory.
+## REQUIREMENT
 
-`createAiBackend({ verifier, llm, embedder })` builds and returns the Express app.
+The RAG half of the AI backend (BACKEND-015 to 018) behind authentication. Write `createAiBackend({ verifier, llm, embedder })` that returns the Express app; data in memory. Same rules as BACKEND-024: auth on every route except `GET /health` (`401`), other users' documents are `404`, errors are `{ "error": "<any message>" }`, unknown routes `404`.
 
-## Rules for all routes
-
-Same as BACKEND-024: every route except `GET /health` needs `Authorization: Bearer <token>` (otherwise `401`); other users' documents are treated as not found (`404`); errors are `{ "error": "<any message>" }`; unknown routes are `404`.
-
-## Endpoints
-
-| Endpoint | REQUIREMENT | Success |
+| Endpoint | Rule | Success |
 | --- | --- | --- |
-| `GET /health` | No auth. | `200` `{ "status": "ok" }` |
-| `POST /documents` | Body `{ title, content }`: title 1–200 characters, content a non-empty string, otherwise `400`. Split the content into paragraphs: parts separated by blank lines, trimmed, without empty ones. **No** paragraphs: `400`. Embed all paragraphs in **one** `embedder.embed` call. If embedding fails: `502`, store nothing. Store the document and its chunks. | `201` `{ "id", "title", "chunkCount" }` |
-| `GET /documents` | The caller's documents, oldest first. | `200` `{ "data": [ { "id", "title", "chunkCount" } ] }` |
-| `DELETE /documents/:id` | Delete the caller's document **and its chunks**. | `204`, empty body |
-| `POST /ask` | Body `{ question }`, a non-empty string, otherwise `400`. See below. | `200` `{ "answer", "citations" }` |
+| `GET /health` | no auth | `200 { "status": "ok" }` |
+| `POST /documents` | body `{ title, content }`: title 1–200 characters, content a non-empty string, else `400`. Paragraphs = parts separated by blank lines, trimmed, no empty ones; none → `400`. Embed all paragraphs in one `embedder.embed` call; it fails → `502`, store nothing. | `201 { "id", "title", "chunkCount" }` |
+| `GET /documents` | the caller's, oldest first | `200 { "data": [ { "id", "title", "chunkCount" } ] }` |
+| `DELETE /documents/:id` | delete the document and its chunks | `204`, empty body |
+| `POST /ask` | body `{ question }`, non-empty string, else `400`. Embed it (`embedder.embed([question])`), score only the caller's chunks with cosine similarity, keep the best 3. No chunks → `{ "answer": NO_ANSWER, "citations": [] }` without the model. Else call the model (`MODEL`, `maxTokens: 500`) with `SYSTEM_PROMPT` and the user message `"Sources:\n[1] …\n[2] …\n\nQuestion: …"`. Citations = every valid `[n]` once, in order of first use. The model fails → `502`. | `200 { "answer", "citations": [ { "source", "documentId" } ] }` |
 
-## POST /ask
+Each example is the next request of one session as Ana.
 
-1. Embed the question (`embedder.embed([question])`) and score it against the caller's chunks only, with cosine similarity (BACKEND-017). Keep the best **3**, highest score first.
-2. No chunks: `200` `{ "answer": NO_ANSWER, "citations": [] }`, without calling the model.
-3. Otherwise call the model with `model: MODEL`, `maxTokens: 500` and two messages: the system message `SYSTEM_PROMPT`, then the user message `"Sources:\n[1] …\n[2] …\n\nQuestion: …"`.
-4. Answer `{ "answer": text, "citations": [ { "source": n, "documentId": "…" } ] }`: each valid `[n]` in the text, once, in order of first use. If the model fails: `502`.
+## Example 1
 
-## Example session (as Ana)
+```text
+INPUT:  POST /documents { "title": "Cats", "content": "Cats sleep 16 hours a day.\n\nCats purr when happy." }
+OUTPUT: 201 { "id": "d-1", "title": "Cats", "chunkCount": 2 }
+```
 
-| Request | Response |
-| --- | --- |
-| `POST /documents` `{ "title": "Cats", "content": "Cats sleep 16 hours a day.\n\nCats purr when happy." }` | `201` `{ "id": "d-1", "title": "Cats", "chunkCount": 2 }` |
-| `POST /ask` `{ "question": "How long do cats sleep?" }` | `200` `{ "answer": "About 16 hours [1].", "citations": [ { "source": 1, "documentId": "d-1" } ] }` |
-| `DELETE /documents/d-1` | `204` |
-| `POST /ask` `{ "question": "How long do cats sleep?" }` | `200` `{ "answer": NO_ANSWER, "citations": [] }` |
+**Explanation:** the blank line splits the content into 2 paragraphs.
 
-## How to check your work
+## Example 2
 
-Run `npm run test:backend:25`.
+```text
+INPUT:  POST /ask { "question": "How long do cats sleep?" }, the model answers "About 16 hours [1]."
+OUTPUT: 200 { "answer": "About 16 hours [1].", "citations": [ { "source": 1, "documentId": "d-1" } ] }
+```
 
-## Rules
+## Example 3
 
-- Edit only `task25.ts`. You may copy code from earlier BACKEND tasks.
+```text
+INPUT:  DELETE /documents/d-1
+OUTPUT: 204
+```
+
+## Example 4
+
+```text
+INPUT:  POST /ask { "question": "How long do cats sleep?" }
+OUTPUT: 200 { "answer": NO_ANSWER, "citations": [] }
+```
+
+**Explanation:** the chunks were deleted with the document, so the model is not called.

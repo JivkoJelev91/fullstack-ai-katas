@@ -1,21 +1,25 @@
 # Wait for the Training
 
-**Task ID:** FT-004 · **Level:** 2 · **File:** `src/fine-tuning/task4/task4.ts` · **Tests:** `npm run test:ft:4`
+**Task ID:** FT-004 · **File:** `src/fine-tuning/task4/task4.ts` · **Tests:** `npm run test:ft:4`
 
-Training takes hours. Your code asks again and again if it is ready. This is called **polling**.
+## REQUIREMENT
 
-## waitForModel(getJob, wait)
+Training takes hours, so your code asks again and again (polling). Write `waitForModel(getJob, wait)`: repeat `await getJob()`: `status` `"done"` → return its `model`; `"failed"` → throw `Error("Training failed")`; `"running"` → `await wait()` and ask again.
 
-**REQUIREMENT:** Repeat:
+## Example 1
 
-1. Get the job with `await getJob()`.
-2. If its `status` is `"done"`, return its `model`.
-3. If it is `"failed"`, throw `Error("Training failed")`.
-4. If it is `"running"`, `await wait()` and start again.
+```text
+INPUT:  getJob gives: running, running, done (model "my-model")
+OUTPUT: "my-model"
+```
 
-| INPUT: the statuses, one after the other | OUTPUT | `wait` is called |
-| --- | --- | --- |
-| running, running, done (model `"my-model"`) | `"my-model"` | 2 times |
-| running, failed | throws `Error("Training failed")` | 1 time |
+**Explanation:** `getJob` is called 3 times, `wait` 2 times.
 
-**Calls:** each row is **one** call of `waitForModel`. In the first row, inside it `getJob` is called **3 times** and `wait` **2 times**.
+## Example 2
+
+```text
+INPUT:  getJob gives: running, failed
+OUTPUT: throws Error("Training failed")
+```
+
+**Explanation:** `wait` is called once.

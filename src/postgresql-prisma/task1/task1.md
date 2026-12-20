@@ -1,16 +1,16 @@
 # Library Catalog Data Access Layer
 
-**Task ID:** PRISMA-001 · **Level:** 1 · **File:** `src/postgresql-prisma/task1/task1.ts` · **Tests:** `npm run test:prisma:1`
+**Task ID:** PRISMA-001 · **File:** `src/postgresql-prisma/task1/task1.ts` · **Tests:** `npm run test:prisma:1`
 
 Write 6 functions that read and write authors and books with Prisma.
 
-## Setup
+## REQUIREMENT
 
 - The tables `Author` and `Book` already exist in `prisma/schema.prisma`. An author has many books.
 - Each function gets a `PrismaClient` as `db`. Use it, and don't create your own client.
 - The tests need a test database. See "Database setup" in `README.md` (check it with `npm run db:test:check`).
 
-## The records
+**The records**
 
 | Author      | Who sets it                                  |
 | ----------- | -------------------------------------------- |
@@ -28,7 +28,7 @@ Write 6 functions that read and write authors and books with Prisma.
 | `authorId`      | You                                        |
 | `createdAt`     | Database                                   |
 
-## Errors
+**Errors**
 
 Throw these classes from `src/shared/errors.ts`:
 
@@ -40,7 +40,7 @@ Throw these classes from `src/shared/errors.ts`:
 
 Don't let raw Prisma errors escape, and don't write anything to the database when you throw.
 
-## Validation
+**Validation**
 
 | Field           | Rule                                                 |
 | --------------- | ---------------------------------------------------- |
@@ -52,7 +52,7 @@ Don't let raw Prisma errors escape, and don't write anything to the database whe
 | `page`          | integer ≥ 1 (default `1`)                            |
 | `pageSize`      | integer 1–50 (default `10`)                          |
 
-## Functions
+**Functions**
 
 | Function | Returns | Throws |
 | -------- | ------- | ------ |
@@ -70,79 +70,95 @@ Don't let raw Prisma errors escape, and don't write anything to the database whe
 - `total` is the number of matching books. `totalPages` is `Math.ceil(total / pageSize)`.
 - Use `skip`/`take` so the database does the paging.
 
-## Examples
+## Example 1
 
-**createAuthor**
-
-```ts
-await createAuthor(db, { name: "  Ursula K. Le Guin ", email: " Ursula@Example.COM " });
-// → { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com", createdAt: Date }
-
-await createAuthor(db, { name: "Someone", email: "URSULA@example.com" });
-// → throws ConflictError
-
-await createAuthor(db, { name: "", email: "nope" });
-// → throws ValidationError
+```text
+INPUT:  createAuthor(db, { name: "  Ursula K. Le Guin ", email: " Ursula@Example.COM " })
+OUTPUT: { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com", createdAt: Date }
 ```
 
-**createBook**
+**Explanation:** the name is trimmed, the email trimmed and lower-cased.
 
-```ts
-await createBook(db, { title: "The Dispossessed", isbn: "978-0-06-051275-4", publishedYear: 1974, authorId: 1 });
-// → { id: 1, title: "The Dispossessed", isbn: "9780060512754", publishedYear: 1974, authorId: 1, createdAt: Date }
+## Example 2
 
-await createBook(db, { title: "Ghost", isbn: "9780000000001", publishedYear: 2000, authorId: 999 });
-// → throws NotFoundError
+```text
+INPUT:  after Example 1: createAuthor(db, { name: "Someone", email: "URSULA@example.com" })
+OUTPUT: throws ConflictError
 ```
 
-**getAuthorWithBooks**
+**Explanation:** in lower case it is the same email.
 
-```ts
-await getAuthorWithBooks(db, 1);
-// → { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com", createdAt: Date,
-//     books: [ { id: 1, title: "The Dispossessed", isbn: "9780060512754", publishedYear: 1974, authorId: 1, createdAt: Date } ] }
+## Example 3
 
-await getAuthorWithBooks(db, 999);
-// → throws NotFoundError
+```text
+INPUT:  createAuthor(db, { name: "", email: "nope" })
+OUTPUT: throws ValidationError
 ```
 
-**listBooks**
+## Example 4
 
-```ts
-await listBooks(db, { search: "dispo", pageSize: 5 });
-// → { items: [ { id: 1, title: "The Dispossessed", isbn: "9780060512754", publishedYear: 1974, authorId: 1,
-//                createdAt: Date, author: { id: 1, name: "Ursula K. Le Guin" } } ],
-//     total: 1, page: 1, pageSize: 5, totalPages: 1 }
-
-await listBooks(db, { pageSize: 51 });
-// → throws ValidationError
+```text
+INPUT:  createBook(db, { title: "The Dispossessed", isbn: "978-0-06-051275-4", publishedYear: 1974, authorId: 1 })
+OUTPUT: { id: 1, title: "The Dispossessed", isbn: "9780060512754", publishedYear: 1974, authorId: 1, createdAt: Date }
 ```
 
-**updateBook**
+**Explanation:** hyphens are removed from the ISBN.
 
-```ts
-await updateBook(db, 1, { title: "  The Dispossessed (2nd ed.) " });
-// → { id: 1, title: "The Dispossessed (2nd ed.)", isbn: "9780060512754", publishedYear: 1974, authorId: 1, createdAt: Date }
+## Example 5
 
-await updateBook(db, 1, {});
-// → throws ValidationError
-
-await updateBook(db, 999, { title: "x" });
-// → throws NotFoundError
+```text
+INPUT:  createBook(db, { title: "Ghost", isbn: "9780000000001", publishedYear: 2000, authorId: 999 })
+OUTPUT: throws NotFoundError
 ```
 
-**deleteAuthor**
+## Example 6
 
-```ts
-await deleteAuthor(db, 1);
-// → throws ConflictError (the author still has a book)
-
-await deleteAuthor(db, 2);   // author without books
-// → undefined (deleted)
-
-await deleteAuthor(db, 999);
-// → throws NotFoundError
+```text
+INPUT:  getAuthorWithBooks(db, 1)
+OUTPUT: { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com", createdAt: Date,
+          books: [ { id: 1, title: "The Dispossessed", isbn: "9780060512754", publishedYear: 1974, authorId: 1, createdAt: Date } ] }
 ```
+
+## Example 7
+
+```text
+INPUT:  listBooks(db, { search: "dispo", pageSize: 5 })
+OUTPUT: { items: [ { id: 1, title: "The Dispossessed", isbn: "9780060512754", publishedYear: 1974, authorId: 1,
+                     createdAt: Date, author: { id: 1, name: "Ursula K. Le Guin" } } ],
+          total: 1, page: 1, pageSize: 5, totalPages: 1 }
+```
+
+**Explanation:** `search` ignores case; the author has no email in the item.
+
+## Example 8
+
+```text
+INPUT:  listBooks(db, { pageSize: 51 })
+OUTPUT: throws ValidationError
+```
+
+## Example 9
+
+```text
+INPUT:  updateBook(db, 1, { title: "  The Dispossessed (2nd ed.) " })
+OUTPUT: { id: 1, title: "The Dispossessed (2nd ed.)", isbn: "9780060512754", publishedYear: 1974, authorId: 1, createdAt: Date }
+```
+
+## Example 10
+
+```text
+INPUT:  updateBook(db, 1, {})   /   updateBook(db, 999, { title: "x" })
+OUTPUT: throws ValidationError  /   throws NotFoundError
+```
+
+## Example 11
+
+```text
+INPUT:  deleteAuthor(db, 1)   /   deleteAuthor(db, 2) (no books)   /   deleteAuthor(db, 999)
+OUTPUT: throws ConflictError  /   undefined (deleted)              /   throws NotFoundError
+```
+
+**Explanation:** author 1 still has a book.
 
 ## Rules
 

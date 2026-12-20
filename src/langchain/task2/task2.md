@@ -1,19 +1,14 @@
 # Your Own Retriever
 
-**Task ID:** LC-002 · **Level:** 1 · **File:** `src/langchain/task2/task2.ts` · **Tests:** `npm run test:langchain:2`
+**Task ID:** LC-002 · **File:** `src/langchain/task2/task2.ts` · **Tests:** `npm run test:langchain:2`
 
-A **retriever** is the part that finds documents. LangChain gives you the class, and you write only how to search.
+## REQUIREMENT
 
-## Explanation
+A retriever finds documents; all retrievers have the same `invoke`, and you write only how to search. Write `_getRelevantDocuments(query)`: return a `Document` (its text is `pageContent`) for every note in `this.notes` that contains `query`.
 
-All retrievers have the same `invoke`, so any LangChain code can use yours. Inside, you decide how to search: in an array, in a database, anywhere.
+## Example 1
 
-The result must be `Document` objects. The text of a document is its `pageContent`.
-
-## _getRelevantDocuments(query)
-
-**REQUIREMENT:** Return a `Document` for every note that contains the `query`. The notes are in `this.notes`.
-
-**INPUT:** the notes `["Buy milk", "Call Ann", "Sell milk"]`, `retriever.invoke("milk")`
-
-**OUTPUT:** two documents with the texts `Buy milk` and `Sell milk`
+```text
+INPUT:  notes = ["Buy milk", "Call Ann", "Sell milk"], retriever.invoke("milk")
+OUTPUT: [ Document { pageContent: "Buy milk" }, Document { pageContent: "Sell milk" } ]
+```

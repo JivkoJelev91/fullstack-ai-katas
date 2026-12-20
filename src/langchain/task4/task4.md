@@ -1,25 +1,32 @@
 # Remember Every Conversation
 
-**Task ID:** LC-004 · **Level:** 2 · **File:** `src/langchain/task4/task4.ts` · **Tests:** `npm run test:langchain:4`
+**Task ID:** LC-004 · **File:** `src/langchain/task4/task4.ts` · **Tests:** `npm run test:langchain:4`
 
-A graph can remember. Every conversation has its own `thread_id`, and the new messages are added to the old ones.
+## REQUIREMENT
 
-## Explanation
+A graph can remember: each conversation has its own `thread_id`, and new messages are added to the old ones. Write `buildGraph()`: the state `Annotation.Root({ messages: Annotation<string[]>({ reducer, default }) })` with a reducer that adds the new messages to the old; one node `answer` that adds `I have <count> messages` (count = messages before it); `.compile({ checkpointer: new MemorySaver() })`.
 
-Normally a new value replaces the old one in the state. A **reducer** changes this: it gets the old and the new value, and returns what to keep.
+## Example 1
 
-| What | What it does |
-| --- | --- |
-| `Annotation.Root({ ... })` | the state, with its fields |
-| `Annotation<type>({ reducer, default })` | a field with a reducer. `default` is a function that returns the first value |
-| `.compile({ checkpointer })` | the graph remembers. `new MemorySaver()` remembers in memory |
+```text
+INPUT:  thread "ann": { messages: ["Hi"] }
+OUTPUT: messages = ["Hi", "I have 1 messages"]
+```
 
-## buildGraph()
+## Example 2
 
-**REQUIREMENT:** Return a graph that remembers `messages`. It has one node, `answer`, which adds the message `I have <count> messages`. The count is how many messages there are before it.
+```text
+INPUT:  then thread "ann": { messages: ["Bye"] }
+OUTPUT: messages = ["Hi", "I have 1 messages", "Bye", "I have 3 messages"]
+```
 
-| INPUT, one after the other | OUTPUT: `messages` |
-| --- | --- |
-| thread `ann`: `["Hi"]` | `["Hi", "I have 1 messages"]` |
-| thread `ann`: `["Bye"]` | `["Hi", "I have 1 messages", "Bye", "I have 3 messages"]` |
-| thread `bob`: `["Hi"]` | `["Hi", "I have 1 messages"]` |
+**Explanation:** the same thread remembers the first two.
+
+## Example 3
+
+```text
+INPUT:  then thread "bob": { messages: ["Hi"] }
+OUTPUT: messages = ["Hi", "I have 1 messages"]
+```
+
+**Explanation:** another thread starts empty.

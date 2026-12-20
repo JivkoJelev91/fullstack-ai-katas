@@ -1,22 +1,23 @@
 # API Keys
 
-**Task ID:** BACKEND-010 · **Level:** 1 · **File:** `src/backend/task10/task10.ts` · **Tests:** `npm run test:backend:10`
+**Task ID:** BACKEND-010 · **File:** `src/backend/task10/task10.ts` · **Tests:** `npm run test:backend:10`
 
-An API key is like a password. You never save the key itself, only its **hash**. From a hash nobody can get the key back.
+## REQUIREMENT
 
-## Explanation
+An API key is never saved, only its hash (the same text always gives the same hash, and you can't go back). Write `findUser(key, users)`: `users` is a `Map` hash → user id. Hash `key` with `createHash("sha256").update(key).digest("hex")` and return its user, or `null`.
 
-A **hash** is made from a text, and the same text always gives the same hash. You can't go back from the hash to the text.
+`users` in every example has the hash of `"sk_ann"` → `"ann"`.
 
-In Node, `createHash("sha256")` makes it: `update` gets the text, and `digest("hex")` returns the hash.
+## Example 1
 
-## findUser(key, users)
+```text
+INPUT:  key = "sk_ann"
+OUTPUT: "ann"
+```
 
-**REQUIREMENT:** `users` is a `Map`: hash of the key → user id. Make the hash of `key` and return its user, or `null` if there is none.
+## Example 2
 
-`users` has the hash of `"sk_ann"` → `"ann"`:
-
-| INPUT | OUTPUT |
-| --- | --- |
-| `findUser("sk_ann", users)` | `"ann"` |
-| `findUser("sk_wrong", users)` | `null` |
+```text
+INPUT:  key = "sk_wrong"
+OUTPUT: null
+```

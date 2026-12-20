@@ -1,33 +1,21 @@
 # Read JSON from the Model
 
-**Task ID:** BASIC-004 · **File:** `src/ai-basics/task4/task4.ts` · **Tests:** `npm run test:basics:4` · **Try:** `npm run try:basics:4`
+**Task ID:** BASIC-004 · **File:** `src/ai-basics/task4/task4.ts` · **Tests:** `npm run test:basics:4` · **Try:** F5 or `npm run try:basics:4`
 
 ## REQUIREMENT
 
-Write `readTicket(text)`. The model was asked to answer with a ticket in JSON. Turn its answer into a ticket with only the fields `category` and `urgent`, or return `null` if the answer is not a correct ticket. Sometimes the JSON is between a line ```` ```json ```` and a line ```` ``` ````. `ticketSchema` in the starter says what a correct ticket is.
+The model was asked to answer with a ticket in JSON. Write `readTicket(text)`: return the ticket with only `category` and `urgent`, or `null` if the answer is not a correct ticket. Sometimes the JSON is between a line ```` ```json ```` and a line ```` ``` ````. `ticketSchema` in the starter says what a correct ticket is.
 
-## INPUT
-
-`text`: the model's answer, a string.
-
-## OUTPUT
-
-`{ category, urgent }`, or `null`.
-
-## EXPLANATION
-
-Each example is a separate call. Your solution must work for all of them.
-
-### Example 1
+## Example 1
 
 ```text
 INPUT:  text = '{"category":"bug","urgent":true,"note":"crash"}'
 OUTPUT: { category: "bug", urgent: true }
 ```
 
-It is JSON with a correct `category` and `urgent`. `note` is not a ticket field, so it is dropped.
+**Explanation:** a correct ticket. `note` is not a ticket field, so it is dropped.
 
-### Example 2
+## Example 2
 
 ````text
 INPUT:  text = '```json
@@ -36,22 +24,35 @@ INPUT:  text = '```json
 OUTPUT: { category: "billing", urgent: false }
 ````
 
-Without the ```` ```json ```` and ```` ``` ```` lines, the rest is a correct ticket.
+**Explanation:** without the ```` ```json ```` and ```` ``` ```` lines, the rest is a correct ticket.
 
-### Example 3
+## Example 3
 
 ```text
 INPUT:  text = "I can't help with that"
 OUTPUT: null
 ```
 
-The text is not JSON at all (`JSON.parse` throws on it).
+**Explanation:** not JSON at all (`JSON.parse` throws).
 
-### Example 4
+## Example 4
 
 ```text
 INPUT:  text = '{"category":"pizza","urgent":true}'
 OUTPUT: null
 ```
 
-It is JSON, but `"pizza"` is not one of the categories in `ticketSchema`.
+**Explanation:** JSON, but `"pizza"` is not a category in `ticketSchema`.
+
+## Example 5
+
+```text
+INPUT:  text = '{"category":"bug"}'
+OUTPUT: null
+```
+
+**Explanation:** `urgent` is missing. A string `"true"` instead of `true`, or JSON that is not an object (`["bug", true]`, `null`), is also `null`.
+
+## See your logs
+
+Put `console.log` anywhere in `task4.ts`, then run `npm run try:basics:4` (or open `task4.ts` and press **F5**). It calls `readTicket` once, with Example 1, and shows only your `console.log`.

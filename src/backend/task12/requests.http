@@ -1,4 +1,6 @@
 # BACKEND-012 manual requests.
+# These requests are NOT part of the task. They let you try your function in a real server,
+# so you see how it works in a chat app. To solve the task you only need F5 and the tests.
 # 1. Start the server: npm run dev:backend:12
 # 2. Click "Send Request" above a request (VS Code extension "REST Client").
 

@@ -4,43 +4,26 @@
 
 ## REQUIREMENT
 
-Write `saveExchange(db, question, answer)`. Insert two rows in `messages`, in this order: `role` `"user"` with `question` as `content`, then `role` `"assistant"` with `answer`. Both are saved, or neither is: a question without its answer is broken data.
+A question without its answer is broken data. Write `saveExchange(db, question, answer)`: insert `role` `"user"` with `question`, then `role` `"assistant"` with `answer`, inside one transaction `db.transaction(async (tx) => { ... })`, sending both with `tx.query(sql, [role, content])`. If one throws, the database undoes both and `saveExchange` throws. `content` can't be `null`.
 
-For that, run both inserts in one **transaction**: `db.transaction(async (tx) => { ... })`. Send both queries with `tx.query(sql, [role, content])`: only queries sent through `tx` are in the transaction and are undone together. If one of them throws, the database undoes all of them, and `saveExchange` throws that error. Put the values in `$1` and `$2`, never inside the SQL text.
-
-The table `messages` has the columns `id` (filled in by the database), `role` and `content`, and `content` can't be `null`.
-
-## INPUT
-
-`db`: the database. `question`: the user's text. `answer`: the model's text, or `null` when the model failed.
-
-## OUTPUT
-
-Nothing (`void`). The rows are in the table.
-
-## EXPLANATION
-
-Each example is one call of `saveExchange`. What is in `messages` before the call is part of its INPUT.
-
-### Example 1
+## Example 1
 
 ```text
 INPUT:  messages is empty, question = "Hi", answer = "Hello!"
 OUTPUT: messages: user "Hi", assistant "Hello!"
 ```
 
-Both inserts work, so the transaction saves both rows.
+**Explanation:** both inserts work, so both rows are saved.
 
-### Example 2
+## Example 2
 
 ```text
-INPUT:  messages: user "Hi", assistant "Hello!"
-        question = "Hi", answer = null
-OUTPUT: throws an error; messages is still: user "Hi", assistant "Hello!"
+INPUT:  messages: user "Hi", assistant "Hello!"; question = "Hi", answer = null
+OUTPUT: throws; messages is still: user "Hi", assistant "Hello!"
 ```
 
-The first insert (user "Hi") works, but the second fails, because `content` can't be `null`. So the transaction undoes the first one too: no new row is saved.
+**Explanation:** the second insert fails (`null` content), so the first one is undone too.
 
 ## See your logs
 
-Open `task6.ts` and press **F5**. It calls `saveExchange` once, with Example 1, shows your `console.log` and then the table.
+Put `console.log` anywhere in `task6.ts`, then run `npm run try:backend:6` (or open `task6.ts` and press **F5**). It calls `saveExchange` once, with Example 1, and shows only your `console.log`.

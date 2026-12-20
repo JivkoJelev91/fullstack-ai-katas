@@ -1,14 +1,10 @@
 # Docker Image
 
-**Task ID:** BACKEND-023 · **Level:** 1 · **Files:** `src/backend/task23/Dockerfile`, `src/backend/task23/Dockerfile.dockerignore` · **Tests:** `npm run test:backend:23`
+**Task ID:** BACKEND-023 · **Files:** `src/backend/task23/Dockerfile`, `src/backend/task23/Dockerfile.dockerignore` · **Tests:** `npm run test:backend:23`
 
-A Docker image packs the app with the exact Node version and dependencies it needs, so it runs the same on every server. Write a production `Dockerfile` for the small app in `server.ts` (a `/health` endpoint on port 3000).
+## REQUIREMENT
 
-The build runs from the **project root**: `docker build -f src/backend/task23/Dockerfile -t ai-backend .`
-
-## 1. Dockerfile
-
-**REQUIREMENT:** Use these instructions, in this order:
+A Docker image packs the app with its exact Node version and dependencies. Write a production `Dockerfile` for `server.ts` (`/health` on port 3000) with these instructions in this order, and a `Dockerfile.dockerignore` (Example 2). The build runs from the project root: `docker build -f src/backend/task23/Dockerfile -t ai-backend .`
 
 | # | Instruction | Why |
 | --- | --- | --- |
@@ -22,11 +18,34 @@ The build runs from the **project root**: `docker build -f src/backend/task23/Do
 | 8 | `USER node` | Don't run as `root`: if the app is hacked, the attacker has fewer rights. The `node` user exists in the official image. |
 | 9 | `CMD ["node", "src/backend/task23/server.ts"]` | Starts the app. Use the JSON array form, so Node receives stop signals (Ctrl+C, `docker stop`) directly. |
 
-## 2. Dockerfile.dockerignore
+## Example 1
 
-**REQUIREMENT:** List what must never go into the image, one per line: `node_modules` (installed inside the image instead), `.env` and `.env.*` (secrets), `.git`.
+```text
+INPUT:  Dockerfile
+OUTPUT: FROM node:24-alpine
+        WORKDIR /app
+        COPY package.json package-lock.json ./
+        RUN npm ci --omit=dev --ignore-scripts
+        COPY src ./src
+        ENV NODE_ENV=production
+        EXPOSE 3000
+        USER node
+        CMD ["node", "src/backend/task23/server.ts"]
+```
 
-Docker reads `<Dockerfile name>.dockerignore` next to the Dockerfile.
+**Explanation:** the tests check each line and their order (the table above says why each is there).
+
+## Example 2
+
+```text
+INPUT:  Dockerfile.dockerignore
+OUTPUT: node_modules
+        .env
+        .env.*
+        .git
+```
+
+**Explanation:** what must never go into the image: dependencies are installed inside it, `.env` holds secrets. Docker reads `<Dockerfile name>.dockerignore` next to the Dockerfile.
 
 ## How to check your work
 
@@ -39,7 +58,7 @@ docker build -f src/backend/task23/Dockerfile -t ai-backend .
 docker run -p 3000:3000 ai-backend
 ```
 
-Then open `http://localhost:3000/health`.
+**Explanation:** then open `http://localhost:3000/health`.
 
 ## Rules
 

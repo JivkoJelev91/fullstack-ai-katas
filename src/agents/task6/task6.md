@@ -1,42 +1,47 @@
 # Cut a Long Tool Result
 
-**Task ID:** AGENT-006 · **Level:** 1 · **File:** `src/agents/task6/task6.ts` · **Tests:** `npm run test:agents:6`
+**Task ID:** AGENT-006 · **File:** `src/agents/task6/task6.ts` · **Tests:** `npm run test:agents:6` · **Try:** F5 or `npm run try:agents:6`
 
-A tool can return much more than the model needs: a search with 500 results, a whole web page, a log file. Everything you send goes into the context window and costs tokens, and a very long result can push the earlier messages out or fail the request. So you cut the result before you send it, and **you tell the model it was cut**, so it doesn't think it saw everything.
+## REQUIREMENT
 
-## toolMessage(callId, result, maxChars)
+A huge tool result costs tokens and can break the request, so cut it and tell the model. Write `toolMessage(callId, result, maxChars)`: return `{ role: "tool", toolCallId: callId, content }`. The text is `result` if it is a string, else `JSON.stringify(result)`. At most `maxChars` characters → the whole text. Longer → the first `maxChars` characters, a new line, then `[cut: N more characters]` (N = how many were left out).
 
-**REQUIREMENT:** Return the tool message `{ role: "tool", toolCallId: callId, content }`.
+## Example 1
 
-1. The text of the result: a string is used as it is. Anything else is turned into text with `JSON.stringify(result)`.
-2. If the text has at most `maxChars` characters, `content` is the whole text.
-3. If it is longer, `content` is the first `maxChars` characters, then a new line, then `[cut: N more characters]`, where N is how many characters were left out.
-
-**INPUT:**
-
-```
-callId:   "call_7"
-result:   "Order A1: shipped. Order B2: waiting. Order C3: lost."   (53 characters)
-maxChars: 18
+```text
+INPUT:  callId = "call_7", result = "Order A1: shipped. Order B2: waiting. Order C3: lost."  (53 characters), maxChars = 18
+OUTPUT: { role: "tool", toolCallId: "call_7", content: "Order A1: shipped.\n[cut: 35 more characters]" }
 ```
 
-**OUTPUT:**
+**Explanation:** 53 − 18 = 35 left out.
 
+## Example 2
+
+```text
+INPUT:  result = { temperature: 21 }, maxChars = 100
+OUTPUT: content = '{"temperature":21}'
 ```
-{ role: "tool", toolCallId: "call_7",
-  content: "Order A1: shipped.\n[cut: 35 more characters]" }
+
+**Explanation:** not a string, so JSON; short enough.
+
+## Example 3
+
+```text
+INPUT:  result = "Hello", maxChars = 5
+OUTPUT: content = "Hello"
 ```
 
-53 − 18 = 35 characters were left out.
+**Explanation:** exactly 5 is not cut.
 
-| result | maxChars | content |
-| --- | --- | --- |
-| `{ temperature: 21 }` | 100 | `{"temperature":21}` (JSON, short enough) |
-| `"Hello"` | 5 | `Hello` (exactly 5 is not cut) |
-| `[1, 2, 3, 4, 5]` | 5 | `[1,2,` + new line + `[cut: 6 more characters]` (`[1,2,3,4,5]` has 11) |
+## Example 4
+
+```text
+INPUT:  result = [1, 2, 3, 4, 5], maxChars = 5
+OUTPUT: content = "[1,2,\n[cut: 6 more characters]"
+```
+
+**Explanation:** `[1,2,3,4,5]` has 11 characters.
 
 ## See your logs
 
-Put `console.log(...)` anywhere in your function and run `npm run try:agents:6`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
-
-With `npm run test:agents:6`, your logs are under every test, in the lines that start with `LOG:`.
+Put `console.log` anywhere in `task6.ts`, then run `npm run try:agents:6` (or open `task6.ts` and press **F5**). It calls `toolMessage` once, with Example 1, and shows only your `console.log`.

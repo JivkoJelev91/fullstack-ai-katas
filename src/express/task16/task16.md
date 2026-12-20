@@ -1,36 +1,34 @@
 # Delete a Note
 
-**Task ID:** EXPRESS-016 · **Level:** 1 · **File:** `src/express/task16/task16.ts` · **Tests:** `npm run test:express:16`
+**Task ID:** EXPRESS-016 · **File:** `src/express/task16/task16.ts` · **Tests:** `npm run test:express:16` · **Server:** `npm run dev:express:16`
 
-Build one endpoint: `DELETE /notes/:id` removes a note from the `notes` array. `editStatus` from EXPRESS-015 is already written for you.
+## REQUIREMENT
 
-## Explanation
+Write `DELETE /notes/:id`: missing note → `404`. `editStatus(user, note)` (ready, from EXPRESS-015) is not `200` → that status. Errors are `{ "error": "<any message>" }`. Otherwise remove the note from the same `notes` array (it is a `const`) and return `204` with an empty body. The user is `res.locals.user`.
 
-`204` means "done, and I have nothing to send back".
+Notes in every example: n1 (u-alice, private), n2 (u-alice, team).
 
-`notes` is a `const`, so you can't put a new array in it. You remove the note from the same array.
+## Example 1
 
-## DELETE /notes/:id
+```text
+INPUT:  DELETE /notes/n1 as Alice
+OUTPUT: 204 (empty body)
+```
 
-**REQUIREMENT:**
+## Example 2
 
-1. Find the note. If it doesn't exist, return `404` with `{ "error": "<any message>" }`.
-2. Call `editStatus(user, note)`. If it isn't `200`, return that status with `{ "error": "<any message>" }`.
-3. Remove the note from `notes` and return `204` with an empty body.
+```text
+INPUT:  after Example 1: DELETE /notes/n1 as Alice
+OUTPUT: 404 { "error": "Note not found" }
+```
 
-The logged-in user is `res.locals.user`. The notes:
+## Example 3
 
-| id | ownerId | visibility |
-| --- | --- | --- |
-| n1 | u-alice | private |
-| n2 | u-alice | team |
-
-| INPUT | OUTPUT |
-| --- | --- |
-| `DELETE /notes/n1` as Alice | `204`, empty body |
-| `DELETE /notes/n1` as Alice, a second time | `404` `{ "error": "Note not found" }` |
-| `DELETE /notes/n2` as Bob | `403` `{ "error": "Not your note" }` |
+```text
+INPUT:  DELETE /notes/n2 as Bob
+OUTPUT: 403 { "error": "Not your note" }
+```
 
 ## Try it by hand
 
-Run `npm run dev:express:16` and wait for `EXPRESS-016 running on http://localhost:3000`. It starts with the notes n1 and n2 above. Send the requests in `requests.http`. `console.log` prints in the server's terminal, not in the response.
+Not part of the task. Run `npm run dev:express:16` (restarts on save) and send the requests in `requests.http` (VS Code extension **REST Client**: click **Send Request**). Errors your code throws are printed in the server's terminal.

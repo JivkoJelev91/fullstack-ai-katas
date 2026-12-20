@@ -1,19 +1,16 @@
 # Only Two at Once
 
-**Task ID:** INT-006 · **Level:** 1 · **File:** `src/interview/task6/task6.ts` · **Tests:** `npm run test:interview:6`
+**Task ID:** INT-006 · **File:** `src/interview/task6/task6.ts` · **Tests:** `npm run test:interview:6`
 
-You have 100 texts to send to a model. All at once gives error 429. One by one is slow. So you run a few at a time.
+## REQUIREMENT
 
-## runAll(jobs, limit)
+All at once gives error 429, one by one is slow. Write `runAll(jobs, limit)`: a job is a function that returns a promise. Run all jobs, never more than `limit` at once; when one ends, start the next right away. Return the results in the order of `jobs`.
 
-**REQUIREMENT:** A job is a function that returns a promise. Run all jobs, but never more than `limit` at the same time. When one ends, start the next one right away. Return the results in the order of `jobs`.
+## Example 1
 
-**INPUT:** 3 jobs that take 60, 10 and 10 ms and return `"a"`, `"b"`, `"c"`, limit `2`
-
-**OUTPUT:** `["a", "b", "c"]`
-
+```text
+INPUT:  jobs = [ 60 ms → "a", 10 ms → "b", 10 ms → "c" ], limit = 2
+OUTPUT: ["a", "b", "c"]
 ```
-a  ██████
-b  ██
-c    ██        starts when b ends, it doesn't wait for a
-```
+
+**Explanation:** a and b start; when b ends (10 ms), c starts at once, without waiting for a.

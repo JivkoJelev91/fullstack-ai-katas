@@ -1,46 +1,38 @@
 # Collect a Stream
 
-**Task ID:** BASIC-006 · **File:** `src/ai-basics/task6/task6.ts` · **Tests:** `npm run test:basics:6` · **Try:** `npm run try:basics:6`
+**Task ID:** BASIC-006 · **File:** `src/ai-basics/task6/task6.ts` · **Tests:** `npm run test:basics:6` · **Try:** F5 or `npm run try:basics:6`
 
 ## REQUIREMENT
 
-Write `collectStream(pieces, onText)`. A model sends its answer in small pieces while it writes. After every piece, call `onText` with all the text so far; an empty piece `""` still gets its call. At the end, return the whole text. The pieces come one by one, so they are read with `for await`, not `for`.
+A model sends its answer in small pieces while it writes. Write `collectStream(pieces, onText)`: after every piece, call `onText` with all the text so far (an empty piece `""` still gets its call), and at the end return the whole text. The pieces come one by one, so read them with `for await`.
 
-## INPUT
-
-`pieces`: the pieces of text, one by one. `onText`: a function you call to show the text so far.
-
-## OUTPUT
-
-One string: the whole text. (`onText` is called along the way, but that is not the OUTPUT.)
-
-## EXPLANATION
-
-Each example is one call of `collectStream`.
-
-### Example 1
+## Example 1
 
 ```text
 INPUT:  pieces = "Hel", "lo", "!"
 OUTPUT: "Hello!"
 ```
 
-`onText` is called 3 times: `onText("Hel")`, `onText("Hello")`, `onText("Hello!")`.
+**Explanation:** `onText` is called 3 times: `"Hel"`, `"Hello"`, `"Hello!"`.
 
-### Example 2
+## Example 2
 
 ```text
 INPUT:  pieces = "a", "", "b"
 OUTPUT: "ab"
 ```
 
-`onText` is called 3 times: `onText("a")`, `onText("a")`, `onText("ab")`. The empty piece adds nothing, but it is still a piece, so `onText` gets the same `"a"` again.
+**Explanation:** `onText` gets `"a"`, `"a"`, `"ab"`: the empty piece adds nothing but still gets its call.
 
-### Example 3
+## Example 3
 
 ```text
 INPUT:  no pieces
 OUTPUT: ""
 ```
 
-Nothing came, so the text is empty and `onText` is never called.
+**Explanation:** nothing came, so `onText` is never called.
+
+## See your logs
+
+Put `console.log` anywhere in `task6.ts`, then run `npm run try:basics:6` (or open `task6.ts` and press **F5**). It calls `collectStream` once, with Example 1, and shows only your `console.log`.

@@ -1,87 +1,38 @@
 # Create and List My Notes
 
-**Task ID:** EXPRESS-011 · **Level:** 1 · **File:** `src/express/task11/task11.ts` · **Tests:** `npm run test:express:11`
+**Task ID:** EXPRESS-011 · **File:** `src/express/task11/task11.ts` · **Tests:** `npm run test:express:11` · **Server:** `npm run dev:express:11`
 
-Build two endpoints for logged-in users: `POST /notes` creates a note and `GET /notes` lists **my** notes.
+## REQUIREMENT
 
-`createApp(initialNotes)` receives the notes the app starts with. The starter already puts them into the `notes` array.
+Login is done: the user is in `res.locals.user` (tokens `token-alice` → u-alice, `token-bob` → u-bob, `token-root` → u-root admin). Write `POST /notes`: the client sends `title` (required, 1–200 characters after trimming, saved trimmed), `body` (required string, up to 10000, can be `""`), `visibility` (`"private"` | `"team"`, default `"private"`). The server sets `id`, `ownerId` (the logged-in user), `createdAt`, `updatedAt` (= `createdAt`) and ignores other fields. Save it, return `201`; invalid → `400` `{ "error": "<any message>" }`. Write `GET /notes`: `200` `{ "data": [...] }` with only the logged-in user's notes, in the order added.
 
-**Login is already done for you** (you built it in EXPRESS-010). Every request needs `Authorization: Bearer <token>`, and the logged-in user is in `res.locals.user`. The tokens are in `USERS` in the starter:
+## Example 1
 
-| Token | User |
-| --- | --- |
-| `token-alice` | `{ "id": "u-alice", "role": "member" }` |
-| `token-bob` | `{ "id": "u-bob", "role": "member" }` |
-| `token-root` | `{ "id": "u-root", "role": "admin" }` |
-
-## The Note object
-
-| Field | Type | Who sets it | Value |
-| --- | --- | --- | --- |
-| `id` | string | server | A new unique id |
-| `ownerId` | string | server | The `id` of the logged-in user |
-| `title` | string | client | Required, 1–200 characters after trimming. Saved trimmed. |
-| `body` | string | client | Required, up to 10000 characters. Can be `""`. |
-| `visibility` | `"private"` \| `"team"` | client | Optional. Default `"private"` |
-| `createdAt` | string | server | The current time as an ISO string |
-| `updatedAt` | string | server | The same value as `createdAt` |
-
-The server ignores any other field the client sends, including `id` and `ownerId`.
-
-## POST /notes
-
-**REQUIREMENT:** Validate the body, build the note, save it in `notes` and return it with status `201`. If the body is invalid, return `400` with `{ "error": "<any message>" }` and save nothing.
-
-**INPUT:** Bob's id is ignored, the note belongs to the logged-in user
-
-```http
-POST /notes
-Authorization: Bearer token-alice
-{ "title": "  Shopping list  ", "body": "Milk", "ownerId": "u-bob" }
+```text
+INPUT:  POST /notes, Authorization: Bearer token-alice
+        { "title": "  Shopping list  ", "body": "Milk", "ownerId": "u-bob" }
+OUTPUT: 201 { "id": "3f2a9c1e-…", "ownerId": "u-alice", "title": "Shopping list", "body": "Milk", "visibility": "private",
+              "createdAt": "2026-03-01T10:00:00.000Z", "updatedAt": "2026-03-01T10:00:00.000Z" }
 ```
 
-**OUTPUT:**
+**Explanation:** the title is trimmed; the client's `ownerId` is ignored.
 
-```http
-201 Created
-{ "id": "3f2a9c1e-…", "ownerId": "u-alice", "title": "Shopping list", "body": "Milk", "visibility": "private",
-  "createdAt": "2026-03-01T10:00:00.000Z", "updatedAt": "2026-03-01T10:00:00.000Z" }
+## Example 2
+
+```text
+INPUT:  POST /notes { "body": "x" }   (or { "title": "   ", "body": "x" }, { "title": "Plan" }, { "title": "Plan", "body": "x", "visibility": "public" })
+OUTPUT: 400 { "error": "title is required" }
 ```
 
-**Error examples:**
+## Example 3
 
-| Input | Output |
-| --- | --- |
-| `{ "body": "x" }` | `400` `{ "error": "title is required" }` |
-| `{ "title": "   ", "body": "x" }` | `400` `{ "error": "title must be 1-200 characters" }` |
-| `{ "title": "Plan" }` | `400` `{ "error": "body is required" }` |
-| `{ "title": "Plan", "body": "x", "visibility": "public" }` | `400` `{ "error": "Invalid visibility" }` |
-
-## GET /notes
-
-**REQUIREMENT:** Return `200` with `{ "data": [ ... ] }`: only the notes whose `ownerId` is the logged-in user, in the order they were added. Notes of other users are never included, even `"team"` notes (that comes in EXPRESS-012).
-
-**INPUT:**
-
-```http
-GET /notes
-Authorization: Bearer token-bob
+```text
+INPUT:  GET /notes, Authorization: Bearer token-bob   (Bob has no notes)
+OUTPUT: 200 { "data": [] }
 ```
 
-**OUTPUT:** Bob has no notes yet
+**Explanation:** other users' notes are never there, even `"team"` notes.
 
-```http
-200 OK
-{ "data": [] }
-```
+## Try it by hand
 
-## How to check your work
-
-1. **Tests:** `npm run test:express:11`. A failed test names the rule it checks and shows what your app returned. For a `500`, it shows the error your code threw.
-2. **Manual requests:** run `npm run dev:express:11`. It starts your app on `http://localhost:3000` with no notes and restarts it when you save (which also deletes the notes). Send the requests in `requests.http` (VS Code extension **REST Client**).
-3. **Breakpoints:** run either command in a VS Code **JavaScript Debug Terminal**.
-
-## Rules
-
-- You may use any npm package, for example `zod` for validation.
-- Edit only `task11.ts`.
+Not part of the task. Run `npm run dev:express:11` (restarts on save) and send the requests in `requests.http` (VS Code extension **REST Client**: click **Send Request**). Errors your code throws are printed in the server's terminal.

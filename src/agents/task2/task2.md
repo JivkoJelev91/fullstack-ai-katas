@@ -1,20 +1,37 @@
 # May It Run
 
-**Task ID:** AGENT-002 · **Level:** 1 · **File:** `src/agents/task2/task2.ts` · **Tests:** `npm run test:agents:2`
+**Task ID:** AGENT-002 · **File:** `src/agents/task2/task2.ts` · **Tests:** `npm run test:agents:2`
 
-The model asks for a tool. Before it runs, your code checks if this user may use it.
+## REQUIREMENT
 
-## checkTool(userRights, tool, approved)
+Before a tool runs, check if this user may use it. Write `checkTool(userRights, tool, approved)`, checking in this order: the user doesn't have the tool's `right` → `"denied"`; the tool is `dangerous` and not `approved` → `"ask"` (a person must approve); otherwise `"run"`.
 
-**REQUIREMENT:** Check in this order:
+## Example 1
 
-1. If the user doesn't have the tool's `right`, return `"denied"`.
-2. If the tool is `dangerous` and it is not `approved`, return `"ask"` (a person must approve it).
-3. Otherwise return `"run"`.
+```text
+INPUT:  userRights = ["read"], tool = { right: "read", dangerous: false }, approved = false
+OUTPUT: "run"
+```
 
-| userRights | tool | approved | OUTPUT |
-| --- | --- | --- | --- |
-| `["read"]` | right `read`, not dangerous | false | `"run"` |
-| `["read"]` | right `delete`, dangerous | true | `"denied"` |
-| `["delete"]` | right `delete`, dangerous | false | `"ask"` |
-| `["delete"]` | right `delete`, dangerous | true | `"run"` |
+## Example 2
+
+```text
+INPUT:  userRights = ["read"], tool = { right: "delete", dangerous: true }, approved = true
+OUTPUT: "denied"
+```
+
+**Explanation:** rights are checked first: approval doesn't help without the right.
+
+## Example 3
+
+```text
+INPUT:  userRights = ["delete"], tool = { right: "delete", dangerous: true }, approved = false
+OUTPUT: "ask"
+```
+
+## Example 4
+
+```text
+INPUT:  userRights = ["delete"], tool = { right: "delete", dangerous: true }, approved = true
+OUTPUT: "run"
+```

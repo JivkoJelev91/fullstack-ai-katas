@@ -1,27 +1,18 @@
 # Courses of Every Student
 
-**Task ID:** INT-001 · **Level:** 1 · **File:** `src/interview/task1/task1.ts` · **Tests:** `npm run test:interview:1`
+**Task ID:** INT-001 · **File:** `src/interview/task1/task1.ts` · **Tests:** `npm run test:interview:1`
 
-You have three lists. `enrollments` connects the other two: one row means "this student takes this course".
+## REQUIREMENT
 
-## coursesByStudent(students, courses, enrollments)
+`enrollments` connects the other two lists: one row = "this student takes this course". Write `coursesByStudent(students, courses, enrollments)`: return `{ name, courses }` for every student in the order of `students`, with the course titles in the order of `enrollments`. A student without courses gets `[]`.
 
-**REQUIREMENT:** Return every student's name with the titles of their courses. Keep the order of `students`, and the order of `enrollments` for the titles. A student without courses gets `[]`.
+## Example 1
 
-**INPUT:**
-
-```
-students:    s1 Ana, s2 Boris, s3 Vera
-courses:     c1 Math, c2 Art
-enrollments: s1-c1, s1-c2, s2-c1
-```
-
-**OUTPUT:**
-
-```
-[
-  { name: "Ana", courses: ["Math", "Art"] },
-  { name: "Boris", courses: ["Math"] },
-  { name: "Vera", courses: [] },
-]
+```text
+INPUT:  students    = s1 Ana, s2 Boris, s3 Vera
+        courses     = c1 Math, c2 Art
+        enrollments = s1-c1, s1-c2, s2-c1
+OUTPUT: [ { name: "Ana", courses: ["Math", "Art"] },
+          { name: "Boris", courses: ["Math"] },
+          { name: "Vera", courses: [] } ]
 ```

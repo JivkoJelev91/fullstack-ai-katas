@@ -12,19 +12,7 @@ Write `askAny(question, models)`. When one model is down, another one can answer
 
 `ask(model, messages)` is ready in the starter.
 
-## INPUT
-
-`question`: what the user wrote. `models`: a list of models; you only pass each one to `ask`.
-
-## OUTPUT
-
-The first answer.
-
-## EXPLANATION
-
-Each example is one call of `askAny`. Inside it each model is called at most once.
-
-### Example 1
+## Example 1
 
 ```text
 INPUT:  question = "How?"
@@ -32,9 +20,9 @@ INPUT:  question = "How?"
 OUTPUT: "Hello"
 ```
 
-The first model is asked with `[{ role: "user", content: "How?" }]` and throws. So the second is asked with the same messages, answers `"Hello"`, and that is returned.
+**Explanation:** the first model is asked with `[{ role: "user", content: "How?" }]` and throws. So the second is asked with the same messages, answers `"Hello"`, and that is returned.
 
-### Example 2
+## Example 2
 
 ```text
 INPUT:  question = "Why?"
@@ -42,4 +30,14 @@ INPUT:  question = "Why?"
 OUTPUT: "Third"
 ```
 
-The first two are down, so the third gets the question and its answer is returned.
+**Explanation:** the first two are down, so the third gets the question and its answer is returned.
+
+## Example 3
+
+```text
+INPUT:  question = "When?"
+        models: the first throws Error("A"), the second throws Error("B")
+OUTPUT: throws Error("B")
+```
+
+**Explanation:** every model is down, so the last one's error is thrown.

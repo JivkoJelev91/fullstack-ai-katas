@@ -1,96 +1,48 @@
 # Login with a Bearer Token
 
-**Task ID:** EXPRESS-010 · **Level:** 1 · **File:** `src/express/task10/task10.ts` · **Tests:** `npm run test:express:10`
+**Task ID:** EXPRESS-010 · **File:** `src/express/task10/task10.ts` · **Tests:** `npm run test:express:10` · **Server:** `npm run dev:express:10`
 
-Build a **login middleware** and two endpoints: `GET /health` (open to everyone) and `GET /me` (only for logged-in users).
+## REQUIREMENT
 
-`createApp(deps)` receives `deps.tokens`. `await deps.tokens.verify(token)`:
+Write a login middleware for `GET /me` and two routes. The token comes as `Authorization: Bearer <token>` (`req.headers.authorization`). No header or not `Bearer <token>` → `401` without calling `verify`. `await deps.tokens.verify(token)` (only the token): `null` → `401`; throws → `503` without the original message; a user → `res.locals.user` and `next()`. Errors are `{ "error": "<any message>" }`. `GET /health` (no login) → `200` `{ "status": "ok" }`. `GET /me` → `200` the user.
 
-- returns the user `{ id, role }` for a good token (`role` is `"member"` or `"admin"`),
-- returns `null` for a bad token,
-- **throws** when the login service is down.
+Tokens in every example: `token-alice` → `{ "id": "u-alice", "role": "member" }`, `token-root` → `{ "id": "u-root", "role": "admin" }`, anything else → `null`.
 
-## How the client sends the token
+## Example 1
 
-```http
-GET /me
-Authorization: Bearer token-alice
+```text
+INPUT:  GET /me, Authorization: Bearer token-alice
+OUTPUT: 200 { "id": "u-alice", "role": "member" }
 ```
 
-The header value is the word `Bearer`, one space, then the token. Read it with `req.headers.authorization`.
+## Example 2
 
-## The login middleware
-
-**REQUIREMENT:** Write a middleware `(req, res, next) => { ... }` and use it for `GET /me`:
-
-| Situation | Response |
-| --- | --- |
-| No `Authorization` header, or it is not `Bearer <token>` | `401` `{ "error": "<any message>" }`. Don't call `verify`. |
-| `verify(token)` returns `null` | `401` `{ "error": "<any message>" }` |
-| `verify(token)` throws | `503` `{ "error": "<any message>" }`, without the original error message |
-| `verify(token)` returns a user | Save it in `res.locals.user` and call `next()` |
-
-`verify` gets only the token, e.g. `"token-alice"`, not `"Bearer token-alice"`.
-
-## GET /health
-
-**REQUIREMENT:** No login needed. Return `200` with `{ "status": "ok" }`.
-
-## GET /me
-
-**REQUIREMENT:** Login needed. Return `200` with the logged-in user.
-
-The examples use these tokens:
-
-| Token | `verify` returns |
-| --- | --- |
-| `token-alice` | `{ "id": "u-alice", "role": "member" }` |
-| `token-root` | `{ "id": "u-root", "role": "admin" }` |
-| anything else | `null` |
-
-**INPUT:**
-
-```http
-GET /me
-Authorization: Bearer token-alice
+```text
+INPUT:  GET /health
+OUTPUT: 200 { "status": "ok" }
 ```
 
-**OUTPUT:**
+## Example 3
 
-```http
-200 OK
-{ "id": "u-alice", "role": "member" }
+```text
+INPUT:  GET /me without Authorization   (or Authorization: Basic abc)
+OUTPUT: 401 { "error": "Missing token" }
 ```
 
-**INPUT:**
+## Example 4
 
-```http
-GET /health
+```text
+INPUT:  GET /me, Authorization: Bearer expired
+OUTPUT: 401 { "error": "Invalid token" }
 ```
 
-**OUTPUT:**
+## Example 5
 
-```http
-200 OK
-{ "status": "ok" }
+```text
+INPUT:  GET /me, Authorization: Bearer token-alice, while the login service is down (verify throws)
+OUTPUT: 503 { "error": "Try again later" }
 ```
 
-**Error examples:**
+## Try it by hand
 
-| Input | Output |
-| --- | --- |
-| `GET /me` without `Authorization` | `401` `{ "error": "Missing token" }` |
-| `GET /me` with `Authorization: Basic abc` | `401` `{ "error": "Missing token" }` |
-| `GET /me` with `Authorization: Bearer expired` | `401` `{ "error": "Invalid token" }` |
-| `GET /me` while the login service is down | `503` `{ "error": "Try again later" }` |
-
-## How to check your work
-
-1. **Tests:** `npm run test:express:10`. A failed test names the rule it checks and shows what your app returned. For a `500`, it shows the error your code threw.
-2. **Manual requests:** run `npm run dev:express:10`. It starts your app on `http://localhost:3000` with the tokens `token-alice`, `token-bob` and `token-root`. The token `token-down` makes `verify` throw, as if the login service were down. Send the requests in `requests.http` (VS Code extension **REST Client**).
-3. **Breakpoints:** run either command in a VS Code **JavaScript Debug Terminal**.
-
-## Rules
-
-- Don't check token signatures. `verify` is the only source of the user.
-- Edit only `task10.ts`.
+Not part of the task. Run `npm run dev:express:10` (restarts on save) and send the requests in `requests.http` (VS Code extension **REST Client**: click **Send Request**). Errors your code throws are printed in the server's terminal.

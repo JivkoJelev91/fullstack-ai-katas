@@ -1,24 +1,22 @@
 # Filter for a Vector Database
 
-**Task ID:** RAG-004 · **Level:** 1 · **File:** `src/rag/task4/task4.ts` · **Tests:** `npm run test:rag:4`
+**Task ID:** RAG-004 · **File:** `src/rag/task4/task4.ts` · **Tests:** `npm run test:rag:4`
 
-A vector database like **Qdrant** can search only in some documents. You tell it which with a filter.
+## REQUIREMENT
 
-## Explanation
+A vector database like Qdrant can search only in some documents: a filter has a list `must` of rules that must all be true; a rule is `{ key, match: { value } }` (exactly this) or `{ key, match: { any: [...] } }` (one of these). Write `buildFilter(companyId, documentIds)`: a rule for `companyId`, and if there are `documentIds`, a second rule for `documentId`.
 
-A filter in Qdrant is an object with a list `must`. All rules in the list must be true.
+## Example 1
 
-| What | What it does |
-| --- | --- |
-| `key` | the name of the field |
-| `match: { value }` | the field is exactly this |
-| `match: { any }` | the field is one of these |
+```text
+INPUT:  companyId = "acme", documentIds = []
+OUTPUT: { must: [ { key: "companyId", match: { value: "acme" } } ] }
+```
 
-## buildFilter(companyId, documentIds)
+## Example 2
 
-**REQUIREMENT:** Return a filter for this `companyId`. If there are `documentIds`, add a second rule for `documentId`.
-
-| INPUT | OUTPUT |
-| --- | --- |
-| `"acme"`, `[]` | `{ must: [{ key: "companyId", match: { value: "acme" } }] }` |
-| `"acme"`, `["d1", "d2"]` | `{ must: [{ key: "companyId", match: { value: "acme" } }, { key: "documentId", match: { any: ["d1", "d2"] } }] }` |
+```text
+INPUT:  companyId = "acme", documentIds = ["d1", "d2"]
+OUTPUT: { must: [ { key: "companyId", match: { value: "acme" } },
+                  { key: "documentId", match: { any: ["d1", "d2"] } } ] }
+```

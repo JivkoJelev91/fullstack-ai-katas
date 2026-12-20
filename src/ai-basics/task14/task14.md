@@ -1,43 +1,51 @@
 # Summarize Old Messages
 
-**Task ID:** BASIC-014 · **Level:** 1 · **File:** `src/ai-basics/task14/task14.ts` · **Tests:** `npm run test:basics:14`
+**Task ID:** BASIC-014 · **File:** `src/ai-basics/task14/task14.ts` · **Tests:** `npm run test:basics:14` · **Try:** F5 or `npm run try:basics:14`
 
-BASIC-003 throws old messages away. A better way is to replace them with a short summary, so the model still knows what was said. This is called compaction, and every long-running agent does it.
+## REQUIREMENT
 
-## compact(messages, keep, llm)
+Instead of throwing old messages away (BASIC-003), replace them with a summary. Write `compact(messages, keep, llm)`: if there are `keep` messages or fewer, return them without calling the model. Otherwise send the older ones to the model in one `user` message, one line each `<role>: <content>`, and return `{ role: "user", content: "Summary: <the model's text>" }` followed by the last `keep` messages. `keep` is at least 1.
 
-**REQUIREMENT:**
+## Example 1
 
-1. If there are `keep` messages or fewer, return them and don't call the model.
-2. Otherwise the last `keep` messages stay. Send the older ones to the model in one `user` message, one line per message: `<role>: <content>`.
-3. Return the summary as a first `user` message with the content `Summary: <the model's text>`, then the last `keep` messages.
-
-**INPUT:** `keep: 1`, the model answers `"The user is Ana."`
-
-```
-[ { role: "user",      content: "I am Ana" },
-  { role: "assistant", content: "Hi Ana" },
-  { role: "user",      content: "Who am I?" } ]
+```text
+INPUT:  messages = [ { role: "user", content: "I am Ana" },
+                     { role: "assistant", content: "Hi Ana" },
+                     { role: "user", content: "Who am I?" } ]
+        keep = 1, the model answers "The user is Ana."
+OUTPUT: [ { role: "user", content: "Summary: The user is Ana." },
+          { role: "user", content: "Who am I?" } ]
 ```
 
-**The model gets:**
+**Explanation:** the 2 older messages go to the model as `"user: I am Ana\nassistant: Hi Ana"`.
 
-```
-user: I am Ana
-assistant: Hi Ana
-```
+## Example 2
 
-**OUTPUT:**
-
-```
-[ { role: "user", content: "Summary: The user is Ana." },
-  { role: "user", content: "Who am I?" } ]
+```text
+INPUT:  messages = same as Example 1, keep = 2, the model answers "Ana said hi."
+OUTPUT: [ { role: "user", content: "Summary: Ana said hi." },
+          { role: "assistant", content: "Hi Ana" },
+          { role: "user", content: "Who am I?" } ]
 ```
 
-`keep` is at least 1.
+**Explanation:** only `"user: I am Ana"` is summarized.
+
+## Example 3
+
+```text
+INPUT:  messages = same as Example 1, keep = 3
+OUTPUT: the same 3 messages
+```
+
+**Explanation:** not more than `keep`, so the model is not called.
+
+## Example 4
+
+```text
+INPUT:  messages = [], keep = 1
+OUTPUT: []
+```
 
 ## See your logs
 
-Put `console.log(...)` anywhere in your function and run `npm run try:basics:14`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
-
-With `npm run test:basics:14`, your logs are under every test, in the lines that start with `LOG:`.
+Put `console.log` anywhere in `task14.ts`, then run `npm run try:basics:14` (or open `task14.ts` and press **F5**). It calls `compact` once, with Example 1, and shows only your `console.log`.

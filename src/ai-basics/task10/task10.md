@@ -4,21 +4,9 @@
 
 ## REQUIREMENT
 
-Write `documentsByUser(users, documents, access)`. An assistant must never answer from a document the user is not allowed to read. One `access` row means: this user can read this document.
+An assistant must never answer from a document the user can't read. One `access` row means: this user can read this document. Write `documentsByUser(users, documents, access)`: return an object with every user id as a key and the titles they can read as the value, in the order of the `access` rows. A user without rows gets `[]`; no users → `{}`.
 
-Return an object: every user id is a key, and its value is the titles this user can read, in the order of the `access` rows. A user without any row gets `[]`. No users → `{}`. Every id in `access` exists in `users` and `documents`.
-
-## INPUT
-
-`users`: `{ id }` items. `documents`: `{ id, title }` items. `access`: `{ userId, documentId }` rows.
-
-## OUTPUT
-
-`{ <user id>: [<titles>] }`.
-
-## EXPLANATION
-
-### Example
+## Example 1
 
 ```text
 INPUT:  users     = [ { id: "u1" }, { id: "u2" }, { id: "u3" } ]
@@ -29,8 +17,24 @@ INPUT:  users     = [ { id: "u1" }, { id: "u2" }, { id: "u3" } ]
 OUTPUT: { u1: ["Prices", "Salaries"], u2: ["Prices"], u3: [] }
 ```
 
-Rows 1 and 3 are for `u1`: d1 is "Prices", d2 is "Salaries", in that order. Row 2 is for `u2`: "Prices". No row is for `u3`, so it gets `[]`.
+**Explanation:** rows 1 and 3 are `u1` (d1, d2), row 2 is `u2` (d1), nothing for `u3`.
+
+## Example 2
+
+```text
+INPUT:  users, documents = same as Example 1, access = []
+OUTPUT: { u1: [], u2: [], u3: [] }
+```
+
+**Explanation:** no rows: every user still has a key, with `[]`.
+
+## Example 3
+
+```text
+INPUT:  users = [], documents = same as Example 1, access = []
+OUTPUT: {}
+```
 
 ## See your logs
 
-Open `task10.ts` and press **F5**. It calls `documentsByUser` once, with the example above, and shows only your `console.log`.
+Put `console.log` anywhere in `task10.ts`, then run `npm run try:basics:10` (or open `task10.ts` and press **F5**). It calls `documentsByUser` once, with Example 1, and shows only your `console.log`.

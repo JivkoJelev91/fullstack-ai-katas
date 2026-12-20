@@ -1,15 +1,32 @@
 # A New Model for Some Users
 
-**Task ID:** AIOPS-005 · **Level:** 1 · **File:** `src/ai-production/task5/task5.ts` · **Tests:** `npm run test:aiops:5`
+**Task ID:** AIOPS-005 · **File:** `src/ai-production/task5/task5.ts` · **Tests:** `npm run test:aiops:5`
 
-A new model first goes to a few users. If something is wrong, only they see it. The same user must always get the same model.
+## REQUIREMENT
 
-## pickModel(userNumber, percent)
+A new model first goes to a few users, and the same user always gets the same model. Write `pickModel(userNumber, percent)`: take the last two digits of `userNumber`; less than `percent` → `"new"`, otherwise `"old"`.
 
-**REQUIREMENT:** Take the last two digits of `userNumber`. If they are less than `percent`, return `"new"`, otherwise `"old"`.
+## Example 1
 
-| userNumber | percent | Last two digits | OUTPUT |
-| --- | --- | --- | --- |
-| 1205 | 10 | 5 | `"new"` |
-| 1210 | 10 | 10 | `"old"` |
-| 1299 | 100 | 99 | `"new"` |
+```text
+INPUT:  userNumber = 1205, percent = 10
+OUTPUT: "new"
+```
+
+**Explanation:** 05 = 5 < 10.
+
+## Example 2
+
+```text
+INPUT:  userNumber = 1210, percent = 10
+OUTPUT: "old"
+```
+
+**Explanation:** 10 is not less than 10.
+
+## Example 3
+
+```text
+INPUT:  userNumber = 1299, percent = 100
+OUTPUT: "new"
+```

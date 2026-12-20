@@ -1,95 +1,57 @@
 # Read Tasks
 
-**Task ID:** EXPRESS-002 · **Level:** 1 · **File:** `src/express/task2/task2.ts` · **Tests:** `npm run test:express:2`
+**Task ID:** EXPRESS-002 · **File:** `src/express/task2/task2.ts` · **Tests:** `npm run test:express:2` · **Server:** `npm run dev:express:2`
 
-Build two endpoints: `GET /tasks` returns all tasks, and `GET /tasks/:id` returns one task.
+## REQUIREMENT
 
-`createApp(initialTasks)` receives the tasks the app starts with. The starter already puts them into the `tasks` array. You write the handlers.
+Write two handlers. `GET /tasks` returns all tasks in the order they were added, inside `{ "data": [...] }`, each the full stored task. With `?status=todo` (or `in_progress`, `done`) only the tasks with that status; any other value, also empty, → `400` `{ "error": "<any message>" }`. `GET /tasks/:id` returns that task, or `404` `{ "error": "<any message>" }`. The starter puts `initialTasks` into `tasks`.
 
-## The Task object
+The app in every example starts with `t1` "Write notes" (todo), `t2` "Buy milk" (done), `t3` "Call mom" (todo); `…` = the other fields.
 
-| Field | Type |
-| --- | --- |
-| `id` | string |
-| `title` | string |
-| `priority` | `"low"` \| `"medium"` \| `"high"` |
-| `status` | `"todo"` \| `"in_progress"` \| `"done"` |
-| `createdAt` | ISO date string |
-| `updatedAt` | ISO date string |
+## Example 1
 
-The examples below use an app started with these three tasks (other fields shortened as `…`):
-
-| id | title | status |
-| --- | --- | --- |
-| `t1` | Write notes | `todo` |
-| `t2` | Buy milk | `done` |
-| `t3` | Call mom | `todo` |
-
-## 1. GET /tasks
-
-**REQUIREMENT:** Return all tasks, in the order they were added, inside `{ "data": [...] }`. Each item is the full Task object with all six fields, exactly as stored (the `…` in the examples stands for the fields left out for brevity). If the request has a `status` query parameter (for example `?status=todo`), return only the tasks whose `status` equals it. Any other value, including an empty one (`?status=`), returns `400` with `{ "error": "<any message>" }`.
-
-**INPUT:**
-
-```http
-GET /tasks
+```text
+INPUT:  GET /tasks
+OUTPUT: 200 { "data": [ { "id": "t1", … }, { "id": "t2", … }, { "id": "t3", … } ] }
 ```
 
-**OUTPUT:**
+## Example 2
 
-```http
-200 OK
-{ "data": [ { "id": "t1", "title": "Write notes", … }, { "id": "t2", "title": "Buy milk", … }, { "id": "t3", "title": "Call mom", … } ] }
+```text
+INPUT:  GET /tasks?status=todo
+OUTPUT: 200 { "data": [ { "id": "t1", … }, { "id": "t3", … } ] }
 ```
 
-**INPUT:**
+## Example 3
 
-```http
-GET /tasks?status=todo
+```text
+INPUT:  GET /tasks?status=in_progress
+OUTPUT: 200 { "data": [] }
 ```
 
-**OUTPUT:**
+**Explanation:** a valid status with no tasks. An app with no tasks gives `{ "data": [] }` too.
 
-```http
-200 OK
-{ "data": [ { "id": "t1", "title": "Write notes", … }, { "id": "t3", "title": "Call mom", … } ] }
+## Example 4
+
+```text
+INPUT:  GET /tasks?status=finished   (or ?status=)
+OUTPUT: 400 { "error": "Invalid status" }
 ```
 
-**Other examples:**
+## Example 5
 
-| Input | Output |
-| --- | --- |
-| `GET /tasks?status=in_progress` | `200` `{ "data": [] }` |
-| `GET /tasks` on an app with no tasks | `200` `{ "data": [] }` |
-| `GET /tasks?status=finished` | `400` `{ "error": "Invalid status" }` |
-| `GET /tasks?status=` | `400` `{ "error": "Invalid status" }` |
-
-## 2. GET /tasks/:id
-
-**REQUIREMENT:** Return the task with that id. If there is none, return `404` with `{ "error": "<any message>" }`.
-
-**INPUT:**
-
-```http
-GET /tasks/t2
+```text
+INPUT:  GET /tasks/t2
+OUTPUT: 200 { "id": "t2", "title": "Buy milk", "priority": "medium", "status": "done", "createdAt": "…", "updatedAt": "…" }
 ```
 
-**OUTPUT:**
+## Example 6
 
-```http
-200 OK
-{ "id": "t2", "title": "Buy milk", "priority": "medium", "status": "done", "createdAt": "…", "updatedAt": "…" }
+```text
+INPUT:  GET /tasks/xyz
+OUTPUT: 404 { "error": "Task not found" }
 ```
 
-**Error example:** `GET /tasks/xyz` returns `404` `{ "error": "Task not found" }`.
+## Try it by hand
 
-## How to check your work
-
-1. **Tests:** `npm run test:express:2`. A failed test names the rule it checks and shows what your app returned. For a `500`, it shows the error your code threw.
-2. **Manual requests:** run `npm run dev:express:2`. It starts your app on `http://localhost:3000` with the three tasks above (`t1`, `t2`, `t3`) and restarts it when you save. Send the requests in `requests.http` (VS Code extension **REST Client**).
-3. **Breakpoints:** run either command in a VS Code **JavaScript Debug Terminal**.
-
-## Rules
-
-- You may use any npm package, for example `zod` for validation.
-- Edit only `task2.ts`.
+Not part of the task. Run `npm run dev:express:2` (restarts on save) and send the requests in `requests.http` (VS Code extension **REST Client**: click **Send Request**). Errors your code throws are printed in the server's terminal.

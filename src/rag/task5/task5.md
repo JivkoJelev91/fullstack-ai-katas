@@ -1,17 +1,32 @@
 # Check the Quotes
 
-**Task ID:** RAG-005 · **Level:** 1 · **File:** `src/rag/task5/task5.ts` · **Tests:** `npm run test:rag:5`
+**Task ID:** RAG-005 · **File:** `src/rag/task5/task5.ts` · **Tests:** `npm run test:rag:5`
 
-The model says "the document says so". Sometimes it invents the quote. Your code can check it.
+## REQUIREMENT
 
-## wrongQuotes(quotes, sources)
+Sometimes the model invents a quote; your code can check it. Write `wrongQuotes(quotes, sources)`: every quote has a `text` and its `source` number (1 = the first source). Return the texts of the quotes that are not in their source.
 
-**REQUIREMENT:** Every quote has a `text` and the number of its `source` (1 is the first source). Return the texts of the quotes that are **not** in their source.
+`sources` in every example: `["Refunds take 5 days.", "Delivery is free."]`.
 
-`sources` is `["Refunds take 5 days.", "Delivery is free."]`
+## Example 1
 
-| INPUT: quotes | OUTPUT |
-| --- | --- |
-| `[{ source: 1, text: "5 days" }]` | `[]` |
-| `[{ source: 1, text: "9 days" }, { source: 2, text: "free" }]` | `["9 days"]` |
-| `[{ source: 1, text: "free" }]` | `["free"]` (it is in the other source) |
+```text
+INPUT:  quotes = [ { source: 1, text: "5 days" } ]
+OUTPUT: []
+```
+
+## Example 2
+
+```text
+INPUT:  quotes = [ { source: 1, text: "9 days" }, { source: 2, text: "free" } ]
+OUTPUT: ["9 days"]
+```
+
+## Example 3
+
+```text
+INPUT:  quotes = [ { source: 1, text: "free" } ]
+OUTPUT: ["free"]
+```
+
+**Explanation:** "free" is in source 2, not in its source 1.

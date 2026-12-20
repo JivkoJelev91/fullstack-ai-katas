@@ -1,90 +1,46 @@
 # Create a Task
 
-**Task ID:** EXPRESS-001 · **Level:** 1 · **File:** `src/express/task1/task1.ts` · **Tests:** `npm run test:express:1`
+**Task ID:** EXPRESS-001 · **File:** `src/express/task1/task1.ts` · **Tests:** `npm run test:express:1` · **Server:** `npm run dev:express:1`
 
-Build one endpoint: `POST /tasks` creates a task, saves it and returns it.
+## REQUIREMENT
 
-The starter already creates the Express app, parses JSON bodies and has a `tasks` Map to save into. You write the handler.
+Write the `POST /tasks` handler: validate the body, build the task, save it in `tasks` (in the starter) and return it with `201`. The client sends `title` (required, non-empty string) and optionally `priority` (`"low"`, `"medium"`, `"high"`; default `"medium"`). The server sets `id` (new unique id), `status: "todo"`, `createdAt` (now, ISO string) and `updatedAt` (same as `createdAt`), and ignores every other field. Invalid body → `400` `{ "error": "<any message>" }`, nothing saved.
 
-## The Task object
+## Example 1
 
-| Field | Type | Who sets it | Value |
-| --- | --- | --- | --- |
-| `id` | string | server | A new unique id for every task |
-| `title` | string | client | Required, a non-empty string |
-| `priority` | `"low"` \| `"medium"` \| `"high"` | client | Optional. If the client does not send it: `"medium"` |
-| `status` | `"todo"` \| `"in_progress"` \| `"done"` | server | Always `"todo"` for a new task |
-| `createdAt` | string | server | The current time as an ISO string |
-| `updatedAt` | string | server | The same value as `createdAt` |
-
-The server ignores any other field the client sends, including `id` and `status`.
-
-## POST /tasks
-
-**REQUIREMENT:** Validate the body, build the task, save it in `tasks` and return it with status `201`. If the body is invalid, return `400` with `{ "error": "<any message>" }` and save nothing.
-
-**INPUT:** with a priority
-
-```http
-POST /tasks
-{ "title": "Write notes", "priority": "high" }
+```text
+INPUT:  POST /tasks { "title": "Write notes", "priority": "high" }
+OUTPUT: 201 { "id": "3f2a9c1e-…", "title": "Write notes", "priority": "high", "status": "todo",
+              "createdAt": "2026-03-01T10:00:00.000Z", "updatedAt": "2026-03-01T10:00:00.000Z" }
 ```
 
-**OUTPUT:**
+## Example 2
 
-```http
-201 Created
-{ "id": "3f2a9c1e-…", "title": "Write notes", "priority": "high", "status": "todo",
-  "createdAt": "2026-03-01T10:00:00.000Z", "updatedAt": "2026-03-01T10:00:00.000Z" }
+```text
+INPUT:  POST /tasks { "title": "Buy milk" }
+OUTPUT: 201 { "id": "8c41d7b2-…", "title": "Buy milk", "priority": "medium", "status": "todo", … }
 ```
 
-**INPUT:** without a priority
+**Explanation:** no priority, so `"medium"`.
 
-```http
-POST /tasks
-{ "title": "Buy milk" }
+## Example 3
+
+```text
+INPUT:  POST /tasks { "title": "Sneaky", "id": "my-id", "status": "done" }
+OUTPUT: 201 { "id": "a7e0f513-…", "title": "Sneaky", "priority": "medium", "status": "todo", … }
 ```
 
-**OUTPUT:** `priority` becomes `"medium"`
+**Explanation:** `id` and `status` are set by the server, so the client's values are ignored.
 
-```http
-201 Created
-{ "id": "8c41d7b2-…", "title": "Buy milk", "priority": "medium", "status": "todo",
-  "createdAt": "2026-03-01T10:01:00.000Z", "updatedAt": "2026-03-01T10:01:00.000Z" }
+## Example 4
+
+```text
+INPUT:  POST /tasks {}   (or { "title": "" }, { "title": 42 }, { "title": "X", "priority": "urgent" })
+OUTPUT: 400 { "error": "Title is required" }
 ```
 
-**INPUT:** the client tries to set `id` and `status`
+**Explanation:** the `error` text can be anything; the tests check the status and that `error` is a string.
 
-```http
-POST /tasks
-{ "title": "Sneaky", "id": "my-id", "status": "done" }
-```
+## Try it by hand
 
-**OUTPUT:** both are ignored
-
-```http
-201 Created
-{ "id": "a7e0f513-…", "title": "Sneaky", "priority": "medium", "status": "todo", … }
-```
-
-**Error examples:**
-
-| Input | Output |
-| --- | --- |
-| `{}` | `400` `{ "error": "Title is required" }` |
-| `{ "title": "" }` | `400` `{ "error": "Title is required" }` |
-| `{ "title": 42 }` | `400` `{ "error": "Title must be a string" }` |
-| `{ "title": "X", "priority": "urgent" }` | `400` `{ "error": "Invalid priority" }` |
-
-The error text can be anything. The tests only check the status and that `error` is a string.
-
-## How to check your work
-
-1. **Tests:** `npm run test:express:1`. A failed test names the rule it checks and shows what your app returned. For a `500`, it shows the error your code threw.
-2. **Manual requests:** run `npm run dev:express:1`. It starts your app on `http://localhost:3000` and restarts it when you save. Then send the requests in `requests.http` (VS Code extension **REST Client**: click **Send Request**). Errors your code throws are printed in the server terminal.
-3. **Breakpoints:** run either command in a VS Code **JavaScript Debug Terminal**.
-
-## Rules
-
-- You may use any npm package, for example `zod` for validation.
-- Edit only `task1.ts`.
+Not part of the task. Run `npm run dev:express:1` (restarts on save) and send the requests in `requests.http` (VS Code extension **REST Client**: click **Send Request**). Errors your code throws are printed in the server's terminal.

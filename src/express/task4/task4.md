@@ -1,45 +1,36 @@
 # Delete a Task
 
-**Task ID:** EXPRESS-004 · **Level:** 1 · **File:** `src/express/task4/task4.ts` · **Tests:** `npm run test:express:4`
+**Task ID:** EXPRESS-004 · **File:** `src/express/task4/task4.ts` · **Tests:** `npm run test:express:4` · **Server:** `npm run dev:express:4`
 
-Build one endpoint: `DELETE /tasks/:id` removes a task.
+## REQUIREMENT
 
-`createApp(initialTasks)` receives the tasks the app starts with. The starter already puts them into the `tasks` array. You write the handler.
+Write `DELETE /tasks/:id`: remove the task from `tasks` and return `204` with an empty body ("done, nothing to send back"). No such task → `404` `{ "error": "<any message>" }`.
 
-The examples use an app started with tasks `t1` and `t2`.
+The app in every example starts with `t1` and `t2`.
 
-## DELETE /tasks/:id
+## Example 1
 
-**REQUIREMENT:** Remove the task with that id from `tasks` and return `204` with an empty body. If no task has that id, return `404` with `{ "error": "<any message>" }`.
-
-**INPUT:**
-
-```http
-DELETE /tasks/t1
+```text
+INPUT:  DELETE /tasks/t1
+OUTPUT: 204 (empty body)
 ```
 
-**OUTPUT:**
+## Example 2
 
-```http
-204 No Content
-(empty body)
+```text
+INPUT:  DELETE /tasks/xyz
+OUTPUT: 404 { "error": "Task not found" }
 ```
 
-**Error examples:**
+## Example 3
 
-| Input | Output |
-| --- | --- |
-| `DELETE /tasks/xyz` | `404` `{ "error": "Task not found" }` |
-| `DELETE /tasks/t1` a second time | `404` `{ "error": "Task not found" }` (it is already gone) |
+```text
+INPUT:  DELETE /tasks/t1, then DELETE /tasks/t1 again
+OUTPUT: 204, then 404 { "error": "Task not found" }
+```
 
-`204` means "done, nothing to send back". Send it without a body.
+**Explanation:** after the first delete it is gone.
 
-## How to check your work
+## Try it by hand
 
-1. **Tests:** `npm run test:express:4`. A failed test names the rule it checks and shows what your app returned. For a `500`, it shows the error your code threw.
-2. **Manual requests:** run `npm run dev:express:4`. It starts your app on `http://localhost:3000` with tasks `t1`, `t2` and `t3` and restarts it when you save (which also resets the tasks). Send the requests in `requests.http` (VS Code extension **REST Client**).
-3. **Breakpoints:** run either command in a VS Code **JavaScript Debug Terminal**.
-
-## Rules
-
-- Edit only `task4.ts`.
+Not part of the task. Run `npm run dev:express:4` (restarts on save) and send the requests in `requests.http` (VS Code extension **REST Client**: click **Send Request**). Errors your code throws are printed in the server's terminal.

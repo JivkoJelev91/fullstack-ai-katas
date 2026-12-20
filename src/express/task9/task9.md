@@ -1,78 +1,40 @@
 # Products from an Async Catalog
 
-**Task ID:** EXPRESS-009 · **Level:** 1 · **File:** `src/express/task9/task9.ts` · **Tests:** `npm run test:express:9`
+**Task ID:** EXPRESS-009 · **File:** `src/express/task9/task9.ts` · **Tests:** `npm run test:express:9` · **Server:** `npm run dev:express:9`
 
-Build two endpoints that read products from an **async** source (like a database) and handle the case when that source fails.
+## REQUIREMENT
 
-`createApp(deps)` receives `deps.catalog`. `await deps.catalog.getAll()` returns all products. It can also **throw** (the database is down).
+Write `GET /products` (`200` `{ "data": [...all] }`) and `GET /products/:id` (`200` the product, or `404` `{ "error": "<any message>" }`). Both call `await deps.catalog.getAll()` on every request (don't keep the result). If it throws → `500` `{ "error": "Something went wrong" }`, never the original message (it can hold secrets). Catch it with `try/catch` in each handler, or with an error middleware (4 parameters, after the routes).
 
-The `Product` object is the same as in EXPRESS-005.
+## Example 1
 
-## Rules for both endpoints
-
-- Call `await deps.catalog.getAll()` on **every** request. Don't save the result: the catalog can change between requests.
-- If `getAll()` throws, return `500` with `{ "error": "Something went wrong" }`. Do **not** send the original error message: it can contain secrets like server names.
-
-There are two ways to catch the error. Pick one:
-
-1. `try { ... } catch { ... }` inside each handler.
-2. An **error middleware**: a function with 4 parameters, registered after the routes. In Express 5, an error thrown in an `async` handler goes straight to it.
-
-```ts
-app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
-  res.status(500).json({ error: "Something went wrong" });
-});
+```text
+INPUT:  GET /products
+OUTPUT: 200 { "data": [ { "id": "p1", … }, { "id": "p2", … }, … ] }
 ```
 
-## GET /products
+## Example 2
 
-**REQUIREMENT:** Return `200` with `{ "data": [ ...all products ] }`.
-
-**INPUT:**
-
-```http
-GET /products
+```text
+INPUT:  GET /products/p5
+OUTPUT: 200 { "id": "p5", "name": "Headlamp", "category": "gear", "priceCents": 3999, "rating": 4.5,
+              "inStock": true, "tags": ["camping", "night"] }
 ```
 
-**OUTPUT:**
+## Example 3
 
-```http
-200 OK
-{ "data": [ { "id": "p1", ... }, { "id": "p2", ... }, ... ] }
+```text
+INPUT:  GET /products/p99
+OUTPUT: 404 { "error": "Product not found" }
 ```
 
-## GET /products/:id
+## Example 4
 
-**REQUIREMENT:** Return `200` with the product that has this id. If there is none, return `404` with `{ "error": "<any message>" }`.
-
-**INPUT:**
-
-```http
-GET /products/p5
+```text
+INPUT:  GET /products   (or GET /products/p5) when getAll() throws
+OUTPUT: 500 { "error": "Something went wrong" }
 ```
 
-**OUTPUT:**
+## Try it by hand
 
-```http
-200 OK
-{ "id": "p5", "name": "Headlamp", "category": "gear", "priceCents": 3999, "rating": 4.5,
-  "inStock": true, "tags": ["camping", "night"] }
-```
-
-**Error examples:**
-
-| Input | Output |
-| --- | --- |
-| `GET /products/p99` | `404` `{ "error": "Product not found" }` |
-| `GET /products` when `getAll()` throws | `500` `{ "error": "Something went wrong" }` |
-| `GET /products/p5` when `getAll()` throws | `500` `{ "error": "Something went wrong" }` |
-
-## How to check your work
-
-1. **Tests:** `npm run test:express:9`. A failed test names the rule it checks and shows what your app returned. For a `500`, it shows the error your code threw.
-2. **Manual requests:** run `npm run dev:express:9`. It starts **two** copies of your app: `http://localhost:3000` with a working catalog (`p1` … `p8`) and `http://localhost:3001` with a catalog that always throws. Send the requests in `requests.http` (VS Code extension **REST Client**).
-3. **Breakpoints:** run either command in a VS Code **JavaScript Debug Terminal**.
-
-## Rules
-
-- Edit only `task9.ts`.
+Not part of the task. Run `npm run dev:express:9` (restarts on save) and send the requests in `requests.http` (VS Code extension **REST Client**: click **Send Request**). Errors your code throws are printed in the server's terminal.

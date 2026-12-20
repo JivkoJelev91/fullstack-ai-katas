@@ -1,60 +1,51 @@
-import request from "supertest";
 import { describe, expect, it } from "vitest";
 import type { ChatMessage } from "../../src/backend/shared";
-import { createApp, sendMessage } from "../../src/backend/task12/task12";
-import { reply, scriptedLLM } from "../support/mock-llm";
-
-const history = (): ChatMessage[] => [
-  { role: "user", content: "Where should I go?" },
-  { role: "assistant", content: "Lisbon." },
-];
-const question: ChatMessage = { role: "user", content: "And in winter?" };
+import { buildChat } from "../../src/backend/task12/task12";
 
 describe("BACKEND-012", () => {
-  it("returns the answer and saves both messages", async () => {
-    const messages = history();
-    expect(await sendMessage(messages, "And in winter?", scriptedLLM(reply("Tenerife.")).llm)).toBe("Tenerife.");
-    expect(messages).toEqual([...history(), question, { role: "assistant", content: "Tenerife." }]);
+  it("Example 1: 2 old messages + the new one", () => {
+    const messages: ChatMessage[] = [
+      { role: "user", content: "Where should I go?" },
+      { role: "assistant", content: "Lisbon." },
+    ];
+    expect(buildChat(messages, "And in winter?")).toEqual([
+      { role: "user", content: "Where should I go?" },
+      { role: "assistant", content: "Lisbon." },
+      { role: "user", content: "And in winter?" },
+    ]);
   });
 
-  it("sends the whole conversation to the model", async () => {
-    const { llm, calls } = scriptedLLM(reply("Tenerife."));
-    await sendMessage(history(), "And in winter?", llm);
-    expect(calls[0]!.messages).toEqual([...history(), question]);
+  it("Example 2: an empty chat gives only the new message", () => {
+    expect(buildChat([], "Hi")).toEqual([{ role: "user", content: "Hi" }]);
   });
 
-  it("works in the endpoint", async () => {
-    const res = await request(createApp(scriptedLLM(reply("Hello!")).llm)).post("/messages").send({ content: "Hi" });
-    expect(res.body).toEqual({ reply: "Hello!" });
+  it("Example 3: a chat that starts with the model's greeting", () => {
+    expect(buildChat([{ role: "assistant", content: "Hello! How can I help?" }], "Book a table for two")).toEqual([
+      { role: "assistant", content: "Hello! How can I help?" },
+      { role: "user", content: "Book a table for two" },
+    ]);
   });
 
-  it("works with an empty conversation", async () => {
-    const messages: ChatMessage[] = [];
-    await sendMessage(messages, "Hi", scriptedLLM(reply("Hello!")).llm);
-    expect(messages).toEqual([{ role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" }]);
+  it("Example 4: a longer chat keeps all 4 old messages in order", () => {
+    const messages: ChatMessage[] = [
+      { role: "user", content: "One pizza, please" },
+      { role: "assistant", content: "Which one?" },
+      { role: "user", content: "Margherita" },
+      { role: "assistant", content: "Anything else?" },
+    ];
+    expect(buildChat(messages, "A cola")).toEqual([
+      { role: "user", content: "One pizza, please" },
+      { role: "assistant", content: "Which one?" },
+      { role: "user", content: "Margherita" },
+      { role: "assistant", content: "Anything else?" },
+      { role: "user", content: "A cola" },
+    ]);
   });
 
-  it("sends the first exchange with the second message", async () => {
-    const { llm, calls } = scriptedLLM(reply("Hello!"), reply("Fine."));
-    const messages: ChatMessage[] = [];
-    await sendMessage(messages, "Hi", llm);
-    expect(await sendMessage(messages, "How are you?", llm)).toBe("Fine.");
-    expect(calls[1]!.messages.map((message) => message.content)).toEqual(["Hi", "Hello!", "How are you?"]);
-    expect(messages).toHaveLength(4);
-  });
-
-  it("the endpoint remembers the conversation", async () => {
-    const { llm, calls } = scriptedLLM(reply("Hello!"), reply("Ann"));
-    const app = createApp(llm);
-    await request(app).post("/messages").send({ content: "I am Ann" });
-    const res = await request(app).post("/messages").send({ content: "Who am I?" });
-    expect(res.body).toEqual({ reply: "Ann" });
-    expect(calls[1]!.messages).toHaveLength(3);
-  });
-
-  it("calls the model once for every message", async () => {
-    const { llm, complete } = scriptedLLM(reply("Hello!"));
-    await sendMessage([], "Hi", llm);
-    expect(complete).toHaveBeenCalledTimes(1);
+  it("Example 5: content goes in as it is, with its spaces", () => {
+    expect(buildChat([{ role: "assistant", content: "Is that all?" }], "  ok?  ")).toEqual([
+      { role: "assistant", content: "Is that all?" },
+      { role: "user", content: "  ok?  " },
+    ]);
   });
 });

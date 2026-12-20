@@ -1,37 +1,41 @@
 # Route to the Right Agent
 
-**Task ID:** AGENT-004 · **Level:** 1 · **File:** `src/agents/task4/task4.ts` · **Tests:** `npm run test:agents:4`
+**Task ID:** AGENT-004 · **File:** `src/agents/task4/task4.ts` · **Tests:** `npm run test:agents:4`
 
-One agent for everything gets a long prompt and many tools, and it starts to mix them up. Teams split the work: a small, cheap **router** reads the question and sends it to one specialist agent.
+## REQUIREMENT
 
-## Explanation
+A cheap router model reads the question and names one specialist agent. Write `route(question, agents, llm)`: call `llm.complete` once with `model: "claude-haiku-5-5"`, `maxTokens: 20`, the system message `routerPrompt(agents)` (in the starter) and the user message `question`. Trim the text and make it lower case; the agent with exactly this `name` is chosen. No such agent, or `llm.complete` throws → the first agent (don't throw). Call `answer(question)` only on the chosen agent, once, and return `{ agent: <name>, answer }`.
 
-Each specialist has its own prompt and its own tools: `billing` knows invoices, `tech` knows the product. The router does not answer. It only says one name. The prompt for it is already written in `routerPrompt(agents)`.
+The agents in every example are `general`, `billing`, `tech`; each answers `"<name>: <question>"`.
 
-A model does not always answer the way you asked. It can write `" Billing\n"` instead of `billing`, or a name that does not exist. And the router model can be down. In all these cases the user must still get an answer, so the **first agent in the list** is the default (usually a general one). This is a fallback, like in AI-005.
+## Example 1
 
-The router is a normal model call through `LLMClient`, the same as in AI-005.
+```text
+INPUT:  question = "Where is my invoice?", the router answers "billing"
+OUTPUT: { agent: "billing", answer: "billing: Where is my invoice?" }
+```
 
-## route(question, agents, llm)
+## Example 2
 
-**REQUIREMENT:**
+```text
+INPUT:  question = "The app crashes", the router answers " Tech\n"
+OUTPUT: { agent: "tech", answer: "tech: The app crashes" }
+```
 
-1. Call `llm.complete` once with `model: "claude-haiku-5-5"`, `maxTokens: 20` and two messages: the system message `routerPrompt(agents)`, then the user message with the question.
-2. Take the model's text, trim it and make it lower case. The chosen agent is the one with exactly this `name`.
-3. If no agent has this name, choose the first agent.
-4. If `llm.complete` throws, choose the first agent. Don't throw.
-5. Call `answer(question)` only on the chosen agent, once.
-6. Return `{ agent: <its name>, answer: <what it returned> }`.
+**Explanation:** after `trim` and lower case it is `tech`.
 
-The agents are `general`, `billing` and `tech`. Each one answers with its name and the question, for example `"billing: Where is my invoice?"`.
+## Example 3
 
-| INPUT: the question | The router model answers | OUTPUT |
-| --- | --- | --- |
-| `"Where is my invoice?"` | `"billing"` | `{ agent: "billing", answer: "billing: Where is my invoice?" }` |
-| `"The app crashes"` | `" Tech\n"` | `{ agent: "tech", answer: "tech: The app crashes" }` |
-| `"Do you sell gifts?"` | `"sales"` | `{ agent: "general", answer: "general: Do you sell gifts?" }` |
-| `"Hello"` | throws `Error("down")` | `{ agent: "general", answer: "general: Hello" }` |
+```text
+INPUT:  question = "Do you sell gifts?", the router answers "sales"
+OUTPUT: { agent: "general", answer: "general: Do you sell gifts?" }
+```
 
-## How to check your work
+**Explanation:** there is no `sales`, so the first agent.
 
-Run `npm run test:agents:4`.
+## Example 4
+
+```text
+INPUT:  question = "Hello", the router throws Error("down")
+OUTPUT: { agent: "general", answer: "general: Hello" }
+```

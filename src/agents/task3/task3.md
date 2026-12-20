@@ -1,28 +1,26 @@
 # Make a New Plan
 
-**Task ID:** AGENT-003 · **Level:** 2 · **File:** `src/agents/task3/task3.ts` · **Tests:** `npm run test:agents:3`
+**Task ID:** AGENT-003 · **File:** `src/agents/task3/task3.ts` · **Tests:** `npm run test:agents:3`
 
-An agent makes a plan and follows it. When a step fails, it makes a new plan that knows what went wrong.
+## REQUIREMENT
 
-## runPlan(makePlan)
+When a step fails, an agent makes a new plan that knows what went wrong. Write `runPlan(makePlan)`: `makePlan(problem)` returns steps (functions that return a text or throw). Start with `makePlan(null)`, run its steps in order and keep every result. A step throws → `makePlan(<the error's message>)` and run the new plan from its first step, keeping the results you have. At most 2 new plans; a step throws after that → throw its error. All steps of a plan work → return all results.
 
-**REQUIREMENT:** `makePlan(problem)` returns a list of steps. A step is a function that returns a text or throws.
+## Example 1
 
-1. Get the first plan with `makePlan(null)`.
-2. Run its steps in order, and keep every result.
-3. If a step throws, get a new plan with `makePlan(<the error's message>)` and run it from its first step. Keep the results you already have.
-4. You may make a new plan 2 times. If a step throws after that, throw its error.
-5. When all steps of a plan work, return all results.
+```text
+INPUT:  makePlan(null) → steps: returns "found Ann", throws Error("no email")
+        makePlan("no email") → steps: returns "called Ann"
+OUTPUT: ["found Ann", "called Ann"]
+```
 
-**INPUT and OUTPUT:**
+**Explanation:** `makePlan` is called 2 times: with `null`, then with the error's message.
 
-| Plan | Steps |
-| --- | --- |
-| `makePlan(null)` | returns `"found Ann"`, then throws `Error("no email")` |
-| `makePlan("no email")` | returns `"called Ann"` |
+## Example 2
 
-The result is `["found Ann", "called Ann"]`.
+```text
+INPUT:  every plan has one step that always throws Error("no email")
+OUTPUT: throws Error("no email")
+```
 
-**Calls:** `runPlan` is called **once**. Inside it `makePlan` is called **2 times**: first `makePlan(null)`, then `makePlan("no email")`.
-
-If every step always throws, `makePlan` is called 3 times (the first plan and 2 new ones).
+**Explanation:** `makePlan` is called 3 times: the first plan and 2 new ones.

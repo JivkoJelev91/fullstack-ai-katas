@@ -4,40 +4,19 @@
 
 ## REQUIREMENT
 
-Write `listConversations(db, userId)`. With **one** SQL query, return the conversations of `userId`, each with its `title` and how many `messages` it has, sorted by `title`. A conversation without messages is in the list too, with `0`.
+Write `listConversations(db, userId)`: with one SQL query, return the conversations of `userId`, each with its `title` and how many `messages` it has, sorted by `title`. A conversation without messages is there too, with `0`. Run it with `db.query(sql, [userId])` (`$1` in the SQL is `userId`); the rows are in `result.rows`. You need `LEFT JOIN messages ON ...` (keeps conversations without messages), `GROUP BY conversations.id`, `COUNT(messages.id)::int` and `ORDER BY title`.
 
-Run the query with `db.query(sql, [userId])`; the rows are in `result.rows`. `$1` in the SQL is where `userId` goes (the value is sent separately, so a user can't send SQL).
-
-SQL you need:
-
-| SQL | What it does |
-| --- | --- |
-| `LEFT JOIN messages ON ...` | adds the messages of every conversation, and keeps a conversation that has none |
-| `GROUP BY conversations.id` | makes one row per conversation |
-| `COUNT(messages.id)::int` | how many messages are in that row, as a number |
-| `ORDER BY title` | sorts by title |
-
-## INPUT
-
-`db`: the database; you only call `db.query`. `userId`: the user, for example `"u1"`.
-
-## OUTPUT
-
-`[{ title, messages }]`, sorted by `title`.
-
-## EXPLANATION
-
-### Example
+## Example 1
 
 ```text
-INPUT:  userId = "u1", and the database has:
+INPUT:  userId = "u1"
         conversations: c1 (u1, "Trip"), c2 (u1, "Empty"), c3 (u2, "Bob")
         messages:      c1-m1 (in c1), c1-m2 (in c1)
 OUTPUT: [ { title: "Empty", messages: 0 }, { title: "Trip", messages: 2 } ]
 ```
 
-`c3` belongs to `u2`, so it is not in the list. `Trip` has 2 messages. `Empty` has none, and it is still in the list because of `LEFT JOIN`, with `0`. `"Empty"` comes before `"Trip"` by title.
+**Explanation:** c3 is `u2`'s, so it is not there. "Empty" has no messages but stays, with 0, thanks to `LEFT JOIN`.
 
 ## See your logs
 
-Open `task4.ts` and press **F5**. It calls `listConversations` once, with the example above, and shows only your `console.log`.
+Put `console.log` anywhere in `task4.ts`, then run `npm run try:backend:4` (or open `task4.ts` and press **F5**). It calls `listConversations` once, with Example 1, and shows only your `console.log`.

@@ -4,26 +4,9 @@
 
 ## REQUIREMENT
 
-Write `answerFromSources(question, sources, llm)`. This is RAG in one step: put the texts you found in the message, and let the model answer from them.
+RAG in one step: write `answerFromSources(question, sources, llm)`. No sources → return `"I don't know."` without calling the model (it would invent an answer). Otherwise call the model once with one `user` message and return its text. The message: one line per source `[<number>] <source>` numbered from 1, an empty line, then `Question: <question>`. `ask(llm, messages)` is ready in the starter.
 
-- `sources` is empty → return `"I don't know."` and don't call the model (it would invent an answer).
-- Otherwise call the model **once** with one `user` message, and return its text. The message is: one line per source, `[<number>] <source>`, numbered from 1; then an empty line; then `Question: <question>`.
-
-`ask(llm, messages)` is ready in the starter: it sends messages to the model and returns its text.
-
-## INPUT
-
-`question`: what the user asks. `sources`: the texts that were found. `llm`: the model; you only pass it to `ask`.
-
-## OUTPUT
-
-The model's text, or `"I don't know."`.
-
-## EXPLANATION
-
-Each example is one call of `answerFromSources`.
-
-### Example 1
+## Example 1
 
 ```text
 INPUT:  question = "How long do refunds take?"
@@ -32,7 +15,7 @@ INPUT:  question = "How long do refunds take?"
 OUTPUT: "5 days [1]"
 ```
 
-There are sources, so the model gets one `user` message with this content:
+**Explanation:** the model gets one message:
 
 ```text
 [1] Refunds take 5 days.
@@ -41,17 +24,15 @@ There are sources, so the model gets one `user` message with this content:
 Question: How long do refunds take?
 ```
 
-Its answer, `"5 days [1]"`, is returned.
-
-### Example 2
+## Example 2
 
 ```text
 INPUT:  question = "How long do refunds take?", sources = []
 OUTPUT: "I don't know."
 ```
 
-No sources, so the model is not called.
+**Explanation:** no sources, so the model is not called.
 
 ## See your logs
 
-Open `task11.ts` and press **F5**. It calls `answerFromSources` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task11.ts`, then run `npm run try:basics:11` (or open `task11.ts` and press **F5**). It calls `answerFromSources` once, with Example 1, and shows only your `console.log`.

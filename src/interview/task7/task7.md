@@ -1,23 +1,23 @@
 # The Plan of an Agent
 
-**Task ID:** INT-007 · **Level:** 2 · **File:** `src/interview/task7/task7.ts` · **Tests:** `npm run test:interview:7`
+**Task ID:** INT-007 · **File:** `src/interview/task7/task7.ts` · **Tests:** `npm run test:interview:7`
 
-An agent made a plan. Some steps need the result of other steps.
+## REQUIREMENT
 
-## stepOrder(steps)
+Some steps of a plan need the results of others. Write `stepOrder(steps)`: return the names in an order where every step comes after everything in its `needs`. When several steps are ready, take the one first in the list. Steps waiting for each other in a circle → throw `Error("Circle")`.
 
-**REQUIREMENT:** Return the names in an order that works: a step comes after everything in its `needs`. When several steps are ready, take the one that is first in the list. If the steps wait for each other in a circle, throw `Error("Circle")`.
+## Example 1
 
-**INPUT:**
-
-```
-[
-  { name: "email",  needs: ["hotel", "flight"] },
-  { name: "hotel",  needs: ["flight"] },
-  { name: "flight", needs: [] },
-]
+```text
+INPUT:  steps = [ { name: "email",  needs: ["hotel", "flight"] },
+                  { name: "hotel",  needs: ["flight"] },
+                  { name: "flight", needs: [] } ]
+OUTPUT: ["flight", "hotel", "email"]
 ```
 
-**OUTPUT:** `["flight", "hotel", "email"]`
+## Example 2
 
-A circle: `a` needs `b`, and `b` needs `a`.
+```text
+INPUT:  steps = [ { name: "a", needs: ["b"] }, { name: "b", needs: ["a"] } ]
+OUTPUT: throws Error("Circle")
+```

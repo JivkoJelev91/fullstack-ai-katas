@@ -1,42 +1,51 @@
 # Fill a Prompt Template
 
-**Task ID:** BASIC-023 · **Level:** 1 · **File:** `src/ai-basics/task23/task23.ts` · **Tests:** `npm run test:basics:23`
+**Task ID:** BASIC-023 · **File:** `src/ai-basics/task23/task23.ts` · **Tests:** `npm run test:basics:23` · **Try:** F5 or `npm run try:basics:23`
 
-A real app doesn't write every prompt by hand. It keeps one **template** with places to fill, like `{name}`, and fills them for every user. If a value is missing, the model would see `{name}` and answer nonsense, so the app must stop before it calls the model.
+## REQUIREMENT
 
-## Explanation
+An app keeps one prompt template with places like `{name}` and fills them for every user. Write `fillTemplate(template, values)`: replace every `{name}` with `values[name]` (the same name can be there several times). A name missing in `values` → throw `Error("Missing value: <name>")` for the first missing one. Unused values are ignored. `PLACEHOLDER` (the regex) is in the starter; `replace` with the `g` flag and a function replaces every match.
 
-`text.replace(pattern, fn)` finds every match of a regular expression and puts in its place what `fn` returns. With the `g` flag it finds all matches, not only the first. `fn` gets the whole match first (`"{name}"`) and then what is inside the brackets of the pattern (`"name"`).
+## Example 1
 
-The pattern for a place to fill is already in the starter: `PLACEHOLDER` finds `{` + letters, digits or `_` + `}`.
-
-## fillTemplate(template, values)
-
-**REQUIREMENT:** Return the template with every `{name}` replaced by `values[name]`.
-
-- The same name can be in the template several times: replace every one.
-- A name that is not in `values` → throw an `Error` with the message `Missing value: <name>`. With several missing names, use the first one in the template.
-- Values that the template doesn't use are ignored.
-- A template without `{...}` is returned as it is.
-
-**INPUT:**
-
-```
-template: "Hello {name}, your order {order} is {status}."
-values:   { name: "Ana", order: "A1", status: "shipped" }
+```text
+INPUT:  template = "Hello {name}, your order {order} is {status}."
+        values   = { name: "Ana", order: "A1", status: "shipped" }
+OUTPUT: "Hello Ana, your order A1 is shipped."
 ```
 
-**OUTPUT:** `"Hello Ana, your order A1 is shipped."`
+## Example 2
 
-| template | values | OUTPUT |
-| --- | --- | --- |
-| `"{name}, {name}!"` | `{ name: "Ivo" }` | `"Ivo, Ivo!"` |
-| `"Hi {name}"` | `{ name: "Ana", city: "Sofia" }` | `"Hi Ana"` |
-| `"Hi {name} from {city}"` | `{ name: "Ana" }` | throws `Missing value: city` |
-| `"No places here."` | `{}` | `"No places here."` |
+```text
+INPUT:  template = "{name}, {name}!", values = { name: "Ivo" }
+OUTPUT: "Ivo, Ivo!"
+```
+
+## Example 3
+
+```text
+INPUT:  template = "Hi {name}", values = { name: "Ana", city: "Sofia" }
+OUTPUT: "Hi Ana"
+```
+
+**Explanation:** `city` is not used, so it is ignored.
+
+## Example 4
+
+```text
+INPUT:  template = "Hi {name} from {city}", values = { name: "Ana" }
+OUTPUT: throws Error("Missing value: city")
+```
+
+## Example 5
+
+```text
+INPUT:  template = "[{note}]", values = { note: "" }
+OUTPUT: "[]"
+```
+
+**Explanation:** an empty value is still a value.
 
 ## See your logs
 
-Put `console.log(...)` anywhere in your function and run `npm run try:basics:23`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
-
-With `npm run test:basics:23`, your logs are under every test, in the lines that start with `LOG:`.
+Put `console.log` anywhere in `task23.ts`, then run `npm run try:basics:23` (or open `task23.ts` and press **F5**). It calls `fillTemplate` once, with Example 1, and shows only your `console.log`.

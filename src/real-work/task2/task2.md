@@ -1,6 +1,6 @@
 # WORK-002: Customers want to cancel an order
 
-**Task ID:** WORK-002 · **Level:** 2 · **Code:** `src/real-work/shop-assistant/tools.ts` · **Tests:** `npm run test:work:2` · **Repro:** `npm run try:work:2`
+**Task ID:** WORK-002 · **Code:** `src/real-work/shop-assistant/tools.ts` · **Tests:** `npm run test:work:2` · **Repro:** `npm run try:work:2`
 
 > **From:** Petar, product manager · **Priority:** medium
 >
@@ -8,7 +8,7 @@
 
 A new feature in code that already exists. The tool `refundOrder` in `tools.ts` does something very close: read it first and build the new one the same way. The approval already works in `agent.ts`: you only need to say that the new tool is dangerous.
 
-## Done when
+## REQUIREMENT (done when)
 
 1. `createTools(orders)` has a tool `cancelOrder` with `spec.name` `"cancelOrder"`, the same `parameters` as the other tools (`orderId`) and `dangerous: true`.
 2. For a **pending** order of the customer in `session`, it sets the order's `status` to `"canceled"` and returns `{ content: "Order A-1003 is canceled." }` (with the order's id).
@@ -17,11 +17,29 @@ A new feature in code that already exists. The tool `refundOrder` in `tools.ts` 
 5. In `runAgent`, `cancelOrder` runs only when `approve` returns `true`. When it returns `false`, the order stays `pending`.
 6. The tools that were there before still work as before.
 
-## Example
+## Example 1
 
+```text
+INPUT:  session = { customerId: "ana" }, cancelOrder { orderId: "A-1003" }
+OUTPUT: { content: "Order A-1003 is canceled." }   (A-1003 is now "canceled")
 ```
-session: { customerId: "ana" }
-cancelOrder { orderId: "A-1003" }   → "Order A-1003 is canceled."                                  A-1003 is now "canceled"
-cancelOrder { orderId: "A-1001" }   → "Only pending orders can be canceled. This order is delivered."  (isError)
-cancelOrder { orderId: "A-1004" }   → "Order not found"   (A-1004 is Boris's)                          (isError)
+
+## Example 2
+
+```text
+INPUT:  session = { customerId: "ana" }, cancelOrder { orderId: "A-1001" }
+OUTPUT: { content: "Only pending orders can be canceled. This order is delivered.", isError: true }
 ```
+
+## Example 3
+
+```text
+INPUT:  session = { customerId: "ana" }, cancelOrder { orderId: "A-1004" }
+OUTPUT: { content: "Order not found", isError: true }
+```
+
+**Explanation:** A-1004 is Boris's.
+
+## See your logs
+
+Put `console.log` anywhere in the code of `shop-assistant`, then run `npm run try:work:2` (or open `src/real-work/task2/try.ts` and press **F5**). It runs the repro once and shows your `console.log`.

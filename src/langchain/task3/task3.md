@@ -1,23 +1,25 @@
 # Repeat Until It Is Good
 
-**Task ID:** LC-003 · **Level:** 2 · **File:** `src/langchain/task3/task3.ts` · **Tests:** `npm run test:langchain:3`
+**Task ID:** LC-003 · **File:** `src/langchain/task3/task3.ts` · **Tests:** `npm run test:langchain:3`
 
-An edge can go **back** to the same node. This is how an agent repeats a step until the result is good.
+## REQUIREMENT
 
-## Explanation
+An edge can go back to the same node: that is how an agent repeats a step. Write `buildGraph()`: one node `double` that doubles `number`; after it, `.addConditionalEdges("double", choose, [...])` goes to `double` again while `number` is less than 100, otherwise to `END`. Start with `.addEdge(START, "double")` and `.compile()`.
 
-| What | What it does |
-| --- | --- |
-| `.addNode(name, function)` | a step. The function gets the state and returns what changes |
-| `.addEdge(from, to)` | what comes next. The graph begins at `START` |
-| `.addConditionalEdges(from, choose, [names])` | `choose` gets the state and returns the next step. It can be the same step again, or `END` |
-| `.compile()` | the graph is ready |
+## Example 1
 
-## buildGraph()
+```text
+INPUT:  { number: 30 }
+OUTPUT: { number: 120 }
+```
 
-**REQUIREMENT:** Return a graph with one node, `double`. It doubles `number`. While `number` is less than 100, it runs again.
+**Explanation:** 60 (< 100, again), 120 (stop).
 
-| INPUT | OUTPUT | Why |
-| --- | --- | --- |
-| `{ number: 30 }` | `{ number: 120 }` | 60, 120 |
-| `{ number: 80 }` | `{ number: 160 }` | 160 |
+## Example 2
+
+```text
+INPUT:  { number: 80 }
+OUTPUT: { number: 160 }
+```
+
+**Explanation:** the node runs at least once.

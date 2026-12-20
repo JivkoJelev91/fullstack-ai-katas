@@ -4,33 +4,77 @@
 
 ## REQUIREMENT
 
-The model remembers nothing, so it must get the whole chat every time. **Write one line:** add `{ role: "user", content }` at the end of `messages`. The rest is ready in the starter: it asks the model once, adds its answer to `messages` the same way, and returns the answer.
+A model remembers nothing between calls, so every time it must get the whole chat plus the new message. Write `buildChat(messages, content)`: return all of `messages` in the same order, and at the end the new message `{ role: "user", content }`. `content` goes in as it is, spaces included.
 
-## INPUT
-
-`messages`: the chat so far. `content`: the user's new message. `llm`: the model.
-
-## OUTPUT
-
-The model's answer (a string).
-
-## Example
+## Example 1
 
 ```text
 INPUT:  messages = [ { role: "user", content: "Where should I go?" },
                      { role: "assistant", content: "Lisbon." } ]
         content  = "And in winter?"
-OUTPUT: "Tenerife."   (the fake model's answer)
+OUTPUT: [ { role: "user", content: "Where should I go?" },
+          { role: "assistant", content: "Lisbon." },
+          { role: "user", content: "And in winter?" } ]
 ```
 
-The model gets 3 messages: the 2 old ones and "And in winter?". After the call `messages` has 4: plus `{ role: "assistant", content: "Tenerife." }`.
+**Explanation:** the 2 old messages stay first. "And in winter?" is added last with `role: "user"`, because the person wrote it.
+
+## Example 2
+
+```text
+INPUT:  messages = [], content = "Hi"
+OUTPUT: [ { role: "user", content: "Hi" } ]
+```
+
+**Explanation:** the chat is empty, so there is only the new message.
+
+## Example 3
+
+```text
+INPUT:  messages = [ { role: "assistant", content: "Hello! How can I help?" } ]
+        content  = "Book a table for two"
+OUTPUT: [ { role: "assistant", content: "Hello! How can I help?" },
+          { role: "user", content: "Book a table for two" } ]
+```
+
+**Explanation:** the chat starts with the model's greeting; the new message still goes last.
+
+## Example 4
+
+```text
+INPUT:  messages = [ { role: "user", content: "One pizza, please" },
+                     { role: "assistant", content: "Which one?" },
+                     { role: "user", content: "Margherita" },
+                     { role: "assistant", content: "Anything else?" } ]
+        content  = "A cola"
+OUTPUT: [ { role: "user", content: "One pizza, please" },
+          { role: "assistant", content: "Which one?" },
+          { role: "user", content: "Margherita" },
+          { role: "assistant", content: "Anything else?" },
+          { role: "user", content: "A cola" } ]
+```
+
+**Explanation:** all 4 old messages stay in order, then "A cola".
+
+## Example 5
+
+```text
+INPUT:  messages = [ { role: "assistant", content: "Is that all?" } ], content = "  ok?  "
+OUTPUT: [ { role: "assistant", content: "Is that all?" },
+          { role: "user", content: "  ok?  " } ]
+```
+
+**Explanation:** `content` is not changed: the spaces stay.
 
 ## See your logs
 
-Put `console.log` anywhere in `task12.ts`, then run `npm run try:backend:12` (or open `task12.ts` and press **F5**). It calls `sendMessage` once, with the example above, and shows only your `console.log`.
+Put `console.log` anywhere in `task12.ts`, then run `npm run try:backend:12` (or open `task12.ts` and press **F5**). It calls `buildChat` once, with Example 1, and shows only your `console.log`.
 
 ## Try it by hand
 
-Not part of the task. To solve it you only need F5 and the tests. This part lets you try your function in a real server, so you see how it works in a chat app.
+Not part of the task. `npm run dev:backend:12` starts a chat server that uses your `buildChat`; in `requests.http` click **Send Request** on the first request, then on the second. The fake model answers with how many messages it got:
 
-`npm run dev:backend:12`, then in `requests.http` click **Send Request** on the first request, then on the second. The server's fake model answers with how many messages it got: `"I saw 1 message(s)."`, then `"I saw 3 message(s)."`.
+| Request you send | Response you get |
+|---|---|
+| `POST /messages` `{ "content": "Where should I go?" }` | `200 { "reply": "I saw 1 message(s)." }` |
+| `POST /messages` `{ "content": "And in winter?" }` | `200 { "reply": "I saw 3 message(s)." }` |

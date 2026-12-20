@@ -1,6 +1,6 @@
 # WORK-007: Which model for the classifier?
 
-**Task ID:** WORK-007 · **Level:** 2 · **Code:** `src/real-work/shop-assistant/model-choice.ts` · **Tests:** `npm run test:work:7` · **Repro:** `npm run try:work:7`
+**Task ID:** WORK-007 · **Code:** `src/real-work/shop-assistant/model-choice.ts` · **Tests:** `npm run test:work:7` · **Repro:** `npm run try:work:7`
 
 > **From:** Viktor, tech lead · **Priority:** medium
 >
@@ -21,7 +21,7 @@ claude-opus-5-5                  0.97      2600      1.30
 
 The prices are made up for the exercise. In real work you take them from the provider's price list.
 
-## Done when
+## REQUIREMENT (done when)
 
 1. `pickModel(results, needs)` returns the **cheapest** model with `accuracy >= needs.minAccuracy` and `p95Ms <= needs.maxP95Ms`.
 2. When two of them cost the same, the one with the higher accuracy wins.
@@ -29,13 +29,52 @@ The prices are made up for the exercise. In real work you take them from the pro
 4. It doesn't change the array it gets.
 5. **The note.** Write `src/real-work/task7/decision.md` with four short parts: *Context* (what the classifier does and the two needs), *Options* (the table), *Decision* (the model and its cost for 50 000 tickets a day), *Consequences* (what we give up, and when to look at it again). There is no test for it: it is the part a tech lead reads.
 
-## Example
+## Example 1
 
+```text
+INPUT:  pickModel(MODEL_RESULTS, { minAccuracy: 0.9, maxP95Ms: 1000 })
+OUTPUT: the row with model "claude-haiku-5-5 + prompt v2"
 ```
-pickModel(MODEL_RESULTS, { minAccuracy: 0.9, maxP95Ms: 1000 })   → claude-haiku-5-5 + prompt v2
-pickModel(MODEL_RESULTS, { minAccuracy: 0.8, maxP95Ms: 3000 })   → claude-haiku-5-5 + prompt v2   (the same price as claude-haiku-5-5, more accurate)
-pickModel(MODEL_RESULTS, { minAccuracy: 0.94, maxP95Ms: 3000 })  → claude-sonnet-5-5
-pickModel(MODEL_RESULTS, { minAccuracy: 0.85, maxP95Ms: 310 })   → claude-haiku-5-5
-pickModel(MODEL_RESULTS, { minAccuracy: 0.97, maxP95Ms: 2600 })  → claude-opus-5-5   (exactly at the limits is OK)
-pickModel(MODEL_RESULTS, { minAccuracy: 0.96, maxP95Ms: 1000 })  → null
+
+## Example 2
+
+```text
+INPUT:  pickModel(MODEL_RESULTS, { minAccuracy: 0.8, maxP95Ms: 3000 })
+OUTPUT: the row with model "claude-haiku-5-5 + prompt v2"
 ```
+
+**Explanation:** the same price as claude-haiku-5-5, more accurate.
+
+## Example 3
+
+```text
+INPUT:  pickModel(MODEL_RESULTS, { minAccuracy: 0.94, maxP95Ms: 3000 })
+OUTPUT: the row with model "claude-sonnet-5-5"
+```
+
+## Example 4
+
+```text
+INPUT:  pickModel(MODEL_RESULTS, { minAccuracy: 0.85, maxP95Ms: 310 })
+OUTPUT: the row with model "claude-haiku-5-5"
+```
+
+## Example 5
+
+```text
+INPUT:  pickModel(MODEL_RESULTS, { minAccuracy: 0.97, maxP95Ms: 2600 })
+OUTPUT: the row with model "claude-opus-5-5"
+```
+
+**Explanation:** exactly at the limits is OK.
+
+## Example 6
+
+```text
+INPUT:  pickModel(MODEL_RESULTS, { minAccuracy: 0.96, maxP95Ms: 1000 })
+OUTPUT: null
+```
+
+## See your logs
+
+Put `console.log` anywhere in the code of `shop-assistant`, then run `npm run try:work:7` (or open `src/real-work/task7/try.ts` and press **F5**). It runs the repro once and shows your `console.log`.

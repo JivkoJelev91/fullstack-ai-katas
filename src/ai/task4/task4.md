@@ -1,27 +1,32 @@
 # Read a Broken Stream
 
-**Task ID:** AI-004 · **Level:** 2 · **File:** `src/ai/task4/task4.ts` · **Tests:** `npm run test:ai:4`
+**Task ID:** AI-004 · **File:** `src/ai/task4/task4.ts` · **Tests:** `npm run test:ai:4`
 
-In BACKEND-013 you sent events. Now you read them. The network cuts the text anywhere, even in the middle of a word, so you must wait until an event is complete.
+## REQUIREMENT
 
-## readTexts(chunks)
+In BACKEND-013 you sent SSE events; now you read them. The network cuts the text anywhere, so wait until an event is complete. Write `readTexts(chunks)`: an event is `data: {"text":"Hel"}` followed by an empty line (`\n\n`). Keep a `buffer`, add every chunk to it, and while it has a `\n\n`, take the event before it out and read its JSON. Return the `text` of every complete event; what is left without `\n\n` at the end is not complete.
 
-**REQUIREMENT:** An event is `data: {"text":"Hel"}` and an empty line (`\n\n`). Return the `text` of every event.
+## Example 1
 
-1. Keep a text `buffer`. Add every chunk to it.
-2. While there is a `\n\n` in the buffer, take the event before it out of the buffer, and read its JSON.
-3. When there are no more chunks, return the texts. Text left in the buffer without `\n\n` after it is not a complete event: leave it out.
-
-**INPUT:** two chunks. The first one ends in the middle of an event
-
-```ts
-'data: {"te'
-'xt":"Hel"}\n\ndata: {"text":"lo"}\n\n'
+```text
+INPUT:  chunks = 'data: {"te', 'xt":"Hel"}\n\ndata: {"text":"lo"}\n\n'
+OUTPUT: ["Hel", "lo"]
 ```
 
-**OUTPUT:** `["Hel", "lo"]`
+**Explanation:** the first chunk ends in the middle of an event, so it waits in the buffer until the second one completes it.
 
-| INPUT: chunks | OUTPUT |
-| --- | --- |
-| `'data: {"text":"Hi"}\n\ndata: {"te'` (the stream stops here) | `["Hi"]` |
-| no chunks | `[]` |
+## Example 2
+
+```text
+INPUT:  chunks = 'data: {"text":"Hi"}\n\ndata: {"te'   (the stream stops here)
+OUTPUT: ["Hi"]
+```
+
+**Explanation:** the second event never got its `\n\n`.
+
+## Example 3
+
+```text
+INPUT:  no chunks
+OUTPUT: []
+```

@@ -1,31 +1,50 @@
 # The Agent Loop
 
-**Task ID:** BASIC-013 · **Level:** 1 · **File:** `src/ai-basics/task13/task13.ts` · **Tests:** `npm run test:basics:13`
+**Task ID:** BASIC-013 · **File:** `src/ai-basics/task13/task13.ts` · **Tests:** `npm run test:basics:13` · **Try:** F5 or `npm run try:basics:13`
 
-An agent is a loop: ask the model, run the tools it wants, send the results back, and repeat until the model answers without tools. `runTool` from BASIC-012 is already written for you.
+## REQUIREMENT
 
-## runAgent(question, model, tools, maxSteps)
+An agent is a loop. Write `runAgent(question, model, tools, maxSteps)`: start with `{ role: "user", content: question }`, then repeat: call the model with all messages, add its message; if it has no `toolCalls`, return its `content`; otherwise run every tool call and add every result. If the model was called `maxSteps` times and still wants tools, throw an `Error`. `runTool` from BASIC-012 is ready in the starter.
 
-**REQUIREMENT:** Start with one message: `{ role: "user", content: question }`. Then repeat:
+## Example 1
 
-1. Call the model with all messages so far.
-2. Add the model's message to the messages.
-3. If it has no `toolCalls`, return its `content`.
-4. Otherwise run every tool call and add every result to the messages.
+```text
+INPUT:  question = "Weather in Sofia?", maxSteps = 5
+        tools = { getWeather: returns { city, temperature: 21 } }
+        the model answers: call getWeather({ city: "Sofia" }), then "It is 21 degrees."
+OUTPUT: "It is 21 degrees."
+```
 
-If the model was called `maxSteps` times and still wants tools, throw an `Error` (any message).
+**Explanation:** call 1 gets 1 message and wants a tool; you add the tool result `{"city":"Sofia","temperature":21}`. Call 2 gets 3 messages (question, tool call, result) and answers with text.
 
-**Example:** question `"Weather in Sofia?"`
+## Example 2
 
-| Step | The model answers | You do |
-| --- | --- | --- |
-| 1 | call `getWeather` with `{ "city": "Sofia" }` | run it, add `{"city":"Sofia","temperature":21}` |
-| 2 | `"It is 21 degrees."` | return `"It is 21 degrees."` |
+```text
+INPUT:  question = "Hi", maxSteps = 5, the model answers "Hello!"
+OUTPUT: "Hello!"
+```
 
-**Calls:** `runAgent` is called **once**. Inside it the model is called **2 times**: the first time with 1 message (the question), the second time with 3 (the question, the model's tool call, the tool result).
+**Explanation:** no tool calls, so the first answer is returned.
+
+## Example 3
+
+```text
+INPUT:  question = "Sofia and Varna?", maxSteps = 5
+        the model answers: call getWeather(Sofia), call getWeather(Varna), "Both are warm."
+OUTPUT: "Both are warm."
+```
+
+**Explanation:** two tool steps: the model gets 1, then 3, then 5 messages.
+
+## Example 4
+
+```text
+INPUT:  question = "Weather in Sofia?", maxSteps = 3, the model always calls getWeather(Sofia)
+OUTPUT: throws an Error
+```
+
+**Explanation:** after 3 calls it still wants tools.
 
 ## See your logs
 
-Put `console.log(...)` anywhere in your function and run `npm run try:basics:13`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
-
-With `npm run test:basics:13`, your logs are under every test, in the lines that start with `LOG:`.
+Put `console.log` anywhere in `task13.ts`, then run `npm run try:basics:13` (or open `task13.ts` and press **F5**). It calls `runAgent` once, with Example 1, and shows only your `console.log`.

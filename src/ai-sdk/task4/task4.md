@@ -11,19 +11,7 @@ Write the `POST /chat` route. The browser should show the answer while the model
 
 `res.write` sends one piece and keeps the response open; `res.end()` closes it. The pieces come one by one, so read them with `for await`.
 
-## INPUT
-
-The request body `{ "prompt": "..." }`. `model` is given to `createApp`; you only pass it to `streamText`.
-
-## OUTPUT
-
-Status `200`, content type `text/plain`, and the whole text, sent in pieces.
-
-## EXPLANATION
-
-Each example is one request.
-
-### Example 1
+## Example 1
 
 ```text
 INPUT:  POST /chat  { "prompt": "Say hello" }
@@ -32,16 +20,16 @@ OUTPUT: 200, Content-Type: text/plain
         Hello
 ```
 
-`"Hel"` is written as soon as it comes, then `"lo"`. The browser sees `Hel` first and `Hello` at the end.
+**Explanation:** `"Hel"` is written as soon as it comes, then `"lo"`. The browser sees `Hel` first and `Hello` at the end.
 
-### Example 2
+## Example 2
 
 ```text
 INPUT:  POST /chat  { "prompt": "" }
 OUTPUT: 400  { "error": "prompt is required" }
 ```
 
-The prompt is empty, so the model is not called.
+**Explanation:** the prompt is empty, so the model is not called.
 
 ## Try it by hand
 

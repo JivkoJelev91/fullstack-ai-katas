@@ -1,33 +1,45 @@
 # Who Can Edit a Note
 
-**Task ID:** EXPRESS-015 · **Level:** 1 · **File:** `src/express/task15/task15.ts` · **Tests:** `npm run test:express:15`
+**Task ID:** EXPRESS-015 · **File:** `src/express/task15/task15.ts` · **Tests:** `npm run test:express:15` · **Server:** `npm run dev:express:15`
 
-Not everyone may change every note. Write one function that decides. The `PATCH` endpoint is already done and uses it.
+## REQUIREMENT
 
-## editStatus(user, note)
+Write `editStatus(user, note)`; the `PATCH` endpoint is done and uses it. The user can't see the note (`canSee` is in the starter) → `404`. Sees it but is not the owner and not an admin → `403`. Owner or admin → `200`.
 
-**REQUIREMENT:** Return the status code for this user and this note:
+Notes in every example: n1 (u-alice, private), n2 (u-alice, team).
 
-| When | Return |
-| --- | --- |
-| The user can't see the note (`canSee` is in the starter) | `404` |
-| The user sees it, but is not its owner and not an admin | `403` |
-| The user is its owner or an admin | `200` |
+## Example 1
 
-The notes:
+```text
+INPUT:  user = Bob, note = n1
+OUTPUT: 404
+```
 
-| id | ownerId | visibility |
-| --- | --- | --- |
-| n1 | u-alice | private |
-| n2 | u-alice | team |
+**Explanation:** Alice's private note: Bob must not learn it exists.
 
-| INPUT: user | INPUT: note | OUTPUT | Why |
-| --- | --- | --- | --- |
-| Bob | n1 | `404` | Alice's private note. Bob must not know that it exists. |
-| Bob | n2 | `403` | A team note: Bob sees it, but it is Alice's. |
-| Alice | n1 | `200` | It is hers. |
-| Root (admin) | n1 | `200` | An admin may change everything. |
+## Example 2
+
+```text
+INPUT:  user = Bob, note = n2
+OUTPUT: 403
+```
+
+**Explanation:** a team note: Bob sees it, but it is Alice's.
+
+## Example 3
+
+```text
+INPUT:  user = Alice, note = n1
+OUTPUT: 200
+```
+
+## Example 4
+
+```text
+INPUT:  user = Root (admin), note = n1
+OUTPUT: 200
+```
 
 ## Try it by hand
 
-Run `npm run dev:express:15` and wait for `EXPRESS-015 running on http://localhost:3000`. It starts with the notes n1 and n2 above. Send the requests in `requests.http`. `console.log` prints in the server's terminal, not in the response.
+Not part of the task. Run `npm run dev:express:15` (restarts on save) and send the requests in `requests.http` (VS Code extension **REST Client**: click **Send Request**). Errors your code throws are printed in the server's terminal.

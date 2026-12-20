@@ -223,6 +223,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
 <script src="theory.js"></script>
 <script src="pictures.js"></script>
 <script src="learned.js"></script>
+<script src="hints.js"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -314,7 +315,14 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
 
   function taskHtml(task) {
     return `<div class="task${done[task.id] ? " done" : ""}" id="task-${task.id}"><input type="checkbox" id="${task.id}" data-done="${task.id}"${done[task.id] ? " checked" : ""}>
-      <label for="${task.id}">${esc(L(task.title))}</label>${task.how ? `<p class="how">${rich(L(task.how))}</p>${task.example ? `<details class="run"><summary>${T("Пример", "Example")}</summary><pre tabindex="0">${esc(L(task.example))}</pre></details>` : ""}</div>` : `<div class="meta">${task.id}, ${T("ниво", "level")} ${esc(task.level)}. ${T("Условие", "Spec")}: ${esc(task.file)}</div>${runButton(task)}${learnedHtml(task)}${runHtml(task.id)}</div>`}`;
+      <label for="${task.id}">${esc(L(task.title))}</label>${task.how ? `<p class="how">${rich(L(task.how))}</p>${task.example ? `<details class="run"><summary>${T("Пример", "Example")}</summary><pre tabindex="0">${esc(L(task.example))}</pre></details>` : ""}</div>` : `<div class="meta">${task.id}, ${T("ниво", "level")} ${esc(task.level)}. ${T("Условие", "Spec")}: ${esc(task.file)}</div>${runButton(task)}${hintsHtml(task)}${learnedHtml(task)}${runHtml(task.id)}</div>`}`;
+  }
+
+  // Hint 1, Hint 2...: each opens on click and shows one short hint from hints.js (no code).
+  function hintsHtml(task) {
+    const items = window.HINTS?.[task.id];
+    if (!items) return "";
+    return items.map((hint, i) => `<details class="run hint"><summary>${T("Подсказка", "Hint")} ${i + 1}</summary><p>${rich(L(hint))}</p></details>`).join("");
   }
 
   // "На какво те учи": shown for a solved task that has an explanation in learned.js.
