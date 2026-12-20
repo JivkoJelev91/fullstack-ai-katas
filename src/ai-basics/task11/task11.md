@@ -1,38 +1,57 @@
 # Answer from Sources
 
-**Task ID:** BASIC-011 · **Level:** 1 · **File:** `src/ai-basics/task11/task11.ts` · **Tests:** `npm run test:basics:11`
+**Task ID:** BASIC-011 · **File:** `src/ai-basics/task11/task11.ts` · **Tests:** `npm run test:basics:11` · **Try:** F5 or `npm run try:basics:11`
 
-RAG in one step: put the texts you found in the message, and let the model answer from them. When you found nothing, don't ask the model at all, because it would invent an answer.
+## REQUIREMENT
 
-## answerFromSources(question, sources, llm)
+Write `answerFromSources(question, sources, llm)`. This is RAG in one step: put the texts you found in the message, and let the model answer from them.
 
-**REQUIREMENT:**
+- `sources` is empty → return `"I don't know."` and don't call the model (it would invent an answer).
+- Otherwise call the model **once** with one `user` message, and return its text. The message is: one line per source, `[<number>] <source>`, numbered from 1; then an empty line; then `Question: <question>`.
 
-1. If `sources` is empty, return `"I don't know."` and don't call the model.
-2. Otherwise call the model with one `user` message:
-   - one line per source: `[<number>] <source>`, the numbers start from 1;
-   - then an empty line;
-   - then the line `Question: <question>`.
-3. Return the model's text.
+`ask(llm, messages)` is ready in the starter: it sends messages to the model and returns its text.
 
-**INPUT:**
+## INPUT
 
+`question`: what the user asks. `sources`: the texts that were found. `llm`: the model; you only pass it to `ask`.
+
+## OUTPUT
+
+The model's text, or `"I don't know."`.
+
+## EXPLANATION
+
+Each example is one call of `answerFromSources`.
+
+### Example 1
+
+```text
+INPUT:  question = "How long do refunds take?"
+        sources  = ["Refunds take 5 days.", "Refunds are free."]
+        the model answers "5 days [1]"
+OUTPUT: "5 days [1]"
 ```
-question: "How long do refunds take?"
-sources:  [ "Refunds take 5 days.", "Refunds are free." ]
-```
 
-**OUTPUT:** the content of the `user` message
+There are sources, so the model gets one `user` message with this content:
 
-```
+```text
 [1] Refunds take 5 days.
 [2] Refunds are free.
 
 Question: How long do refunds take?
 ```
 
+Its answer, `"5 days [1]"`, is returned.
+
+### Example 2
+
+```text
+INPUT:  question = "How long do refunds take?", sources = []
+OUTPUT: "I don't know."
+```
+
+No sources, so the model is not called.
+
 ## See your logs
 
-Put `console.log(...)` anywhere in your function and run `npm run try:basics:11`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
-
-With `npm run test:basics:11`, your logs are under every test, in the lines that start with `LOG:`.
+Open `task11.ts` and press **F5**. It calls `answerFromSources` once, with Example 1, and shows only your `console.log`.

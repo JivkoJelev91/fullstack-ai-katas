@@ -1,4 +1,4 @@
-// Runs the graph with the example from task9.md, without the tests: you see your console.log, OUTPUT and EXPECTED.
+// Runs the graph with the example from task9.md, without the tests. Only your console.log is shown.
 // Run it: npm run try:langchain:9   (change the data below to try other cases)
 import { tryIt } from "../../ai-basics/try-helpers";
 import { buildGraph, runs } from "./task9";

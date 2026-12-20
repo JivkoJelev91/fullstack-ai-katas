@@ -23,4 +23,6 @@ An agent makes a plan and follows it. When a step fails, it makes a new plan tha
 
 The result is `["found Ann", "called Ann"]`.
 
+**Calls:** `runPlan` is called **once**. Inside it `makePlan` is called **2 times**: first `makePlan(null)`, then `makePlan("no email")`.
+
 If every step always throws, `makePlan` is called 3 times (the first plan and 2 new ones).

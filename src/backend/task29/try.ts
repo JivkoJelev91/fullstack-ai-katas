@@ -1,4 +1,4 @@
-// Runs your function with the example from task29.md, without the tests: you see your console.log, OUTPUT and EXPECTED.
+// Runs your function with the example from task29.md, without the tests. Only your console.log is shown.
 // Run it: npm run try:backend:29   (change the data below to try other cases)
 import { PGlite } from "@electric-sql/pglite";
 import { tryIt } from "../../ai-basics/try-helpers";

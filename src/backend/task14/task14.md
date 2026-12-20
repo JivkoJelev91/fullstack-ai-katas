@@ -13,10 +13,31 @@ Every user has a budget. When it is used up, you don't call the model any more.
 3. Add the cost of the call to what the user has spent. `costOf(answer)` is written for you: it gives the cost in cents (here 1 cent per token, input and output together).
 4. Return the answer.
 
-**INPUT and OUTPUT:** `budget` is 5, every answer has 1 input and 2 output tokens, so every call costs 3
+Each example is **one** call of `ask`, with `budget` = 5. Every answer has 1 input and 2 output tokens, so every model call costs 3 cents. What is in `spent` before the call is part of its INPUT.
 
-| Call | OUTPUT | `spent` after it |
-| --- | --- | --- |
-| Ann, 1st | the answer | `ann → 3` |
-| Ann, 2nd | the answer (3 is less than 5) | `ann → 6` |
-| Ann, 3rd | an `Error`, no model call | `ann → 6` |
+### Example 1
+
+```text
+INPUT:  userId = "ann", spent = {} (Ann has spent nothing)
+OUTPUT: "Hello!" (the model's answer)
+```
+
+0 is less than 5, so the model is called. After the call, `spent` has ann → 3.
+
+### Example 2
+
+```text
+INPUT:  userId = "ann", spent = { ann → 4 }
+OUTPUT: "Hello!"
+```
+
+4 is still less than 5, so the model is called. After the call, `spent` has ann → 7 (more than 5 is possible: the check is before the call).
+
+### Example 3
+
+```text
+INPUT:  userId = "ann", spent = { ann → 5 }
+OUTPUT: throws an Error
+```
+
+Ann has spent 5, which is the budget, so the model is not called and `spent` stays ann → 5.

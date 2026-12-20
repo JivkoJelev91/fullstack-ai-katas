@@ -3,6 +3,7 @@ import { askForTicket } from "../../src/ai-basics/task5/task5";
 import { reply, scriptedLLM } from "../support/mock-llm";
 
 const good = reply('{"category":"bug","urgent":true}');
+const billing = reply('{"category":"billing","urgent":false}');
 
 describe("BASIC-005", () => {
   it("returns a valid first answer with one model call", async () => {
@@ -13,24 +14,24 @@ describe("BASIC-005", () => {
   });
 
   it("asks again after an invalid answer", async () => {
-    const { llm, calls } = scriptedLLM(reply("Sure!"), good);
-    expect(await askForTicket("The app crashes", llm)).toEqual({ category: "bug", urgent: true });
+    const { llm, calls } = scriptedLLM(reply("Sure!"), billing);
+    expect(await askForTicket("I was charged twice", llm)).toEqual({ category: "billing", urgent: false });
     expect(calls).toHaveLength(2);
   });
 
   it("sends the question, the bad answer and a correction the second time", async () => {
-    const { llm, calls } = scriptedLLM(reply("Sure!"), good);
-    await askForTicket("The app crashes", llm);
+    const { llm, calls } = scriptedLLM(reply("Sure!"), billing);
+    await askForTicket("I was charged twice", llm);
     expect(calls[1]!.messages).toEqual([
-      { role: "user", content: "The app crashes" },
+      { role: "user", content: "I was charged twice" },
       { role: "assistant", content: "Sure!" },
       { role: "user", content: expect.any(String) },
     ]);
   });
 
   it("throws after two invalid answers", async () => {
-    const { llm, calls } = scriptedLLM(reply("Sure!"), reply("Sorry!"));
-    await expect(askForTicket("The app crashes", llm)).rejects.toThrow();
+    const { llm, calls } = scriptedLLM(reply("Hm"), reply("Sorry!"));
+    await expect(askForTicket("Hello?", llm)).rejects.toThrow();
     expect(calls, "the model must be called exactly twice").toHaveLength(2);
   });
 

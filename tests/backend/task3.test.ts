@@ -27,6 +27,12 @@ describe("BACKEND-003", () => {
     await expect(insert(...row)).rejects.toThrow();
   });
 
+  it("saves a second row (the example in task3.md)", async () => {
+    await insert("m1", "u1", "user", "Hi");
+    await insert("m2", "u1", "assistant", "Hello");
+    expect((await db.query("SELECT id, role FROM messages ORDER BY id")).rows).toEqual([{ id: "m1", role: "user" }, { id: "m2", role: "assistant" }]);
+  });
+
   it("saves an answer of the assistant", async () => {
     await insert("m1", "u1", "assistant", "Hello");
     expect((await db.query("SELECT role FROM messages")).rows).toEqual([{ role: "assistant" }]);

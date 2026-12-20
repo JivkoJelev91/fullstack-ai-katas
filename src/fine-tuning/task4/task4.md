@@ -17,3 +17,5 @@ Training takes hours. Your code asks again and again if it is ready. This is cal
 | --- | --- | --- |
 | running, running, done (model `"my-model"`) | `"my-model"` | 2 times |
 | running, failed | throws `Error("Training failed")` | 1 time |
+
+**Calls:** each row is **one** call of `waitForModel`. In the first row, inside it `getJob` is called **3 times** and `wait` **2 times**.

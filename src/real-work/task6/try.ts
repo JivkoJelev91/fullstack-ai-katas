@@ -22,4 +22,3 @@ const model: ToolChatModel = {
 const text = await runAgent("What is the status of order A-1002?", model, { tools: createTools(copyOrders()), session: { customerId: "ana" }, approve: async () => false });
 console.log("session:  ana   (A-1002 is Boris's)");
 console.log("OUTPUT:  ", text);
-console.log("EXPECTED: The tool said: Order not found");

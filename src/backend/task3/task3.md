@@ -1,34 +1,68 @@
 # Create a Table
 
-**Task ID:** BACKEND-003 · **Level:** 1 · **File:** `src/backend/task3/task3.ts` · **Tests:** `npm run test:backend:3`
+**Task ID:** BACKEND-003 · **File:** `src/backend/task3/task3.ts` · **Tests:** `npm run test:backend:3` · **Try:** F5 or `npm run try:backend:3`
 
-A database keeps your data in tables. Good rules in the table stop bad data, even when the code has a bug. The `users` table is done. You write the SQL for `messages`.
+## REQUIREMENT
 
-## Explanation
+In `createMessages`, write the SQL that creates the table `messages`. Its rules must refuse bad rows, so bad data can't be saved even when the code has a bug.
 
-| What | What it does |
-| --- | --- |
-| `PRIMARY KEY` | every row has its own value, and it finds the row |
-| `NOT NULL` | the value can't be missing |
-| `REFERENCES table(column)` | the value must exist in the other table |
-| `CHECK (column IN (...))` | only these values are allowed |
+| Column | Type | Rule | SQL for the rule |
+| --- | --- | --- | --- |
+| `id` | `TEXT` | every row has its own id | `PRIMARY KEY` |
+| `user_id` | `TEXT` | must be there and must be an `id` in `users` | `NOT NULL REFERENCES users(id)` |
+| `role` | `TEXT` | must be there, only `'user'` or `'assistant'` | `NOT NULL CHECK (role IN ('user', 'assistant'))` |
+| `content` | `TEXT` | must be there | `NOT NULL` |
 
-## createMessages
+The table `users` is in the starter, and it has one user, `u1`.
 
-**REQUIREMENT:** Write the SQL that creates the table `messages`:
+## INPUT
 
-| Column | Type | Rule |
-| --- | --- | --- |
-| `id` | `TEXT` | primary key |
-| `user_id` | `TEXT` | not null, must exist in `users(id)` |
-| `role` | `TEXT` | not null, only `'user'` or `'assistant'` |
-| `content` | `TEXT` | not null |
+A new row for `messages`: `id`, `user_id`, `role`, `content`.
 
-There is one user, `u1`.
+## OUTPUT
 
-| INPUT: a new row | OUTPUT |
-| --- | --- |
-| `m1`, `u1`, `user`, `Hi` | saved |
-| `m2`, `nobody`, `user`, `Hi` | error: no such user |
-| `m2`, `u1`, `system`, `Hi` | error: wrong role |
-| `m2`, `u1`, `user`, `null` | error: no content |
+The row is saved, or the database refuses it with an error.
+
+## EXPLANATION
+
+Each example is one new row, in a table that already has the row `m1, u1, user, Hi`.
+
+### Example 1
+
+```text
+INPUT:  m2, u1, assistant, Hello
+OUTPUT: saved
+```
+
+`m2` is a new id, `u1` is in `users`, `assistant` is allowed, and there is content.
+
+### Example 2
+
+```text
+INPUT:  m2, nobody, user, Hi
+OUTPUT: error
+```
+
+There is no user `nobody` in `users`, so `REFERENCES users(id)` refuses the row.
+
+### Example 3
+
+```text
+INPUT:  m2, u1, system, Hi
+OUTPUT: error
+```
+
+`system` is not `'user'` or `'assistant'`, so the `CHECK` refuses the row.
+
+### Example 4
+
+```text
+INPUT:  m1, u1, user, Hi
+OUTPUT: error
+```
+
+`m1` is already in the table, so `PRIMARY KEY` refuses a second `m1`. Any missing value (`null` as id, user, role or content) is refused too.
+
+## See your logs
+
+Open `task3.ts` and press **F5**. It creates the tables, saves the row m1, then Example 1, and prints the table, or the error the database gave.

@@ -32,6 +32,8 @@ cases: [ { question: "Capital of France?",  expected: "Paris" },
 
 **OUTPUT:** `{ a: 2, b: 2, winner: "tie" }`
 
+**Calls:** `compare` is called **once**. Inside it `answerA` is called **3 times** and `answerB` **3 times**: once for every question.
+
 ## See your logs
 
 Put `console.log(...)` anywhere in your function and run `npm run try:basics:27`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.

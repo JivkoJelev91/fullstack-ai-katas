@@ -17,4 +17,3 @@ const { answer, sources } = await answerQuestion(question, llm);
 console.log("question:", question);
 for (const source of sources) console.log(`source:   [${source.id}] ${JSON.stringify(source.text)}`);
 console.log("answer:  ", answer);
-console.log("EXPECTED: the first source is from 'returns' and has the 30 days sentence, the answer is 'You have 30 days.'");

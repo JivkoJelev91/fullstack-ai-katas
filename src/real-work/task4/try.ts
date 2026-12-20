@@ -7,4 +7,3 @@ for (const c of CLASSIFIER_CASES) {
   if (got !== c.expected) console.log(`wrong: ${JSON.stringify(c.modelOutput).padEnd(22)} → ${got.padEnd(8)} expected ${c.expected}   (${c.ticket})`);
 }
 console.log(`OUTPUT:   eval: ${classifierScore(parseCategory)}/${CLASSIFIER_CASES.length} right`);
-console.log("EXPECTED: eval: 19/20 right");

@@ -22,6 +22,8 @@ If the model was called `maxSteps` times and still wants tools, throw an `Error`
 | 1 | call `getWeather` with `{ "city": "Sofia" }` | run it, add `{"city":"Sofia","temperature":21}` |
 | 2 | `"It is 21 degrees."` | return `"It is 21 degrees."` |
 
+**Calls:** `runAgent` is called **once**. Inside it the model is called **2 times**: the first time with 1 message (the question), the second time with 3 (the question, the model's tool call, the tool result).
+
 ## See your logs
 
 Put `console.log(...)` anywhere in your function and run `npm run try:basics:13`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.

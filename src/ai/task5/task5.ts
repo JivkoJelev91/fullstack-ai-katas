@@ -5,11 +5,14 @@
  *
  * Keep the exported names and signatures unchanged; the tests depend on them.
  */
-import type { LLMClient } from "../shared/llm";
+import type { ChatMessage, LLMClient } from "../shared/llm";
 
-// Call the model like this:
-//   const answer = await llm.complete({ model: "claude-haiku-5-5", maxTokens: 200, messages: [{ role: "user", content: question }] });
-//   answer.text is what the model wrote
+/** Done for you: sends the conversation to the model and returns what the model wrote. */
+async function ask(llm: LLMClient, messages: ChatMessage[]): Promise<string> {
+  const answer = await llm.complete({ model: "claude-haiku-5-5", maxTokens: 200, messages });
+  return answer.text;
+}
+
 export async function askAny(question: string, models: LLMClient[]): Promise<string> {
   throw new Error("Not implemented: askAny");
 }

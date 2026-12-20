@@ -28,6 +28,8 @@ Call the model at most **3** times. If the third answer is cut off too, return t
 
 **OUTPUT:** `"Paris is the capital of France."`
 
+**Calls:** `askUntilDone` is called **once**. Inside it the model is called **2 times**: it answers `"Paris is the capital"` the first time and `" of France."` the second time.
+
 An answer that is not cut off needs one call: `"Hi!"` with `stopReason: "end"` → `"Hi!"`.
 
 ## See your logs

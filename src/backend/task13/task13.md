@@ -1,42 +1,60 @@
 # Streaming Replies over SSE
 
-**Task ID:** BACKEND-013 · **Level:** 1 · **File:** `src/backend/task13/task13.ts` · **Tests:** `npm run test:backend:13`
+**Task ID:** BACKEND-013 · **File:** `src/backend/task13/task13.ts` · **Tests:** `npm run test:backend:13` · **Server:** `npm run dev:backend:13`
 
-The browser shows the answer while the model writes it. The server keeps the response open and sends one small event for every piece. This format is called **SSE**.
+## REQUIREMENT
 
-## Explanation
+Write the `POST /chat` route. The browser should show the answer while the model writes it, so send each piece to the browser as soon as you have it, then close the response (this format is called SSE). One event is `data: `, the JSON `{"text":<piece>}`, and two new lines `\n\n`. `res.type(...)` at the start and `res.end()` at the end are already in the starter; `res.write(...)` sends text and keeps the response open.
 
-Normally a response is sent once. With SSE it stays open, and you send small events while you have something new.
+## INPUT
 
-An event is the word `data:`, a space, the JSON, and **two** new lines (`\n\n`).
+`answer`: the model's answer in pieces, read with `for await`.
 
-| What | What it does |
-| --- | --- |
-| `res.type("text/event-stream")` | tells the browser that events are coming |
-| `res.write(text)` | sends a piece and keeps the response open |
-| `res.end()` | closes it |
+## OUTPUT
 
-## POST /chat
+Status `200`, content type `text/event-stream`, and one event per piece.
 
-**REQUIREMENT:** `answer` gives you the pieces (read them with `for await`). For every piece, send an event with `{ "text": <piece> }`. At the end, close the response. With no pieces, the response is empty, status `200`.
+## EXPLANATION
 
-**INPUT:** the pieces `"Hel"` and `"lo"`
+Each example is a separate call. Your solution must work for all of them.
 
-**OUTPUT:**
+### Example 1
 
 ```text
+INPUT:  answer = "Hel", "lo"
+OUTPUT: status 200, body:
 data: {"text":"Hel"}
 
 data: {"text":"lo"}
 
 ```
 
+Two pieces → two events, each sent as soon as its piece came, each ending with an empty line.
+
+### Example 2
+
+```text
+INPUT:  answer = 'He said "no"'
+OUTPUT: status 200, body:
+data: {"text":"He said \"no\""}
+
+```
+
+The piece goes inside JSON, so its quotes are escaped (`JSON.stringify` does that).
+
+### Example 3
+
+```text
+INPUT:  no pieces
+OUTPUT: status 200, empty body
+```
+
+No pieces, no events; the response is still closed.
+
 ## Try it by hand
 
-Run `npm run dev:backend:13` and wait for `BACKEND-013 running on http://localhost:3000`. A fake model answers `"Hel"`, then `"lo"`, half a second apart. `console.log` prints in the server's terminal, not in the response.
+Run `npm run dev:backend:13`. A fake model answers `"Hel"`, then `"lo"`, half a second apart. The request is in `requests.http`.
 
-The same request is in `requests.http`:
-
-| INPUT | What happens | OUTPUT |
-| --- | --- | --- |
-| `POST http://localhost:3000/chat` | two events arrive, half a second apart | `data: {"text":"Hel"}` and `data: {"text":"lo"}`, each followed by an empty line |
+| Request you send | Response you get |
+| --- | --- |
+| `POST http://localhost:3000/chat` | `data: {"text":"Hel"}` and, half a second later, `data: {"text":"lo"}`, each followed by an empty line |

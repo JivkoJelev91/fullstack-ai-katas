@@ -39,6 +39,8 @@ The result of `generateText` has more than `text`:
 { text: "It is shipped.", steps: 2, toolsUsed: ["getOrder"], totalTokens: 30 }
 ```
 
+**Calls:** `askWithReport` is called **once**, and it calls `generateText` **once**. Inside it the SDK calls the model **2 times** (2 steps × 15 tokens = 30).
+
 The model answers at once → `{ text, steps: 1, toolsUsed: [], totalTokens: 15 }`.
 
 ## See your logs

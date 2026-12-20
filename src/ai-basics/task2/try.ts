@@ -1,4 +1,4 @@
-// Runs your function with the example from task2.md, without the tests: you see your console.log, OUTPUT and EXPECTED.
+// Runs your function with the example from task2.md, without the tests. Only your console.log is shown.
 // Run it: npm run try:basics:2   (change the data below to try other cases)
 import { tryIt } from "../try-helpers";
 import { costByModel } from "./task2";
@@ -11,5 +11,3 @@ const calls = [
 ];
 
 await tryIt(() => costByModel(calls, prices), { "claude-haiku-5-5": 36, "claude-opus-5-5": 115 });
-await tryIt(() => costByModel([{ model: "claude-haiku-5-5", inputTokens: 500000, outputTokens: 0 }], prices), { "claude-haiku-5-5": 0.5 });
-await tryIt(() => costByModel([], prices), {});

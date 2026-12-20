@@ -1,30 +1,46 @@
 # Collect a Stream
 
-**Task ID:** BASIC-006 · **Level:** 1 · **File:** `src/ai-basics/task6/task6.ts` · **Tests:** `npm run test:basics:6`
+**Task ID:** BASIC-006 · **File:** `src/ai-basics/task6/task6.ts` · **Tests:** `npm run test:basics:6` · **Try:** `npm run try:basics:6`
 
-A model can send its answer in small pieces while it writes. The screen shows the text that has arrived so far, and at the end you need the whole answer.
+## REQUIREMENT
 
-## collectStream(pieces, onText)
+Write `collectStream(pieces, onText)`. A model sends its answer in small pieces while it writes. After every piece, call `onText` with all the text so far; an empty piece `""` still gets its call. At the end, return the whole text. The pieces come one by one, so they are read with `for await`, not `for`.
 
-**REQUIREMENT:** Read the pieces one by one. After every piece, call `onText` with **all the text so far**. At the end, return the whole text.
+## INPUT
 
-**INPUT:** the pieces `"Hel"`, `"lo"`, `"!"`
+`pieces`: the pieces of text, one by one. `onText`: a function you call to show the text so far.
 
-**OUTPUT:**
+## OUTPUT
 
-| Piece | Call |
-| --- | --- |
-| `"Hel"` | `onText("Hel")` |
-| `"lo"` | `onText("Hello")` |
-| `"!"` | `onText("Hello!")` |
-| end | return `"Hello!"` |
+One string: the whole text. (`onText` is called along the way, but that is not the OUTPUT.)
 
-Call `onText` right after each piece arrives, before you read the next one. An empty piece `""` is a piece too: call `onText` again with the same text.
+## EXPLANATION
 
-No pieces → return `""` and don't call `onText`.
+Each example is one call of `collectStream`.
 
-## See your logs
+### Example 1
 
-Put `console.log(...)` anywhere in your function and run `npm run try:basics:6`. It runs only your function with the example above, without the tests, and prints your logs, `OUTPUT` (what your function returned, or the error it threw) and `EXPECTED`. To try other data, change it in `try.ts` in this folder.
+```text
+INPUT:  pieces = "Hel", "lo", "!"
+OUTPUT: "Hello!"
+```
 
-With `npm run test:basics:6`, your logs are under every test, in the lines that start with `LOG:`.
+`onText` is called 3 times: `onText("Hel")`, `onText("Hello")`, `onText("Hello!")`.
+
+### Example 2
+
+```text
+INPUT:  pieces = "a", "", "b"
+OUTPUT: "ab"
+```
+
+`onText` is called 3 times: `onText("a")`, `onText("a")`, `onText("ab")`. The empty piece adds nothing, but it is still a piece, so `onText` gets the same `"a"` again.
+
+### Example 3
+
+```text
+INPUT:  no pieces
+OUTPUT: ""
+```
+
+Nothing came, so the text is empty and `onText` is never called.

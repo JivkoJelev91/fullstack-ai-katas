@@ -16,4 +16,3 @@ for (let n = 1; n <= 40; n++) {
   history.push({ role: "user", content: question }, { role: "assistant", content: "Here is a short answer to that question." });
 }
 console.log("OUTPUT:   one chat of 40 messages =", total, "input tokens (before the fix: 21868)");
-console.log("EXPECTED: the input stops growing after message 10");

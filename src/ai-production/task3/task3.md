@@ -16,7 +16,22 @@ A promise can be kept in a `Map` before it is ready. Everybody who waits for the
 2. Otherwise call `ask(question)` and put the promise in `running`.
 3. When the answer is ready, remove the question from `running` and return the answer.
 
-| INPUT | OUTPUT |
-| --- | --- |
-| the same question 2 times at once | both get the answer, `ask` is called 1 time |
-| the same question again, later | `ask` is called again |
+Each example is **one** call of `askOnce`. What is in `running` before the call is part of its INPUT.
+
+### Example 1
+
+```text
+INPUT:  question = "a", running = {} (empty), ask answers "answer to a"
+OUTPUT: "answer to a"
+```
+
+"a" is not in `running`, so `ask("a")` is called (once) and its promise is put in `running`. While it runs, `running` has "a"; when the answer is ready, "a" is removed, and `running` is empty again.
+
+### Example 2
+
+```text
+INPUT:  question = "a", running = { "a" → a promise that gives "ready" }
+OUTPUT: "ready"
+```
+
+"a" is already in `running`: someone asked it a moment ago and is still waiting. So `ask` is not called; this call waits for the same promise. That is how 100 users asking at the same moment make only one call.

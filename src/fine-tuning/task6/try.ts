@@ -1,4 +1,4 @@
-// Runs your function with the example from task6.md, without the tests: you see your console.log, OUTPUT and EXPECTED.
+// Runs your function with the example from task6.md, without the tests. Only your console.log is shown.
 // Run it: npm run try:ft:6   (change the data below to try other cases)
 import { tryIt } from "../../ai-basics/try-helpers";
 import { splitExamples } from "./task6";

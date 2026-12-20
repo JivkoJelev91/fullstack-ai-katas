@@ -21,4 +21,3 @@ try {
 } catch (error) {
   console.log("THROWS:  ", String(error), "waits", waits);
 }
-console.log('EXPECTED: "You have 30 days." waits [ 500, 1000 ]');

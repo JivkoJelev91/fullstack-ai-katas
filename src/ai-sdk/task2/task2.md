@@ -1,17 +1,43 @@
 # Typed Output
 
-**Task ID:** SDK-002 · **Level:** 1 · **File:** `src/ai-sdk/task2/task2.ts` · **Tests:** `npm run test:sdk:2`
+**Task ID:** SDK-002 · **File:** `src/ai-sdk/task2/task2.ts` · **Tests:** `npm run test:sdk:2` · **Try:** F5 or `npm run try:sdk:2`
 
-In BASIC-004 you checked the model's JSON yourself. The AI SDK does it for you: you give it a Zod schema, and you get back a typed object.
+## REQUIREMENT
 
-## readContact(email, model)
+Write `readContact(email, model)`. Call `generateText` **once** with `email` as `prompt` and `contactSchema` as the output schema (`output: Output.object({ schema: contactSchema })`). Return `result.output`: the object the model wrote, already checked against the schema.
 
-**REQUIREMENT:** Call `generateText` with the email as `prompt` and `contactSchema` as the output schema. Return the object. If the model's answer doesn't match the schema, let the SDK's error pass through.
+When the model's answer does not match the schema, `generateText` throws a `NoObjectGeneratedError`. Don't catch it: `readContact` throws it too.
 
-**INPUT:** `"Hi, I am Ana from Acme."`, the model answers `{"name":"Ana","company":"Acme"}`
+## INPUT
 
-**OUTPUT:**
+`email`: the text of an email. `model`: the model; you only pass it to `generateText`.
 
+## OUTPUT
+
+`{ name, company }`, both strings.
+
+## EXPLANATION
+
+### Example 1
+
+```text
+INPUT:  email = "Hi, I am Ana from Acme."
+        the model answers '{"name":"Ana","company":"Acme"}'
+OUTPUT: { name: "Ana", company: "Acme" }
 ```
-{ name: "Ana", company: "Acme" }
+
+The answer is JSON with a string `name` and a string `company`, so it matches `contactSchema` and is returned as an object.
+
+### Example 2
+
+```text
+INPUT:  email = "Hi, I am Ana."
+        the model answers '{"name":"Ana"}'
+OUTPUT: throws NoObjectGeneratedError
 ```
+
+`company` is missing, so the answer doesn't match `contactSchema`. `generateText` throws, and so does `readContact`.
+
+## See your logs
+
+Open `task2.ts` and press **F5**. It calls `readContact` once, with Example 1, and shows only your `console.log`.

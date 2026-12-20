@@ -25,4 +25,3 @@ const text = await runAgent("Please cancel my order A-1003", model, {
 });
 console.log("answer:     ", text);
 console.log("OUTPUT:      A-1003 is", orders.find((o) => o.id === "A-1003")!.status);
-console.log('EXPECTED:    tool result "Order A-1003 is canceled.", A-1003 is canceled');

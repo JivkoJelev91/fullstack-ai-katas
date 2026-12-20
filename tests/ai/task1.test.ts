@@ -4,13 +4,13 @@ import { reply, scriptedLLM } from "../support/mock-llm";
 
 describe("AI-001", () => {
   it.each([
-    ["free", "urgent", { priority: "high", human: false }],
-    ["free", "low", { priority: "low", human: false }],
-    ["paid", "urgent", { priority: "urgent", human: true }],
-    ["paid", "high", { priority: "high", human: true }],
-    ["paid", "low", { priority: "low", human: false }],
-  ] as const)("plan %s, the model says %s", async (plan, priority, expected) => {
-    expect(await triage("Help!", plan, scriptedLLM(reply(JSON.stringify({ priority }))).llm)).toEqual(expected);
+    ["free", "urgent", "The site is down!", { priority: "high", human: false }],
+    ["free", "low", "Can I change my name?", { priority: "low", human: false }],
+    ["paid", "urgent", "We lost all our data!", { priority: "urgent", human: true }],
+    ["paid", "high", "I can't log in", { priority: "high", human: true }],
+    ["paid", "low", "Do you have a dark mode?", { priority: "low", human: false }],
+  ] as const)("plan %s, the model says %s, question %s", async (plan, priority, question, expected) => {
+    expect(await triage(question, plan, scriptedLLM(reply(JSON.stringify({ priority }))).llm)).toEqual(expected);
   });
 
   it.each([

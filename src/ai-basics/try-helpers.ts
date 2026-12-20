@@ -5,36 +5,32 @@ import type { ToolCall, ToolChatModel, ToolChatResponse } from "../agents/shared
 
 const show = (value: unknown) => (typeof value === "string" ? JSON.stringify(value) : inspect(value, { depth: null, colors: false }));
 
-/** Runs your function once and prints OUTPUT (or the error it threw) and EXPECTED. */
-export async function tryIt(run: () => unknown, expected: unknown): Promise<void> {
+/** Runs your function once. Only your own console.log is printed. */
+export async function tryIt(run: () => unknown, _expected?: unknown): Promise<void> {
   try {
-    console.log("OUTPUT:  ", show(await run()));
-  } catch (error) {
-    console.log("THROWS:  ", error instanceof Error ? `${error.name}: ${error.message}` : show(error));
+    await run();
+  } catch {
+    // only your own console.log is shown; run the tests to see errors
   }
-  console.log("EXPECTED:", typeof expected === "string" && expected.startsWith("throws") ? expected : show(expected));
-  console.log();
 }
 
-/** A fake model: answers with the given texts in order (the last one repeats) and prints what it got. */
+/** A fake model: answers with the given texts in order (the last one repeats)  */
 export function fakeLLM(...answers: string[]): LLMClient {
   let index = 0;
   return {
     async complete(request) {
       const text = answers[Math.min(index++, answers.length - 1)] ?? "";
-      console.log(`(the model got ${show(request.messages)} and answers ${show(text)})`);
       return { text, usage: { inputTokens: 100, outputTokens: 20 }, stopReason: "end" };
     },
   };
 }
 
-/** A fake tool-calling model: answers with the given messages in order (the last one repeats) and prints what it got. */
+/** A fake tool-calling model: answers with the given messages in order (the last one repeats)  */
 export function fakeToolModel(...answers: Array<{ content: string; toolCalls?: ToolCall[] }>): ToolChatModel {
   let index = 0;
   return {
     async chat(request) {
       const answer = answers[Math.min(index++, answers.length - 1)]!;
-      console.log(`(the model got ${show(request.messages)} and answers ${show(answer)})`);
       const response: ToolChatResponse = { message: { role: "assistant", ...answer }, usage: { inputTokens: 50, outputTokens: 10 } };
       return response;
     },

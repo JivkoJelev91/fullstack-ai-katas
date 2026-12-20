@@ -8,11 +8,18 @@
 import express, { type Express } from "express";
 import type { ChatMessage, LLMClient } from "../shared";
 
-// Call the model like this:
-//   const answer = await llm.complete({ model: "claude-haiku-5-5", maxTokens: 200, messages });
-//   answer.text is what the model wrote
+/** Done for you: sends the conversation to the model and returns what the model wrote. */
+async function ask(llm: LLMClient, messages: ChatMessage[]): Promise<string> {
+  const answer = await llm.complete({ model: "claude-haiku-5-5", maxTokens: 200, messages });
+  return answer.text;
+}
+
 export async function sendMessage(messages: ChatMessage[], content: string, llm: LLMClient): Promise<string> {
-  throw new Error("Not implemented: sendMessage");
+
+  const answer = await ask(llm, messages);
+  console.log(answer)
+  return answer;
+
 }
 
 // Everything below is done.

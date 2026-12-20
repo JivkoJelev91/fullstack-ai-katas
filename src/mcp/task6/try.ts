@@ -1,4 +1,4 @@
-// Runs your function with the example from task6.md, without the tests: you see your console.log, OUTPUT and EXPECTED.
+// Runs your function with the example from task6.md, without the tests. Only your console.log is shown.
 // Run it: npm run try:mcp:6   (change the data below to try other cases)
 import { connect } from "../../../tests/support/mcp";
 import { tryIt } from "../../ai-basics/try-helpers";
@@ -13,4 +13,3 @@ await tryIt(async () => (await listAllTools(servers)).map((tool) => `${tool.name
   "files__read_file: Read a file",
 ]);
 await tryIt(() => callTool(servers, "files__read_file", { path: "a.txt" }), { text: "Contents of a.txt", isError: false });
-await tryIt(() => callTool(servers, "news__search", {}), "throws Error: Unknown server: news");

@@ -6,7 +6,7 @@
  * Keep the exported names and signatures unchanged; the tests depend on them.
  */
 import { z } from "zod";
-import type { LLMClient } from "../../ai/shared/llm";
+import type { ChatMessage, LLMClient } from "../../ai/shared/llm";
 
 const ticketSchema = z.object({
   category: z.enum(["billing", "bug", "other"]),
@@ -24,9 +24,27 @@ export function readTicket(text: string): Ticket | null {
   }
 }
 
-// Call the model like this:
-//   const answer = await llm.complete({ model: "claude-haiku-5-5", maxTokens: 200, messages });
-//   answer.text is what the model wrote
+/** Done for you: sends the conversation to the model and returns what the model wrote. */
+async function ask(llm: LLMClient, messages: ChatMessage[]): Promise<string> {
+  const answer = await llm.complete({ model: "claude-haiku-5-5", maxTokens: 200, messages });
+  return answer.text;
+}
+
 export async function askForTicket(question: string, llm: LLMClient): Promise<Ticket> {
-  throw new Error("Not implemented: askForTicket");
+  const messages: ChatMessage[] = [{ role: "user", content: question }];
+  const answer = await ask(llm, messages);
+
+  if (readTicket(answer)) {
+    return readTicket(answer)!; // ! = "not null here": the if above already checked it
+  } else {
+    const secondAnswer = await ask(llm, [
+      ...messages,
+      { role: "assistant", content: answer },
+      { role: "user", content: "That is not a ticket. Answer with JSON only." },
+    ]);
+    if (readTicket(secondAnswer)) {
+      return readTicket(secondAnswer)!;
+    }
+    throw new Error("The model did not answer with a ticket");
+  }
 }

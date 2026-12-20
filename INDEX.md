@@ -5,7 +5,7 @@ Levels: **1** = focused fundamentals · **2** = realistic multi-concept feature 
 Workflow for every task: read the spec → open the starter file → implement → run the test command → read the PASS/FAIL output.
 
 
-## Backend основи
+## Backend основи (Node.js, Express)
 
 | Task ID | Title | Level | Spec | Starter file (edit this) | Test command |
 | --- | --- | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ Workflow for every task: read the spec → open the starter file → implement �
 | BACKEND-007 | Authentication Middleware | 1 | [task7.md](src/backend/task7/task7.md) | [src/backend/task7/task7.ts](src/backend/task7/task7.ts) | `npm run test:backend:7` |
 | BACKEND-009 | User Isolation | 1 | [task9.md](src/backend/task9/task9.md) | [src/backend/task9/task9.ts](src/backend/task9/task9.ts) | `npm run test:backend:9` |
 
-## Разговор с модел
+## Разговор с модел (LLM API)
 
 | Task ID | Title | Level | Spec | Starter file (edit this) | Test command |
 | --- | --- | --- | --- | --- | --- |
@@ -56,7 +56,7 @@ Workflow for every task: read the spec → open the starter file → implement �
 | AI-005 | Ask Another Model | 1 | [task5.md](src/ai/task5/task5.md) | [src/ai/task5/task5.ts](src/ai/task5/task5.ts) | `npm run test:ai:5` |
 | AI-004 | Read a Broken Stream | 2 | [task4.md](src/ai/task4/task4.md) | [src/ai/task4/task4.ts](src/ai/task4/task4.ts) | `npm run test:ai:4` |
 
-## AI SDK
+## Vercel AI SDK
 
 | Task ID | Title | Level | Spec | Starter file (edit this) | Test command |
 | --- | --- | --- | --- | --- | --- |
@@ -68,7 +68,7 @@ Workflow for every task: read the spec → open the starter file → implement �
 | SDK-006 | What the Agent Did | 1 | [task6.md](src/ai-sdk/task6/task6.md) | [src/ai-sdk/task6/task6.ts](src/ai-sdk/task6/task6.ts) | `npm run test:sdk:6` |
 | SDK-007 | A Cheap Model for Short Questions | 1 | [task7.md](src/ai-sdk/task7/task7.md) | [src/ai-sdk/task7/task7.ts](src/ai-sdk/task7/task7.ts) | `npm run test:sdk:7` |
 
-## База данни
+## База данни (SQL)
 
 | Task ID | Title | Level | Spec | Starter file (edit this) | Test command |
 | --- | --- | --- | --- | --- | --- |
@@ -98,7 +98,7 @@ Workflow for every task: read the spec → open the starter file → implement �
 | RAG-005 | Check the Quotes | 1 | [task5.md](src/rag/task5/task5.md) | [src/rag/task5/task5.ts](src/rag/task5/task5.ts) | `npm run test:rag:5` |
 | RAG-003 | Join Two Searches | 2 | [task3.md](src/rag/task3/task3.md) | [src/rag/task3/task3.ts](src/rag/task3/task3.ts) | `npm run test:rag:3` |
 
-## Агенти
+## Агенти (tool calling)
 
 | Task ID | Title | Level | Spec | Starter file (edit this) | Test command |
 | --- | --- | --- | --- | --- | --- |
@@ -150,7 +150,7 @@ Workflow for every task: read the spec → open the starter file → implement �
 | RAG-006 | How Soon Is the Right One | 1 | [task6.md](src/rag/task6/task6.md) | [src/rag/task6/task6.ts](src/rag/task6/task6.ts) | `npm run test:rag:6` |
 | AIOPS-004 | May We Release It | 1 | [task4.md](src/ai-production/task4/task4.md) | [src/ai-production/task4/task4.ts](src/ai-production/task4/task4.ts) | `npm run test:aiops:4` |
 
-## Сигурност и production
+## Сигурност и production (LLMOps)
 
 | Task ID | Title | Level | Spec | Starter file (edit this) | Test command |
 | --- | --- | --- | --- | --- | --- |
@@ -175,7 +175,7 @@ Workflow for every task: read the spec → open the starter file → implement �
 | BACKEND-008 | JSON Web Tokens (HS256) | 2 | [task8.md](src/backend/task8/task8.md) | [src/backend/task8/task8.ts](src/backend/task8/task8.ts) | `npm run test:backend:8` |
 | AIOPS-003 | The Same Question at Once | 2 | [task3.md](src/ai-production/task3/task3.md) | [src/ai-production/task3/task3.ts](src/ai-production/task3/task3.ts) | `npm run test:aiops:3` |
 
-## Истинска работа
+## Истинска работа (тикети)
 
 Всички тикети са в едно приложение: [src/real-work/shop-assistant/README.md](src/real-work/shop-assistant/README.md). Прочети го първо.
 
@@ -189,7 +189,7 @@ Workflow for every task: read the spec → open the starter file → implement �
 | WORK-006 | A Customer Saw Someone Else's Order | 2 | [task6.md](src/real-work/task6/task6.md) | [src/real-work/shop-assistant/](src/real-work/shop-assistant/README.md) | `npm run test:work:6` |
 | WORK-007 | Which Model for the Classifier? | 2 | [task7.md](src/real-work/task7/task7.md) | [src/real-work/shop-assistant/](src/real-work/shop-assistant/README.md) | `npm run test:work:7` |
 
-## Големият проект
+## Големият проект (capstone)
 
 | Task ID | Title | Level | Spec | Starter file (edit this) | Test command |
 | --- | --- | --- | --- | --- | --- |
