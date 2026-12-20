@@ -293,7 +293,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
       const total = needed(stage).length, ok = doneCount(stage);
       const full = total > 0 && ok === total;
       return `<button class="stop${full ? " full" : ""}" data-go="${stage.id}"${stage === current ? ' aria-current="true"' : ""}>
-        <span class="dot" style="--p:${total ? (ok / total) * 100 : 0}"><i>${full ? "✓" : i + 1}</i></span><span class="name">${esc(L(stage.name))}</span><span>${total ? `${ok}/${total}` : "—"}</span></button>`;
+        <span class="dot" style="--p:${total ? (ok / total) * 100 : 0}"><i>${full ? "✓" : i + 1}</i></span><span class="name">${esc(L(stage.name))}</span><span title="${total ? T(`Стъпки: теория + ${total - 1} задачи`, `Steps: theory + ${total - 1} tasks`) : ""}">${total ? `${ok}/${total} ${T("стъпки", "steps")}` : "—"}</span></button>`;
     }).join("");
   }
 
@@ -350,7 +350,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   function renderStage() {
     $("name").textContent = L(current.name);
     $("goal").textContent = L(current.goal) + (current.due ? ` · ${T("Срок", "Due")}: ${L(current.due)}` : "");
-    $("tab-theory").textContent = T("Теория", "Theory");
+    $("tab-theory").textContent = T("Теория", "Theory") + (current.optional ? "" : done[theoryId(current)] ? " ✓" : T(" (не е прочетена)", " (not read)"));
     $("tab-theory").setAttribute("aria-pressed", tab === "theory");
     $("tab-tasks").setAttribute("aria-pressed", tab === "tasks");
     const core = current.tasks.filter((task) => !task.extra && !task.how), extra = current.tasks.filter((task) => task.extra);
