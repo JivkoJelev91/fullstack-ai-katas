@@ -1,6 +1,10 @@
-// Runs your function with the example from task20.md, without the tests. Only your console.log is shown.
-// Run it: npm run try:basics:20   (change the data below to try other cases)
-import { tryIt } from "../try-helpers";
+// Runs your function with one example from task20.md, without the tests. Only your console.log is shown.
+// Example 1: F5 or npm run try:basics:20   Example 2: npm run try:basics:20 2   (for F5, change the number after tryExample)
+import { tryExample } from "../try-helpers";
 import { hideEmails } from "./task20";
 
-await tryIt(() => hideEmails("Write to ann@x.com"), "Write to [EMAIL_1]");
+await tryExample(1, {
+  1: () => hideEmails("Write to ann@x.com"),
+  2: () => hideEmails("ann@x.com, bob@x.com, ann@x.com"),
+  3: () => hideEmails("No emails here"),
+});

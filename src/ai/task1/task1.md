@@ -53,4 +53,4 @@ OUTPUT: { priority: "low", human: false }
 
 ## See your logs
 
-Put `console.log` anywhere in `task1.ts`, then run `npm run try:ai:1` (or open `task1.ts` and press **F5**). It calls `triage` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task1.ts`, then run `npm run try:ai:1` (or open `task1.ts` and press **F5**). It calls `triage` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:ai:1 2`.

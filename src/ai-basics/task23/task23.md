@@ -48,4 +48,4 @@ OUTPUT: "[]"
 
 ## See your logs
 
-Put `console.log` anywhere in `task23.ts`, then run `npm run try:basics:23` (or open `task23.ts` and press **F5**). It calls `fillTemplate` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task23.ts`, then run `npm run try:basics:23` (or open `task23.ts` and press **F5**). It calls `fillTemplate` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:23 2`.

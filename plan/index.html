@@ -46,18 +46,26 @@ h1 { font-size: clamp(30px, 4.4vw, 46px); font-weight: 700 }
 .btn.main { background: var(--green); border-color: var(--green); color: #04140c }
 .btn.main:hover { filter: brightness(1.07) }
 
-.cols { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 48px; padding-block: 32px 64px; align-items: start }
-.route { position: sticky; top: 16px; display: grid }
-.stop { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 44px; padding: 4px 8px 4px 0; border: 0; background: none; text-align: left; border-radius: 8px; position: relative }
-.stop:not(:last-child)::after { content: ""; position: absolute; left: 12px; top: calc(50% + 14px); height: calc(100% - 28px); width: 4px; background: var(--line) }
+.cols { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; padding-block: 32px 64px; align-items: start }
+.route { position: sticky; top: 16px; z-index: 2; display: grid }
+.stop { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 12px; align-items: start; padding: 8px 12px 8px 8px; border: 0; background: none; text-align: left; border-radius: 12px; position: relative; color: var(--soft) }
+.stop:not(:last-child)::after { content: ""; position: absolute; left: 21px; top: 38px; bottom: -6px; width: 2px; background: var(--line) }
 .stop.full:not(:last-child)::after { background: var(--green) }
-.dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: conic-gradient(var(--green) calc(var(--p) * 1%), var(--line) 0) }
-.dot i { width: 20px; height: 20px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-style: normal }
+.dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; background: conic-gradient(var(--green) calc(var(--p) * 1%), var(--line) 0) }
+.dot i { width: 23px; height: 23px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-style: normal }
 .stop.full .dot i { background: var(--green); color: #04140c }
-.stop span:last-child { font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; text-align: right; line-height: 1.35 }
-.stop:hover .name { text-decoration: underline }
-.stop[aria-current] { background: var(--mist) }
+.name { font-size: 15px; font-weight: 500; line-height: 20px; padding-block: 4px }
+.stop.full, .stop:hover, .stop[aria-current] { color: var(--ink) }
+.stop:hover { background: var(--mist) }
+.stop[aria-current] { background: var(--mist); padding-bottom: 14px }
 .stop[aria-current] .name { font-weight: 700 }
+.stats { grid-column: 2; display: grid; gap: 8px; margin-top: 6px; font-size: 13px; line-height: 1.3; color: var(--soft); font-variant-numeric: tabular-nums }
+.stat { display: grid; grid-template-columns: 1fr auto; gap: 4px }
+.stat b { font-weight: 600; color: var(--ink) }
+.stat u { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: linear-gradient(var(--green), var(--green)) 0 / calc(var(--p) * 1%) 100% no-repeat var(--line) }
+/* The other stages show their numbers only on hover or keyboard focus. */
+.tip { position: absolute; left: calc(100% + 8px); top: 7px; padding: 5px 11px; border-radius: 8px; background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 500; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; opacity: 0 }
+.stop:hover .tip, .stop:focus-visible .tip { opacity: 1 }
 
 .head h2 { font-size: clamp(28px, 3.4vw, 38px); font-weight: 700 }
 .goal { color: var(--soft); margin-top: 8px; font-size: 17px }
@@ -181,8 +189,9 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
 @media (max-width: 860px) {
   .cols { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 12px }
   .route { position: static; display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; margin-inline: calc(-1 * max(16px, 3vw)); padding: 6px max(16px, 3vw) 10px }
-  .stop { flex: none; display: flex; padding: 6px 12px 6px 8px; border: 1px solid var(--line); border-radius: 24px; scroll-snap-align: center; white-space: nowrap }
-  .stop::after { display: none }
+  .stop { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border: 1px solid var(--line); border-radius: 24px; scroll-snap-align: center; white-space: nowrap }
+  .stop:not(:last-child)::after, .stop .stats, .stop .tip { display: none }
+  .stop[aria-current] { padding-bottom: 6px }
 }
 @media (max-width: 620px) {
   .band .wrap { grid-template-columns: minmax(0, 1fr) }
@@ -236,7 +245,8 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   const STAGES = window.STAGES, THEORY = window.THEORY;
   const theoryId = (stage) => `theory-${stage.id}`;
   // Every theory part is ticked on its own. All parts ticked = the theory is read.
-  const partId = (stage, part) => `part-${stage.id}-${part.h[1].toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+  // A renamed part keeps its old English title in `id`, so its tick stays.
+  const partId = (stage, part) => `part-${stage.id}-${(part.id ?? part.h[1]).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
   const partIds = (stage) => THEORY[stage.id].parts.map((part) => partId(stage, part));
   const oldRead = (stage) => done[theoryId(stage)] && !partIds(stage).some((id) => done[id]);
   const partRead = (stage, id) => Boolean(done[id] || oldRead(stage));
@@ -252,11 +262,16 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   let tab = "theory";
   const doneCount = (stage) => needed(stage).filter((id) => done[id]).length;
   // The route shows the same two numbers as inside the stage: theory parts read, required tasks solved.
-  const progressText = (stage) => {
+  // The open stage has them as two bars, every other stage as a tip on hover.
+  const progressHtml = (stage) => {
     const parts = THEORY[stage.id] ? partIds(stage) : [];
     const must = stage.tasks.filter((task) => !task.extra);
-    const theory = parts.length ? `${T("Теория", "Theory")} ${parts.filter((id) => partRead(stage, id)).length}/${parts.length}<br>` : "";
-    return `${theory}${T("Задачи", "Tasks")} ${must.filter((task) => done[task.id]).length}/${must.length}`;
+    const rows = stage.optional ? [] : [
+      [T("Теория", "Theory"), parts.filter((id) => partRead(stage, id)).length, parts.length],
+      [T("Задачи", "Tasks"), must.filter((task) => done[task.id]).length, must.length],
+    ].filter(([, , total]) => total);
+    if (stage !== current) return `<span class="tip">${rows.map(([label, ok, total]) => `${label} ${ok}/${total}`).join(" · ") || T("По желание", "Optional")}</span>`;
+    return rows.length ? `<span class="stats">${rows.map(([label, ok, total]) => `<span class="stat"><span>${label}</span><b>${ok}/${total}</b><u style="--p:${(ok / total) * 100}"></u></span>`).join("")}</span>` : "";
   };
   const nextStep = () => {
     for (const stage of STAGES) {
@@ -300,7 +315,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
       const total = needed(stage).length, ok = doneCount(stage);
       const full = total > 0 && ok === total;
       return `<button class="stop${full ? " full" : ""}" data-go="${stage.id}"${stage === current ? ' aria-current="true"' : ""}>
-        <span class="dot" style="--p:${total ? (ok / total) * 100 : 0}"><i>${full ? "✓" : i + 1}</i></span><span class="name">${esc(L(stage.name))}</span><span>${total ? progressText(stage) : "—"}</span></button>`;
+        <span class="dot" style="--p:${total ? (ok / total) * 100 : 0}"><i>${full ? "✓" : i + 1}</i></span><span class="name">${esc(L(stage.name))}</span>${progressHtml(stage)}</button>`;
     }).join("");
   }
 
@@ -322,7 +337,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
 
   function taskHtml(task) {
     return `<div class="task${done[task.id] ? " done" : ""}" id="task-${task.id}"><input type="checkbox" id="${task.id}" data-done="${task.id}"${done[task.id] ? " checked" : ""}>
-      <label for="${task.id}">${esc(L(task.title))}</label>${task.how ? `<p class="how">${rich(L(task.how))}</p>${task.example ? `<details class="run"><summary>${T("Пример", "Example")}</summary><pre tabindex="0">${esc(L(task.example))}</pre></details>` : ""}</div>` : `<div class="meta">${task.id}, ${T("ниво", "level")} ${esc(task.level)}. ${T("Условие", "Spec")}: ${esc(task.file)}</div>${runButton(task)}${hintsHtml(task)}${learnedHtml(task)}${runHtml(task.id)}</div>`}`;
+      <label for="${task.id}">${esc(L(task.title))}</label>${task.how ? `<p class="how">${rich(L(task.how))}</p>${task.example ? `<details class="run"><summary>${T("Пример", "Example")}</summary><pre tabindex="0">${esc(L(task.example))}</pre></details>` : ""}${learnedHtml(task)}</div>` : `<div class="meta">${task.id}, ${T("ниво", "level")} ${esc(task.level)}. ${T("Условие", "Spec")}: ${esc(task.file)}</div>${runButton(task)}${hintsHtml(task)}${learnedHtml(task)}${runHtml(task.id)}</div>`}`;
   }
 
   // Hint 1, Hint 2...: each opens on click and shows one short hint from hints.js (no code).

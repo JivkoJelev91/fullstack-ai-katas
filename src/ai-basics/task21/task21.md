@@ -26,4 +26,4 @@ OUTPUT: "old"
 
 ## See your logs
 
-Put `console.log` anywhere in `task21.ts`, then run `npm run try:basics:21` (or open `task21.ts` and press **F5**). It calls `cachedAsk` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task21.ts`, then run `npm run try:basics:21` (or open `task21.ts` and press **F5**). It calls `cachedAsk` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:21 2`.

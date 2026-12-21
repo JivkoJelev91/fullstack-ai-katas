@@ -35,4 +35,4 @@ OUTPUT: []
 
 ## See your logs
 
-Put `console.log` anywhere in `task3.ts`, then run `npm run try:ai:3` (or open `task3.ts` and press **F5**). It calls `toOpenAI` once, with Example 1, and shows only your `console.log`. The tests call it once per test, so there you see your log 6 times.
+Put `console.log` anywhere in `task3.ts`, then run `npm run try:ai:3` (or open `task3.ts` and press **F5**). It calls `toOpenAI` once, with Example 1, and shows only your `console.log`. The tests call it once per test, so there you see your log 6 times. For another example, add its number: `npm run try:ai:3 2`.

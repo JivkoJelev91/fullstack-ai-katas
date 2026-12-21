@@ -42,4 +42,4 @@ OUTPUT: throws an Error
 
 ## See your logs
 
-Put `console.log` anywhere in `task17.ts`, then run `npm run try:basics:17` (or open `task17.ts` and press **F5**). It calls `judge` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task17.ts`, then run `npm run try:basics:17` (or open `task17.ts` and press **F5**). It calls `judge` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:17 2`.

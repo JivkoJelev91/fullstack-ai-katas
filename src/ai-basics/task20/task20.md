@@ -31,4 +31,4 @@ OUTPUT: "No emails here"
 
 ## See your logs
 
-Put `console.log` anywhere in `task20.ts`, then run `npm run try:basics:20` (or open `task20.ts` and press **F5**). It calls `hideEmails` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task20.ts`, then run `npm run try:basics:20` (or open `task20.ts` and press **F5**). It calls `hideEmails` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:20 2`.

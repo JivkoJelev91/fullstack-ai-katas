@@ -43,4 +43,4 @@ OUTPUT: []
 
 ## See your logs
 
-Put `console.log` anywhere in `task8.ts`, then run `npm run try:basics:8` (or open `task8.ts` and press **F5**). It calls `findBest` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task8.ts`, then run `npm run try:basics:8` (or open `task8.ts` and press **F5**). It calls `findBest` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:8 2`.

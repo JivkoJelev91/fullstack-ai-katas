@@ -1,7 +1,7 @@
-// Runs your function with the example from task4.md, without the tests. Only your console.log is shown.
-// Run it: npm run try:mcp:4   (change the data below to try other cases)
+// Runs your function with one example from task4.md, without the tests. Only your console.log is shown.
+// Example 1: F5 or npm run try:mcp:4   Example 2: npm run try:mcp:4 2   (for F5, change the number after tryExample)
 import { connect } from "../../../tests/support/mcp";
-import { tryIt } from "../../ai-basics/try-helpers";
+import { tryExample } from "../../ai-basics/try-helpers";
 import { createServer } from "./task4";
 
 const notes = [
@@ -9,8 +9,10 @@ const notes = [
   { id: "2", title: "Ideas", text: "Learn MCP" },
 ];
 
-await tryIt(async () => (await (await connect(createServer(notes))).listResources()).resources, [
-  { uri: "note://1", name: "Shopping" },
-  { uri: "note://2", name: "Ideas" },
-]);
-await tryIt(async () => (await (await connect(createServer(notes))).readResource({ uri: "note://2" })).contents, [{ uri: "note://2", text: "Learn MCP" }]);
+const client = () => connect(createServer(notes));
+
+await tryExample(1, {
+  1: async () => (await client()).listResources(),
+  2: async () => (await client()).readResource({ uri: "note://2" }),
+  3: async () => (await client()).readResource({ uri: "note://9" }),
+});

@@ -50,4 +50,4 @@ OUTPUT: 0
 
 ## See your logs
 
-Put `console.log` anywhere in `task7.ts`, then run `npm run try:basics:7` (or open `task7.ts` and press **F5**). It calls `cosineSimilarity` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task7.ts`, then run `npm run try:basics:7` (or open `task7.ts` and press **F5**). It calls `cosineSimilarity` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:7 2`.

@@ -37,4 +37,4 @@ OUTPUT: {}
 
 ## See your logs
 
-Put `console.log` anywhere in `task10.ts`, then run `npm run try:basics:10` (or open `task10.ts` and press **F5**). It calls `documentsByUser` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task10.ts`, then run `npm run try:basics:10` (or open `task10.ts` and press **F5**). It calls `documentsByUser` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:10 2`.

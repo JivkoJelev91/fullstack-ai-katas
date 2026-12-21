@@ -1,7 +1,7 @@
-// Runs your function with the example from task29.md, without the tests. Only your console.log is shown.
-// Run it: npm run try:backend:29   (change the data below to try other cases)
+// Runs your function with one example from task29.md, without the tests. Only your console.log is shown.
+// Example 1: F5 or npm run try:backend:29   Example 2: npm run try:backend:29 2   (for F5, change the number after tryExample)
 import { PGlite } from "@electric-sql/pglite";
-import { tryIt } from "../../ai-basics/try-helpers";
+import { tryExample } from "../../ai-basics/try-helpers";
 import { lastMessages } from "./task29";
 
 const db = await PGlite.create();
@@ -15,8 +15,7 @@ await db.exec(`
     ('home', 'And milk', '2026-12-01 12:00:00');
 `);
 
-await tryIt(() => lastMessages(db), [
-  { chatId: "home", content: "And milk" },
-  { chatId: "work", content: "Yes, see you" },
-  { chatId: "trip", content: "Tickets are booked" },
-]);
+await tryExample(1, {
+  1: () => lastMessages(db),
+  2: async () => (await db.exec("DELETE FROM messages"), lastMessages(db)),
+});

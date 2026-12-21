@@ -1,6 +1,9 @@
-// Runs the graph with the example from task8.md, without the tests. Only your console.log is shown.
-// Run it: npm run try:langchain:8   (change the data below to try other cases)
-import { tryIt } from "../../ai-basics/try-helpers";
+// Runs your function with one example from task8.md, without the tests. Only your console.log is shown.
+// Example 1: F5 or npm run try:langchain:8   Example 2: npm run try:langchain:8 2   (for F5, change the number after tryExample)
+import { tryExample } from "../../ai-basics/try-helpers";
 import { graph } from "./task8";
 
-await tryIt(() => graph.invoke({ question: "Hi" }), { question: "Hi", log: ["checked: Hi", "answered: Hi"] });
+await tryExample(1, {
+  1: () => graph.invoke({ question: "Hi" }),
+  2: () => graph.invoke({ question: "Hi", log: ["started"] }),
+});

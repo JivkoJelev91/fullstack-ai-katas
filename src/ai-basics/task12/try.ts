@@ -1,6 +1,6 @@
-// Runs your function with the example from task12.md, without the tests. Only your console.log is shown.
-// Run it: npm run try:basics:12   (change the data below to try other cases)
-import { tryIt } from "../try-helpers";
+// Runs your function with one example from task12.md, without the tests. Only your console.log is shown.
+// Example 1: F5 or npm run try:basics:12   Example 2: npm run try:basics:12 2   (for F5, change the number after tryExample)
+import { tryExample } from "../try-helpers";
 import { runTool } from "./task12";
 
 const tools = {
@@ -10,4 +10,9 @@ const tools = {
   },
 };
 
-await tryIt(() => runTool({ id: "call_1", name: "getWeather", arguments: '{"city":"Sofia"}' }, tools), { role: "tool", toolCallId: "call_1", content: '{"temperature":21}' });
+await tryExample(1, {
+  1: () => runTool({ id: "call_1", name: "getWeather", arguments: '{"city":"Sofia"}' }, tools),
+  2: () => runTool({ id: "call_2", name: "getStock", arguments: "{}" }, tools),
+  3: () => runTool({ id: "call_3", name: "getWeather", arguments: '{"city":"Mars"}' }, tools),
+  4: () => runTool({ id: "call_4", name: "getStatus", arguments: "{}" }, { getStatus: async () => "ok" }),
+});

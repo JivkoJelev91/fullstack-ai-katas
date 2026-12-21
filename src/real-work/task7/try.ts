@@ -1,6 +1,14 @@
-// Runs pickModel with the needs of the ticket. Run it: npm run try:work:7
-import { tryIt } from "../../ai-basics/try-helpers";
+// Runs your function with one example from task7.md, without the tests. Only your console.log is shown.
+// Example 1: F5 or npm run try:work:7   Example 2: npm run try:work:7 2   (for F5, change the number after tryExample)
+import { tryExample } from "../../ai-basics/try-helpers";
 import { MODEL_RESULTS } from "../shop-assistant/evals/model-results";
 import { pickModel } from "../shop-assistant/model-choice";
 
-await tryIt(async () => pickModel(MODEL_RESULTS, { minAccuracy: 0.9, maxP95Ms: 1000 })?.model ?? null, "claude-haiku-5-5 + prompt v2");
+await tryExample(1, {
+  1: () => pickModel(MODEL_RESULTS, { minAccuracy: 0.9, maxP95Ms: 1000 }),
+  2: () => pickModel(MODEL_RESULTS, { minAccuracy: 0.8, maxP95Ms: 3000 }),
+  3: () => pickModel(MODEL_RESULTS, { minAccuracy: 0.94, maxP95Ms: 3000 }),
+  4: () => pickModel(MODEL_RESULTS, { minAccuracy: 0.85, maxP95Ms: 310 }),
+  5: () => pickModel(MODEL_RESULTS, { minAccuracy: 0.97, maxP95Ms: 2600 }),
+  6: () => pickModel(MODEL_RESULTS, { minAccuracy: 0.96, maxP95Ms: 1000 }),
+});

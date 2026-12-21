@@ -77,4 +77,4 @@ OUTPUT: null
 
 ## See your logs
 
-Put `console.log` anywhere in the code of `shop-assistant`, then run `npm run try:work:7` (or open `src/real-work/task7/try.ts` and press **F5**). It runs the repro once and shows your `console.log`.
+Put `console.log` anywhere in the code of `shop-assistant`, then run `npm run try:work:7` (or open `src/real-work/task7/try.ts` and press **F5**). It runs the repro once and shows your `console.log`. For another example, add its number: `npm run try:work:7 2`.

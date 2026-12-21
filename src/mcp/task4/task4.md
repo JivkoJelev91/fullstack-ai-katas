@@ -31,4 +31,4 @@ OUTPUT: an error with "Note not found: 9"
 
 ## See your logs
 
-Put `console.log` anywhere in `task4.ts`, then run `npm run try:mcp:4` (or open `task4.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`.
+Put `console.log` anywhere in `task4.ts`, then run `npm run try:mcp:4` (or open `task4.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:mcp:4 2`.

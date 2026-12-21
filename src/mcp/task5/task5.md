@@ -25,4 +25,4 @@ OUTPUT: fails
 
 ## See your logs
 
-Put `console.log` anywhere in `task5.ts`, then run `npm run try:mcp:5` (or open `task5.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`.
+Put `console.log` anywhere in `task5.ts`, then run `npm run try:mcp:5` (or open `task5.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:mcp:5 2`.

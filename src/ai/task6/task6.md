@@ -45,6 +45,17 @@ OUTPUT: { accepted: {}, check: [] }
 
 **Explanation:** no fields, both groups are empty.
 
+## Example 5
+
+```text
+INPUT:  minConfidence = 0.8
+        fields = { invoice: { value: "INV-7", confidence: 0.95 },
+                   total:   { value: "120.50", confidence: 0.9 } }
+OUTPUT: { accepted: { invoice: "INV-7", total: "120.50" }, check: [] }
+```
+
+**Explanation:** both are sure and have a value → both are in `accepted`.
+
 ## See your logs
 
-Put `console.log` anywhere in `task6.ts`, then run `npm run try:ai:6` (or open `task6.ts` and press **F5**). It calls `splitForReview` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task6.ts`, then run `npm run try:ai:6` (or open `task6.ts` and press **F5**). It calls `splitForReview` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:ai:6 2`.

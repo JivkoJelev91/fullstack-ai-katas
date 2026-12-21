@@ -10,5 +10,8 @@
 const PLACEHOLDER = /\{(\w+)\}/g;
 
 export function fillTemplate(template: string, values: Record<string, string>): string {
-  throw new Error("Not implemented: fillTemplate");
+  return template.replace(PLACEHOLDER, (match, name) => {
+    if(values[name] === undefined) throw new Error(`Missing value: ${name}`);
+    return values[name];
+  })
 }

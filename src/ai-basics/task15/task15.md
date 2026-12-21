@@ -44,4 +44,4 @@ OUTPUT: {}
 
 ## See your logs
 
-Put `console.log` anywhere in `task15.ts`, then run `npm run try:basics:15` (or open `task15.ts` and press **F5**). It calls `scoreByCategory` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task15.ts`, then run `npm run try:basics:15` (or open `task15.ts` and press **F5**). It calls `scoreByCategory` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:15 2`.

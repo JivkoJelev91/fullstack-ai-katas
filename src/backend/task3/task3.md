@@ -53,4 +53,4 @@ OUTPUT: error
 
 ## See your logs
 
-Put `console.log` anywhere in `task3.ts`, then run `npm run try:backend:3` (or open `task3.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`.
+Put `console.log` anywhere in `task3.ts`, then run `npm run try:backend:3` (or open `task3.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:backend:3 2`.

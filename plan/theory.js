@@ -8,7 +8,7 @@ window.THEORY = {
     ],
 parts: [
       {
-        h: ["Endpoint: метод + път", "An endpoint: method + path"],
+        id: "An endpoint: method + path", h: ["Endpoint: метод + път (REST, CRUD)", "An endpoint: method + path (REST, CRUD)"],
         tasks: ["EXPRESS-001", "EXPRESS-002", "EXPRESS-003", "EXPRESS-004"],
         p: [
           "Backend-ът е набор от **endpoint-и**. Всеки е двойка: HTTP метод (какво искаш да направиш) и път (с какво). Четирите основни метода покриват почти всичко: създаваш, четеш, променяш, триеш. Това се нарича CRUD.\n\nЧаст от пътя може да е променлива: в `/tasks/:id` Express слага истинското id в `req.params.id`. Данните, които клиентът праща (например новата задача), идват в `req.body`. Отговаряш с `res.status(код).json(данни)`.",
@@ -21,7 +21,7 @@ PATCH  /tasks/t1    промени / change  → 200 + променената / 
 DELETE /tasks/t1    изтрий / delete   → 204, без body / no body`,
       },
       {
-        h: ["Query параметри: филтър, търсене, ред, страници", "Query parameters: filter, search, order, pages"],
+        id: "Query parameters: filter, search, order, pages", h: ["Query параметри: филтър, търсене, ред, страници (filtering, sorting, pagination)", "Query parameters: filter, search, order, pages (filtering, sorting, pagination)"],
         tasks: ["EXPRESS-005", "EXPRESS-006", "EXPRESS-007", "EXPRESS-008"],
         p: [
           "Всичко след `?` в адреса е **query**. С него клиентът казва как иска списъка: само една категория, с търсене по дума, подреден по цена, или само втората страница. Express го дава в `req.query`.\n\nВажно: всяка стойност в `req.query` е **текст**. `?inStock=true` дава низа `\"true\"`, а `?page=2` дава `\"2\"`. Превръщаш ги в boolean и число сам и връщаш 400, ако стойността е невъзможна (например `page=-1`). Параметър, който липсва, просто не филтрира.\n\nСтраниците пазят и сървъра, и клиента: вместо 10 000 реда връщаш 20, плюс информация колко страници има.",
@@ -42,7 +42,7 @@ req.query = { category: "books", inStock: "true", sort: "price", page: "2" }
         ],
       },
       {
-        h: ["Кой статус кога", "Which status when"],
+        id: "Which status when", h: ["Кой статус кога (HTTP status codes)", "Which status when (HTTP status codes)"],
         p: [
           "Статусът е първото, което клиентът гледа. Той казва какво е станало, без да чете текста: 2xx е успех, 4xx значи, че **заявката** е грешна (няма смисъл да я пращаш пак същата), 5xx значи, че **сървърът** се е провалил (може да опиташ пак по-късно).\n\nНай-често бъркани са 401 и 403, и 400 и 404. Подреди проверките така: първо кой си (401), после има ли го (404), после имаш ли право (403), накрая верни ли са данните (400).",
           "The status is the first thing the client looks at. It says what happened without reading the text: 2xx is success, 4xx means the **request** is wrong (sending the same one again makes no sense), 5xx means the **server** failed (you may try again later).\n\nThe most confused pairs are 401 vs 403 and 400 vs 404. Order the checks like this: first who you are (401), then does it exist (404), then are you allowed (403), and last is the data valid (400).",
@@ -56,7 +56,7 @@ req.query = { category: "books", inStock: "true", sort: "price", page: "2" }
 502  моделът не отговори   / the model failed`,
       },
       {
-        h: ["Грешки на едно място", "Errors in one place"],
+        id: "Errors in one place", h: ["Грешки на едно място (error-handling middleware)", "Errors in one place (error-handling middleware)"],
         tasks: ["EXPRESS-009", "BACKEND-002"],
         p: [
           "Истинските данни идват от база или от модел, затова се четат с `await` и понякога **хвърлят** грешка: базата е паднала, моделът не отговаря. Ако никой не хване грешката, клиентът чака без отговор или получава грозна страница.\n\nИма два начина. Малкият: `try/catch` в handler-а и 500 (или 502) в `catch`. Големият: route-ът просто хвърля грешката, а **един error middleware** с четири параметъра `(err, req, res, next)` превръща всяка грешка в отговор. Така правилото „коя грешка → кой статус“ е на едно място, а подробностите (stack trace, съобщението на базата) отиват в лога, не при клиента.",
@@ -67,7 +67,7 @@ error middleware:  NotFoundError → 404 { "error": "Not found" }
                    друга грешка / any other error → 500 { "error": "Something went wrong" }`,
       },
       {
-        h: ["Чии са данните", "Whose data is it"],
+        id: "Whose data is it", h: ["Чии са данните (ownership, IDOR)", "Whose data is it (ownership, IDOR)"],
         tasks: ["EXPRESS-011", "EXPRESS-012", "EXPRESS-014", "BACKEND-009"],
         p: [
           "Когато има потребители, всеки ред в базата има собственик (`ownerId`). Id-то на потребителя идва **от токена**, никога от body или от адреса. Иначе всеки може да напише чуждо id и да прочете чужди разговори.\n\nКогато създаваш запис, слагаш `ownerId` от логнатия потребител. Когато четеш, филтрираш: виждаш своите записи и тези, които са споделени. Админът (`role: \"admin\"`) обикновено вижда всичко. Запис, който не бива да виждаш, връща **404**, не 403: така не издаваш, че съществува.",
@@ -77,7 +77,7 @@ error middleware:  NotFoundError → 404 { "error": "Not found" }
 token: "Bearer abc" → userId = "ana"        ✓ проверено / checked`,
       },
       {
-        h: ["Да видиш не значи да промениш", "Seeing is not changing"],
+        id: "Seeing is not changing", h: ["Да видиш не значи да промениш (authorization)", "Seeing is not changing (authorization)"],
         tasks: ["EXPRESS-013", "EXPRESS-015", "EXPRESS-016"],
         p: [
           "Правото да видиш и правото да промениш са различни. Колега може да чете споделена бележка, но само собственикът (или админът) може да я промени или изтрие. Затова при промяна проверяваш на две стъпки: първо „виждаш ли я“ (ако не → 404), после „твоя ли е“ (ако не → 403).\n\nПри `PATCH` променяш **само** полетата, които са пратени, и пазиш тези, които клиентът не бива да пипа: `id`, `ownerId`, `createdAt`. Решението „може ли“ е добре да е в отделна функция: така го ползват и `PATCH`, и `DELETE`, и се тества лесно.",
@@ -111,7 +111,7 @@ token: "Bearer abc" → userId = "ana"        ✓ проверено / checked`,
     ],
 parts: [
       {
-        h: ["Съобщения и три роли", "Messages and three roles"],
+        id: "Messages and three roles", h: ["Съобщения и три роли (system, user, assistant)", "Messages and three roles (system, user, assistant)"],
         tasks: ["BASIC-001", "BACKEND-012"],
         p: [
           "На модела не пращаш един текст, а **масив от съобщения**. Всяко съобщение има роля (кой го казва) и текст.\n\n`system`: правилата, които пишеш ти, програмистът. Например „Отговаряй кратко“. Човекът не ги вижда.\n`user`: каквото е написал човекът.\n`assistant`: каквото е отговорил моделът по-рано.\n\nМоделът **не помни нищо** между две извиквания. Затова при всеки нов въпрос пращаш целия разговор досега: първо правилата, после старите съобщения по ред, накрая новия въпрос.",
@@ -126,7 +126,7 @@ parts: [
 ]`,
       },
       {
-        h: ["Токени и цена", "Tokens and cost"],
+        id: "Tokens and cost", h: ["Токени и цена (tokenization)", "Tokens and cost (tokenization)"],
         tasks: ["BASIC-002"],
         pic: "tokens",
         p: [
@@ -141,7 +141,7 @@ parts: [
 общо / total                                            = $2`,
       },
       {
-        h: ["Прозорец на контекста", "Context window"],
+        id: "Context window", h: ["Прозорец на контекста (context window, sliding window)", "Context window (sliding window)"],
         tasks: ["BASIC-003"],
         pic: "context",
         p: [
@@ -150,7 +150,7 @@ parts: [
         ],
       },
       {
-        h: ["JSON вместо свободен текст", "JSON instead of free text"],
+        id: "JSON instead of free text", h: ["JSON вместо свободен текст (structured output)", "JSON instead of free text (structured output)"],
         tasks: ["BASIC-004"],
         p: [
           "Кодът ти има нужда от данни, не от изречение. Затова молиш модела да отговори с JSON. Но моделът връща **текст** и този текст може да е грешен по два начина:\n\n1. Изобщо не е JSON, например „Разбира се! Ето го: {…“.\n2. JSON е, но с грешна стойност, например `\"category\": \"money\"`, когато позволените са само `billing` и `bug`.\n\nЗатова проверяваш на две стъпки. `JSON.parse` хваща първия случай: хвърля грешка, ако текстът не е JSON. Zod `safeParse` хваща втория: сравнява стойността със схема (кои полета, какъв тип, какви стойности) и връща `success: true` или `false`, без да хвърля.",
@@ -162,7 +162,7 @@ parts: [
                     { category: "billing", urgent: true }         ← обект / object`,
       },
       {
-        h: ["Питаш още веднъж", "Ask once more"],
+        id: "Ask once more", h: ["Питаш още веднъж (self-correction)", "Ask once more (self-correction)"],
         tasks: ["BASIC-005"],
         p: [
           "Ако отговорът не мине проверката, обикновено помага да попиташ пак, като покажеш на модела грешката му. Второто извикване има три съобщения: първия въпрос, лошия отговор с роля `assistant` и ново `user` съобщение, което казва какво не е наред.\n\nТака моделът вижда собствената си грешка и обикновено я оправя. Ако и вторият отговор е лош, спираш с грешка. Не питаш безкрайно: всяко извикване струва пари и време.",
@@ -174,7 +174,7 @@ parts: [
   user:      "Това не е JSON. Върни само JSON."      ← какво е грешно / what is wrong`,
       },
       {
-        h: ["Текст и картинки", "Text and pictures"],
+        id: "Text and pictures", h: ["Текст и картинки (multimodal)", "Text and pictures (multimodal)"],
         tasks: ["AI-003"],
         p: [
           "Съобщението не е задължително само текст. Неговият `content` може да е масив от **части**: една част е текст, друга е картинка. Така питаш например „Какво има на снимката?“ и пращаш снимката в същото съобщение.\n\nИдеята е еднаква при всички доставчици, но всеки иска частите в свой формат. Затова в кода си пазиш частите в един твой прост формат и преди извикването ги превеждаш във формата на доставчика.",
@@ -184,7 +184,8 @@ parts: [
 OpenAI:                   { type: "image_url", image_url: { url: "cat.png" } }`,
       },
       {
-        h: ["Последната дума е твоя", "You have the last word"],
+        id: "You have the last word", // the old title: keeps the "read" tick
+        h: ["Последната дума е твоя (human-in-the-loop)", "You have the last word (human-in-the-loop)"],
         tasks: ["AI-006", "AI-001"],
         p: [
           "Моделът предлага, кодът ти решава. Когато моделът попълва полета от документ (име, сума, дата), той може да каже и колко е сигурен за всяко поле: `confidence` от 0 (гадае) до 1 (сигурен).\n\nСигурните полета записваш веднага. Съмнителните и празните отиват на екран, където ги проверява човек. Това се нарича **human-in-the-loop**: човекът проверява 2 полета, а не 20. `confidence` е само подсказка от модела, не доказателство, затова границата се избира след проба с истински документи.",
@@ -196,7 +197,7 @@ OpenAI:                   { type: "image_url", image_url: { url: "cat.png" } }`,
   date   "03.11?"       0.42  → към човек / to a person`,
       },
       {
-        h: ["Настройки на заявката и отрязан отговор","Request settings and a cut-off answer"],
+        id: "Request settings and a cut-off answer", h: ["Настройки на заявката и отрязан отговор (maxTokens, stopReason)","Request settings and a cut-off answer (maxTokens, stopReason)"],
         tasks: ["BASIC-022"],
         p: [
           "Освен съобщенията, всяка заявка носи и **настройки**. `maxTokens` е най-многото, което моделът може да напише. Ако го стигне, спира насред изречението и отговорът казва защо е спрял: `stopReason: \"max_tokens\"` вместо `\"end\"`. Ако не проверяваш това, показваш на потребителя половин отговор, все едно е цял.\n\n`temperature` решава колко случаен е отговорът. При `0` моделът почти винаги дава едно и също, а това искаш за факти, JSON и тестове. По-високи стойности (около `0.7`–`1`) дават по-разнообразен текст, например за идеи.\n\nОтрязания отговор не го изхвърляш. Пращаш го обратно като съобщение на модела и добавяш „Продължи“. Моделът вижда докъде е стигнал и пише нататък. Слагаш граница на опитите, иначе един много дълъг отговор ще ти изяде бюджета.",
@@ -207,7 +208,7 @@ OpenAI:                   { type: "image_url", image_url: { url: "cat.png" } }`,
 → { text: " of France.",          stopReason: "end" }          готово / done`,
       },
       {
-        h: ["Шаблон на prompt","A prompt template"],
+        h: ["Шаблон на prompt (prompt template)","A prompt template"],
         tasks: ["BASIC-023"],
         p: [
           "В истинско приложение prompt-ът не се пише на ръка за всеки потребител. Пазиш **шаблон** с места за попълване, например `{name}` и `{order}`, и ги попълваш с данните на всеки човек. Така prompt-ът е на едно място, можеш да го подобряваш и да го тестваш.\n\nОпасното е празното място. Ако стойност липсва, моделът вижда буквално `{name}` и отговаря с глупости, а ти не разбираш защо. Затова при липсваща стойност спираш с ясна грешка **преди** да викнеш модела. Това е по-евтино и се оправя по-лесно.",
@@ -257,7 +258,7 @@ user:      "Best purchase this year"   ← истинският въпрос / t
     ],
 parts: [
       {
-        h: ["Защо streaming", "Why streaming"],
+        id: "Why streaming", h: ["Защо streaming (time to first token)", "Why streaming (time to first token)"],
         tasks: ["BASIC-006"],
         pic: "waiting",
         p: [
@@ -266,7 +267,7 @@ parts: [
         ],
       },
       {
-        h: ["SSE: формат за парчета", "SSE: a format for pieces"],
+        id: "SSE: a format for pieces", h: ["SSE: формат за парчета (Server-Sent Events)", "SSE: a format for pieces (Server-Sent Events)"],
         tasks: ["BACKEND-013", "AI-004"],
         p: [
           "Как сървърът праща парчета на браузъра? **Server-Sent Events** (SSE) е обикновен HTTP отговор, който не се затваря веднага. Сървърът казва `Content-Type: text/event-stream` и пише събитие след събитие. Всяко събитие е ред `data: ...` и **празен ред** след него. Накрая се праща знак, че отговорът е свършил, и връзката се затваря.\n\nКогато четеш такъв поток, внимавай: мрежата реже текста където си иска, дори по средата на дума. Едно парче може да съдържа половин събитие, а следващото другата половина. Затова трупаш текста и обработваш събитие едва когато видиш празния ред след него.",
@@ -281,7 +282,7 @@ data: [DONE]
 мрежата може да даде / the network may give:  'data: {"te'  +  'xt":"Здра"}\\n\\n'`,
       },
       {
-        h: ["Бюджет: спри, преди да платиш", "A budget: stop before you pay"],
+        id: "A budget: stop before you pay", h: ["Бюджет: спри, преди да платиш (token budget)", "A budget: stop before you pay (token budget)"],
         tasks: ["BACKEND-014"],
         p: [
           "Всяко извикване на модела струва пари. Ако един потребител (или бот) пише без спиране, сметката расте без край. Затова всеки потребител има **бюджет**: колко токена или пари може да похарчи за ден или месец.\n\nПроверката е **преди** извикването: ако бюджетът е свършил, връщаш грешка (обикновено 429) и изобщо не викаш модела. След извикването добавяш истинския разход към изхарченото, защото колко дълъг ще е отговорът се знае едва накрая.",
@@ -292,7 +293,7 @@ data: [DONE]
   следващ / next            → 1025 ≥ 1000 → 429, без модел / no model call`,
       },
       {
-        h: ["Кое се повтаря и кое не", "What to retry and what not"],
+        id: "What to retry and what not", h: ["Кое се повтаря и кое не (retry, exponential backoff)", "What to retry and what not (retry, exponential backoff)"],
         tasks: ["BASIC-019"],
         pic: "retry",
         p: [
@@ -307,7 +308,7 @@ data: [DONE]
 чакане / waits: 1s → 2s → 4s`,
       },
       {
-        h: ["Timeout: не чакай вечно", "A timeout: don't wait forever"],
+        id: "A timeout: don't wait forever", h: ["Timeout: не чакай вечно (AbortController)", "A timeout: don't wait forever (AbortController)"],
         tasks: ["AI-002"],
         p: [
           "Понякога моделът изобщо не отговаря: нито успех, нито грешка. Без лимит заявката виси, а човекът чака безкрайно. **Timeout** значи: ако няма отговор за N секунди, спираш да чакаш и го смяташ за грешка, която може да се повтори.\n\nВ JavaScript това се прави с `AbortController`: даваш неговия `signal` на заявката и викаш `abort()`, когато времето изтече. Същият `signal` спира заявката и когато човекът затвори страницата. Иначе плащаш за отговор, който никой няма да види.",
@@ -320,7 +321,7 @@ req.on("close", () => controller.abort());        // човекът си тръ�
 await fetch(modelUrl, { signal: controller.signal });`,
       },
       {
-        h: ["Резервен модел", "A backup model"],
+        id: "A backup model", h: ["Резервен модел (model fallback)", "A backup model (model fallback)"],
         tasks: ["AI-005"],
         p: [
           "Цял доставчик може да падне за минути или часове. Повторенията не помагат, ако услугата я няма. Затова имаш **резервен модел** (fallback): друг модел, често от друг доставчик, който поема, когато първият се провали.\n\nМоделите са в списък по ред. Питаш първия и ако отговори, готово: другите не се питат. Ако хвърли грешка, питаш следващия. Ако всички се провалят, връщаш грешката на последния. В истинско приложение записваш и кой модел е отговорил, за да знаеш колко често се ползва резервата.",
@@ -331,7 +332,7 @@ A хвърля / throws, B отговаря / answers → отговорът н�
 A и B хвърлят / A and B throw          → грешката на B / the error of B`,
       },
       {
-        h: ["Спри, когато никой не слуша","Stop when nobody listens"],
+        id: "Stop when nobody listens", h: ["Спри, когато никой не слуша (cancellation, AbortSignal)","Stop when nobody listens (cancellation, AbortSignal)"],
         tasks: ["BASIC-025"],
         p: [
           "Пращаш отговора на браузъра на парчета. Ако потребителят затвори таба, никой вече не чете, но моделът продължава да пише, а ти **плащаш** всеки токен. При дълги отговори и много потребители това са реални пари.\n\nСървърът ти казва, че потребителят е излязъл, чрез `AbortSignal`: `signal.aborted` става `true`. Преди всяко парче проверяваш сигнала и при `true` спираш да четеш. Когато излезеш рано от `for await`, JavaScript **затваря** потока, а истинският поток на модела спира да пише, когато го затвориш. Ако само спреш да пращаш, но продължиш да четеш, моделът си пише до края.",
@@ -342,7 +343,7 @@ A и B хвърлят / A and B throw          → грешката на B / the
 " wor" aborted: true  → не пращаш, спираш да четеш / don't send, stop reading`,
       },
       {
-        h: ["Най-много N наведнъж","At most N at once"],
+        id: "At most N at once", h: ["Най-много N наведнъж (concurrency limit)","At most N at once (concurrency limit)"],
         tasks: ["BASIC-026"],
         p: [
           "Трябва да питаш модела 100 пъти, например да маркираш 100 документа. Един по един е бавно. Всичките 100 наведнъж е твърде много: доставчикът връща `429 Too Many Requests`, защото акаунтът ти има лимит на едновременните заявки.\n\nОбичайното решение е по средата: **най-много N заявки едновременно**. Щом една свърши, веднага тръгва следващата. Не чакаш цяла група да свърши, защото тогава една бавна заявка спира всички. Резултатите връщаш в реда на задачите, не в реда, в който са свършили.",
@@ -374,7 +375,7 @@ A и B хвърлят / A and B throw          → грешката на B / the
     ],
 parts: [
       {
-        h: ["Една функция, много модели", "One function, many models"],
+        id: "One function, many models", h: ["Една функция, много модели (provider abstraction)", "One function, many models (provider abstraction)"],
         tasks: ["SDK-001"],
         pic: "providers",
         p: [
@@ -390,7 +391,7 @@ parts: [
 result.text  → "Good morning"`,
       },
       {
-        h: ["Типизиран отговор по схема", "A typed answer with a schema"],
+        id: "A typed answer with a schema", h: ["Типизиран отговор по схема (structured output)", "A typed answer with a schema (structured output)"],
         tasks: ["SDK-002"],
         p: [
           "В етап „Разговор с модел“ проверяваше JSON-а на модела сам: `JSON.parse`, после Zod. AI SDK го прави вместо теб. Даваш му Zod схема чрез `output: Output.object({ schema })`, а той казва на модела какъв JSON да върне, проверява го и ти дава **обект с тип**.\n\nTypeScript знае полетата: ако схемата има `category`, редакторът ти подсказва `result.output.category`. Ако моделът върне нещо, което не пасва, функцията хвърля грешка, вместо да ти даде лоши данни.",
@@ -400,7 +401,7 @@ result.text  → "Good morning"`,
 отговор / answer:  result.output → { category: "billing", urgent: true }   // тип / type ✓`,
       },
       {
-        h: ["Агент с инструмент", "An agent with a tool"],
+        id: "An agent with a tool", h: ["Агент с инструмент (tool calling)", "An agent with a tool (tool calling)"],
         tasks: ["SDK-003"],
         p: [
           "**Инструментът** (tool) е функция от твоя код, която моделът може да поиска да извикаш. Моделът не я пуска сам: той казва „извикай `getRate` с `EUR`“, SDK-то я вика, връща резултата на модела и моделът продължава. Това повторено няколко пъти е **агент**.\n\nИнструментът има три части. **Описание**: по него моделът решава кога да го ползва, затова е част от prompt-а и трябва да е ясно. **Схема на входа**: какви параметри приема. **Функция** `execute`: какво прави. С `stopWhen` казваш кога цикълът да спре, например след 5 стъпки, за да не върти безкрайно.",
@@ -410,7 +411,7 @@ result.text  → "Good morning"`,
 ✓ description: "Get today's exchange rate for a currency code, for example EUR"`,
       },
       {
-        h: ["Streaming към браузъра", "Streaming to the browser"],
+        id: "Streaming to the browser", h: ["Streaming към браузъра (streamText)", "Streaming to the browser (streamText)"],
         tasks: ["SDK-004"],
         p: [
           "`streamText` е като `generateText`, но не чака целия отговор. Връща веднага, а парчетата текст идват едно по едно, докато моделът пише. Можеш да ги обходиш с `for await` или да ги пратиш направо като HTTP отговор към браузъра.\n\nКое кога: `generateText`, когато ти трябва целият отговор, преди да продължиш (например за данни по схема). `streamText`, когато човек чете отговора на екрана (чат).",
@@ -422,7 +423,7 @@ output: Output.object   данни по Zod схема      / data with a Zod sc
 tools + stopWhen        агент                   / an agent`,
       },
       {
-        h: ["Разговор с история","A chat with history"],
+        id: "A chat with history", h: ["Разговор с история (multi-turn conversation)","A chat with history (multi-turn conversation)"],
         tasks: ["SDK-005"],
         p: [
           "Вместо `prompt` даваш на `generateText` списък `messages`: целия разговор досега, най-старото първо, а новият въпрос е последното `user` съобщение. `instructions` е системното съобщение. SDK-то превръща всичко във формата на доставчика, който ползваш.\n\nТвоето приложение обаче пази разговора в **своя** форма, например в базата като `{ from: \"me\", text }`. Затова преди всяко извикване превръщаш едната форма в другата. Така базата не зависи от SDK-то, и ако някой ден смениш библиотеката, сменяш само това превръщане.",
@@ -432,7 +433,7 @@ tools + stopWhen        агент                   / an agent`,
 { from: "bot", text: "Yes, city bikes." }    → { role: "assistant", content: "Yes, city bikes." }`,
       },
       {
-        h: ["Какво стана по пътя","What happened on the way"],
+        id: "What happened on the way", h: ["Какво стана по пътя (steps, usage)","What happened on the way (steps, usage)"],
         tasks: ["SDK-006"],
         p: [
           "Когато агент работи с инструменти, крайният текст не стига. Искаш да знаеш **колко стъпки** взе, **кои инструменти** пусна и **колко токена** изхарчи общо. Това записваш в логовете, показваш в trace и по него смяташ цената.\n\nРезултатът на `generateText` го има: `steps` е списък с по един запис за всяко извикване на модела, а във всяка стъпка `toolCalls` са инструментите от нея. Внимавай с токените: `usage` е само за **последната** стъпка, а `totalUsage` е за всички заедно. Ако сметнеш цената по `usage`, ще излезе по-ниска от истинската.",
@@ -443,7 +444,7 @@ step 2  toolCalls: []           15 tokens   ← usage
                                 30 tokens   ← totalUsage`,
       },
       {
-        h: ["Евтин модел за кратки въпроси","A cheap model for short questions"],
+        id: "A cheap model for short questions", h: ["Евтин модел за кратки въпроси (model routing)","A cheap model for short questions (model routing)"],
         tasks: ["SDK-007"],
         p: [
           "Повечето въпроси в чат за поддръжка са кратки и малкият, евтин модел (например Claude Haiku) им отговаря добре. Само дългите и сложните имат нужда от големия (Claude Sonnet или Opus). Затова приложенията често имат **два модела** и избират по едно правило: дължина, тип на въпроса, план на клиента.\n\nОстаналият код не трябва да знае кой доставчик и коя версия стоят отзад. Той иска модел по **твое име**, например `\"fast\"` или `\"smart\"`, а само едно място казва кой истински модел е всяко име. В AI SDK това е `customProvider`. Когато излезе нов модел, сменяш един ред.",
@@ -473,7 +474,7 @@ a question of 101 characters  → smart   claude-opus-5-5    скъп / expensiv
     ],
 parts: [
       {
-        h: ["Таблицата пази правилата", "The table keeps the rules"],
+        id: "The table keeps the rules", h: ["Таблицата пази правилата (constraints)", "The table keeps the rules (constraints)"],
         tasks: ["BACKEND-003"],
         p: [
           "Таблицата е като масив от обекти с еднаква форма: всяка колона има име и тип. Но базата може да прави и повече: да **отказва лоши данни**, дори когато кодът ти има бъг.\n\n`PRIMARY KEY` прави id-то уникално. `NOT NULL` забранява празна стойност. `CHECK` пази правило, например ролята да е само `user` или `assistant`. `REFERENCES` (foreign key) казва, че колоната сочи ред от друга таблица: не можеш да запишеш съобщение към разговор, който не съществува.",
@@ -503,7 +504,7 @@ GROUP BY chats.id
 "Празен" / "Empty"     0   ← остава заради LEFT JOIN / stays because of LEFT JOIN`,
       },
       {
-        h: ["Зареди още: страници с курсор", "Load more: pages with a cursor"],
+        id: "Load more: pages with a cursor", h: ["Зареди още: страници с курсор (cursor pagination)", "Load more: pages with a cursor (cursor pagination)"],
         tasks: ["BACKEND-005"],
         p: [
           "Дълъг разговор не се зарежда наведнъж. Екранът казва „имам до номер 2, дай ми следващите“. Това число е **курсорът**: id-то на последния ред, който вече имаш.\n\nЗаявката взима редовете с id по-голямо от курсора, подредени по id, и спира след N. Това е по-добре от `OFFSET` (прескочи първите N), защото не се бърка, когато междувременно се добавят нови редове, и остава бързо при много редове. Бързо е, защото базата има **индекс** по колоната: подреден указател, както азбучният указател в книга.",
@@ -515,7 +516,7 @@ ORDER BY id
 LIMIT 20`,
       },
       {
-        h: ["Транзакция: и двете или нищо", "A transaction: both or nothing"],
+        id: "A transaction: both or nothing", h: ["Транзакция: и двете или нищо (atomicity, ACID)", "A transaction: both or nothing (atomicity, ACID)"],
         tasks: ["BACKEND-006"],
         pic: "transaction",
         p: [
@@ -528,7 +529,7 @@ INSERT INTO messages (role, text) VALUES ('assistant', 'Hello!');
 COMMIT;   -- двете заедно / both together`,
       },
       {
-        h: ["Запиши или обнови", "Save or update"],
+        id: "Save or update", h: ["Запиши или обнови (upsert)", "Save or update (upsert)"],
         tasks: ["BACKEND-026"],
         p: [
           "Потребител запазва настройка. Ако я има, я сменяш, ако я няма, я добавяш. С две заявки („има ли я?“, после INSERT или UPDATE) две едновременни заявки могат и двете да видят „няма я“ и да запишат два реда.\n\nSQL го прави в **една** заявка: `INSERT ... ON CONFLICT ... DO UPDATE`. Това се нарича upsert. Опитваш да вмъкнеш; ако вече има ред със същия уникален ключ, вместо грешка се обновява съществуващият. `EXCLUDED` е редът, който си опитал да вмъкнеш.",
@@ -540,7 +541,7 @@ ON CONFLICT (user_id, key)
 DO UPDATE SET value = EXCLUDED.value`,
       },
       {
-        h: ["Групиране по ден","Grouping by day"],
+        id: "Grouping by day", h: ["Групиране по ден (GROUP BY, aggregation)","Grouping by day (GROUP BY, aggregation)"],
         tasks: ["BACKEND-028"],
         p: [
           "За табло с използването на чата ти трябва по една стойност за всеки ден. В базата обаче има точния **час** на всяко съобщение, а два часа от един ден са различни стойности. Затова първо превръщаш часа в ден, а после групираш по деня.\n\n`to_char(sent_at, 'YYYY-MM-DD')` дава текста на деня. `GROUP BY` събира редовете с един и същ ден в един, а `COUNT(*)` казва колко са. Ден без съобщения няма редове, затова и в резултата го няма. Ако таблото трябва да показва и празните дни, ги добавяш с нула в кода.",
@@ -553,7 +554,7 @@ DO UPDATE SET value = EXCLUDED.value`,
 2026-12-03 20:00  ┘`,
       },
       {
-        h: ["Последният ред на всяка група","The last row of every group"],
+        id: "The last row of every group", h: ["Последният ред на всяка група (DISTINCT ON, greatest-n-per-group)","The last row of every group (DISTINCT ON, greatest-n-per-group)"],
         tasks: ["BACKEND-029"],
         p: [
           "Списъкът с чатове показва под всеки чат **последното** му съобщение, а най-новият чат е най-отгоре. Трябва ти по един ред на чат, не всичките му съобщения. С `GROUP BY` получаваш бройки и максимуми, но не и целия ред на последното съобщение.\n\nВ PostgreSQL за това има `DISTINCT ON (chat_id)`. Той пази само първия ред на всеки чат, а кой е първи решава `ORDER BY`. Подреждаш по време отзад напред, така че най-новото е първо. Когато две съобщения имат едно и също време, трябва ти втори ключ (`id`), иначе резултатът може да се сменя между две изпълнения.",
@@ -586,7 +587,7 @@ home  12:00 And milk (id 5)   ← по-голямо id / bigger id`,
     ],
 parts: [
       {
-        h: ["Двете половини на RAG", "The two halves of RAG"],
+        id: "The two halves of RAG", h: ["Двете половини на RAG (ingestion, retrieval + generation)", "The two halves of RAG (ingestion, retrieval + generation)"],
         tasks: ["BACKEND-015", "BACKEND-016"],
         pic: "ragPrepare",
         p: [
@@ -595,7 +596,7 @@ parts: [
         ],
       },
       {
-        h: ["Embedding: смисълът като числа", "Embedding: meaning as numbers"],
+        id: "Embedding: meaning as numbers", h: ["Embedding: смисълът като числа (vectors, cosine similarity)", "Embedding: meaning as numbers (vectors, cosine similarity)"],
         tasks: ["BASIC-007"],
         pic: "meaning",
         p: [
@@ -609,7 +610,7 @@ parts: [
 "домашен любимец" / "pet" → [9, 1] → котка, куче / cat, dog`,
       },
       {
-        h: ["Търсене: най-близките k", "Search: the closest k"],
+        id: "Search: the closest k", h: ["Търсене: най-близките k (semantic search, top-k)", "Search: the closest k (semantic search, top-k)"],
         tasks: ["BASIC-008"],
         p: [
           "Семантичното търсене е просто: сравняваш вектора на въпроса с вектора на всяко парче, подреждаш ги от най-близкото и вземаш първите k (обикновено 3 до 10). Тези парчета отиват при модела.\n\nВ малък пример минаваш през всички. В истинска база с милиони парчета това е бавно, затова векторните бази (pgvector, Qdrant) имат специален индекс, който намира близките бързо, почти без грешка.",
@@ -621,7 +622,7 @@ parts: [
   0.12  "Работно време…" / "Opening hours…"`,
       },
       {
-        h: ["Колко голямо парче", "How big is a chunk"],
+        id: "How big is a chunk", h: ["Колко голямо парче (chunking, overlap)", "How big is a chunk (chunking, overlap)"],
         tasks: ["BASIC-009", "RAG-001"],
         pic: "chunks",
         p: [
@@ -630,7 +631,7 @@ parts: [
         ],
       },
       {
-        h: ["Първо правата, после търсенето", "Permissions first, then search"],
+        id: "Permissions first, then search", h: ["Първо правата, после търсенето (access control, pre-filtering)", "Permissions first, then search (access control, pre-filtering)"],
         tasks: ["BASIC-010", "BACKEND-017", "RAG-004"],
         pic: "join",
         p: [
@@ -643,7 +644,7 @@ ORDER BY embedding <=> $2    -- после близост / then closeness
 LIMIT 5`,
       },
       {
-        h: ["Отговор от източниците, с цитати", "An answer from the sources, with citations"],
+        id: "An answer from the sources, with citations", h: ["Отговор от източниците, с цитати (grounding, citations)", "An answer from the sources, with citations (grounding, citations)"],
         tasks: ["BASIC-011", "BACKEND-018", "RAG-005"],
         p: [
           "Намерените парчета слагаш в съобщението, номерирани: [1], [2], [3]. Казваш на модела да отговаря **само** от тях и да пише номера след всеки факт. Ако не намериш нищо, изобщо не питаш модела: той ще си измисли отговор.\n\nНомерата превръщаш в истински връзки: [1] → името на документа. Така човекът проверява откъде е фактът. Можеш да провериш и сам: ако моделът цитира думи от документа, търсиш ги в текста. Цитат, който го няма, е измислен.",
@@ -656,7 +657,7 @@ LIMIT 5`,
                 → [1] returns.pdf, [2] fees.pdf`,
       },
       {
-        h: ["Хибридно търсене", "Hybrid search"],
+        id: "Hybrid search", h: ["Хибридно търсене (vector + keyword, BM25)", "Hybrid search (vector + keyword, BM25)"],
         tasks: ["RAG-003"],
         p: [
           "Векторите са добри за смисъл, но пропускат точни кодове, имена и номера: „E-4012“ няма особен смисъл. Търсенето по думи (BM25) ги хваща точно. Затова правиш двете търсения и **сливаш** резултатите.\n\nПроблемът е, че двете дават различни числа, които не се сравняват. Затова се гледа **мястото** в списъка, а не числото: документ, който е високо и в двата списъка, печели. Това се нарича Reciprocal Rank Fusion.",
@@ -667,7 +668,7 @@ LIMIT 5`,
 думи / words      → точно страницата за E-4012 / exactly the E-4012 page`,
       },
       {
-        h: ["Само каквото се е променило", "Only what changed"],
+        id: "Only what changed", h: ["Само каквото се е променило (incremental indexing)", "Only what changed (incremental indexing)"],
         tasks: ["RAG-002"],
         p: [
           "Всеки вектор струва пари. Когато документите се обновят, не правиш векторите на всичко наново. Сравняваш запазената версия на всеки документ с новата: нов или с друг текст → нов вектор; същият → пазиш стария; изчезнал → триеш вектора.\n\nВ истинско приложение не пазиш целия стар текст, а **hash** на текста: кратък отпечатък, който се сменя, щом се смени и една буква.",
@@ -697,7 +698,7 @@ LIMIT 5`,
     ],
 parts: [
       {
-        h: ["Инструмент: моделът иска, кодът прави", "A tool: the model asks, the code does"],
+        id: "A tool: the model asks, the code does", h: ["Инструмент: моделът иска, кодът прави (tool calling, function calling)", "A tool: the model asks, the code does (tool calling, function calling)"],
         tasks: ["BASIC-012", "AGENT-001"],
         p: [
           "Моделът не може да провери времето или да прочете базата ти. Той може само да **поиска** да извикаш функция. Казваш му предварително какви инструменти има: име, описание и какви параметри приемат (JSON схема). Когато реши, моделът отговаря не с текст, а с „извикай `getWeather` с `{ city: \"Sofia\" }`“.\n\nТвоят код намира функцията по име, проверява параметрите и я пуска. Описанието е най-важното: по него моделът решава кога да ползва инструмента. „gets data“ не казва нищо, „Get today's weather for a city“ казва точно кога.",
@@ -710,7 +711,7 @@ parts: [
 }`,
       },
       {
-        h: ["Цикълът на агента", "The agent loop"],
+        id: "The agent loop", h: ["Цикълът на агента (agent loop, ReAct)", "The agent loop (agent loop, ReAct)"],
         tasks: ["BASIC-013"],
         pic: "loop",
         p: [
@@ -723,7 +724,7 @@ parts: [
 модел / model:  Да, в 10:00 с Борис. / Yes, at 10:00 with Boris.`,
       },
       {
-        h: ["Опасни действия: право и одобрение", "Dangerous actions: permission and approval"],
+        id: "Dangerous actions: permission and approval", h: ["Опасни действия: право и одобрение (guardrails, human-in-the-loop)", "Dangerous actions: permission and approval (guardrails, human-in-the-loop)"],
         tasks: ["AGENT-002", "BACKEND-020"],
         p: [
           "Моделът може да поиска всичко, включително инструмент, който този потребител няма право да ползва. Затова преди всяко пускане **кодът** проверява правото. Не в prompt-а: prompt-ът е молба, а проверката в кода е закон.\n\nРаздели инструментите по риск. Четенето става веднага. Промяната иска право и се записва в лог. Необратимите действия (имейл, плащане, триене) спират агента: той чака човек да натисне „Одобри“ и продължава чак тогава.",
@@ -734,7 +735,7 @@ parts: [
 необратимо / can't be undone → човек потвърждава / a person approves  sendMoney`,
       },
       {
-        h: ["Памет: обобщи старото", "Memory: summarize the old part"],
+        id: "Memory: summarize the old part", h: ["Памет: обобщи старото (context compaction)", "Memory: summarize the old part (context compaction)"],
         tasks: ["BASIC-014"],
         p: [
           "Агентът, който работи дълго, пълни контекста със съобщения и резултати от инструменти. В „Разговор с модел“ хвърляше старите съобщения. По-добре е да ги **замениш с кратко обобщение**: моделът още знае какво е казано, но с много по-малко токени. Това се нарича compaction.\n\nОбобщението го прави пак модел. Последните няколко съобщения остават непокътнати, а всичко преди тях става едно съобщение с обобщението.",
@@ -745,7 +746,7 @@ parts: [
                  + последните 4 съобщения / the last 4 messages`,
       },
       {
-        h: ["Рутер: правилният агент", "A router: the right agent"],
+        id: "A router: the right agent", h: ["Рутер: правилният агент (routing, multi-agent)", "A router: the right agent (routing, multi-agent)"],
         tasks: ["AGENT-004"],
         pic: "team",
         p: [
@@ -758,7 +759,7 @@ billing агент / agent:  има свой prompt и инструменти з
                         has its own prompt and invoice tools`,
       },
       {
-        h: ["Бавната работа отива в опашка", "Slow work goes to a queue"],
+        id: "Slow work goes to a queue", h: ["Бавната работа отива в опашка (job queue, worker)", "Slow work goes to a queue (job queue, worker)"],
         tasks: ["BACKEND-019"],
         p: [
           "Някои стъпки са бавни или ненадеждни: документ за обработка, извикване на модел, изпращане на имейл. Ако ги правиш вътре в HTTP заявката, човекът чака, а при грешка всичко се губи.\n\nЗатова заявката само **слага задача в опашка** и отговаря веднага. Отделен **worker** взима задачите една по една и ги изпълнява. Ако задача се провали, worker-ът я опитва пак, но до лимит; след него я маркира като провалена, за да я види човек. В истински проекти това е BullMQ с Redis, но идеята е същата.",
@@ -768,7 +769,7 @@ billing агент / agent:  има свой prompt и инструменти з
 worker: job1 ✗ → пак / again ✓ → готово / done`,
       },
       {
-        h: ["Нов план след грешка", "A new plan after a failure"],
+        id: "A new plan after a failure", h: ["Нов план след грешка (plan-and-execute, replanning)", "A new plan after a failure (plan-and-execute, replanning)"],
         tasks: ["AGENT-003"],
         p: [
           "За по-голяма задача агентът първо прави **план**: списък от стъпки. После ги изпълнява една по една. Ако стъпка се провали, не продължава сляпо със следващите: те може да зависят от провалената.\n\nВместо това иска **нов план** и казва на модела какво е направено и какво се е провалило и защо. Новият план тръгва от мястото на грешката. И тук има лимит: след няколко неуспешни плана агентът спира и казва на човека.",
@@ -778,7 +779,7 @@ worker: job1 ✗ → пак / again ✓ → готово / done`,
 нов план / new plan: 2 друг полет / another flight  3 резервирай / book`,
       },
       {
-        h: ["Едно и също извикване отново","The same call again"],
+        id: "The same call again", h: ["Едно и също извикване отново (loop detection)","The same call again (loop detection)"],
         tasks: ["AGENT-005"],
         p: [
           "Честа грешка на агентите: викат един и същ инструмент със същите аргументи отново и отново, получават същия резултат и харчат стъпки и пари, докато `maxSteps` не ги спре. Добрият агент забелязва повторението, **не** пуска инструмента пак и казва на модела да ползва резултата, който вече има.\n\nДве извиквания са еднакви, когато имат същото име и същите аргументи. Аргументите обаче са JSON **текст**, а един и същ обект може да се напише по различен начин: с други интервали или с ключовете в друг ред. Затова сравняваш стойностите, не текстовете.",
@@ -788,7 +789,7 @@ worker: job1 ✗ → пак / again ✓ → готово / done`,
 getWeather { "day": 1, "city": "Sofia" }   ← същото / the same → не се пуска / not run`,
       },
       {
-        h: ["Дълъг резултат от инструмент","A long tool result"],
+        id: "A long tool result", h: ["Дълъг резултат от инструмент (truncation)","A long tool result (truncation)"],
         tasks: ["AGENT-006"],
         p: [
           "Инструментът може да върне много повече, отколкото моделът има нужда: търсене с 500 резултата, цяла уеб страница, лог файл. Всичко изпратено влиза в прозореца на контекста и струва токени. Много дълъг резултат може да избута по-старите съобщения или заявката да се провали.\n\nЗатова режеш резултата, преди да го пратиш, и **казваш на модела**, че е отрязан и колко липсва. Иначе той мисли, че е видял всичко, и отговаря уверено с непълни данни. Като знае, може да поиска по-тясно търсене или следващата страница.",
@@ -820,7 +821,7 @@ maxChars 18 → "Order A1: shipped.\\n[cut: 35 more characters]"`,
     ],
 parts: [
       {
-        h: ["Защо стандарт", "Why a standard"],
+        id: "Why a standard", h: ["Защо стандарт (Model Context Protocol)", "Why a standard (Model Context Protocol)"],
         tasks: ["MCP-001"],
         pic: "links",
         p: [
@@ -829,7 +830,7 @@ parts: [
         ],
       },
       {
-        h: ["Какво има в сървъра", "What is in a server"],
+        id: "What is in a server", h: ["Какво има в сървъра (tools, resources, prompts)", "What is in a server (tools, resources, prompts)"],
         tasks: ["MCP-001"],
         p: [
           "Сървърът може да дава три неща. Разликата между тях е **кой решава** да ги ползва. Най-често се ползват инструментите.\n\nИнструментът се описва като в етап „Агенти“: име, описание и схема на входа (в TypeScript SDK-то това е Zod схема). Резултатът не е обикновена стойност, а `content`: масив от части, най-често `{ type: \"text\", text: \"...\" }`. Клиентът и сървърът се свързват по два начина: **stdio** (сървърът е програма на същия компютър) или **HTTP** (сървърът е в интернет).",
@@ -843,7 +844,7 @@ stdio   приложението пуска / the app starts:   node server.js
 HTTP    приложението вика / the app calls:      https://example.com/mcp`,
       },
       {
-        h: ["Грешка, която помага", "An error that helps"],
+        id: "An error that helps", h: ["Грешка, която помага (isError)", "An error that helps (isError)"],
         tasks: ["MCP-002"],
         p: [
           "Понякога инструментът трябва да откаже: няма достатъчно бройки, датата е грешна. В MCP това **не** е хвърлена грешка, а нормален резултат с `isError: true` и текст, който обяснява защо.\n\nПричината е, че резултатът отива при модела. Моделът чете текста и опитва пак с поправена заявка. Затова грешката трябва да казва **какво да поправи**, не само че нещо се е счупило.",
@@ -853,7 +854,7 @@ HTTP    приложението вика / the app calls:      https://example.
 ✓ { isError: true, content: [{ type: "text", text: "Only 3 left. Ask for 3 or fewer." }] }`,
       },
       {
-        h: ["Другата страна: агент, който ползва MCP", "The other side: an agent that uses MCP"],
+        id: "The other side: an agent that uses MCP", h: ["Другата страна: агент, който ползва MCP (MCP client)", "The other side: an agent that uses MCP (MCP client)"],
         tasks: ["MCP-003"],
         p: [
           "Досега пишеше сървъра. Сега пишеш **клиента**: твоят агент се свързва с MCP сървър, пита го какви инструменти има (`listTools`) и ги дава на модела.\n\nЦикълът е същият като в етап „Агенти“. Разликата е само къде се пуска инструментът: вместо в твоята функция, викаш `callTool` на сървъра и връщаш резултата на модела. Така агентът ти получава нови умения, без да пишеш нов код.",
@@ -864,7 +865,7 @@ HTTP    приложението вика / the app calls:      https://example.
 агент / agent → callTool("search_notes", { q: "RAG" }) → резултат / result → модел / model`,
       },
       {
-        h: ["Ресурси и prompts","Resources and prompts"],
+        id: "Resources and prompts", h: ["Ресурси и prompts (MCP resources, URI)","Resources and prompts (MCP resources, URI)"],
         tasks: ["MCP-004","MCP-005"],
         p: [
           "Освен инструменти, сървърът дава още две неща. **Ресурсът** е нещо за четене: файл, бележка, ред от таблица. Всеки ресурс има адрес (**URI**), например `note://2`. Клиентът иска списъка, потребителят или приложението избира, и текстът влиза в контекста на модела. Когато ресурсите са много, не регистрираш всеки поотделно, а **шаблон** с място в адреса: `note://{id}`, като параметър в Express route.\n\n**Prompt** е готово съобщение, което екипът зад сървъра е написал и тествал. Приложението го показва като команда, например `/summarize`, пита за аргументите и праща попълненото съобщение на модела. Аргументите на prompt винаги са текст, дори числото.",
@@ -876,7 +877,7 @@ getPrompt({ name: "summarize", arguments: { text, words: "5" } })
   → "Summarize this in at most 5 words: ..."`,
       },
       {
-        h: ["Много сървъри наведнъж","Many servers at once"],
+        id: "Many servers at once", h: ["Много сървъри наведнъж (tool namespacing)","Many servers at once (tool namespacing)"],
         tasks: ["MCP-006"],
         p: [
           "Истински агент е свързан с няколко MCP сървъра едновременно: календар, поща, файлове. Моделът трябва да види **всичките** им инструменти в един списък. Два сървъра обаче могат да имат инструмент със същото име, например `search` в пощата и `search` във файловете.\n\nЗатова пред името на всеки инструмент слагаш името на сървъра му: `mail__search`, `files__search`. Когато моделът поиска `files__search`, разделяш името, намираш сървъра `files` и пращаш там `search`. Така и Claude Desktop, и Cursor показват инструменти от много сървъри.",
@@ -908,7 +909,7 @@ model calls files__read_file → server "files", tool "read_file"`,
     ],
 parts: [
       {
-        h: ["LangChain: части, свързани с pipe", "LangChain: parts joined with pipe"],
+        id: "LangChain: parts joined with pipe", h: ["LangChain: части, свързани с pipe (chain, LCEL)", "LangChain: parts joined with pipe (chain, LCEL)"],
         tasks: ["LC-001"],
         p: [
           "**LangChain** дава готови части за AI приложение: шаблон за prompt, модел, парсер на отговора. Всяка част има метод `invoke`: получава вход и връща изход.\n\nЧастите се свързват с `pipe`: изходът на едната отива като вход на следващата. Шаблонът попълва думите в prompt-а, моделът отговаря със съобщение, а парсерът взима само текста. Цялата верига също има `invoke`.",
@@ -927,7 +928,7 @@ parts: [
         ],
       },
       {
-        h: ["LangGraph: стъпки, пътища и общо състояние", "LangGraph: steps, paths and a shared state"],
+        id: "LangGraph: steps, paths and a shared state", h: ["LangGraph: стъпки, пътища и общо състояние (nodes, edges, state)", "LangGraph: steps, paths and a shared state (nodes, edges, state)"],
         tasks: ["LC-005"],
         pic: "graph",
         p: [
@@ -940,7 +941,7 @@ edge         checkDays → save                    какво следва / wha
 conditional  days > 5 ? askManager : save        избор / a choice`,
       },
       {
-        h: ["Избор на пътя", "Choosing the path"],
+        id: "Choosing the path", h: ["Избор на пътя (conditional edge)", "Choosing the path (conditional edge)"],
         tasks: ["LC-006"],
         p: [
           "Графът може сам да избере следващата стъпка. Това е **conditional edge**: функция, която гледа state и връща **името** на следващия node. Тя не го пуска, само казва името; LangGraph пуска стъпката.\n\nПример: малко възстановяване на пари се плаща веднага, голямо отива при човек. Функцията връща `\"pay\"` или `\"review\"` според сумата.",
@@ -948,7 +949,7 @@ conditional  days > 5 ? askManager : save        избор / a choice`,
         ],
       },
       {
-        h: ["Пак, докато стане добре", "Again until it is good"],
+        id: "Again until it is good", h: ["Пак, докато стане добре (cycle, evaluator-optimizer)", "Again until it is good (cycle, evaluator-optimizer)"],
         tasks: ["LC-003"],
         p: [
           "Edge може да води **назад**, към същата стъпка. Така агентът повтаря стъпка, докато резултатът стане добър: пише чернова, проверява я, и ако не е добра, пише отново.\n\nВ истинско приложение има и лимит на опитите в state (например `tries`), иначе лош резултат върти графа безкрайно. Условието за изход е „добре е“ **или** „опитите свършиха“.",
@@ -970,7 +971,7 @@ conditional  days > 5 ? askManager : save        избор / a choice`,
 с reducer / with reducer:   ["Hi"] + ["Bye"] → ["Hi", "Bye"]`,
       },
       {
-        h: ["Човек по средата", "A person in the middle"],
+        id: "A person in the middle", h: ["Човек по средата (human-in-the-loop, interrupt)", "A person in the middle (human-in-the-loop, interrupt)"],
         tasks: ["LC-007"],
         pic: "human",
         p: [
@@ -989,7 +990,7 @@ conditional  days > 5 ? askManager : save        избор / a choice`,
 с reducer / with:       ["checked: Hi"] → ["checked: Hi", "answered: Hi"]`,
       },
       {
-        h: ["Две стъпки едновременно","Two steps at once"],
+        id: "Two steps at once", h: ["Две стъпки едновременно (parallelization, fan-out / fan-in)","Two steps at once (parallelization, fan-out / fan-in)"],
         tasks: ["LC-009"],
         p: [
           "Помощникът за пътуване иска времето и новините за един град. Двете не зависят една от друга, така че няма смисъл да чакаш времето, преди да поискаш новините. Пускаш ги **едновременно** и пишеш обобщението, когато **и двете** са готови. Ако всяка трае секунда, отговорът идва след една секунда, а не след две.\n\nВ LangGraph това се прави само с ребра. Две ребра от един възел пускат двата възела заедно, в една стъпка. Две ребра към един възел го пускат веднъж, след като и двата са свършили. Двата паралелни възела пишат в **различни** полета, затова не си пречат и не ти трябва reducer.",
@@ -1035,7 +1036,7 @@ refunds    4 / 10  40%   ← тук е проблемът / the problem is here
 общо / total  41 / 50  82%`,
       },
       {
-        h: ["Какво се е счупило", "What got worse"],
+        id: "What got worse", h: ["Какво се е счупило (regression)", "What got worse (regression)"],
         tasks: ["BASIC-016"],
         pic: "groups",
         p: [
@@ -1044,7 +1045,7 @@ refunds    4 / 10  40%   ← тук е проблемът / the problem is here
         ],
       },
       {
-        h: ["Модел като съдия", "A model as a judge"],
+        id: "A model as a judge", h: ["Модел като съдия (LLM-as-a-judge)", "A model as a judge (LLM-as-a-judge)"],
         tasks: ["BASIC-017"],
         p: [
           "Някои неща се проверяват с код: валиден ли е JSON-ът, на български ли е отговорът. Но „учтив ли е отговорът?“ не може да се провери с `===`. Тогава питаш **втори модел** да оцени отговора по правило. Това се нарича LLM-as-a-judge.\n\nСъдията трябва да отговори във **фиксирана форма**, която кодът ти може да прочете, например `PASS` или `FAIL: <причина>`. Ако отговорът не е в тази форма, оценката е невалидна (грешка), а не „минава“. Започни с най-евтината проверка, която върши работа: код, после модел, накрая човек за най-важните случаи.",
@@ -1055,7 +1056,7 @@ refunds    4 / 10  40%   ← тук е проблемът / the problem is here
 човек / person   най-важните случаи / the most important cases      бавно, най-точно / slow, best`,
       },
       {
-        h: ["Намери ли търсенето правилното", "Did the search find the right one"],
+        id: "Did the search find the right one", h: ["Намери ли търсенето правилното (Recall@k, MRR)", "Did the search find the right one (Recall@k, MRR)"],
         tasks: ["BASIC-018", "RAG-006"],
         p: [
           "В RAG лошият отговор често идва от лошо търсене: правилният документ изобщо не е намерен, и моделът няма откъде да знае. Затова търсенето се мери отделно от отговора.\n\n**Recall@k**: от правилните документи колко са в първите k резултата. **Първото попадение**: на кое място е първият правилен документ, като число 1 / мястото (1, 1/2, 1/3…). Първо място е много по-добре от пето, защото моделът чете по-внимателно началото, а при малко k петото може изобщо да не влезе.",
@@ -1066,7 +1067,7 @@ refunds    4 / 10  40%   ← тук е проблемът / the problem is here
                                      първото / first hit: A на 2-ро място / A in 2nd place → 1 / 2`,
       },
       {
-        h: ["Може ли да излезе", "May it be released"],
+        id: "May it be released", h: ["Може ли да излезе (release gate, CI)", "May it be released (release gate, CI)"],
         tasks: ["AIOPS-004"],
         p: [
           "Преди нов prompt или нов модел да стигне до потребителите, пускаш eval-а и сравняваш с текущата версия. Това е като тестовете в CI: ако нещо падне много, пускането спира.\n\nМалък спад е нормален, защото моделът не е точен всеки път. Затова има **допустим спад**: по-малък от него е ОК, по-голям спира пускането и казва коя метрика е паднала.",
@@ -1077,7 +1078,7 @@ refunds    4 / 10  40%   ← тук е проблемът / the problem is here
   polite    95 → 88   ✗ (−7) → спри / stop`,
       },
       {
-        h: ["A или B","A or B"],
+        id: "A or B", h: ["A или B (A/B comparison)","A or B (A/B comparison)"],
         tasks: ["BASIC-027"],
         p: [
           "Смени prompt-а и мислиш, че новият е по-добър. „На два въпроса изглеждаше по-добре“ не е доказателство. Пускаш **двете** версии на **един и същ** списък с въпроси с известни верни отговори и броиш коя е права по-често.\n\nВажно е списъкът да е един и същ и правилото за „вярно“ да е едно и също за двете версии. Иначе сравняваш късмет. При малък списък разликата от един въпрос е шум, затова при равенство казваш „равни“, а не избираш новата, защото ти харесва повече.",
@@ -1090,7 +1091,7 @@ Capital of Spain?    Madrid ✓      Barcelona ✗
                      a: 2          b: 2   → tie`,
       },
       {
-        h: ["Цена и бързина в отчета","Cost and speed in the report"],
+        id: "Cost and speed in the report", h: ["Цена и бързина в отчета (cost, latency)","Cost and speed in the report (cost, latency)"],
         tasks: ["BASIC-028"],
         p: [
           "Eval, който казва само „2 от 3 минаха“, крие половината история. Новият prompt може да минава повече въпроси, но да струва двойно, или да е толкова бавен, че потребителите да си тръгнат. Затова отчетът показва **колко минаха, колко струва и колко трае** едно до друго.\n\nЦената смяташ както в BASIC-002, но за всички изпълнения заедно. Времето показваш като средно. В production гледаш и бавните отговори (p95, в етап „Сигурност и production“), но за сравнение на две версии средното стига.",
@@ -1137,7 +1138,7 @@ parts: [
   пращането иска потвърждение     / sending needs approval`,
       },
       {
-        h: ["Опасната тройка", "The dangerous three"],
+        id: "The dangerous three", h: ["Опасната тройка (lethal trifecta)", "The dangerous three (lethal trifecta)"],
         tasks: ["AIOPS-001"],
         pic: "three",
         p: [
@@ -1146,7 +1147,7 @@ parts: [
         ],
       },
       {
-        h: ["Лични данни не отиват при модела", "Personal data doesn't go to the model"],
+        id: "Personal data doesn't go to the model", h: ["Лични данни не отиват при модела (PII redaction)", "Personal data doesn't go to the model (PII redaction)"],
         tasks: ["BASIC-020"],
         p: [
           "Имейли, телефони и имена не бива да отиват при външен доставчик, ако не трябва. Моделът рядко има нужда от истинския имейл, за да отговори.\n\nЗатова преди извикването заменяш личните данни с обозначения: `[EMAIL_1]`, `[EMAIL_2]`. Еднаквите стойности получават еднакъв номер, за да знае моделът, че става дума за същия човек. С регулярен израз и `replace` с функция заменяш всяко съвпадение.",
@@ -1156,7 +1157,7 @@ parts: [
 → "Пиши на [EMAIL_1] и [EMAIL_2], после пак на [EMAIL_1]"`,
       },
       {
-        h: ["Лимит на заявките", "A rate limit"],
+        id: "A rate limit", h: ["Лимит на заявките (rate limiting)", "A rate limit (rate limiting)"],
         tasks: ["BACKEND-011"],
         p: [
           "Всяко извикване на модела струва пари. Без лимит един потребител (или бот) може да прати хиляди заявки за минута. **Rate limit** казва: най-много N заявки за определено време на потребител.\n\nБроиш заявките на всеки потребител във времеви прозорец. Над лимита отговаряш с **429** и header `Retry-After`: след колко секунди може пак. Броиш по потребител (от токена), не по IP, защото много хора могат да имат едно IP.",
@@ -1164,7 +1165,7 @@ parts: [
         ],
       },
       {
-        h: ["Ключове и токени", "Keys and tokens"],
+        id: "Keys and tokens", h: ["Ключове и токени (API key hashing, JWT)", "Keys and tokens (API key hashing, JWT)"],
         tasks: ["BACKEND-010", "BACKEND-008"],
         p: [
           "**API ключът** е като парола: никога не го пазиш в базата такъв, какъвто е. Пазиш само **hash** от него. Hash-ът се прави от текст, еднаквият текст винаги дава еднакъв hash, а от hash-а не можеш да се върнеш към ключа. При заявка правиш hash на пратения ключ и сравняваш. Ако някой открадне базата, ключовете не изтичат.\n\n**JWT** е подписан токен: сървърът слага в него id-то на потребителя и го подписва с тайна. После проверява подписа без база и знае, че токенът е негов и никой не го е променил. Има три части, разделени с точки, а в payload-а пише и кога изтича (`exp`).",
@@ -1177,7 +1178,7 @@ payload = { "sub": "ana", "exp": 1790 }   ← всеки го чете, нико
                                             anyone can read it, nobody can change it`,
       },
       {
-        h: ["Настройки и Docker", "Settings and Docker"],
+        id: "Settings and Docker", h: ["Настройки и Docker (environment variables)", "Settings and Docker (environment variables)"],
         tasks: ["BACKEND-022", "BACKEND-023"],
         p: [
           "Адресът на базата, ключовете и портът идват от **environment variables**, не от кода. Те винаги са текст: `PORT` е `\"8080\"`, не `8080`. Проверяваш ги **при старта**: ако липсва нещо, приложението спира веднага с ясно съобщение, а не след час със странна грешка.\n\n**Docker image** пакетира приложението с точната версия на Node и зависимостите му, затова върви еднакво на всеки сървър. Добрият production `Dockerfile` е на два етапа: в първия се build-ва, а във втория се копира само готовото, без dev зависимости, и приложението върви като обикновен потребител, не като root.",
@@ -1188,7 +1189,7 @@ payload = { "sub": "ana", "exp": 1790 }   ← всеки го чете, нико
 → без проверка / no check:  след час / an hour later  "Cannot read properties of undefined"   ✗`,
       },
       {
-        h: ["Лог и trace", "A log and a trace"],
+        id: "A log and a trace", h: ["Лог и trace (observability, tracing)", "A log and a trace (observability, tracing)"],
         tasks: ["BACKEND-021", "AIOPS-006"],
         pic: "trace",
         p: [
@@ -1197,7 +1198,7 @@ payload = { "sub": "ana", "exp": 1790 }   ← всеки го чете, нико
         ],
       },
       {
-        h: ["Колко бързо е: p95", "How fast is it: p95"],
+        id: "How fast is it: p95", h: ["Колко бързо е: p95 (latency percentiles)", "How fast is it: p95 (latency percentiles)"],
         tasks: ["AIOPS-002"],
         p: [
           "Средното време крие бавните отговори. Ако 9 отговора отнемат 1 секунда, а един 60, средното е почти 7 секунди, а никой не е чакал 7 секунди. Затова се гледат **percentiles**.\n\n**p95** е времето, под което са 95% от отговорите: подреждаш времената и взимаш това на 95-ото място от 100. То показва какво усещат почти всички, включително бавните случаи. Внимавай: `sort` без функция сравнява числата като текст и `10` излиза преди `9`.",
@@ -1208,7 +1209,7 @@ payload = { "sub": "ana", "exp": 1790 }   ← всеки го чете, нико
 p50: 1 s, p95: 60 s`,
       },
       {
-        h: ["По-евтино: кеш", "Cheaper: a cache"],
+        id: "Cheaper: a cache", h: ["По-евтино: кеш (response caching, cache stampede)", "Cheaper: a cache (response caching, cache stampede)"],
         tasks: ["BASIC-021", "AIOPS-003"],
         p: [
           "Много хора питат едно и също. Запазваш отговора по въпроса, и следващия път не плащаш за модела. Ключът на кеша трябва да включва всичко, което сменя отговора (модел, правила, въпрос).\n\nКапан: сто души питат едно и също в една секунда, а кешът още е празен. Без мярка плащаш сто пъти. Решение: в `Map` пазиш **promise-а**, още докато не е готов. Всички, които чакат същия promise, получават същия отговор, а работата се прави веднъж.\n\nДоставчиците имат и **prompt caching**: ако началото на заявката е същото като преди, го таксуват много по-евтино. Затова постоянната част (правилата) е **в началото**.",
@@ -1218,7 +1219,7 @@ p50: 1 s, p95: 60 s`,
 ✗ [10:42:07] [правила / rules 2000] [въпрос]       → 0, началото е ново / the start is new`,
       },
       {
-        h: ["Нов модел първо за малцина", "A new model for a few first"],
+        id: "A new model for a few first", h: ["Нов модел първо за малцина (canary release)", "A new model for a few first (canary release)"],
         tasks: ["AIOPS-005"],
         p: [
           "Нов модел или prompt не се пуска на всички наведнъж. Първо отива при малка част от потребителите, например 5% (canary). Ако нещо е наред, увеличаваш; ако не, само те са го видели.\n\nЕдин и същ потребител трябва винаги да получава **същия** модел, иначе разговорът му скача между два различни стила. Затова не теглиш случайно при всяка заявка, а превръщаш потребителя в стабилно число от 0 до 99 (например последните две цифри на номера му): под 5 → новият модел.",
@@ -1262,9 +1263,9 @@ p50: 1 s, p95: 60 s`,
         "code": "customer question\n   │\n   ├─ assistant.ts → chunker.ts → retriever.ts → prompts.ts → llm-client.ts\n   ├─ agent.ts     → tools.ts, history.ts\n   └─ classifier.ts"
       },
       {
-        "h": [
-          "От оплакване до причина",
-          "From a complaint to the cause"
+        "id": "From a complaint to the cause", "h": [
+          "От оплакване до причина (debugging, root cause)",
+          "From a complaint to the cause (debugging, root cause)"
         ],
         "tasks": [
           "WORK-001",
@@ -1278,9 +1279,9 @@ p50: 1 s, p95: 60 s`,
         "code": "1. повтори / reproduce      npm run try:work:N\n2. виж всяка стъпка / look at every step     console.log след всяка / after each\n3. първата грешна стъпка / the first wrong step   → там е причината / the cause is there"
       },
       {
-        "h": [
-          "Поправка с доказателство",
-          "A fix with proof"
+        "id": "A fix with proof", "h": [
+          "Поправка с доказателство (regression test)",
+          "A fix with proof (regression test)"
         ],
         "tasks": [
           "WORK-001",
@@ -1307,9 +1308,9 @@ p50: 1 s, p95: 60 s`,
         ]
       },
       {
-        "h": [
-          "Инцидент: първо спри щетата",
-          "An incident: first stop the damage"
+        "id": "An incident: first stop the damage", "h": [
+          "Инцидент: първо спри щетата (incident response, mitigation)",
+          "An incident: first stop the damage (incident response, mitigation)"
         ],
         "tasks": [
           "WORK-005"
@@ -1321,9 +1322,9 @@ p50: 1 s, p95: 60 s`,
         "code": "временна / temporary:  429, 5xx, 529  → опитай пак / retry → резервен модел / backup model\nпостоянна / permanent: 400, 401        → хвърли веднага / throw at once"
       },
       {
-        "h": [
-          "Моделът не е границата",
-          "The model is not the boundary"
+        "id": "The model is not the boundary", "h": [
+          "Моделът не е границата (trust boundary)",
+          "The model is not the boundary (trust boundary)"
         ],
         "tasks": [
           "WORK-006",
@@ -1336,9 +1337,9 @@ p50: 1 s, p95: 60 s`,
         "code": "session.customerId  ← от входа / from the login\nargs.orderId        ← от модела / from the model: не му вярвай / don't trust it\nчужда или няма / not yours or missing → \"Order not found\""
       },
       {
-        "h": [
-          "Решение с числа",
-          "A decision with numbers"
+        "id": "A decision with numbers", "h": [
+          "Решение с числа (trade-offs, model selection)",
+          "A decision with numbers (trade-offs, model selection)"
         ],
         "tasks": [
           "WORK-007"
@@ -1396,7 +1397,7 @@ p50: 1 s, p95: 60 s`,
         ],
       },
       {
-        h: ["Guide: в какъв ред се строи","Guide: the order of building"],
+        id: "Guide: the order of building", h: ["Guide: в какъв ред се строи (walking skeleton)","Guide: the order of building (walking skeleton)"],
         tasks: ["BACKEND-024","BACKEND-025"],
         p: [
           "Най-честата грешка в голям AI проект е да почнеш от модела: първо красив чат, после се оказва, че няма права, нищо не се пази и не знаеш дали отговорите са добри. Добрият ред е обратният. Първо скелет, който работи **без** истински модел, после го пазиш, после пазиш данните, и чак тогава слагаш модела и мериш дали е добър.\n\nВсяка стъпка завършва с нещо, което работи и има тестове. Не почваш следващата, докато предишната не минава. Така, ако нещо се счупи, знаеш, че е в последното, което си добавил.\n\nСтъпките са по-долу, всяка в своя част. При всяка има кратък пример. Той показва формата, а не готовото решение на задачата.",
@@ -1411,7 +1412,7 @@ p50: 1 s, p95: 60 s`,
 7. Production             / Production`,
       },
       {
-        h: ["Стъпка 1: API-то, още без модел","Step 1: the API, still without a model"],
+        id: "Step 1: the API, still without a model", h: ["Стъпка 1: API-то, още без модел (mock LLM)","Step 1: the API, still without a model (mock LLM)"],
         tasks: ["BACKEND-024"],
         p: [
           "Започваш с endpoint-ите и техните правила: пътища, статуси, проверка на входа и грешки на едно място. Моделът засега е **фалшив**: функция, която винаги връща един и същ текст. Така пишеш и тестваш целия API, без да плащаш и без да чакаш.\n\nНай-напред направи `GET /health`, после един endpoint докрай с тестовете му и чак после следващия. Още от първия ден всяка грешка връща една и съща форма, `{ error }`. Ако го оставиш за после, накрая ще имаш пет различни форми.\n\n**Best practices:** проверявай входа на границата (Zod) и връщай `400`, преди да направиш каквото и да е друго. Името на модела, лимитите и текстовете дръж като константи на едно място.",
@@ -1424,7 +1425,7 @@ app.post("/conversations", ...)         → 400 { error } при лош вход
 app.use(errorHandler)                   → { error } за всичко / for everything`,
       },
       {
-        h: ["Стъпка 2: сигурност","Step 2: security"],
+        id: "Step 2: security", h: ["Стъпка 2: сигурност (authentication, authorization)","Step 2: security (authentication, authorization)"],
         tasks: ["BACKEND-024"],
         p: [
           "Преди да има истински данни, затваряш вратите. Всеки endpoint без `/health` иска токен, иначе `401`. Всеки път, когато четеш разговор или документ, проверяваш **чий е**. Чужд разговор е `404`, а не `403`, за да не казваш, че съществува.\n\nПроверката на собственика е в заявката към данните, не по-късно в кода: „разговор с този id **и** този потребител“. Така не може да я забравиш в един от endpoint-ите. Тайните (ключове, пароли за базата) идват от средата (`process.env`), никога от кода.\n\n**Best practices:** граница на дължината на всеки текст, който стига до модела (иначе някой ще ти прати книга). Rate limit на endpoint-ите, които викат модела. Никога не логвай токени и лични данни.",
@@ -1437,7 +1438,7 @@ content > 4000 знака / chars → 400, моделът не се вика / t
 find(conversationId, userId)    ← собственикът е в заявката / the owner is in the query`,
       },
       {
-        h: ["Стъпка 3: данните","Step 3: the data"],
+        id: "Step 3: the data", h: ["Стъпка 3: данните (constraints, transactions)","Step 3: the data (constraints, transactions)"],
         tasks: ["BACKEND-024"],
         p: [
           "Сега решаваш какво се пази и как. Таблиците пазят правилата си сами: `NOT NULL`, `REFERENCES`, `UNIQUE`. Така и грешен код не може да запише лоши данни. Съобщенията имат ред (време или пореден номер), защото историята към модела трябва да е в правилния ред.\n\nКогато една операция пише на две места, например въпросът на потребителя и отговорът на модела, ползваш **транзакция**: или и двете, или нищо. Иначе при грешка на модела остава въпрос без отговор и следващото извикване праща счупена история.\n\n**Best practices:** викай модела **преди** да запишеш, а записваш само при успех. Списъците са на страници (курсор), не всичко наведнъж. Пиши миграции, не променяй базата на ръка.",
@@ -1448,7 +1449,7 @@ find(conversationId, userId)    ← собственикът е в заявка�
 3. BEGIN; запиши въпроса и отговора / save the question and the answer; COMMIT`,
       },
       {
-        h: ["Стъпка 4: истинският модел","Step 4: the real model"],
+        id: "Step 4: the real model", h: ["Стъпка 4: истинският модел (dependency inversion)","Step 4: the real model (dependency inversion)"],
         tasks: ["BACKEND-024"],
         p: [
           "Чак сега сменяш фалшивия модел с истински. Кодът ти зависи само от твоя интерфейс (`LLMClient`), затова смяната е на едно място. Тестовете продължават да ползват фалшивия модел: бързи са, безплатни и винаги дават едно и също.\n\nОколо всяко извикване слагаш защитите от етап „Streaming и грешки“: `maxTokens`, timeout, повторение само при временни грешки (429, 5xx) и резервен модел. Ако моделът все пак падне, потребителят получава ясна грешка (`502`), а не виснала заявка.\n\n**Best practices:** записвай токените и времето на всяко извикване, защото това е цената ти. `temperature: 0` за всичко, което трябва да е точно. Системният prompt е константа в кода, не текст от потребителя.",
@@ -1460,7 +1461,7 @@ find(conversationId, userId)    ← собственикът е в заявка�
   пак грешка / still failing → резервен модел / fallback → 502`,
       },
       {
-        h: ["Стъпка 5: документи и търсене","Step 5: documents and search"],
+        id: "Step 5: documents and search", h: ["Стъпка 5: документи и търсене (RAG)","Step 5: documents and search (RAG)"],
         tasks: ["BACKEND-025"],
         p: [
           "Вторият capstone добавя документи. Качването е бавна работа: разделяш текста на парчета, правиш embeddings и ги записваш. Потребителят не чака всичко това в заявката, затова документът първо е `processing`, а после `ready`.\n\nТърсенето **винаги** филтрира по собственика, вътре в заявката към базата, не след нея. Ако филтрираш след търсенето, top 5 може да са все чужди, и потребителят да не получи нищо, или по-лошо, да види чуждо. Отговорът цитира източниците си, за да може човек да провери.\n\n**Best practices:** ако търсенето не намери нищо достатъчно близко, кажи „не знам“, вместо да викаш модела без контекст. Пази id на парчето в цитата. Не пращай на модела повече парчета, отколкото трябва.",
@@ -1473,7 +1474,7 @@ POST /ask { question }
   → { answer, sources: [ { documentId, chunk } ] }`,
       },
       {
-        h: ["Стъпка 6: провери LLM-а","Step 6: check the LLM"],
+        id: "Step 6: check the LLM", h: ["Стъпка 6: провери LLM-а (evals, baseline)","Step 6: check the LLM (evals, baseline)"],
         tasks: ["BACKEND-024","BACKEND-025"],
         p: [
           "Тестовете проверяват кода ти. Дали **отговорите на модела** са добри, проверяват evals. Събери малък списък, 20–50 истински въпроса, с очакван отговор или поне с правило, което казва кога отговорът е верен. Пусни го сега, преди да правиш промени, и запиши резултата. Това е началната ти точка.\n\nСлед всяка промяна на prompt-а, модела или търсенето пускаш същия списък и сравняваш: колко минаха, кои се счупиха, колко струва и колко трае. Промяна, която прави нещо по-лошо, не излиза.\n\n**Best practices:** проверявай и търсенето отделно (намери ли правилния документ), не само крайния отговор. Ползвай модел-съдия само за неща, които код не може да провери, и проверявай съдията на ръка от време на време.",
@@ -1486,7 +1487,7 @@ POST /ask { question }
 след / after     44/50    0.88     $0.29    1150   → може да излезе / may ship`,
       },
       {
-        h: ["Стъпка 7: production","Step 7: production"],
+        id: "Step 7: production", h: ["Стъпка 7: production (observability, LLMOps)","Step 7: production (observability, LLMOps)"],
         tasks: ["BACKEND-024","BACKEND-025"],
         p: [
           "Последно правиш приложението готово за истински хора. Всяка заявка има id и лог с време, статус и токени, за да намериш какво се е случило, когато някой се оплаче. Личните данни (имейли, телефони) се скриват, преди да стигнат до модела или до лога.\n\nНастройките идват от средата и се проверяват при старт: ако липсва `DATABASE_URL`, приложението не тръгва, вместо да падне по-късно. Dockerfile прави приложението еднакво на твоя компютър и на сървъра. Нов модел или нов prompt пускаш първо на малка част от потребителите.\n\n**Best practices:** следи p95 на времето, не само средното. Слагай граница на разхода за ден. Пиши в README как се пуска и защо си избрал всяко нещо: това е и подготовката ти за интервюто.",
@@ -1516,7 +1517,7 @@ DATABASE_URL is missing  → приложението не тръгва / the ap
         ],
       },
       {
-        h: ["Ако условието не е ясно", "If the task is not clear"],
+        id: "If the task is not clear", h: ["Ако условието не е ясно (clarifying questions)", "If the task is not clear (clarifying questions)"],
         p: [
           "Неясното условие не е грешка в интервюто, а част от него: проверяват дали ще питаш, или ще почнеш да пишеш грешното нещо.\n\nПреди да пишеш код, повтори задачата със свои думи и с малък пример: „Ако входът е това, изходът е онова, нали?“. Така хващаш недоразумението в първите 2 минути, а не в последните 10.",
           "An unclear task isn't a mistake in the interview, it's part of it: they check whether you will ask or start writing the wrong thing.\n\nBefore you write code, repeat the task in your own words with a small example: \"If the input is this, the output is that, right?\". This way you catch the misunderstanding in the first 2 minutes, not the last 10.",
@@ -1558,7 +1559,7 @@ parts: [
 "Отговаряй кратко и учтиво"                  → prompt`,
       },
       {
-        h: ["Данните са всичко", "Data is everything"],
+        id: "Data is everything", h: ["Данните са всичко (dataset cleaning, JSONL)", "Data is everything (dataset cleaning, JSONL)"],
         tasks: ["FT-002"],
         p: [
           "За fine-tuning пращаш файл с примери във формат **JSONL**: всеки ред е един отделен JSON, един разговор с отговора, който искаш. Моделът ще научи точно това, което е в примерите, включително грешките им.\n\nЗатова чистиш данните преди обучението: махаш редовете, които не са валиден JSON, и повторените въпроси. Стотици чисти примери са по-добри от хиляди шумни.",
@@ -1568,7 +1569,7 @@ parts: [
 {"messages":[{"role":"user","content":"Парцел 7"},{"role":"assistant","content":"PLOT-0007"}]}`,
       },
       {
-        h: ["Какво учи моделът", "What the model learns"],
+        id: "What the model learns", h: ["Какво учи моделът (loss masking)", "What the model learns (loss masking)"],
         tasks: ["FT-003"],
         pic: "lora",
         p: [
@@ -1589,7 +1590,7 @@ parts: [
 status: running → running → done ✓ → модел / model "ft:plots"`,
       },
       {
-        h: ["Файлът за обучение","The training file"],
+        id: "The training file", h: ["Файлът за обучение (chat format, JSONL)","The training file (chat format, JSONL)"],
         tasks: ["FT-005"],
         p: [
           "За да обучиш чат модел, качваш файл **JSONL**: един JSON обект на ред, и всеки ред е един цял примерен разговор. Всеки пример има едно и също системно съобщение, после въпроса като `user` и отговора, който искаш, като `assistant`. От хиляди такива редове моделът се учи да отговаря в твоя стил.\n\nВсеки JSON трябва да е на **един** ред. `JSON.stringify` прави точно това: нов ред вътре в текст става `\\n`, затова не разделя файла на грешни редове. Ако има повредени или повторени редове, обучението става по-лошо или се проваля, затова първо чистиш данните (FT-002).",
@@ -1599,7 +1600,7 @@ status: running → running → done ✓ → модел / model "ft:plots"`,
 {"messages":[{"role":"system","content":"..."},{"role":"user","content":"Can I return it?"},{"role":"assistant","content":"Yes, within 30 days."}]}`,
       },
       {
-        h: ["Част от примерите за теста","Some examples for the test"],
+        id: "Some examples for the test", h: ["Част от примерите за теста (train/test split, data leakage)","Some examples for the test (train/test split, data leakage)"],
         tasks: ["FT-006"],
         p: [
           "След обучението трябва да провериш дали новият модел е по-добър. Ако го провериш на същите примери, на които е учил, изглежда перфектен, защото е **видял отговорите**. Това не казва нищо за нови въпроси.\n\nЗатова преди обучението отделяш част от примерите, обикновено 10–20%. Моделът учи само на **train**, а го тестваш само на **test**, който не е виждал. Разделянето трябва да е едно и също при всяко пускане, не случайно, за да тестваш две обучения на едни и същи въпроси. Иначе не знаеш дали по-доброто число идва от модела или от по-лесни въпроси.",
@@ -1669,7 +1670,7 @@ parts: [
 "I'm stuck on this line. Let me test it with a smaller example."`,
       },
       {
-        h: ["Свързани списъци: винаги същите стъпки", "Connected lists: always the same steps"],
+        id: "Connected lists: always the same steps", h: ["Свързани списъци: винаги същите стъпки (hash map, join)", "Connected lists: always the same steps (hash map, join)"],
         tasks: ["INT-001", "INT-002"],
         pic: "join",
         p: [
@@ -1703,7 +1704,7 @@ parts: [
 6 Цена / Cost            5 парчета, не целият документ / 5 chunks, not the whole document`,
       },
       {
-        h: ["Историята ти за 1 минута", "Your story in 1 minute"],
+        id: "Your story in 1 minute", h: ["Историята ти за 1 минута (elevator pitch)", "Your story in 1 minute (elevator pitch)"],
         tasks: ["JOB-008", "JOB-009"],
         p: [
           "„Разкажи за себе си“ е първият въпрос почти навсякъде. Отговорът е четири изречения: какъв си, защо AI, какво направи, какво търсиш. Попълни местата в скоби само с верни неща.\n\nЗа проекта имаш 3 минути: проблем, решение, един труден избор, резултат с число. Приготви си отговор и на „Какво би направил различно?“. Упражнявай се на глас, на английски: запиши се с телефона, чуй се и повтори.",
@@ -1715,7 +1716,7 @@ I built [project]: it answers from documents, with citations, and I measure it w
 I'm looking for a role where I build AI features for real users.`,
       },
       {
-        h: ["История от работата", "A story from work"],
+        id: "A story from work", h: ["История от работата (STAR method)", "A story from work (STAR method)"],
         tasks: ["JOB-010"],
         p: [
           "Въпросите „Разкажи за случай, когато…“ проверяват как работиш с хора и проблеми. Отговаряш с кратка история в четири части: ситуация, задача, какво направи **ти** (не екипът) и резултат, по възможност с число.\n\nПриготви 4 истории предварително: труден бъг, спор в екипа, грешка, която си направил, и нещо, с което се гордееш. Една история често пасва на няколко въпроса.",

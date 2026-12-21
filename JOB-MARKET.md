@@ -48,7 +48,7 @@
 | Тестове, CI/CD | 1/12 изрично (всички го очакват) | всяка задача има тестове, CI няма |
 | Auth: OAuth, JWT | 1/12 | BACKEND-008 (JWT) |
 | Опашки, idempotency, дълга работа | 1/12, „желано“ | BACKEND-019, AIOPS-003, етап „LangGraph“ |
-| Hybrid search, reranking | 1/12, „желано“ | няма |
+| Hybrid search, reranking | 1/12, „желано“ | RAG-003 (hybrid search), reranking няма |
 | Агент към агент: A2A, ACP | 1/12, „желано“ | няма |
 | Кога LLM не е правилното решение | 1/12 | FT-001, WORK-007 |
 | Fine-tuning | 0/12 (обява 11 изрично казва „не обучаваме модели“) | етап „Fine-tuning“: в бързия път само FT-001 |

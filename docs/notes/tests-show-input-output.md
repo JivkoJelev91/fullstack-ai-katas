@@ -11,3 +11,5 @@ Every test must print INPUT and OUTPUT in the results (terminal and plan page), 
 
 **EXPECTED (2026-12-12):** the user kept asking "what does this test expect?". Now: `expectStatus`/`expectError` (tests/support/http.ts) add an `EXPECTED:` line; a request with no answer shows `OUTPUT: no response …` (record-requests.ts logs at send time); a timeout prints `EXPECTED: <test name>`; `not.toHaveBeenCalled` failures print Expected/Received with the calls (reporter.ts). Give mocks a `.mockName("verify")` so the name shows. Never `git stash` to compare runs: it hides the user's solution while tests run.
 INPUT must name every piece of data of the test, also what is missing: a request without headers prints `(no headers)`. On a timeout, EXPECTED is built from the test name ("returns 401 …" → `status 401, body { "error": ... }`), so test names must start with "returns <status>".
+
+**No `- Expected + Received` diff** (user, 2026-12-21: "what are you adding, what are you subtracting?"): a failed test prints `EXPECTED ->` with the whole expected value under it, then `RECEIVED ->` with the whole received value, as plain code without `-` and `+` (reporter.ts).

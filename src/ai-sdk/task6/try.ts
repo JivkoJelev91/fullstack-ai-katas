@@ -1,10 +1,13 @@
-// Runs your function with the example from task6.md, without the tests. Only your console.log is shown.
-// Run it: npm run try:sdk:6   (change the data below to try other cases)
+// Runs your function with one example from task6.md, without the tests. Only your console.log is shown.
+// Example 1: F5 or npm run try:sdk:6   Example 2: npm run try:sdk:6 2   (for F5, change the number after tryExample)
 import { sdkModel, text, toolCall } from "../../../tests/support/mock-ai-sdk";
-import { tryIt } from "../../ai-basics/try-helpers";
+import { tryExample } from "../../ai-basics/try-helpers";
 import { askWithReport } from "./task6";
 
 const model = sdkModel(toolCall("getOrder", { orderId: "A1" }), text("It is shipped."));
 const findOrder = async (_orderId: string) => ({ status: "shipped" });
 
-await tryIt(() => askWithReport("Where is order A1?", model, findOrder), { text: "It is shipped.", steps: 2, toolsUsed: ["getOrder"], totalTokens: 30 });
+await tryExample(1, {
+  1: () => askWithReport("Where is order A1?", model, findOrder),
+  2: () => askWithReport("Hi", sdkModel(text("Hello!")), findOrder),
+});

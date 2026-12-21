@@ -55,4 +55,4 @@ OUTPUT: null
 
 ## See your logs
 
-Put `console.log` anywhere in `task4.ts`, then run `npm run try:basics:4` (or open `task4.ts` and press **F5**). It calls `readTicket` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task4.ts`, then run `npm run try:basics:4` (or open `task4.ts` and press **F5**). It calls `readTicket` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:4 2`.

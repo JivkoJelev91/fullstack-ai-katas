@@ -33,4 +33,4 @@ OUTPUT: [ { role: "system", content: "Answer with one word: positive or negative
 
 ## See your logs
 
-Put `console.log` anywhere in `task24.ts`, then run `npm run try:basics:24` (or open `task24.ts` and press **F5**). It calls `buildMessages` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task24.ts`, then run `npm run try:basics:24` (or open `task24.ts` and press **F5**). It calls `buildMessages` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:24 2`.

@@ -45,4 +45,4 @@ OUTPUT: content = '"ok"'   (with the quotes; 5 → "5", false → "false")
 
 ## See your logs
 
-Put `console.log` anywhere in `task12.ts`, then run `npm run try:basics:12` (or open `task12.ts` and press **F5**). It calls `runTool` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task12.ts`, then run `npm run try:basics:12` (or open `task12.ts` and press **F5**). It calls `runTool` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:12 2`.

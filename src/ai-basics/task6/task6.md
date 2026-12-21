@@ -35,4 +35,4 @@ OUTPUT: ""
 
 ## See your logs
 
-Put `console.log` anywhere in `task6.ts`, then run `npm run try:basics:6` (or open `task6.ts` and press **F5**). It calls `collectStream` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task6.ts`, then run `npm run try:basics:6` (or open `task6.ts` and press **F5**). It calls `collectStream` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:6 2`.

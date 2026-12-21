@@ -31,4 +31,4 @@ OUTPUT: []
 
 ## See your logs
 
-Put `console.log` anywhere in `task29.ts`, then run `npm run try:backend:29` (or open `task29.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`.
+Put `console.log` anywhere in `task29.ts`, then run `npm run try:backend:29` (or open `task29.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:backend:29 2`.

@@ -47,4 +47,4 @@ OUTPUT: throws an Error
 
 ## See your logs
 
-Put `console.log` anywhere in `task13.ts`, then run `npm run try:basics:13` (or open `task13.ts` and press **F5**). It calls `runAgent` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task13.ts`, then run `npm run try:basics:13` (or open `task13.ts` and press **F5**). It calls `runAgent` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:13 2`.

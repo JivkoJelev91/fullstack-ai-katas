@@ -1,10 +1,12 @@
-// Runs your function with the example from task5.md, without the tests. Only your console.log is shown.
-// Run it: npm run try:mcp:5   (change the data below to try other cases)
+// Runs your function with one example from task5.md, without the tests. Only your console.log is shown.
+// Example 1: F5 or npm run try:mcp:5   Example 2: npm run try:mcp:5 2   (for F5, change the number after tryExample)
 import { connect } from "../../../tests/support/mcp";
-import { tryIt } from "../../ai-basics/try-helpers";
+import { tryExample } from "../../ai-basics/try-helpers";
 import { createServer } from "./task5";
 
-await tryIt(
-  async () => (await (await connect(createServer())).getPrompt({ name: "summarize", arguments: { text: "MCP lets any app use the same tools.", words: "5" } })).messages,
-  [{ role: "user", content: { type: "text", text: "Summarize this in at most 5 words:\n\nMCP lets any app use the same tools." } }],
-);
+const client = () => connect(createServer());
+
+await tryExample(1, {
+  1: async () => (await client()).getPrompt({ name: "summarize", arguments: { text: "MCP lets any app use the same tools.", words: "5" } }),
+  2: async () => (await client()).getPrompt({ name: "summarize", arguments: { text: "MCP lets any app use the same tools." } }),
+});

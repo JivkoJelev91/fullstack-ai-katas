@@ -1,16 +1,23 @@
-// Creates the tables and saves Example 1 from task3.md. Prints the table, or the database's error.
-// Run it: F5 in task3.ts, or npm run try:backend:3   (change the row below to try other cases)
+// Runs your function with one example from task3.md, without the tests. Only your console.log is shown.
+// Example 1: F5 or npm run try:backend:3   Example 2: npm run try:backend:3 2   (for F5, change the number after tryExample)
 import { PGlite } from "@electric-sql/pglite";
+import { tryExample } from "../../ai-basics/try-helpers";
 import { createMessages, createUsers } from "./task3";
 
 const db = await PGlite.create();
 await db.exec(createUsers);
 await db.exec("INSERT INTO users (id) VALUES ('u1')");
-try {
+const insert = async (...row: string[]) => {
   await db.exec(createMessages);
-  await db.query("INSERT INTO messages (id, user_id, role, content) VALUES ($1, $2, $3, $4)", ["m1", "u1", "user", "Hi"]);
-  await db.query("INSERT INTO messages (id, user_id, role, content) VALUES ($1, $2, $3, $4)", ["m2", "u1", "assistant", "Hello"]);
+  const sql = "INSERT INTO messages (id, user_id, role, content) VALUES ($1, $2, $3, $4)";
+  await db.query(sql, ["m1", "u1", "user", "Hi"]);
+  await db.query(sql, row);
   console.log((await db.query("SELECT * FROM messages")).rows);
-} catch (error) {
-  console.log("error:", error instanceof Error ? error.message : error);
-}
+};
+
+await tryExample(1, {
+  1: () => insert("m2", "u1", "assistant", "Hello"),
+  2: () => insert("m2", "nobody", "user", "Hi"),
+  3: () => insert("m2", "u1", "system", "Hi"),
+  4: () => insert("m1", "u1", "user", "Hi"),
+});

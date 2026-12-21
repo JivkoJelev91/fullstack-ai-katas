@@ -33,4 +33,4 @@ OUTPUT: []
 
 ## See your logs
 
-Put `console.log` anywhere in `task26.ts`, then run `npm run try:basics:26` (or open `task26.ts` and press **F5**). It calls `runLimited` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task26.ts`, then run `npm run try:basics:26` (or open `task26.ts` and press **F5**). It calls `runLimited` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:26 2`.

@@ -1,6 +1,6 @@
-// Runs your function with the example from task27.md, without the tests. Only your console.log is shown.
-// Run it: npm run try:basics:27   (change the data below to try other cases)
-import { tryIt } from "../try-helpers";
+// Runs your function with one example from task27.md, without the tests. Only your console.log is shown.
+// Example 1: F5 or npm run try:basics:27   Example 2: npm run try:basics:27 2   (for F5, change the number after tryExample)
+import { tryExample } from "../try-helpers";
 import { compare } from "./task27";
 
 const cases = [
@@ -15,4 +15,7 @@ const fromTable = (name: string, answers: Record<string, string>) => async (ques
 const answerA = fromTable("A", { "Capital of France?": "Paris", "Capital of Italy?": "It is Rome.", "Capital of Spain?": "Madrid" });
 const answerB = fromTable("B", { "Capital of France?": " paris ", "Capital of Italy?": "Rome", "Capital of Spain?": "Barcelona" });
 
-await tryIt(() => compare(cases, answerA, answerB), { a: 2, b: 2, winner: "tie" });
+await tryExample(1, {
+  1: () => compare(cases, answerA, answerB),
+  2: () => compare([], answerA, answerB),
+});

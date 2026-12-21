@@ -30,4 +30,4 @@ OUTPUT: throws NoObjectGeneratedError
 
 ## See your logs
 
-Put `console.log` anywhere in `task2.ts`, then run `npm run try:sdk:2` (or open `task2.ts` and press **F5**). It calls `readContact` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task2.ts`, then run `npm run try:sdk:2` (or open `task2.ts` and press **F5**). It calls `readContact` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:sdk:2 2`.

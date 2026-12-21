@@ -35,4 +35,4 @@ OUTPUT: "I don't know."
 
 ## See your logs
 
-Put `console.log` anywhere in `task11.ts`, then run `npm run try:basics:11` (or open `task11.ts` and press **F5**). It calls `answerFromSources` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task11.ts`, then run `npm run try:basics:11` (or open `task11.ts` and press **F5**). It calls `answerFromSources` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:11 2`.

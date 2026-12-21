@@ -12,3 +12,5 @@ Each theory part has its own "I have read this part" checkbox (done.part-<stage>
 Each theory part has its own "I have read this part" checkbox (done.part-<stage>-<slug>); all parts read = done.theory-<stage>.
 
 **How to apply:** when adding or changing a stage, task or video, check the stage's tasks against its theory parts and videos. Related: [[task-quality-bar]], [[tasks-teach-without-help]].
+
+**Заглавия (2026-12-21):** ако концепцията има известно име, то е в скоби в заглавието на частта, на двата езика („Последната дума е твоя (human-in-the-loop)“), за да се знае какво е научено. При преименуване старото английско заглавие остава в `id` на частта, иначе отметката „прочетено“ се губи.

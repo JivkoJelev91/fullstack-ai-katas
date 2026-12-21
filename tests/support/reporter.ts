@@ -51,26 +51,52 @@ function indent(text: string, prefix = "      "): string {
     .join("\n");
 }
 
+/** A printed value as plain code: on one line when it is short. */
+function asCode(lines: string[]): string {
+  // A text of several lines stays as it is.
+  if (!/^\s*[[{]\s*$/.test(lines[0] ?? "")) return truncate(lines.join("\n"));
+  const trimmed = lines.map((line) => line.trim()).filter(Boolean);
+  const closes = (line?: string) => line === undefined || /^[\]}]/.test(line);
+  const short = trimmed.reduce((text, line, i) => {
+    const part = closes(trimmed[i + 1]) ? line.replace(/,$/, "") : line;
+    const glued = i === 0 || trimmed[i - 1]!.endsWith("[") || line.startsWith("]");
+    return text + (glued ? "" : " ") + part;
+  }, "");
+  return short.length <= 100 ? short : truncate(lines.join("\n").trimEnd());
+}
+
+/** One side of a diff, without - and +. */
+const oneSide = (body: string[], other: "-" | "+") => asCode(body.filter((line) => !line.startsWith(other)).map((line) => line.slice(2)));
+
+/** The two values, one under the other. */
+function expectedReceived(expected: string, received: string): string[] {
+  return [green("EXPECTED ->"), indent(expected, "  "), red("RECEIVED ->"), indent(received, "  ")];
+}
+
 /** For objects and arrays: only the fields that are different, or the whole value when they are nested. */
-function describeDifference(diff: string | undefined): string[] | null {
-  const body = (diff ?? "").replace(/\x1b\[[0-9;]*m/g, "").split("\n").slice(3);
+function describeDifference(error: ErrorLike): string[] | null {
+  const body = (error.diff ?? "").replace(/\x1b\[[0-9;]*m/g, "").split("\n").slice(3);
   const changed = body.filter((line) => /^[-+]/.test(line));
   if (body.length < 3 || changed.length === 0) return null;
-  const row = (line: string, text: string) => (line.startsWith("-") ? green(`Expected: ${text}`) : red(`Received: ${text}`));
+
+  // A long diff leaves out the equal lines ("@@ … @@"), so show both values whole.
+  if (/^(\x1b\[[0-9;]*m)*@@/m.test(error.diff ?? "")) {
+    return expectedReceived(asCode((error.expected ?? "").split("\n")), asCode((error.actual ?? "").split("\n")));
+  }
 
   const fields = new Map<string, string[]>();
   for (const line of changed) {
     const field = /^[-+]   "([^"]+)": (.*[^[{]),$/.exec(line);
-    if (!field) return [`${green("- Expected")}  ${red("+ Received")}`, ...truncate(body.join("\n")).split("\n").map((l) => (l.startsWith("-") ? green(l) : l.startsWith("+") ? red(l) : l))];
+    if (!field) return expectedReceived(oneSide(body, "+"), oneSide(body, "-"));
     fields.set(field[1]!, [...(fields.get(field[1]!) ?? []), line]);
   }
   return [...fields].flatMap(([name, both]) => {
     const value = (sign: string) => both.find((line) => line.startsWith(sign))?.replace(/^[-+]   "[^"]+": (.*),$/, "$1") ?? "(missing)";
-    return [`${bold(name)}`, `  ${row("-", value("-"))}`, `  ${row("+", value("+"))}`];
+    return [bold(name), ...expectedReceived(value("-"), value("+")).map((line) => indent(line, "  "))];
   });
 }
 
-/** `expected "verify" to not be called at all, but actually been called 1 times` + the calls → Expected / Received lines. */
+/** `expected "verify" to not be called at all, but actually been called 1 times` + the calls → EXPECTED / RECEIVED lines. */
 function describeUnwantedCalls(message: string): string | null {
   const found = /^(?:(.*?): )?expected "(.+?)" to not be called at all, but actually been called (\d+) times/.exec(message);
   if (!found) return null;
@@ -81,8 +107,8 @@ function describeUnwantedCalls(message: string): string | null {
   );
   return [
     ...(rule ? [`${rule}.`] : []),
-    `${green("Expected:")} ${name} is not called`,
-    `${red("Received:")} called ${count} time${count === "1" ? "" : "s"}${calls.length ? `: ${calls.join(", ")}` : ""}`,
+    `${green("EXPECTED ->")} ${name} is not called`,
+    `${red("RECEIVED ->")} called ${count} time${count === "1" ? "" : "s"}${calls.length ? `: ${calls.join(", ")}` : ""}`,
   ].join("\n");
 }
 
@@ -101,15 +127,14 @@ function formatError(error: ErrorLike, root: string): string {
   let message = (error.message ?? String(error)).replace(" // Object.is equality", "").trim();
   // A field-by-field difference makes sense only when both sides are objects or arrays; otherwise (e.g. undefined) show both whole.
   const isObject = (text?: string) => /^(Object|Array|Map|Set|\{|\[)/.test((text ?? "").trim());
-  const difference = isObject(error.expected) && isObject(error.actual) ? describeDifference(error.diff) : null;
+  const difference = isObject(error.expected) && isObject(error.actual) ? describeDifference(error) : null;
   // Vitest's own text ("expected { id: 'n1', …(5) } to match object …") hides the fields, so the difference replaces it.
   if (difference) message = message.replace(/(^|: )expected [^]* to (match object|deeply equal|strictly equal|equal) [^]*$/, "") || "Wrong result";
   lines.push(`${name}${message}`);
   if (difference) {
     lines.push(...difference);
   } else if (error.expected !== undefined && error.actual !== undefined && !message.includes("\n")) {
-    lines.push(`${green("Expected:")} ${truncate(error.expected)}`);
-    lines.push(`${red("Received:")} ${truncate(error.actual)}`);
+    lines.push(...expectedReceived(asCode(error.expected.split("\n")), asCode(error.actual.split("\n"))));
   }
   const testFrame = error.stacks?.find((frame) => {
     const file = frame.file.replace(/\\/g, "/");

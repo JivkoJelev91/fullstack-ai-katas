@@ -52,4 +52,4 @@ OUTPUT: []
 
 ## See your logs
 
-Put `console.log` anywhere in `task3.ts`, then run `npm run try:basics:3` (or open `task3.ts` and press **F5**). It calls `fitHistory` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task3.ts`, then run `npm run try:basics:3` (or open `task3.ts` and press **F5**). It calls `fitHistory` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:3 2`.

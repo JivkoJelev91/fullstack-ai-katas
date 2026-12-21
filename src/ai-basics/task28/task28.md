@@ -27,4 +27,4 @@ OUTPUT: { passed: 0, total: 0, cost: 0, averageMs: 0 }
 
 ## See your logs
 
-Put `console.log` anywhere in `task28.ts`, then run `npm run try:basics:28` (or open `task28.ts` and press **F5**). It calls `report` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task28.ts`, then run `npm run try:basics:28` (or open `task28.ts` and press **F5**). It calls `report` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:28 2`.

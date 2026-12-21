@@ -38,4 +38,4 @@ OUTPUT: throws Error("Unknown server: news")
 
 ## See your logs
 
-Put `console.log` anywhere in `task6.ts`, then run `npm run try:mcp:6` (or open `task6.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`.
+Put `console.log` anywhere in `task6.ts`, then run `npm run try:mcp:6` (or open `task6.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:mcp:6 2`.

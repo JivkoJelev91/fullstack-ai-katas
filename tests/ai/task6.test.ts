@@ -49,4 +49,9 @@ describe("AI-006", () => {
   it("keeps the value as it is, without trimming", () => {
     expect(splitForReview({ name: { value: " Ana ", confidence: 0.9 } }, 0.8).accepted).toEqual({ name: " Ana " });
   });
+
+  it("accepts every sure field, not only one", () => {
+    const fields = { invoice: { value: "INV-7", confidence: 0.95 }, total: { value: "120.50", confidence: 0.9 } };
+    expect(splitForReview(fields, 0.8)).toEqual({ accepted: { invoice: "INV-7", total: "120.50" }, check: [] });
+  });
 });

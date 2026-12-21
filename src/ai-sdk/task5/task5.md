@@ -28,4 +28,4 @@ OUTPUT: the model's text
 
 ## See your logs
 
-Put `console.log` anywhere in `task5.ts`, then run `npm run try:sdk:5` (or open `task5.ts` and press **F5**). It calls `chat` once, with Example 1, and shows only your `console.log`.
+Put `console.log` anywhere in `task5.ts`, then run `npm run try:sdk:5` (or open `task5.ts` and press **F5**). It calls `chat` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:sdk:5 2`.
