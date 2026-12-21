@@ -184,6 +184,22 @@ html[lang=en] .run[open] > summary::after { content: "Hide ▲" }
 .task .how { grid-column: 2 / -1; max-width: 68ch }
 .task.done label { color: var(--soft); text-decoration: line-through; text-decoration-thickness: 1px }
 input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(--green); cursor: pointer; flex: none }
+.quiz { max-width: 720px }
+.quiz section { gap: 12px }
+.quiz > .top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; color: var(--soft) }
+.q { border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: grid; gap: 14px }
+.q > p { margin: 0; overflow-wrap: anywhere }
+.q .ask { font-size: 17px; font-weight: 600; line-height: 1.45 }
+.q .opts { display: grid; gap: 8px }
+.opt { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; min-height: 44px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--ink); text-align: left; line-height: 24px; overflow-wrap: anywhere }
+.opt b { font-weight: 600; color: var(--soft); text-align: center }
+.opt:not([aria-disabled=true]):hover { background: var(--mist); border-color: var(--green) }
+.opt[aria-disabled=true] { cursor: default; color: var(--soft) }
+.opt.right { background: var(--mist); border-color: var(--green); color: var(--ink) }
+.opt.right b { color: var(--link) }
+.opt.wrong { border-color: var(--bad) }
+.opt.wrong b { color: var(--bad) }
+.q .result { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center }
 .sync { color: var(--soft); font-size: 14px; border-top: 1px solid var(--line); padding-block: 16px 32px }
 
 @media (max-width: 860px) {
@@ -196,6 +212,9 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
 @media (max-width: 620px) {
   .band .wrap { grid-template-columns: minmax(0, 1fr) }
   .band { padding-block: 20px }
+  .tabs { gap: 6px }
+  .tabs .btn { padding-inline: 9px; font-size: 14px }
+  .q { padding: 16px 14px }
   .task { grid-template-columns: 28px minmax(0, 1fr) }
   .task > .go { grid-column: 2; grid-row: auto; justify-self: start; justify-content: flex-start }
   .run { grid-column: 1 / -1 }
@@ -222,6 +241,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
       <div class="tabs">
         <button class="btn" id="tab-theory">Теория</button>
         <button class="btn" id="tab-tasks">Задачи</button>
+        <button class="btn" id="tab-quiz">Въпроси</button>
       </div>
       <div id="body"></div>
     </main>
@@ -233,6 +253,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
 <script src="pictures.js"></script>
 <script src="learned.js"></script>
 <script src="hints.js"></script>
+<script src="questions.js"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -261,18 +282,29 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   const L = (value) => (Array.isArray(value) ? value[lang] : value);
   let tab = "theory";
   const doneCount = (stage) => needed(stage).filter((id) => done[id]).length;
-  // The route shows the same two numbers as inside the stage: theory parts read, required tasks solved.
-  // The open stage has them as two bars, every other stage as a tip on hover.
+  // The route shows the same numbers as inside the stage: theory parts read, required tasks solved, questions answered.
+  // The open stage has them as bars, every other stage as a tip on hover.
   const progressHtml = (stage) => {
     const parts = THEORY[stage.id] ? partIds(stage) : [];
     const must = stage.tasks.filter((task) => !task.extra);
     const rows = stage.optional ? [] : [
       [T("Теория", "Theory"), parts.filter((id) => partRead(stage, id)).length, parts.length],
       [T("Задачи", "Tasks"), must.filter((task) => done[task.id]).length, must.length],
+      [T("Въпроси", "Questions"), quizRight(stage), quizOf(stage).length],
     ].filter(([, , total]) => total);
     if (stage !== current) return `<span class="tip">${rows.map(([label, ok, total]) => `${label} ${ok}/${total}`).join(" · ") || T("По желание", "Optional")}</span>`;
     return rows.length ? `<span class="stats">${rows.map(([label, ok, total]) => `<span class="stat"><span>${label}</span><b>${ok}/${total}</b><u style="--p:${(ok / total) * 100}"></u></span>`).join("")}</span>` : "";
   };
+  // The "Въпроси" tab: questions.js has a few questions for each theory part. A right answer is saved in `done` as q-<stage>-<hash of the question>.
+  const quizOf = (stage) => (window.QUESTIONS?.[stage.id] ?? []).map((item) => {
+    const part = partId(stage, { id: item.part });
+    // The right answer is first in the file. Here its place depends on the question, so it is always the same but not always first.
+    const hash = [...item.q[1]].reduce((sum, c) => sum * 31 + c.charCodeAt(0) >>> 0, 7), shift = hash % item.a.length;
+    const options = item.a.map((_, i) => (i + shift) % item.a.length);
+    return { ...item, part, id: `q-${stage.id}-${hash.toString(36)}`, options };
+  });
+  const quizRight = (stage) => quizOf(stage).filter((item) => done[item.id]).length;
+  const wrong = {}; // the wrong answers picked now: { "q-...": [1, 2] }; not saved
   const nextStep = () => {
     for (const stage of STAGES) {
       if (stage.optional) continue;
@@ -322,7 +354,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   function theoryHtml(stage) {
     const theory = THEORY[stage.id];
     const say = (pair) => rich(pair[lang]);
-    const words = [["Чести грешки", "Common mistakes"], ["Въпроси от интервю", "Interview questions"], ["Кажи отговора на глас, после отвори.", "Say the answer out loud, then open it."], ["Прочетох теорията", "I have read the theory"]].map((pair) => pair[lang]);
+    const words = [["Чести грешки", "Common mistakes"], ["Прочетох теорията", "I have read the theory"]].map((pair) => pair[lang]);
     const read = partIds(stage).filter((id) => partRead(stage, id)).length;
     return `<article class="theory" lang="${lang ? "en" : "bg"}">
       <p class="idea">${say(theory.idea)}</p>
@@ -330,9 +362,51 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
       ${theory.parts.map((part) => { const id = partId(stage, part); return `<section class="part${partRead(stage, id) ? " is-read" : ""}"><h3>${partRead(stage, id) ? '<span class="tick" aria-hidden="true">✓</span>' : ""}${say(part.h)}</h3>${part.tasks ? `<p class="for">${lang ? "Tasks" : "Задачи"}: ${part.tasks.map((id) => `<button class="chip" data-go="${stage.id}" data-tab="tasks">${esc(id)}</button>`).join("")}</p>` : ""}${part.p[lang].split("\n\n").map((text) => `<p>${rich(text).replace(/\n/g, "<br>")}</p>`).join("")}${part.pic ? window.picture(part.pic, lang) : ""}${part.code ? `<pre tabindex="0">${esc(part.code)}</pre>` : ""}<label class="part-read"><input type="checkbox" id="${id}" data-done="${id}"${partRead(stage, id) ? " checked" : ""}>${lang ? "I have read this part" : "Прочетох тази част"}</label></section>`; }).join("")}
       <section><h3>${lang ? "Videos" : "Клипчета"}</h3><ul class="videos">${theory.videos.map((video) => `<li${done[`video-${video.id}`] ? ' class="seen"' : ""}><input type="checkbox" id="video-${esc(video.id)}" data-done="video-${esc(video.id)}" aria-label="${lang ? "Watched" : "Изгледано"}: ${esc(video.title)}"${done[`video-${video.id}`] ? " checked" : ""}><a href="https://www.youtube.com/watch?v=${esc(video.id)}" target="_blank" rel="noopener"><b>${esc(video.title)}</b><span>${esc(video.by)}, ${video.minutes} ${lang ? "min" : "мин"}</span></a>${video.note ? `<p>${say(video.note)}</p>` : ""}</li>`).join("")}</ul></section>
       <section><h3>${words[0]}</h3><ul>${theory.traps.map((trap) => `<li>${say(trap)}</li>`).join("")}</ul></section>
-      <section><h3>${words[1]}</h3><p>${words[2]}</p><div>${theory.qa.map((qa) => `<details><summary>${rich(qa[lang])}</summary><p>${rich(qa[2 + lang])}</p></details>`).join("")}</div></section>
-      <label class="read"><input type="checkbox" id="${theoryId(stage)}" data-done="${theoryId(stage)}"${done[theoryId(stage)] ? " checked" : ""}>${words[3]}</label>
+      <label class="read"><input type="checkbox" id="${theoryId(stage)}" data-done="${theoryId(stage)}"${done[theoryId(stage)] ? " checked" : ""}>${words[1]}</label>
     </article>`;
+  }
+
+  // A wrong answer turns red and you try again; the explanation shows only after the right one.
+  function questionHtml(item) {
+    const right = done[item.id], missed = wrong[item.id] ?? [];
+    return `<div class="q" id="${item.id}"><p class="ask">${rich(L(item.q))}</p>
+      <div class="opts">${item.options.map((n, i) => {
+        const state = right && n === 0 ? "right" : missed.includes(n) ? "wrong" : "";
+        return `<button class="opt ${state}" data-answer="${n}" aria-disabled="${Boolean(right || state)}"><b>${state === "right" ? "✓" : state === "wrong" ? "✗" : (lang ? "ABC" : "АБВ")[i]}</b><span>${rich(L(item.a[n]))}</span></button>`;
+      }).join("")}</div>
+      ${right ? `<p role="status">${rich(L(item.why))}</p>` : missed.length ? `<div class="result" role="status"><span>${T("Не е това. Опитай пак.", "Not this one. Try again.")}</span><button class="btn" data-part="${item.part}">${T("Виж в теорията", "See the theory")}</button></div>` : ""}</div>`;
+  }
+
+  function quizHtml(stage) {
+    const list = quizOf(stage), qa = THEORY[stage.id]?.qa ?? [];
+    return `<div class="quiz theory" lang="${lang ? "en" : "bg"}">
+      <div class="top"><span>${T("Верни отговори", "Right answers")}: <b id="quiz-count">${quizRight(stage)} / ${list.length}</b></span><button class="btn" id="quiz-reset">${T("Започни отначало", "Start over")}</button></div>
+      ${(THEORY[stage.id]?.parts ?? []).map((part) => [part, list.filter((item) => item.part === partId(stage, part))]).filter(([, items]) => items.length)
+        .map(([part, items]) => `<section><h3>${rich(L(part.h))}</h3>${items.map(questionHtml).join("")}</section>`).join("")}
+      ${qa.length ? `<section><h3>${T("Въпроси от интервю", "Interview questions")}</h3><p>${T("Кажи отговора на глас, после отвори.", "Say the answer out loud, then open it.")}</p><div>${qa.map((pair) => `<details><summary>${rich(pair[lang])}</summary><p>${rich(pair[2 + lang])}</p></details>`).join("")}</div></section>` : ""}
+    </div>`;
+  }
+
+  function answer(button) {
+    if (button.getAttribute("aria-disabled") === "true") return;
+    const n = Number(button.dataset.answer), item = quizOf(current).find((one) => one.id === button.closest(".q").id);
+    if (n === 0) { done[item.id] = true; local.set("ai-path-done", done); save(); }
+    else wrong[item.id] = [...(wrong[item.id] ?? []), n];
+    $(item.id).outerHTML = questionHtml(item);
+    $(item.id).querySelector(`[data-answer="${n}"]`).focus({ preventScroll: true });
+    $("quiz-count").textContent = `${quizRight(current)} / ${quizOf(current).length}`;
+    renderTabs();
+    renderTop();
+    showStop();
+  }
+
+  function resetQuiz() {
+    for (const item of quizOf(current)) { delete done[item.id]; delete wrong[item.id]; }
+    local.set("ai-path-done", done);
+    render();
+    showStop();
+    save();
+    $("quiz-reset").focus({ preventScroll: true });
   }
 
   function taskHtml(task) {
@@ -369,18 +443,25 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
       `<li class="${test.state === "FAIL" || test.state === "ERROR" ? "bad" : ""}"><b role="img" aria-label="${marks[test.state][1]}">${marks[test.state][0]}</b><span>${shorten(test.title)}</span>${test.error.length ? `<pre tabindex="0">${esc(test.error.join("\n"))}</pre>` : ""}</li>`).join("")}</ul>`);
   }
 
-  function renderStage() {
-    $("name").textContent = L(current.name);
-    $("goal").textContent = L(current.goal) + (current.due ? ` · ${T("Срок", "Due")}: ${L(current.due)}` : "");
+  function renderTabs() {
     const parts = THEORY[current.id] ? partIds(current) : [];
     $("tab-theory").textContent = T("Теория", "Theory") + (parts.length ? ` ${parts.filter((id) => partRead(current, id)).length}/${parts.length}` : "");
     $("tab-theory").setAttribute("aria-pressed", tab === "theory");
     $("tab-tasks").setAttribute("aria-pressed", tab === "tasks");
-    const core = current.tasks.filter((task) => !task.extra && !task.how), extra = current.tasks.filter((task) => task.extra);
-    const groups = Map.groupBy ? Map.groupBy(current.tasks.filter((task) => task.how && !task.extra), (task) => L(task.group)) : new Map();
+    $("tab-quiz").setAttribute("aria-pressed", tab === "quiz");
+    const questions = quizOf(current).length;
+    $("tab-quiz").textContent = T("Въпроси", "Questions") + (questions ? ` ${quizRight(current)}/${questions}` : "");
     const must = current.tasks.filter((task) => !task.extra);
     $("tab-tasks").textContent = must.length ? `${T("Задачи", "Tasks")} ${must.filter((task) => done[task.id]).length}/${must.length}` : T("Задачи", "Tasks");
-    $("body").innerHTML = tab === "theory" ? theoryHtml(current)
+  }
+
+  function renderStage() {
+    $("name").textContent = L(current.name);
+    $("goal").textContent = L(current.goal) + (current.due ? ` · ${T("Срок", "Due")}: ${L(current.due)}` : "");
+    renderTabs();
+    const core = current.tasks.filter((task) => !task.extra && !task.how), extra = current.tasks.filter((task) => task.extra);
+    const groups = Map.groupBy ? Map.groupBy(current.tasks.filter((task) => task.how && !task.extra), (task) => L(task.group)) : new Map();
+    $("body").innerHTML = tab === "theory" ? theoryHtml(current) : tab === "quiz" ? quizHtml(current)
       : `<div class="tasks"><h3>${groups.size ? T("Код като на интервю", "Code like in an interview") : T("Задължителни, по ред", "Required, in order")}</h3>${core.map(taskHtml).join("")}${[...groups].map(([name, list]) => `<h3>${esc(name)}</h3>${list.map(taskHtml).join("")}`).join("")}${extra.length ? `<h3>${T("По желание", "Optional")}</h3>${extra.map(taskHtml).join("")}` : ""}</div>`;
   }
   const render = () => { renderTop(); renderStage(); };
@@ -416,8 +497,11 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
       button.textContent = open ? T("Скрий", "Hide") : T("Покажи още", "Show more");
       return;
     }
+    if (button.dataset.answer) return answer(button);
+    if (button.id === "quiz-reset") return resetQuiz();
+    if (button.dataset.part) { tab = "theory"; renderStage(); $(button.dataset.part).closest("section").scrollIntoView(); return; }
     if (button.dataset.go) go(button.dataset.go, button.dataset.tab);
-    if (button.id === "tab-theory" || button.id === "tab-tasks") { tab = button.id.slice(4); renderStage(); }
+    if (button.id.startsWith("tab-")) { tab = button.id.slice(4); renderStage(); }
     if (button.dataset.lang) { lang = Number(button.dataset.lang); local.set("ai-path-lang", lang); render(); }
   });
   document.addEventListener("toggle", (event) => {

@@ -21,8 +21,6 @@ OUTPUT: [ { role: "system",    content: "Answer with one word: positive or negat
           { role: "user",      content: "Best purchase this year" } ]
 ```
 
-**Explanation:** each example becomes 2 messages, so 1 + 2 × 2 + 1 = 6.
-
 ## Example 2
 
 ```text

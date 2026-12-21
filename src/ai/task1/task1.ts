@@ -20,6 +20,13 @@ async function ask(llm: LLMClient, messages: ChatMessage[]): Promise<string> {
 
 export async function triage(question: string, plan: "free" | "paid", llm: LLMClient): Promise<Triage> {
   const text = await ask(llm, [{ role: "user", content: question }]); // the model's answer, JSON like {"priority":"high"}
+  let priority: string = JSON.parse(text).priority;
 
-  throw new Error("Not implemented: triage");
+  if (plan === "free" && priority === "urgent") {
+    priority = "high";
+  }
+
+  const human = plan === "paid" && (priority === "high" || priority === "urgent");
+
+  return { priority, human };
 }

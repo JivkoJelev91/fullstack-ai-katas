@@ -46,3 +46,5 @@ Every INPUT/OUTPUT example in a task's .md must exist in its tests with exactly 
 2. If the solution repeats something, REQUIREMENT says so in its own line ("repeat ..., at most N calls in total"), and Example 1 walks every call with its data.
 3. Cold read: read only the .md, as someone who never saw the project, and ask "why?" at every sentence. Fix the gaps now.
 4. Once he starts the task, the .md is frozen. A gap found while he solves is answered in chat; the file changes only after he finishes, or if he asks for it.
+
+**No invented arithmetic in an Explanation** (BASIC-024, user, 2026-12-21): "each example becomes 2 messages, so 1 + 2 × 2 + 1 = 6" counted the OUTPUT items, which the solution never does; the user thought it was part of the task, and it was removed. An Explanation says in words why this INPUT gives this OUTPUT. Numbers and formulas appear only when the function itself computes them. If the example is clear alone, leave the Explanation out.

@@ -8,7 +8,7 @@
 - „Оправи го“ = минимална промяна на моя код, със същите имена.
 
 ## Онлайн план
-- Страница: https://claude.ai/artifact/6QnWdowjkYYDi498k362Ry (файлове: `plan/index.html`, `plan/stages.js`, `plan/theory.js`, `plan/pictures.js` = картинките в теорията, `plan/learned.js` = „На какво те учи“, `plan/hints.js` = бутоните „Подсказка 1, 2“ под всяка задача).
+- Страница: https://claude.ai/artifact/6QnWdowjkYYDi498k362Ry (файлове: `plan/index.html`, `plan/stages.js`, `plan/theory.js`, `plan/pictures.js` = картинките в теорията, `plan/learned.js` = „На какво те учи“, `plan/hints.js` = бутоните „Подсказка 1, 2“ под всяка задача, `plan/questions.js` = разделът „Въпроси“).
 - Промяна в `plan/` се публикува веднага на същия адрес.
 - Бутонът Run пуска тестовете само в инсталираното приложение на страницата (capability `desktop`); след нова публикация приложението пита пак за разрешение.
 - Всички задачи имат обяснение „На какво те учи“ в `plan/learned.js` (вижда се след решаване); за нова задача го напиши заедно с нея (`learned-explanations.md`).
