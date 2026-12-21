@@ -20,13 +20,20 @@ async function ask(llm: LLMClient, messages: ChatMessage[]): Promise<string> {
 
 export async function triage(question: string, plan: "free" | "paid", llm: LLMClient): Promise<Triage> {
   const text = await ask(llm, [{ role: "user", content: question }]); // the model's answer, JSON like {"priority":"high"}
-  let priority: string = JSON.parse(text).priority;
+  const answer: { priority: string } = JSON.parse(text);
+  let priority = answer.priority;
 
+  // Rule 1: on the free plan, "urgent" becomes "high"
   if (plan === "free" && priority === "urgent") {
     priority = "high";
   }
 
-  const human = plan === "paid" && (priority === "high" || priority === "urgent");
+  // Rule 2: a person answers only important questions on the paid plan
+  const isPaid = plan === "paid";
+  const isImportant = priority === "high" || priority === "urgent";
 
-  return { priority, human };
+  return {
+    priority: priority,
+    human: isPaid && isImportant,
+  };
 }
