@@ -17,3 +17,4 @@
 - [old-programming-tasks-coding-practice-repo-conventions.md](old-programming-tasks-coding-practice-repo-conventions.md): Coding practice repo conventions: starter-file, test and no-assistance rules for every task
 - [real-work-tickets.md](real-work-tickets.md) — етапът „Истинска работа“: тикети в готово приложение, тестовете „still works“
 - [fast-path-to-march.md](fast-path-to-march.md) — бърз път до март 2027: кои задачи са задължителни, срокове, таймер за помощ, истински модел в проекта
+- [local-model.md](local-model.md): локален модел (Ollama) с `real` в try командите, връщане към фалшивия, RAM на лаптопа

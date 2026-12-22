@@ -149,6 +149,19 @@ No AI task needs an API key, a paid service or network access:
 - Tracing tasks use the real OpenTelemetry SDK with an in-memory exporter.
 - Fine-tuning tasks are TypeScript engineering tasks around training (data preparation, loss masking, LoRA configuration, job orchestration and release gates); no model is trained locally.
 
+### Optional: a real local model
+
+The tests always use fake models. To see how a real model answers your code, install [Ollama](https://ollama.com/download), run `ollama pull qwen3.5:4b` (about 3.3 GB) and add `real` to a try command:
+
+```bash
+npm run try:basics:5 2 real    # Example 2 with the local model
+```
+
+- The first line shows which model answers: `MODEL: qwen3.5:4b` or `MODEL: fake (...)` with the reason. Without Ollama or without the model, the fake model answers, so nothing has to be installed.
+- Works for BASIC-005, 011, 014, 017, 021, 022 and AI-001, 005.
+- A real model can answer differently from the example in the .md.
+- Another model: set the environment variable `OLLAMA_MODEL`, for example `qwen3.5:2b`.
+
 ## Ground rules
 
 - Implement in `src/`; do not edit tests or the Prisma schema to make tests pass.
