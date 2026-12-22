@@ -1,6 +1,6 @@
 # Who Needs Help First
 
-**Task ID:** AI-001 · **File:** `src/ai/task1/task1.ts` · **Tests:** `npm run test:ai:1` · **Try:** F5 or `npm run try:ai:1`
+**Task ID:** AI-001 · **File:** `src/ai/task1/task1.ts` · **Tests:** `npm run test:ai:1` · **Try:** F5 or `npm run try:ai:1` · **Real model:** `npm run try:ai:1 1 real`
 
 ## REQUIREMENT
 
@@ -54,3 +54,5 @@ OUTPUT: { priority: "low", human: false }
 ## See your logs
 
 Put `console.log` anywhere in `task1.ts`, then run `npm run try:ai:1` (or open `task1.ts` and press **F5**). It calls `triage` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:ai:1 2`.
+
+**With a real model:** add `real` at the end: `npm run try:ai:1 1 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one. This function sends only the customer's text and never asks for JSON, so a real model usually answers with plain text and you get an error. That is expected.

@@ -1,6 +1,6 @@
 # Answer from Sources
 
-**Task ID:** BASIC-011 · **File:** `src/ai-basics/task11/task11.ts` · **Tests:** `npm run test:basics:11` · **Try:** F5 or `npm run try:basics:11`
+**Task ID:** BASIC-011 · **File:** `src/ai-basics/task11/task11.ts` · **Tests:** `npm run test:basics:11` · **Try:** F5 or `npm run try:basics:11` · **Real model:** `npm run try:basics:11 1 real`
 
 ## REQUIREMENT
 
@@ -36,3 +36,5 @@ OUTPUT: "I don't know."
 ## See your logs
 
 Put `console.log` anywhere in `task11.ts`, then run `npm run try:basics:11` (or open `task11.ts` and press **F5**). It calls `answerFromSources` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:11 2`.
+
+**With a real model:** add `real` at the end: `npm run try:basics:11 1 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one.

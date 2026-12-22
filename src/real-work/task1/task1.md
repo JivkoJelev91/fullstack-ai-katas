@@ -1,6 +1,6 @@
 # WORK-001: The bot says 14 days for returns
 
-**Task ID:** WORK-001 · **Code:** `src/real-work/shop-assistant/` · **Tests:** `npm run test:work:1` · **Repro:** `npm run try:work:1`
+**Task ID:** WORK-001 · **Code:** `src/real-work/shop-assistant/` · **Tests:** `npm run test:work:1` · **Repro:** `npm run try:work:1` · **Real model:** `npm run try:work:1 real`
 
 > **From:** Mira, support lead · **Priority:** high
 >
@@ -69,3 +69,5 @@ OUTPUT: returns#0  "Returns: We want you to love what you buy. If something is n
 ## See your logs
 
 Put `console.log` anywhere in the code of `shop-assistant`, then run `npm run try:work:1` (or open `src/real-work/task1/try.ts` and press **F5**). It runs the repro once and shows your `console.log`.
+
+**With a real model:** add `real` at the end: `npm run try:work:1 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one. Reproduce the ticket with the fake model first: it always shows the same bug.

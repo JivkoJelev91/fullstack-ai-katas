@@ -1,6 +1,6 @@
 # Stream to the Browser
 
-**Task ID:** SDK-004 · **File:** `src/ai-sdk/task4/task4.ts` · **Tests:** `npm run test:sdk:4` · **Server:** `npm run dev:sdk:4`
+**Task ID:** SDK-004 · **File:** `src/ai-sdk/task4/task4.ts` · **Tests:** `npm run test:sdk:4` · **Server:** `npm run dev:sdk:4` · **Real model:** `npm run dev:sdk:4 real`
 
 ## REQUIREMENT
 
@@ -34,3 +34,5 @@ OUTPUT: 400  { "error": "prompt is required" }
 ## Try it by hand
 
 Run `npm run dev:sdk:4` and wait for `SDK-004 running on http://localhost:3000`. A fake model (no API key) streams `"Hel"`, then `"lo"`, half a second apart. Send the requests in `requests.http`. Your `console.log` prints in the server's terminal, not in the response.
+
+**With a real model:** add `real` at the end: `npm run dev:sdk:4 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The server prints which model answers at the first request; without Ollama it is the fake one.

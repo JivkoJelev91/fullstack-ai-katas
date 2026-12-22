@@ -1,5 +1,6 @@
 // Repro of WORK-002: Ana asks the agent to cancel her order. Run it: npm run try:work:2
 import type { ToolChatModel, ToolChatResponse } from "../../agents/shared/tool-chat";
+import { realToolsOr } from "../../ai-basics/try-helpers";
 import { runAgent } from "../shop-assistant/agent";
 import { copyOrders } from "../shop-assistant/data";
 import { createTools } from "../shop-assistant/tools";
@@ -18,7 +19,7 @@ const model: ToolChatModel = {
 };
 
 const orders = copyOrders();
-const text = await runAgent("Please cancel my order A-1003", model, {
+const text = await runAgent("Please cancel my order A-1003", realToolsOr(model), {
   tools: createTools(orders),
   session: { customerId: "ana" },
   approve: async (call) => (console.log("approve?", call.name, call.arguments, "→ yes"), true),

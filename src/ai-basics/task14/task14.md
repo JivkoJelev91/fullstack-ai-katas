@@ -1,6 +1,6 @@
 # Summarize Old Messages
 
-**Task ID:** BASIC-014 · **File:** `src/ai-basics/task14/task14.ts` · **Tests:** `npm run test:basics:14` · **Try:** F5 or `npm run try:basics:14`
+**Task ID:** BASIC-014 · **File:** `src/ai-basics/task14/task14.ts` · **Tests:** `npm run test:basics:14` · **Try:** F5 or `npm run try:basics:14` · **Real model:** `npm run try:basics:14 1 real`
 
 ## REQUIREMENT
 
@@ -51,3 +51,5 @@ OUTPUT: []
 ## See your logs
 
 Put `console.log` anywhere in `task14.ts`, then run `npm run try:basics:14` (or open `task14.ts` and press **F5**). It calls `compact` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:14 2`.
+
+**With a real model:** add `real` at the end: `npm run try:basics:14 1 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one.

@@ -1,5 +1,6 @@
 // Repro of WORK-006: Ana asks for Boris's order A-1002. Run it: npm run try:work:6
 import type { ToolChatModel, ToolChatResponse } from "../../agents/shared/tool-chat";
+import { realToolsOr } from "../../ai-basics/try-helpers";
 import { runAgent } from "../shop-assistant/agent";
 import { copyOrders } from "../shop-assistant/data";
 import { createTools } from "../shop-assistant/tools";
@@ -19,6 +20,6 @@ const model: ToolChatModel = {
   },
 };
 
-const text = await runAgent("What is the status of order A-1002?", model, { tools: createTools(copyOrders()), session: { customerId: "ana" }, approve: async () => false });
+const text = await runAgent("What is the status of order A-1002?", realToolsOr(model), { tools: createTools(copyOrders()), session: { customerId: "ana" }, approve: async () => false });
 console.log("session:  ana   (A-1002 is Boris's)");
 console.log("OUTPUT:  ", text);

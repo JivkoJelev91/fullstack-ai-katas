@@ -1,6 +1,6 @@
 # Chat with History
 
-**Task ID:** SDK-005 · **File:** `src/ai-sdk/task5/task5.ts` · **Tests:** `npm run test:sdk:5` · **Try:** F5 or `npm run try:sdk:5`
+**Task ID:** SDK-005 · **File:** `src/ai-sdk/task5/task5.ts` · **Tests:** `npm run test:sdk:5` · **Try:** F5 or `npm run try:sdk:5` · **Real model:** `npm run try:sdk:5 1 real`
 
 ## REQUIREMENT
 
@@ -29,3 +29,5 @@ OUTPUT: "Hello!"
 ## See your logs
 
 Put `console.log` anywhere in `task5.ts`, then run `npm run try:sdk:5` (or open `task5.ts` and press **F5**). It calls `chat` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:sdk:5 2`.
+
+**With a real model:** add `real` at the end: `npm run try:sdk:5 1 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one.

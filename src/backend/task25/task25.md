@@ -1,6 +1,6 @@
 # Capstone 2: Documents and Q&A
 
-**Task ID:** BACKEND-025 · **File:** `src/backend/task25/task25.ts` · **Tests:** `npm run test:backend:25`
+**Task ID:** BACKEND-025 · **File:** `src/backend/task25/task25.ts` · **Tests:** `npm run test:backend:25` · **Server:** `npm run dev:backend:25` · **Real model:** `npm run dev:backend:25 real`
 
 ## REQUIREMENT
 
@@ -47,3 +47,16 @@ OUTPUT: 200 { "answer": NO_ANSWER, "citations": [] }
 ```
 
 **Explanation:** the chunks were deleted with the document, so the model is not called.
+
+## Try it by hand
+
+This is not a second INPUT/OUTPUT. `npm run dev:backend:25` starts your app on `http://localhost:3000`; in `requests.http` click **Send Request** from the first request to the last. Copy the `id` from the first response into `@id`. Your `console.log` prints in the server's terminal.
+
+| Request you send | Response you get |
+|---|---|
+| `POST /documents` (the cats of Example 1) | `201`, `chunkCount` is 2 |
+| `POST /ask` `{ "question": "How long do cats sleep?" }` | `200 { "answer": "About 16 hours [1].", … }` |
+| `DELETE /documents/<id>` | `204` |
+| the same `POST /ask` again | `200` with `NO_ANSWER` |
+
+**With a real model:** add `real` at the end: `npm run dev:backend:25 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The server prints which model answers at the first request; without Ollama it is the fake one. Only the answers are real: the embedder stays fake and knows only words about cats, dogs and cooking.

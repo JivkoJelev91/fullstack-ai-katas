@@ -1,6 +1,6 @@
 # Don't Pay Twice
 
-**Task ID:** BASIC-021 · **File:** `src/ai-basics/task21/task21.ts` · **Tests:** `npm run test:basics:21` · **Try:** F5 or `npm run try:basics:21`
+**Task ID:** BASIC-021 · **File:** `src/ai-basics/task21/task21.ts` · **Tests:** `npm run test:basics:21` · **Try:** F5 or `npm run try:basics:21` · **Real model:** `npm run try:basics:21 1 real`
 
 ## REQUIREMENT
 
@@ -27,3 +27,5 @@ OUTPUT: "old"
 ## See your logs
 
 Put `console.log` anywhere in `task21.ts`, then run `npm run try:basics:21` (or open `task21.ts` and press **F5**). It calls `cachedAsk` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:21 2`.
+
+**With a real model:** add `real` at the end: `npm run try:basics:21 1 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one.

@@ -1,6 +1,6 @@
 # What the Agent Did
 
-**Task ID:** SDK-006 · **File:** `src/ai-sdk/task6/task6.ts` · **Tests:** `npm run test:sdk:6` · **Try:** F5 or `npm run try:sdk:6`
+**Task ID:** SDK-006 · **File:** `src/ai-sdk/task6/task6.ts` · **Tests:** `npm run test:sdk:6` · **Try:** F5 or `npm run try:sdk:6` · **Real model:** `npm run try:sdk:6 1 real`
 
 ## REQUIREMENT
 
@@ -26,3 +26,5 @@ OUTPUT: { text: "Hello!", steps: 1, toolsUsed: [], totalTokens: 15 }
 ## See your logs
 
 Put `console.log` anywhere in `task6.ts`, then run `npm run try:sdk:6` (or open `task6.ts` and press **F5**). It calls `askWithReport` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:sdk:6 2`.
+
+**With a real model:** add `real` at the end: `npm run try:sdk:6 1 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one.

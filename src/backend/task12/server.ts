@@ -5,6 +5,7 @@
  */
 import type { NextFunction, Request, Response } from "express";
 import type { LLMClient } from "../shared";
+import { realOr } from "../../ai-basics/try-helpers";
 import { createApp } from "./task12";
 
 const PORT = Number(process.env.PORT ?? 3000);
@@ -17,7 +18,7 @@ const llm: LLMClient = {
   },
 };
 
-const app = createApp(llm);
+const app = createApp(realOr(llm));
 
 // Runs only for errors your code does not handle itself: prints the full error
 // in this terminal and returns it in the response, so a 500 shows what broke.
@@ -28,6 +29,6 @@ app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`BACKEND-012 running on http://localhost:${PORT} with a fake model`);
+  console.log(`BACKEND-012 running on http://localhost:${PORT}`);
   console.log("Send requests from src/backend/task12/requests.http");
 });

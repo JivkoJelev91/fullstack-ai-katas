@@ -1,6 +1,6 @@
 # Finish a Cut-Off Answer
 
-**Task ID:** BASIC-022 · **File:** `src/ai-basics/task22/task22.ts` · **Tests:** `npm run test:basics:22` · **Try:** F5 or `npm run try:basics:22`
+**Task ID:** BASIC-022 · **File:** `src/ai-basics/task22/task22.ts` · **Tests:** `npm run test:basics:22` · **Try:** F5 or `npm run try:basics:22` · **Real model:** `npm run try:basics:22 1 real`
 
 ## REQUIREMENT
 
@@ -47,3 +47,5 @@ OUTPUT: "abc"
 ## See your logs
 
 Put `console.log` anywhere in `task22.ts`, then run `npm run try:basics:22` (or open `task22.ts` and press **F5**). It calls `askUntilDone` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:22 2`.
+
+**With a real model:** add `real` at the end: `npm run try:basics:22 1 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one.

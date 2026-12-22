@@ -1,6 +1,6 @@
 # Capstone 1: Chat API
 
-**Task ID:** BACKEND-024 · **File:** `src/backend/task24/task24.ts` · **Tests:** `npm run test:backend:24`
+**Task ID:** BACKEND-024 · **File:** `src/backend/task24/task24.ts` · **Tests:** `npm run test:backend:24` · **Server:** `npm run dev:backend:24` · **Real model:** `npm run dev:backend:24 real`
 
 ## REQUIREMENT
 
@@ -62,3 +62,18 @@ OUTPUT: 404 { "error": "…" }
 ```
 
 **Explanation:** c-1 is Ana's, so for Bob it doesn't exist.
+
+## Try it by hand
+
+This is not a second INPUT/OUTPUT. `npm run dev:backend:24` starts your app on `http://localhost:3000`; in `requests.http` click **Send Request** from the first request to the last. Copy the `id` from the first response into `@id`. Your `console.log` prints in the server's terminal.
+
+| Request you send | Response you get |
+|---|---|
+| `POST /conversations` `{ "title": "Trip" }` | `201`, the new conversation |
+| `POST /conversations/<id>/messages` `{ "content": "Where to go?" }` | `201 { "reply": "Try Lisbon." }` |
+| `POST /conversations/<id>/messages` `{ "content": "When?" }` | `201 { "reply": "In spring." }` |
+| `GET /conversations/<id>/messages` | `200`, 4 messages |
+| `GET /conversations` | `200`, `messageCount` is 4 |
+| `GET /conversations/<id>/messages` as Bob | `404` |
+
+**With a real model:** add `real` at the end: `npm run dev:backend:24 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The server prints which model answers at the first request; without Ollama it is the fake one.

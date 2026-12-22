@@ -1,6 +1,6 @@
 # A Model as a Judge
 
-**Task ID:** BASIC-017 · **File:** `src/ai-basics/task17/task17.ts` · **Tests:** `npm run test:basics:17` · **Try:** F5 or `npm run try:basics:17`
+**Task ID:** BASIC-017 · **File:** `src/ai-basics/task17/task17.ts` · **Tests:** `npm run test:basics:17` · **Try:** F5 or `npm run try:basics:17` · **Real model:** `npm run try:basics:17 1 real`
 
 ## REQUIREMENT
 
@@ -43,3 +43,5 @@ OUTPUT: throws an Error
 ## See your logs
 
 Put `console.log` anywhere in `task17.ts`, then run `npm run try:basics:17` (or open `task17.ts` and press **F5**). It calls `judge` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:17 2`.
+
+**With a real model:** add `real` at the end: `npm run try:basics:17 1 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one.

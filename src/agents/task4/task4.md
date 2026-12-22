@@ -1,6 +1,6 @@
 # Route to the Right Agent
 
-**Task ID:** AGENT-004 · **File:** `src/agents/task4/task4.ts` · **Tests:** `npm run test:agents:4`
+**Task ID:** AGENT-004 · **File:** `src/agents/task4/task4.ts` · **Tests:** `npm run test:agents:4` · **Try:** F5 or `npm run try:agents:4` · **Real model:** `npm run try:agents:4 1 real`
 
 ## REQUIREMENT
 
@@ -39,3 +39,9 @@ OUTPUT: { agent: "general", answer: "general: Do you sell gifts?" }
 INPUT:  question = "Hello", the router throws Error("down")
 OUTPUT: { agent: "general", answer: "general: Hello" }
 ```
+
+## See your logs
+
+Put `console.log` anywhere in `task4.ts`, then run `npm run try:agents:4` (or open `task4.ts` and press **F5**). It calls `route` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:agents:4 2`.
+
+**With a real model:** add `real` at the end: `npm run try:agents:4 1 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one.

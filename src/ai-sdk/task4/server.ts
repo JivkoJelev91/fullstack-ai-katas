@@ -6,12 +6,13 @@
 import type { NextFunction, Request, Response } from "express";
 import { simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
+import { realSdkOr } from "../real-model";
 import { createApp } from "./task4";
 
 const PORT = Number(process.env.PORT ?? 3000);
 
 // A fake model (no API key): it streams "Hel", then "lo", half a second apart.
-const model = new MockLanguageModelV4({
+const fake = new MockLanguageModelV4({
   doStream: async () => ({
     stream: simulateReadableStream({
       initialDelayInMs: 500,
@@ -31,7 +32,7 @@ const model = new MockLanguageModelV4({
   }),
 });
 
-const app = createApp(model);
+const app = createApp(realSdkOr(fake));
 
 // Runs only for errors your code does not handle itself: prints the full error
 // in this terminal and returns it in the response, so a 500 shows what broke.
@@ -42,6 +43,6 @@ app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`SDK-004 running on http://localhost:${PORT}. The fake model streams "Hel", "lo"`);
+  console.log(`SDK-004 running on http://localhost:${PORT}`);
   console.log("Send requests from src/ai-sdk/task4/requests.http");
 });

@@ -1,6 +1,6 @@
 # A Cheap Model for Short Questions
 
-**Task ID:** SDK-007 · **File:** `src/ai-sdk/task7/task7.ts` · **Tests:** `npm run test:sdk:7` · **Try:** F5 or `npm run try:sdk:7`
+**Task ID:** SDK-007 · **File:** `src/ai-sdk/task7/task7.ts` · **Tests:** `npm run test:sdk:7` · **Try:** F5 or `npm run try:sdk:7` · **Real model:** `npm run try:sdk:7 1 real`
 
 ## REQUIREMENT
 
@@ -34,3 +34,5 @@ OUTPUT: { model: "smart", text: "Here is a full answer." }
 ## See your logs
 
 Put `console.log` anywhere in `task7.ts`, then run `npm run try:sdk:7` (or open `task7.ts` and press **F5**). It calls `answer` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:sdk:7 2`.
+
+**With a real model:** add `real` at the end: `npm run try:sdk:7 1 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one. There is one local model, so it plays both `fast` and `smart`.

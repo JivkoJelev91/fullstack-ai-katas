@@ -1,0 +1,41 @@
+# BACKEND-024 manual requests.
+# 1. Start the server: npm run dev:backend:24
+# 2. Click "Send Request" above a request (VS Code extension "REST Client"), from the first to the last.
+
+@host = http://localhost:3000
+# The data is kept until the server restarts.
+
+### 1. New conversation (expect 201, then copy the "id" into @id)
+POST {{host}}/conversations
+Authorization: Bearer ana-token
+Content-Type: application/json
+
+{ "title": "Trip" }
+
+@id = c-1
+
+### 2. First question (expect 201 { "reply": "Try Lisbon." })
+POST {{host}}/conversations/{{id}}/messages
+Authorization: Bearer ana-token
+Content-Type: application/json
+
+{ "content": "Where to go?" }
+
+### 3. Second question (expect 201 { "reply": "In spring." })
+POST {{host}}/conversations/{{id}}/messages
+Authorization: Bearer ana-token
+Content-Type: application/json
+
+{ "content": "When?" }
+
+### 4. The messages (expect 200 with 4 messages)
+GET {{host}}/conversations/{{id}}/messages
+Authorization: Bearer ana-token
+
+### 5. Ana's conversations (expect 200, messageCount 4)
+GET {{host}}/conversations
+Authorization: Bearer ana-token
+
+### 6. The same conversation as Bob (expect 404)
+GET {{host}}/conversations/{{id}}/messages
+Authorization: Bearer bob-token

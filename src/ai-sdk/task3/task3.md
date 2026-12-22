@@ -1,6 +1,6 @@
 # An Agent with a Tool
 
-**Task ID:** SDK-003 · **File:** `src/ai-sdk/task3/task3.ts` · **Tests:** `npm run test:sdk:3` · **Try:** F5 or `npm run try:sdk:3`
+**Task ID:** SDK-003 · **File:** `src/ai-sdk/task3/task3.ts` · **Tests:** `npm run test:sdk:3` · **Try:** F5 or `npm run try:sdk:3` · **Real model:** `npm run try:sdk:3 real`
 
 ## REQUIREMENT
 
@@ -24,3 +24,5 @@ OUTPUT: "It is shipped."
 ## See your logs
 
 Put `console.log` anywhere in `task3.ts`, then run `npm run try:sdk:3` (or open `task3.ts` and press **F5**). It calls `askAboutOrder` once, with Example 1, and shows only your `console.log`.
+
+**With a real model:** add `real` at the end: `npm run try:sdk:3 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one.

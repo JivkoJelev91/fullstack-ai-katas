@@ -1,6 +1,7 @@
 // Repro of WORK-001: asks the question of the customers and shows the sources and the answer.
 // Run it: npm run try:work:1
 import type { LLMClient } from "../../ai/shared/llm";
+import { realOr } from "../../ai-basics/try-helpers";
 import { answerQuestion } from "../shop-assistant/assistant";
 
 // A fake model that does what a real one does here: it answers from the first source that names a number of days.
@@ -13,7 +14,7 @@ const llm: LLMClient = {
 };
 
 const question = "How many days do I have to return an item?";
-const { answer, sources } = await answerQuestion(question, llm);
+const { answer, sources } = await answerQuestion(question, realOr(llm));
 console.log("question:", question);
 for (const source of sources) console.log(`source:   [${source.id}] ${JSON.stringify(source.text)}`);
 console.log("answer:  ", answer);

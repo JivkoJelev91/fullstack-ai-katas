@@ -1,6 +1,6 @@
 # First Call with the AI SDK
 
-**Task ID:** SDK-001 · **File:** `src/ai-sdk/task1/task1.ts` · **Tests:** `npm run test:sdk:1` · **Try:** F5 or `npm run try:sdk:1`
+**Task ID:** SDK-001 · **File:** `src/ai-sdk/task1/task1.ts` · **Tests:** `npm run test:sdk:1` · **Try:** F5 or `npm run try:sdk:1` · **Real model:** `npm run try:sdk:1 real`
 
 ## REQUIREMENT
 
@@ -21,3 +21,5 @@ OUTPUT: { text: "Search, then answer.", totalTokens: 15 }
 ## See your logs
 
 Put `console.log` anywhere in `task1.ts`, then run `npm run try:sdk:1` (or open `task1.ts` and press **F5**). It calls `ask` once, with Example 1, and shows only your `console.log`.
+
+**With a real model:** add `real` at the end: `npm run try:sdk:1 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one.

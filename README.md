@@ -158,7 +158,7 @@ npm run try:basics:5 2 real    # Example 2 with the local model
 ```
 
 - The first line shows which model answers: `MODEL: qwen3.5:4b` or `MODEL: fake (...)` with the reason. Without Ollama or without the model, the fake model answers, so nothing has to be installed.
-- Works for BASIC-005, 011, 014, 017, 021, 022 and AI-001, 005.
+- Works for every task where a model answers. Its specification has the command after **Real model:**. For a server it is, for example, `npm run dev:backend:12 real`.
 - A real model can answer differently from the example in the .md.
 - Another model: set the environment variable `OLLAMA_MODEL`, for example `qwen3.5:2b`.
 

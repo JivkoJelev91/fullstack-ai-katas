@@ -1,0 +1,33 @@
+# BACKEND-025 manual requests.
+# 1. Start the server: npm run dev:backend:25
+# 2. Click "Send Request" above a request (VS Code extension "REST Client"), from the first to the last.
+
+@host = http://localhost:3000
+# The data is kept until the server restarts.
+
+### 1. New document (expect 201 with chunkCount 2, then copy the "id" into @id)
+POST {{host}}/documents
+Authorization: Bearer ana-token
+Content-Type: application/json
+
+{ "title": "Cats", "content": "Cats sleep 16 hours a day.\n\nCats purr when happy." }
+
+@id = d-1
+
+### 2. Ask (expect 200 { "answer": "About 16 hours [1].", "citations": [...] })
+POST {{host}}/ask
+Authorization: Bearer ana-token
+Content-Type: application/json
+
+{ "question": "How long do cats sleep?" }
+
+### 3. Delete the document (expect 204)
+DELETE {{host}}/documents/{{id}}
+Authorization: Bearer ana-token
+
+### 4. Ask again (expect 200 with NO_ANSWER, the model is not called)
+POST {{host}}/ask
+Authorization: Bearer ana-token
+Content-Type: application/json
+
+{ "question": "How long do cats sleep?" }

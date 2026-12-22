@@ -1,6 +1,6 @@
 # Stop at the Budget
 
-**Task ID:** BACKEND-014 · **File:** `src/backend/task14/task14.ts` · **Tests:** `npm run test:backend:14`
+**Task ID:** BACKEND-014 · **File:** `src/backend/task14/task14.ts` · **Tests:** `npm run test:backend:14` · **Try:** F5 or `npm run try:backend:14` · **Real model:** `npm run try:backend:14 1 real`
 
 ## REQUIREMENT
 
@@ -34,3 +34,9 @@ OUTPUT: throws an Error
 ```
 
 **Explanation:** 5 is the budget, so the model is not called.
+
+## See your logs
+
+Put `console.log` anywhere in `task14.ts`, then run `npm run try:backend:14` (or open `task14.ts` and press **F5**). It calls `ask` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:backend:14 2`.
+
+**With a real model:** add `real` at the end: `npm run try:backend:14 1 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one. A real answer costs more than 3 cents here, because `costOf` counts its real tokens.

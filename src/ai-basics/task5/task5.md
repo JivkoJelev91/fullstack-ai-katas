@@ -1,6 +1,6 @@
 # Ask Again
 
-**Task ID:** BASIC-005 · **File:** `src/ai-basics/task5/task5.ts` · **Tests:** `npm run test:basics:5` · **Try:** F5 or `npm run try:basics:5`
+**Task ID:** BASIC-005 · **File:** `src/ai-basics/task5/task5.ts` · **Tests:** `npm run test:basics:5` · **Try:** F5 or `npm run try:basics:5` · **Real model:** `npm run try:basics:5 1 real`
 
 ## REQUIREMENT
 
@@ -55,3 +55,5 @@ OUTPUT: { category: "bug", urgent: true }
 ## See your logs
 
 Put `console.log` anywhere in `task5.ts`, then run `npm run try:basics:5` (or open `task5.ts` and press **F5**). It calls `askForTicket` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:5 2`.
+
+**With a real model:** add `real` at the end: `npm run try:basics:5 1 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one. This function sends only the customer's text and never asks for JSON, so a real model usually answers with plain text and you get an error. That is expected.

@@ -1,6 +1,6 @@
 # Chat Endpoint
 
-**Task ID:** BACKEND-012 · **File:** `src/backend/task12/task12.ts` · **Tests:** `npm run test:backend:12` · **Try:** F5 or `npm run try:backend:12` · **Server:** `npm run dev:backend:12`
+**Task ID:** BACKEND-012 · **File:** `src/backend/task12/task12.ts` · **Tests:** `npm run test:backend:12` · **Try:** F5 or `npm run try:backend:12` · **Server:** `npm run dev:backend:12` · **Real model:** `npm run dev:backend:12 real`
 
 ## REQUIREMENT
 
@@ -78,3 +78,5 @@ Not part of the task. `npm run dev:backend:12` starts a chat server that uses yo
 |---|---|
 | `POST /messages` `{ "content": "Where should I go?" }` | `200 { "reply": "I saw 1 message(s)." }` |
 | `POST /messages` `{ "content": "And in winter?" }` | `200 { "reply": "I saw 3 message(s)." }` |
+
+**With a real model:** add `real` at the end: `npm run dev:backend:12 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The server prints which model answers at the first request; without Ollama it is the fake one.

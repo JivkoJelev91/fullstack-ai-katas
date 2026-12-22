@@ -1,6 +1,6 @@
 # The Agent Loop
 
-**Task ID:** BASIC-013 · **File:** `src/ai-basics/task13/task13.ts` · **Tests:** `npm run test:basics:13` · **Try:** F5 or `npm run try:basics:13`
+**Task ID:** BASIC-013 · **File:** `src/ai-basics/task13/task13.ts` · **Tests:** `npm run test:basics:13` · **Try:** F5 or `npm run try:basics:13` · **Real model:** `npm run try:basics:13 1 real`
 
 ## REQUIREMENT
 
@@ -48,3 +48,5 @@ OUTPUT: throws an Error
 ## See your logs
 
 Put `console.log` anywhere in `task13.ts`, then run `npm run try:basics:13` (or open `task13.ts` and press **F5**). It calls `runAgent` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:13 2`.
+
+**With a real model:** add `real` at the end: `npm run try:basics:13 1 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one.
