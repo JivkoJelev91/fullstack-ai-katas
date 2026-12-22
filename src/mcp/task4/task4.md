@@ -26,7 +26,7 @@ OUTPUT: contents: [ { uri: "note://2", text: "Learn MCP" } ]
 
 ```text
 INPUT:  readResource({ uri: "note://9" })
-OUTPUT: an error with "Note not found: 9"
+OUTPUT: throws Error("Note not found: 9")
 ```
 
 ## See your logs

@@ -30,22 +30,24 @@ The team wrote in `README.md` that only the last messages of the chat go with ev
 ## Example 1
 
 ```text
-INPUT:  trimHistory(<40 messages>, 10)
-OUTPUT: the last 10 messages, in the same order
+INPUT:  trimHistory([ { role: "user", content: "m1" }, { role: "assistant", content: "m2" }, ... { role: "assistant", content: "m6" } ], 3)
+OUTPUT: [ { role: "assistant", content: "m4" }, { role: "user", content: "m5" }, { role: "assistant", content: "m6" } ]
 ```
 
 ## Example 2
 
 ```text
-INPUT:  buildMessages(system, <40 messages>, question)
-OUTPUT: 12 messages: the system prompt, the last 10 of the history, the question
+INPUT:  buildMessages("SYS", [ { role: "user", content: "m1" }, ... { role: "assistant", content: "m40" } ], "new?")
+OUTPUT: [ { role: "system", content: "SYS" },
+          { role: "user", content: "m31" }, { role: "assistant", content: "m32" }, ... { role: "assistant", content: "m40" },
+          { role: "user", content: "new?" } ]
 ```
 
 ## Example 3
 
 ```text
-INPUT:  trimHistory(<3 messages>, 10)
-OUTPUT: all 3 messages
+INPUT:  trimHistory([ { role: "user", content: "m1" }, { role: "assistant", content: "m2" } ], 3)
+OUTPUT: [ { role: "user", content: "m1" }, { role: "assistant", content: "m2" } ]
 ```
 
 ## See your logs

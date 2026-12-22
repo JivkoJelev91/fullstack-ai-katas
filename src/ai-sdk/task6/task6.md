@@ -19,8 +19,8 @@ OUTPUT: { text: "It is shipped.", steps: 2, toolsUsed: ["getOrder"], totalTokens
 ## Example 2
 
 ```text
-INPUT:  question = "Hi", the model answers at once (15 tokens)
-OUTPUT: { text: <its text>, steps: 1, toolsUsed: [], totalTokens: 15 }
+INPUT:  question = "Hi", the model answers "Hello!" at once (15 tokens)
+OUTPUT: { text: "Hello!", steps: 1, toolsUsed: [], totalTokens: 15 }
 ```
 
 ## See your logs

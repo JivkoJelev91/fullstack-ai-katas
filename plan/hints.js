@@ -26,8 +26,8 @@ window.HINTS = {
     ["Моделът не помни, затова второто питане носи целия разговор: въпроса, лошия отговор и твоята поправка. Ако и вторият е лош, хвърли грешка.", "The model remembers nothing, so the second ask carries the whole conversation: the question, the bad answer and your correction. If the second is bad too, throw."],
   ],
   "BASIC-006": [
-    ["Пази текста дотук в една променлива и добавяй всяко парче към нея.", "Keep the text so far in one variable and add every piece to it."],
-    ["Извиквай `onText` вътре в цикъла, след добавянето, по веднъж за всяко парче.", "Call `onText` inside the loop, after adding, once for every piece."],
+    ["Така работи стриймингът: отговорът не идва наведнъж, а парче по парче, и екранът расте. Пази текста дотук в една променлива и долепяй всяко ново парче към нея.", "This is how streaming works: the answer doesn't come at once but piece by piece, and the screen grows. Keep the text so far in one variable and add every new piece to it."],
+    ["След всяко долепяне запиши в масива какво би показал екранът сега: целия текст дотук, а не само парчето. След цикъла върни масива.", "After every add, put into the array what the screen would show now: all the text so far, not only the piece. After the loop, return the array."],
   ],
   "BASIC-007": [
     ["Пресметни три сбора в един цикъл: a[i]*b[i], a[i]² и b[i]².", "Compute three sums in one loop: a[i]*b[i], a[i]² and b[i]²."],
@@ -102,8 +102,8 @@ window.HINTS = {
     ["За всеки пример добави две съобщения, после въпроса най-накрая.", "For every example add two messages, then the question at the very end."],
   ],
   "BASIC-025": [
-    ["`for await` чете парчетата. Провери `signal.aborted` в началото на всяка стъпка, преди `send`.", "`for await` reads the pieces. Check `signal.aborted` at the start of every step, before `send`."],
-    ["`return` вътре в цикъла затваря потока сам. Ако цикълът свърши нормално, върни \"done\".", "`return` inside the loop closes the stream by itself. If the loop ends normally, return \"done\"."],
+    ["`for await` чете парчетата на `answer`. В началото на всяка стъпка, преди `send`, провери `user.signal.aborted`.", "`for await` reads the pieces of `answer`. At the start of every step, before `send`, check `user.signal.aborted`."],
+    ["При `true` излез от цикъла с `break`: така потокът на модела се затваря. `res.end()` след цикъла е в стартера.", "On `true` leave the loop with `break`: that closes the model stream. `res.end()` after the loop is in the starter."],
   ],
   "BASIC-026": [
     ["Пусни `limit` работника. Всеки взима следващия свободен индекс (общ брояч), чака задачата и записва резултата на нейното място.", "Start `limit` workers. Each takes the next free index (a shared counter), waits for the job and saves the result at its place."],

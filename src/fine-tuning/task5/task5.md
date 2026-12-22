@@ -12,7 +12,7 @@ A fine-tuning file is JSONL: one JSON object per line, each a whole example conv
 INPUT:  system   = "You are a polite support agent."
         examples = [ { question: "Where is my order?", answer: "It arrives tomorrow." },
                      { question: "Can I return it?",   answer: "Yes, within 30 days." } ]
-OUTPUT: (two lines)
+OUTPUT:
 {"messages":[{"role":"system","content":"You are a polite support agent."},{"role":"user","content":"Where is my order?"},{"role":"assistant","content":"It arrives tomorrow."}]}
 {"messages":[{"role":"system","content":"You are a polite support agent."},{"role":"user","content":"Can I return it?"},{"role":"assistant","content":"Yes, within 30 days."}]}
 ```

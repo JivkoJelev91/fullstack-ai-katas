@@ -19,7 +19,8 @@ The table `users` is in the starter with one user, `u1`. Each example inserts on
 
 ```text
 INPUT:  m2, u1, assistant, Hello
-OUTPUT: saved
+OUTPUT: messages = [ { id: "m1", user_id: "u1", role: "user", content: "Hi" },
+                   { id: "m2", user_id: "u1", role: "assistant", content: "Hello" } ]
 ```
 
 **Explanation:** new id, `u1` exists, `assistant` is allowed, there is content.
@@ -28,7 +29,7 @@ OUTPUT: saved
 
 ```text
 INPUT:  m2, nobody, user, Hi
-OUTPUT: error
+OUTPUT: the INSERT throws
 ```
 
 **Explanation:** there is no user `nobody`, so `REFERENCES` refuses it.
@@ -37,7 +38,7 @@ OUTPUT: error
 
 ```text
 INPUT:  m2, u1, system, Hi
-OUTPUT: error
+OUTPUT: the INSERT throws
 ```
 
 **Explanation:** `system` is not allowed by the `CHECK`.
@@ -46,7 +47,7 @@ OUTPUT: error
 
 ```text
 INPUT:  m1, u1, user, Hi
-OUTPUT: error
+OUTPUT: the INSERT throws
 ```
 
 **Explanation:** `m1` already exists (`PRIMARY KEY`). A missing value (`null` id, user, role or content) is refused too.

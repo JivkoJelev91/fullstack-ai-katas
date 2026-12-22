@@ -6,42 +6,23 @@ async function* stream(...pieces: string[]) {
 }
 
 describe("BASIC-006", () => {
-  it("returns the whole text", async () => {
-    expect(await collectStream(stream("Hel", "lo", "!"), () => {})).toBe("Hello!");
+  it("Example 1: returns the text so far after every piece", async () => {
+    expect(await collectStream(stream("Hel", "lo", "!"))).toEqual(["Hel", "Hello", "Hello!"]);
   });
 
-  it("calls onText with all the text so far", async () => {
-    const shown: string[] = [];
-    await collectStream(stream("Hel", "lo", "!"), (text) => shown.push(text));
-    expect(shown).toEqual(["Hel", "Hello", "Hello!"]);
+  it("Example 2: an empty piece still gets its item", async () => {
+    expect(await collectStream(stream("a", "", "b"))).toEqual(["a", "a", "ab"]);
   });
 
-  it("returns an empty text when there are no pieces", async () => {
-    const shown: string[] = [];
-    expect(await collectStream(stream(), (text) => shown.push(text))).toBe("");
-    expect(shown).toEqual([]);
+  it("Example 3: no pieces give an empty array", async () => {
+    expect(await collectStream(stream())).toEqual([]);
   });
 
   it.each([
     [["Hi"], ["Hi"]],
     [["a", "b", "c", "d"], ["a", "ab", "abc", "abcd"]],
     [["one ", "two"], ["one ", "one two"]],
-    [["a", "", "b"], ["a", "a", "ab"]],
-  ])("pieces %j → the calls %j", async (pieces, expected) => {
-    const shown: string[] = [];
-    expect(await collectStream(stream(...pieces), (text) => shown.push(text))).toBe(pieces.join(""));
-    expect(shown).toEqual(expected);
-  });
-
-  it("calls onText after every piece, before the next one arrives", async () => {
-    const order: string[] = [];
-    async function* watched() {
-      for (const piece of ["a", "b"]) {
-        order.push("piece " + piece);
-        yield piece;
-      }
-    }
-    await collectStream(watched(), (text) => order.push("onText " + text));
-    expect(order).toEqual(["piece a", "onText a", "piece b", "onText ab"]);
+  ])("pieces %j → %j", async (pieces, expected) => {
+    expect(await collectStream(stream(...pieces))).toEqual(expected);
   });
 });

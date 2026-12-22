@@ -18,7 +18,8 @@ OUTPUT: 200 { "id": "n2", "ownerId": "u-alice", "title": "Renamed", "body": "sha
 
 ```text
 INPUT:  after Example 1: PATCH /notes/n2 { "body": "new body" }
-OUTPUT: 200 { … "title": "Renamed", "body": "new body", … }
+OUTPUT: 200 { "id": "n2", "ownerId": "u-alice", "title": "Renamed", "body": "new body", "visibility": "team",
+              "createdAt": "2026-03-01T10:01:00.000Z", "updatedAt": "<now>" }
 ```
 
 **Explanation:** the title from Example 1 was saved.
@@ -27,7 +28,8 @@ OUTPUT: 200 { … "title": "Renamed", "body": "new body", … }
 
 ```text
 INPUT:  PATCH /notes/n2 { "body": "" }
-OUTPUT: 200, body is now ""
+OUTPUT: 200 { "id": "n2", "ownerId": "u-alice", "title": "Alice team", "body": "", "visibility": "team",
+              "createdAt": "2026-03-01T10:01:00.000Z", "updatedAt": "<now>" }
 ```
 
 **Explanation:** `""` is sent, so it is saved. With `{}` only `updatedAt` changes.
@@ -36,7 +38,8 @@ OUTPUT: 200, body is now ""
 
 ```text
 INPUT:  PATCH /notes/n2 { "ownerId": "u-bob" }
-OUTPUT: 200, ownerId is still "u-alice"
+OUTPUT: 200 { "id": "n2", "ownerId": "u-alice", "title": "Alice team", "body": "shared", "visibility": "team",
+              "createdAt": "2026-03-01T10:01:00.000Z", "updatedAt": "<now>" }
 ```
 
 ## Example 5

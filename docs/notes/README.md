@@ -2,7 +2,7 @@
 
 Чети бележката по темата, преди да работиш по нея. Нови бележки пиши тук (не в паметта на Claude).
 
-- [express-task-has-server.md](express-task-has-server.md): Express task has server: server.ts, requests.http, dev script, initialNotes source comment; 'Try it by hand' lists every URL with OUTPUT; answer 'where' questions without adding files
+- [express-task-has-server.md](express-task-has-server.md): Express task has server: server.ts, requests.http, dev script, initialNotes source comment; 'Try it by hand' lists every URL with OUTPUT; answer 'where' questions without adding files; a client-dependent example (the browser leaves) gets its own `client:<cat>:N <example>` command
 - [task-quality-bar.md](task-quality-bar.md): Task quality bar: every example is in the tests, every tested rule is in the spec, verified with a solution
 - [tasks-teach-without-help.md](tasks-teach-without-help.md): Tasks teach without help: explain one new idea in words, no solution code; the rest is already written
 - [learned-explanations.md](learned-explanations.md): Solved task → short Bulgarian "На какво те учи" entry in plan/learned.js, shown in the plan app

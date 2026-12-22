@@ -41,7 +41,9 @@ returns#2  "Returns > Refunds: We send the money back within 5 days after the it
 
 ```text
 INPUT:  answerQuestion("How many days do I have to return an item?", llm)
-OUTPUT: the model's first source is returns#0, with "You have 30 days after delivery to send an item back."
+OUTPUT: { answer: "You have 30 days.",
+          sources: [ { id: "returns#0", articleId: "returns",
+                       text: "Returns: We want you to love what you buy. If something is not right, we are happy to help. You have 30 days after delivery to send an item back. It must be unused and in its box." }, ... ] }
 ```
 
 **Explanation:** with one chunk per section, the rule about 30 days is in one chunk, so the search finds it first.

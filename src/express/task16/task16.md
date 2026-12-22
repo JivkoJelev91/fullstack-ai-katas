@@ -12,7 +12,7 @@ Notes in every example: n1 (u-alice, private), n2 (u-alice, team).
 
 ```text
 INPUT:  DELETE /notes/n1 as Alice
-OUTPUT: 204 (empty body)
+OUTPUT: 204, body: ""
 ```
 
 ## Example 2

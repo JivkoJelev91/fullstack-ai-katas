@@ -34,7 +34,9 @@ OUTPUT: [ { role: "user", content: "Summary: Ana said hi." },
 
 ```text
 INPUT:  messages = same as Example 1, keep = 3
-OUTPUT: the same 3 messages
+OUTPUT: [ { role: "user", content: "I am Ana" },
+          { role: "assistant", content: "Hi Ana" },
+          { role: "user", content: "Who am I?" } ]
 ```
 
 **Explanation:** not more than `keep`, so the model is not called.

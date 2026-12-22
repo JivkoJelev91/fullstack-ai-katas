@@ -12,7 +12,7 @@ The app in every example starts with `t1` and `t2`.
 
 ```text
 INPUT:  DELETE /tasks/t1
-OUTPUT: 204 (empty body)
+OUTPUT: 204, body: ""
 ```
 
 ## Example 2
@@ -26,7 +26,7 @@ OUTPUT: 404 { "error": "Task not found" }
 
 ```text
 INPUT:  DELETE /tasks/t1, then DELETE /tasks/t1 again
-OUTPUT: 204, then 404 { "error": "Task not found" }
+OUTPUT: 204, body: "", then 404 { "error": "Task not found" }
 ```
 
 **Explanation:** after the first delete it is gone.

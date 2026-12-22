@@ -139,6 +139,8 @@
     "try:basics:24": "tsx src/ai-basics/task24/try.ts",
     "test:basics:25": "node tests/support/vitest.mjs run tests/ai-basics/task25.test.ts",
     "try:basics:25": "tsx src/ai-basics/task25/try.ts",
+    "dev:basics:25": "tsx watch src/ai-basics/task25/server.ts",
+    "client:basics:25": "tsx src/ai-basics/task25/client.ts",
     "test:basics:26": "node tests/support/vitest.mjs run tests/ai-basics/task26.test.ts",
     "try:basics:26": "tsx src/ai-basics/task26/try.ts",
     "test:basics:27": "node tests/support/vitest.mjs run tests/ai-basics/task27.test.ts",

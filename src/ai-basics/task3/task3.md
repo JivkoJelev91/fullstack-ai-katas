@@ -20,7 +20,7 @@ OUTPUT: [ { text: "C", tokens: 2 }, { text: "D", tokens: 3 } ]
 
 ```text
 INPUT:  messages = same as Example 1, maxTokens = 10
-OUTPUT: [ B, C, D ]   (the 3 objects of Example 1)
+OUTPUT: [ { text: "B", tokens: 5 }, { text: "C", tokens: 2 }, { text: "D", tokens: 3 } ]
 ```
 
 **Explanation:** 3 + 2 + 5 = 10, exactly `maxTokens`, so B fits.
@@ -29,7 +29,7 @@ OUTPUT: [ B, C, D ]   (the 3 objects of Example 1)
 
 ```text
 INPUT:  messages = same as Example 1, maxTokens = 11
-OUTPUT: [ A, B, C, D ]
+OUTPUT: [ { text: "A", tokens: 1 }, { text: "B", tokens: 5 }, { text: "C", tokens: 2 }, { text: "D", tokens: 3 } ]
 ```
 
 **Explanation:** 3 + 2 + 5 + 1 = 11: everything fits.

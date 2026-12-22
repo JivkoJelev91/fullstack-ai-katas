@@ -9,15 +9,15 @@ Write `saveSetting(db, key, value)`: save the setting in `settings` (`key` is th
 ## Example 1
 
 ```text
-INPUT:  settings is empty; saveSetting(db, "theme", "dark")
-OUTPUT: settings: theme = dark
+INPUT:  settings = []; saveSetting(db, "theme", "dark")
+OUTPUT: settings = [ { key: "theme", value: "dark" } ]
 ```
 
 ## Example 2
 
 ```text
-INPUT:  settings: theme = dark; saveSetting(db, "theme", "light")
-OUTPUT: settings: theme = light
+INPUT:  settings = [ { key: "theme", value: "dark" } ]; saveSetting(db, "theme", "light")
+OUTPUT: settings = [ { key: "theme", value: "light" } ]
 ```
 
 **Explanation:** one row, not two: the conflict on `key` updates it.

@@ -34,7 +34,7 @@ data: {"text":"He said \"no\""}
 
 ```text
 INPUT:  no pieces
-OUTPUT: 200, empty body
+OUTPUT: 200, body: ""
 ```
 
 ## Try it by hand

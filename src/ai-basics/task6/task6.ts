@@ -6,6 +6,12 @@
  * Keep the exported names and signatures unchanged; the tests depend on them.
  */
 // An AsyncIterable is read with: for await (const piece of pieces) { ... }
-export async function collectStream(pieces: AsyncIterable<string>, onText: (textSoFar: string) => void): Promise<string> {
-  throw new Error("Not implemented: collectStream");
+export async function collectStream(pieces: AsyncIterable<string>): Promise<string[]> {
+  let str = '';
+  const output = [];
+  for await(const piece of pieces){
+    str += piece;
+    output.push(str);
+  }
+  return output;
 }

@@ -39,14 +39,14 @@ OUTPUT: "You have 30 days."
 
 ```text
 INPUT:  retries = 2, no backupModel, claude-haiku-5-5 → 529 every time
-OUTPUT: throws the last 529 error
+OUTPUT: throws LLMProviderError("Overloaded", 529)   (the 3rd one)
 ```
 
 ## Example 3
 
 ```text
-INPUT:  claude-haiku-5-5 → 400
-OUTPUT: throws at once (no retry, no backup)
+INPUT:  backupModel = "claude-sonnet-5-5", claude-haiku-5-5 → LLMProviderError("Bad request", 400)
+OUTPUT: throws LLMProviderError("Bad request", 400)
 ```
 
 ## See your logs

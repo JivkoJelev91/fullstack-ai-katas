@@ -10,7 +10,7 @@ A graph can stop, wait for a person (even for days) and continue. The graph is d
 
 ```text
 INPUT:  { amount: 120 }, the person answers "yes"
-OUTPUT: the graph waits with "Pay 120?", then { amount: 120, result: "paid" }
+OUTPUT: { amount: 120, result: "paid" }
 ```
 
 ## Example 2

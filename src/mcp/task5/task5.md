@@ -18,7 +18,7 @@ OUTPUT: messages: [ { role: "user",
 
 ```text
 INPUT:  getPrompt({ name: "summarize", arguments: { text: "MCP lets any app use the same tools." } })
-OUTPUT: fails
+OUTPUT: throws
 ```
 
 **Explanation:** `words` is missing.

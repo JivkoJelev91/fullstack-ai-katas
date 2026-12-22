@@ -6,10 +6,9 @@ import { collectStream } from "./task6";
 async function* pieces(...texts: string[]) {
   yield* texts;
 }
-const onText = (text: string) => console.log(`onText(${JSON.stringify(text)})`);
 
 await tryExample(1, {
-  1: () => collectStream(pieces("Hel", "lo", "!"), onText),
-  2: () => collectStream(pieces("a", "", "b"), onText),
-  3: () => collectStream(pieces(), onText),
+  1: () => collectStream(pieces("Hel", "lo", "!")),
+  2: () => collectStream(pieces("a", "", "b")),
+  3: () => collectStream(pieces()),
 });

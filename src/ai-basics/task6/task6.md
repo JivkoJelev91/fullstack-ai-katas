@@ -4,34 +4,42 @@
 
 ## REQUIREMENT
 
-A model sends its answer in small pieces while it writes. Write `collectStream(pieces, onText)`: after every piece, call `onText` with all the text so far (an empty piece `""` still gets its call), and at the end return the whole text. The pieces come one by one, so read them with `for await`.
+A model sends its answer in small pieces while it writes, and a chat app shows the text so far after every piece. Write `collectStream(pieces)`: return an array with the text so far after every piece, one item per piece (an empty piece `""` still gets its item). The pieces come one by one, so read them with `for await`.
 
 ## Example 1
 
 ```text
 INPUT:  pieces = "Hel", "lo", "!"
-OUTPUT: "Hello!"
+OUTPUT: ["Hel", "Hello", "Hello!"]
 ```
 
-**Explanation:** `onText` is called 3 times: `"Hel"`, `"Hello"`, `"Hello!"`.
+**Explanation:** the text so far starts as `""`. Each piece is added to it, then the text so far goes into the array:
+
+| piece | text so far |
+|---|---|
+| `"Hel"` | `"Hel"` |
+| `"lo"` | `"Hello"` |
+| `"!"` | `"Hello!"` |
+
+These are the three things the chat screen shows, one after another.
 
 ## Example 2
 
 ```text
 INPUT:  pieces = "a", "", "b"
-OUTPUT: "ab"
+OUTPUT: ["a", "a", "ab"]
 ```
 
-**Explanation:** `onText` gets `"a"`, `"a"`, `"ab"`: the empty piece adds nothing but still gets its call.
+**Explanation:** the empty piece adds nothing to the text, but it still gets its item.
 
 ## Example 3
 
 ```text
 INPUT:  no pieces
-OUTPUT: ""
+OUTPUT: []
 ```
 
-**Explanation:** nothing came, so `onText` is never called.
+**Explanation:** nothing came, so the array is empty.
 
 ## See your logs
 

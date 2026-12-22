@@ -10,7 +10,7 @@ A question without its answer is broken data. Write `saveExchange(db, question, 
 
 ```text
 INPUT:  messages is empty, question = "Hi", answer = "Hello!"
-OUTPUT: messages: user "Hi", assistant "Hello!"
+OUTPUT: messages = [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" } ]
 ```
 
 **Explanation:** both inserts work, so both rows are saved.
@@ -18,8 +18,8 @@ OUTPUT: messages: user "Hi", assistant "Hello!"
 ## Example 2
 
 ```text
-INPUT:  messages: user "Hi", assistant "Hello!"; question = "Hi", answer = null
-OUTPUT: throws; messages is still: user "Hi", assistant "Hello!"
+INPUT:  messages = [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" } ]; question = "Hi", answer = null
+OUTPUT: throws; messages = [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" } ]
 ```
 
 **Explanation:** the second insert fails (`null` content), so the first one is undone too.

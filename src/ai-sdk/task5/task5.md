@@ -20,8 +20,8 @@ OUTPUT: "A city bike is 400 euros."
 ## Example 2
 
 ```text
-INPUT:  history = [], question = "How much is a city bike?"
-OUTPUT: the model's text
+INPUT:  history = [], question = "Hi", the model answers "Hello!"
+OUTPUT: "Hello!"
 ```
 
 **Explanation:** only the question is in `messages`.

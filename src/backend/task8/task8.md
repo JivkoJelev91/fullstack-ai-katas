@@ -13,8 +13,10 @@ A JWT is `header.payload.signature`, three base64url parts. header = `{"alg":"HS
 
 ```text
 INPUT:  signToken({ sub: "u1", email: "ana@example.com" }, "s3cret", { expiresInSeconds: 3600, now: 1767225600000 })
-OUTPUT: a token whose payload is { "sub": "u1", "email": "ana@example.com", "iat": 1767225600, "exp": 1767229200 }
+OUTPUT: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MSIsImVtYWlsIjoiYW5hQGV4YW1wbGUuY29tIiwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjE3NjcyMjkyMDB9.YGRw0_g4RwwhHHTpgRL2uVH1g2WdAIPnkxIqbysE3F0"
 ```
+
+**Explanation:** the middle part is the payload `{"sub":"u1","email":"ana@example.com","iat":1767225600,"exp":1767229200}` in base64url.
 
 ## Example 2
 

@@ -84,7 +84,9 @@ OUTPUT: throws ValidationError
 
 ```text
 INPUT:  getOrder(db, 1)   /   getOrder(db, 999)
-OUTPUT: the order of Example 1   /   throws NotFoundError
+OUTPUT: { id: 1, customerId: 1, status: "PLACED", totalCents: 4900, createdAt: Date, cancelledAt: null,
+          items: [ { productId: 1, quantity: 2, unitPriceCents: 1200 }, { productId: 2, quantity: 1, unitPriceCents: 2500 } ] }
+        /   throws NotFoundError
 ```
 
 ## Example 6
