@@ -19,6 +19,11 @@ export interface AgentReport {
   totalTokens: number | undefined;
 }
 
+// ============================================================================
+// HELPERS: ready, don't change them. You don't write code here.
+// Your code goes only in askWithReport, at the bottom of the file.
+// ============================================================================
+
 /** The tool from SDK-003, already written. */
 function getOrder(findOrder: (orderId: string) => Promise<Order>) {
   return tool({
@@ -28,7 +33,13 @@ function getOrder(findOrder: (orderId: string) => Promise<Order>) {
   });
 }
 
-// const result = await generateText({ model, prompt, tools: { getOrder: getOrder(findOrder) }, stopWhen: isStepCount(5) });
+// ============================================================================
+// YOUR CODE: only inside this function.
+// question: what the user asks. model: the model. findOrder: you only pass it to getOrder.
+// How the tool is passed:
+//   const result = await generateText({ model, prompt, tools: { getOrder: getOrder(findOrder) }, stopWhen: isStepCount(5) });
+// ============================================================================
+
 export async function askWithReport(
   question: string,
   model: LanguageModel,

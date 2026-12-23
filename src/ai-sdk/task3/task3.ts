@@ -12,8 +12,15 @@ export interface Order {
   status: string;
 }
 
-// const myTool = tool({ description, inputSchema, execute: async (input) => ... });
-// await generateText({ model, prompt, tools: { myTool }, stopWhen: isStepCount(5) });
+// ============================================================================
+// YOUR CODE: only inside this function.
+// question: what the user asks. model: the model. findOrder(orderId): gives { status }; the tool calls it.
+// How a tool is made and passed in the AI SDK:
+//   const myTool = tool({ description, inputSchema, execute: async (input) => ... });
+//   await generateText({ model, prompt, tools: { myTool }, stopWhen: isStepCount(5) });
+// The key in `tools` is the tool's name.
+// ============================================================================
+
 export async function askAboutOrder(
   question: string,
   model: LanguageModel,

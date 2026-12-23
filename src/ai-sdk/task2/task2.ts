@@ -15,8 +15,14 @@ export const contactSchema = z.object({
 
 export type Contact = z.infer<typeof contactSchema>;
 
-// const result = await generateText({ model, prompt, output: Output.object({ schema }) });
-// result.output   the object, already checked with the schema
+// ============================================================================
+// YOUR CODE: only inside this function.
+// email: the text of the email. model: the model; pass it to generateText.
+// How the AI SDK is called with an output schema:
+//   const result = await generateText({ model, prompt, output: Output.object({ schema }) });
+//   result.output   the object, already checked with the schema
+// ============================================================================
+
 export async function readContact(email: string, model: LanguageModel): Promise<Contact> {
   throw new Error("Not implemented: readContact");
 }

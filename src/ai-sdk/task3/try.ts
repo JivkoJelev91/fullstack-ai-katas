@@ -1,9 +1,18 @@
-// Runs your function once, with the example from task3.md. Only your console.log is shown.
-// Run it: F5 in task3.ts, or npm run try:sdk:3   (change the data below to try other cases)
-import { sdkModel, text, toolCall } from "../../../tests/support/mock-ai-sdk";
-import { tryIt } from "../../ai-basics/try-helpers";
+// Runs your function with one example from task3.md, without the tests. Only your console.log is shown.
+// Example 1: F5 or npm run try:sdk:3   Example 2: npm run try:sdk:3 2   (for F5, change the number after tryExample)
+import { fromToolResult, sdkModel, text, toolCall } from "../../../tests/support/mock-ai-sdk";
+import { tryExample } from "../../ai-basics/try-helpers";
 import { realSdkOr } from "../real-model";
 import { askAboutOrder } from "./task3";
 
-const model = realSdkOr(sdkModel(toolCall("getOrder", { orderId: "A1" }), text("It is shipped.")));
-await tryIt(() => askAboutOrder("Where is order A1?", model, async () => ({ status: "shipped" })));
+const orders: Record<string, { status: string }> = { A1: { status: "shipped" }, B2: { status: "lost" } };
+const findOrder = async (orderId: string) => orders[orderId] ?? { status: `no order ${orderId}` };
+// Step 1: asks for getOrder; step 2: writes what the tool returned.
+const asksFor = (orderId: string) => realSdkOr(sdkModel(toolCall("getOrder", { orderId }), fromToolResult((order) => `It is ${order?.status}.`)));
+
+await tryExample(1, {
+  1: () => askAboutOrder("Where is order A1?", asksFor("A1"), findOrder),
+  2: () => askAboutOrder("Where is order B2?", asksFor("B2"), findOrder),
+  3: () => askAboutOrder("Hi", realSdkOr(sdkModel(text("Hello!"))), findOrder),
+  4: () => askAboutOrder("Loop", realSdkOr(sdkModel((_options, step) => toolCall("getOrder", { orderId: "A1" }, `step ${step}`))), findOrder),
+});

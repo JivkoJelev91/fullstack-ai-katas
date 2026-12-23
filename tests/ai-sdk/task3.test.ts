@@ -1,45 +1,28 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { askAboutOrder } from "../../src/ai-sdk/task3/task3";
-import { sdkModel, text, toolCall } from "../support/mock-ai-sdk";
+import { fromToolResult, sdkModel, text, toolCall } from "../support/mock-ai-sdk";
 
-const wantsOrder = toolCall("getOrder", { orderId: "A1" });
+// Tests 1-4 are the examples in task3.md, with the same data. Every test checks only what askAboutOrder returns.
+const orders: Record<string, { status: string }> = { A1: { status: "shipped" }, B2: { status: "lost" } };
+const findOrder = async (orderId: string) => orders[orderId] ?? { status: `no order ${orderId}` };
+/** Step 1: asks for getOrder; step 2: writes what the tool returned. */
+const asksFor = (orderId: string) => sdkModel(toolCall("getOrder", { orderId }), fromToolResult((order) => `It is ${order?.status}.`));
 
 describe("SDK-003", () => {
-  it("runs the tool and returns the final text", async () => {
-    const findOrder = vi.fn(async () => ({ status: "shipped" }));
-    const model = sdkModel(wantsOrder, text("It is shipped."));
-    expect(await askAboutOrder("Where is order A1?", model, findOrder)).toBe("It is shipped.");
-    expect(findOrder).toHaveBeenCalledWith("A1");
+  it("1. Example 1: \"Where is order A1?\" → \"It is shipped.\"", async () => {
+    expect(await askAboutOrder("Where is order A1?", asksFor("A1"), findOrder)).toBe("It is shipped.");
   });
 
-  it("sends the tool's result back to the model", async () => {
-    const model = sdkModel(wantsOrder, text("It is shipped."));
-    await askAboutOrder("Where is order A1?", model, async () => ({ status: "shipped" }));
-    expect(JSON.stringify(model.doGenerateCalls[1]!.prompt)).toContain('"status":"shipped"');
+  it("2. Example 2: \"Where is order B2?\" → \"It is lost.\"", async () => {
+    expect(await askAboutOrder("Where is order B2?", asksFor("B2"), findOrder)).toBe("It is lost.");
   });
 
-  it("stops after 5 steps", async () => {
-    const model = sdkModel(wantsOrder);
-    await askAboutOrder("Where is order A1?", model, async () => ({ status: "shipped" }));
-    expect(model.doGenerateCalls).toHaveLength(5);
-  });
-
-  it("doesn't call findOrder when the model answers at once", async () => {
-    const findOrder = vi.fn(async () => ({ status: "shipped" }));
+  it("3. Example 3: \"Hi\" → \"Hello!\"", async () => {
     expect(await askAboutOrder("Hi", sdkModel(text("Hello!")), findOrder)).toBe("Hello!");
-    expect(findOrder).not.toHaveBeenCalled();
   });
 
-  it.each(["B2", "C3"])("looks for order %s", async (orderId) => {
-    const findOrder = vi.fn(async () => ({ status: "lost" }));
-    await askAboutOrder("Where is it?", sdkModel(toolCall("getOrder", { orderId }), text("Lost.")), findOrder);
-    expect(findOrder).toHaveBeenCalledExactlyOnceWith(orderId);
-  });
-
-  it("can look for two orders", async () => {
-    const findOrder = vi.fn(async () => ({ status: "shipped" }));
-    const model = sdkModel(wantsOrder, toolCall("getOrder", { orderId: "B2" }), text("Both are shipped."));
-    expect(await askAboutOrder("A1 and B2?", model, findOrder)).toBe("Both are shipped.");
-    expect(findOrder.mock.calls).toEqual([["A1"], ["B2"]]);
+  it("4. Example 4: the model never stops asking → \"step 5\"", async () => {
+    const loop = sdkModel((_options, step) => toolCall("getOrder", { orderId: "A1" }, `step ${step}`));
+    expect(await askAboutOrder("Loop", loop, findOrder)).toBe("step 5");
   });
 });

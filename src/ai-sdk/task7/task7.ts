@@ -16,7 +16,13 @@ export interface Models {
   languageModel(name: ModelName): LanguageModel;
 }
 
-// customProvider({ languageModels: { fast: ..., smart: ... } })
+// ============================================================================
+// YOUR CODE: only inside createModels and answer.
+// How a provider with your own names is made:
+//   customProvider({ languageModels: { fast: ..., smart: ... } })
+//   provider.languageModel("fast") gives the model with that name.
+// ============================================================================
+
 export function createModels(fast: LanguageModel, smart: LanguageModel): Models {
   throw new Error("Not implemented: createModels");
 }

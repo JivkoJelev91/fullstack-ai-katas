@@ -331,7 +331,7 @@ window.HINTS = {
   ],
   "SDK-004": [
     ["Първо провери `req.body.prompt`; празен или липсващ → 400 и `return`.", "First check `req.body.prompt`; empty or missing → 400 and `return`."],
-    ["`for await (const piece of result.textStream) res.write(piece)`, после `res.end()`.", "`for await (const piece of result.textStream) res.write(piece)`, then `res.end()`."],
+    ["Не събирай парчетата в един низ: всяко парче от `result.textStream` го пращаш веднага, щом дойде. Когато свършат, затваряш отговора.", "Don't collect the pieces into one string: send every piece of `result.textStream` as soon as it comes. When they are over, close the response."],
   ],
   "SDK-005": [
     ["`history.map` превръща всеки ход: \"me\" → \"user\", \"bot\" → \"assistant\", `text` → `content`.", "`history.map` turns every turn: \"me\" → \"user\", \"bot\" → \"assistant\", `text` → `content`."],

@@ -15,8 +15,15 @@ export interface Turn {
   text: string;
 }
 
-// const result = await generateText({ model, instructions, messages });
-// result.text is what the model wrote
+// ============================================================================
+// YOUR CODE: only inside this function.
+// model: the model. history: the chat so far, oldest first. question: the new question.
+// How the AI SDK is called with messages:
+//   const result = await generateText({ model, instructions, messages });
+//   messages: ModelMessage[], each { role: "user" | "assistant", content: "..." }
+//   result.text is what the model wrote
+// ============================================================================
+
 export async function chat(model: LanguageModel, history: Turn[], question: string): Promise<string> {
   throw new Error("Not implemented: chat");
 }

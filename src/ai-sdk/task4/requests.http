@@ -1,16 +1,23 @@
 # SDK-004 manual requests.
 # 1. Start the server: npm run dev:sdk:4
 # 2. Click "Send Request" above a request (VS Code extension "REST Client").
+# The server's fake model streams "Hel", then "lo", for any prompt.
 
 @host = http://localhost:3000
 
-### Expect 200, the text "Hello", in two pieces
+### Example 1: expect 200, the text "Hello", in two pieces
 POST {{host}}/chat
 Content-Type: application/json
 
 { "prompt": "Say hello" }
 
-### No prompt (expect 400 { "error": "..." })
+### Example 2: empty prompt (expect 400 { "error": "..." })
+POST {{host}}/chat
+Content-Type: application/json
+
+{ "prompt": "" }
+
+### Example 3: no prompt (expect 400 { "error": "..." })
 POST {{host}}/chat
 Content-Type: application/json
 

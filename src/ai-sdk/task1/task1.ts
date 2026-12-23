@@ -9,9 +9,15 @@ import { generateText, type LanguageModel } from "ai";
 
 export const INSTRUCTIONS = "Answer in one short sentence.";
 
-// const result = await generateText({ model, instructions, prompt });
-// result.text              what the model wrote
-// result.usage.totalTokens input + output tokens
+// ============================================================================
+// YOUR CODE: only inside this function.
+// question: what the user asks. model: the model; pass it to generateText.
+// How the AI SDK is called:
+//   const result = await generateText({ model, instructions, prompt });
+//   result.text              what the model wrote
+//   result.usage.totalTokens input + output tokens
+// ============================================================================
+
 export async function ask(question: string, model: LanguageModel): Promise<{ text: string; totalTokens: number | undefined }> {
   throw new Error("Not implemented: ask");
 }

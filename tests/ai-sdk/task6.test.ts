@@ -1,47 +1,38 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { askWithReport } from "../../src/ai-sdk/task6/task6";
 import { sdkModel, text, toolCall } from "../support/mock-ai-sdk";
 
+// Tests 1-4 are the examples in task6.md, with the same data. Every test checks only what askWithReport returns.
+// Every answer of the fake model uses 15 tokens.
 const shipped = async () => ({ status: "shipped" });
 
 describe("SDK-006", () => {
-  it("reports the steps, the tools and the tokens", async () => {
+  it("1. Example 1: one tool, then the answer", async () => {
     const model = sdkModel(toolCall("getOrder", { orderId: "A1" }), text("It is shipped."));
-    expect(await askWithReport("Where is order A1?", model, shipped)).toEqual({
-      text: "It is shipped.",
-      steps: 2,
-      toolsUsed: ["getOrder"],
-      totalTokens: 30,
-    });
+    expect(await askWithReport("Where is order A1?", model, shipped)).toEqual({ text: "It is shipped.", steps: 2, toolsUsed: ["getOrder"], totalTokens: 30 });
   });
 
-  it("has one step and no tools when the model answers at once", async () => {
+  it("2. Example 2: the answer at once", async () => {
     expect(await askWithReport("Hi", sdkModel(text("Hello!")), shipped)).toEqual({ text: "Hello!", steps: 1, toolsUsed: [], totalTokens: 15 });
   });
 
-  it("lists the same tool every time it ran", async () => {
-    const findOrder = vi.fn(shipped);
+  it("3. Example 3: the same tool two times", async () => {
     const model = sdkModel(toolCall("getOrder", { orderId: "A1" }), toolCall("getOrder", { orderId: "B2" }), text("Both are shipped."));
-    expect(await askWithReport("A1 and B2?", model, findOrder)).toEqual({
+    expect(await askWithReport("A1 and B2?", model, shipped)).toEqual({
       text: "Both are shipped.",
       steps: 3,
       toolsUsed: ["getOrder", "getOrder"],
       totalTokens: 45,
     });
-    expect(findOrder.mock.calls).toEqual([["A1"], ["B2"]]);
   });
 
-  it("stops after 5 steps", async () => {
-    const model = sdkModel(toolCall("getOrder", { orderId: "A1" }));
-    const report = await askWithReport("Loop", model, shipped);
-    expect(report.steps).toBe(5);
-    expect(report.toolsUsed).toEqual(Array(5).fill("getOrder"));
-    expect(report.totalTokens).toBe(75);
-  });
-
-  it("sends the question as the prompt", async () => {
-    const model = sdkModel(text("ok"));
-    await askWithReport("Where is order C3?", model, shipped);
-    expect(JSON.stringify(model.doGenerateCalls[0]!.prompt)).toContain("Where is order C3?");
+  it("4. Example 4: the model never stops asking → 5 steps", async () => {
+    const model = sdkModel((_options, step) => toolCall("getOrder", { orderId: "A1" }, `step ${step}`));
+    expect(await askWithReport("Loop", model, shipped)).toEqual({
+      text: "step 5",
+      steps: 5,
+      toolsUsed: ["getOrder", "getOrder", "getOrder", "getOrder", "getOrder"],
+      totalTokens: 75,
+    });
   });
 });

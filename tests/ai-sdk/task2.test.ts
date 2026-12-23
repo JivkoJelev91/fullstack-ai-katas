@@ -3,34 +3,24 @@ import { describe, expect, it } from "vitest";
 import { readContact } from "../../src/ai-sdk/task2/task2";
 import { sdkModel, text } from "../support/mock-ai-sdk";
 
+// Tests 1-4 are the examples in task2.md, with the same data. Every test checks only what readContact returns or throws.
 describe("SDK-002", () => {
-  it("returns the typed object", async () => {
-    const model = sdkModel(text('{"name":"Ana","company":"Acme"}'));
-    expect(await readContact("Hi, I am Ana from Acme.", model)).toEqual({ name: "Ana", company: "Acme" });
+  it("1. Example 1: Ana from Acme → { name: \"Ana\", company: \"Acme\" }", async () => {
+    expect(await readContact("Hi, I am Ana from Acme.", sdkModel(text('{"name":"Ana","company":"Acme"}')))).toEqual({ name: "Ana", company: "Acme" });
   });
 
-  it("sends the schema to the model", async () => {
-    const model = sdkModel(text('{"name":"Ana","company":"Acme"}'));
-    await readContact("Hi, I am Ana from Acme.", model);
-    expect(model.doGenerateCalls[0]!.responseFormat).toMatchObject({
-      type: "json",
-      schema: { properties: { name: { type: "string" }, company: { type: "string" } } },
+  it("2. Example 2: company is missing → throws NoObjectGeneratedError", async () => {
+    await expect(readContact("Hi, I am Ana.", sdkModel(text('{"name":"Ana"}')))).rejects.toBeInstanceOf(NoObjectGeneratedError);
+  });
+
+  it("3. Example 3: Boris from Globex → { name: \"Boris\", company: \"Globex\" }", async () => {
+    expect(await readContact("Boris here, from Globex.", sdkModel(text('{"name":"Boris","company":"Globex"}')))).toEqual({
+      name: "Boris",
+      company: "Globex",
     });
   });
 
-  it("throws when the answer does not match the schema", async () => {
-    const model = sdkModel(text('{"name":"Ana"}'));
-    await expect(readContact("Hi, I am Ana.", model)).rejects.toBeInstanceOf(NoObjectGeneratedError);
-  });
-
-  it.each([
-    { name: "Boris", company: "Globex" },
-    { name: "Вера", company: "Тест ООД" },
-  ])("returns %j", async (contact) => {
-    expect(await readContact("Hi", sdkModel(text(JSON.stringify(contact))))).toEqual(contact);
-  });
-
-  it.each(["not JSON", '{"company":"Acme"}', '{"name":5,"company":"Acme"}'])("throws for the answer %s", async (answer) => {
-    await expect(readContact("Hi", sdkModel(text(answer)))).rejects.toBeInstanceOf(NoObjectGeneratedError);
+  it("4. Example 4: not JSON → throws NoObjectGeneratedError", async () => {
+    await expect(readContact("Who am I?", sdkModel(text("not JSON")))).rejects.toBeInstanceOf(NoObjectGeneratedError);
   });
 });

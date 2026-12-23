@@ -8,4 +8,6 @@ import { readContact } from "./task2";
 await tryExample(1, {
   1: () => readContact("Hi, I am Ana from Acme.", realSdkOr(sdkModel(text('{"name":"Ana","company":"Acme"}')))),
   2: () => readContact("Hi, I am Ana.", realSdkOr(sdkModel(text('{"name":"Ana"}')))),
+  3: () => readContact("Boris here, from Globex.", realSdkOr(sdkModel(text('{"name":"Boris","company":"Globex"}')))),
+  4: () => readContact("Who am I?", realSdkOr(sdkModel(text("not JSON")))),
 });

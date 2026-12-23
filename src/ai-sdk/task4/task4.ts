@@ -8,6 +8,8 @@
 import { streamText, type LanguageModel } from "ai";
 import express, { type Express } from "express";
 
+// YOUR CODE: only inside the POST /chat route below.
+// How the AI SDK streams:
 // const result = streamText({ model, prompt });
 // for await (const piece of result.textStream) { ... }
 //

@@ -436,12 +436,12 @@ tools + stopWhen        агент                   / an agent`,
         id: "What happened on the way", h: ["Какво стана по пътя (steps, usage)","What happened on the way (steps, usage)"],
         tasks: ["SDK-006"],
         p: [
-          "Когато агент работи с инструменти, крайният текст не стига. Искаш да знаеш **колко стъпки** взе, **кои инструменти** пусна и **колко токена** изхарчи общо. Това записваш в логовете, показваш в trace и по него смяташ цената.\n\nРезултатът на `generateText` го има: `steps` е списък с по един запис за всяко извикване на модела, а във всяка стъпка `toolCalls` са инструментите от нея. Внимавай с токените: `usage` е само за **последната** стъпка, а `totalUsage` е за всички заедно. Ако сметнеш цената по `usage`, ще излезе по-ниска от истинската.",
-          "When an agent works with tools, the final text is not enough. You want to know **how many steps** it took, **which tools** it ran and **how many tokens** it spent in total. You write that to the logs, show it in a trace and compute the cost from it.\n\nThe result of `generateText` has it: `steps` is a list with one entry for every call to the model, and in every step `toolCalls` are its tools. Be careful with tokens: `usage` is only the **last** step, and `totalUsage` is all of them together. If you compute the cost from `usage`, it comes out lower than the real one.",
+          "Когато агент работи с инструменти, крайният текст не стига. Искаш да знаеш **колко стъпки** взе, **кои инструменти** пусна и **колко токена** изхарчи общо. Това записваш в логовете, показваш в trace и по него смяташ цената.\n\nРезултатът на `generateText` го има: `steps` е списък с по един запис за всяко извикване на модела, а във всяка стъпка `toolCalls` са инструментите от нея. Внимавай с токените: във всяка стъпка `step.usage` е само за **нея**, а `result.usage` е **сборът** от всички стъпки (в по-старите версии на AI SDK това беше `totalUsage`). Ако сметнеш цената по една стъпка, ще излезе по-ниска от истинската.",
+          "When an agent works with tools, the final text is not enough. You want to know **how many steps** it took, **which tools** it ran and **how many tokens** it spent in total. You write that to the logs, show it in a trace and compute the cost from it.\n\nThe result of `generateText` has it: `steps` is a list with one entry for every call to the model, and in every step `toolCalls` are its tools. Be careful with tokens: in every step `step.usage` is only **that** step, and `result.usage` is the **sum** of all steps (older versions of the AI SDK called it `totalUsage`). If you compute the cost from one step, it comes out lower than the real one.",
         ],
         code: `step 1  toolCalls: [getOrder]   15 tokens
-step 2  toolCalls: []           15 tokens   ← usage
-                                30 tokens   ← totalUsage`,
+step 2  toolCalls: []           15 tokens   ← step.usage
+                                30 tokens   ← result.usage`,
       },
       {
         id: "A cheap model for short questions", h: ["Евтин модел за кратки въпроси (model routing)","A cheap model for short questions (model routing)"],
