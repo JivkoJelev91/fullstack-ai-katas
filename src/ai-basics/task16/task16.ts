@@ -10,6 +10,10 @@ export interface ExampleResult {
   passed: boolean;
 }
 
+// ============================================================================
+// YOUR CODE: only inside this function.
+// ============================================================================
+
 export function findRegressions(before: ExampleResult[], after: ExampleResult[]): string[] {
   throw new Error("Not implemented: findRegressions");
 }

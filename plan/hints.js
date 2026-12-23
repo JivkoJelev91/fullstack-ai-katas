@@ -70,12 +70,12 @@ window.HINTS = {
     ["Мини през `after` по ред: регресия е, ако в `before` е минал, а сега не минава.", "Go through `after` in order: it is a regression if it passed in `before` and doesn't pass now."],
   ],
   "BASIC-017": [
-    ["Махни интервалите около текста с `trim`, после провери двата позволени вида.", "Remove the spaces around the text with `trim`, then check the two allowed forms."],
-    ["`startsWith(\"FAIL: \")` намира грешката; причината е всичко след тези 6 знака.", "`startsWith(\"FAIL: \")` finds a fail; the reason is everything after those 6 characters."],
+    ["Махни интервалите около текста на модела, после провери двата позволени вида: точно PASS или начало FAIL с двоеточие и интервал.", "Remove the spaces around the model's text, then check the two allowed forms: exactly PASS, or a start of FAIL with a colon and a space."],
+    ["Причината е всичко след първото FAIL с двоеточие и интервал. Всеки друг текст е грешка, в чието съобщение е самият текст.", "The reason is everything after the first FAIL with a colon and a space. Any other text is an error whose message has the text itself."],
   ],
   "BASIC-018": [
-    ["Вземи първите `count` елемента от `found` със `slice`.", "Take the first `count` items of `found` with `slice`."],
-    ["Преброй колко от `relevant` са сред тях и раздели на дължината на `relevant`.", "Count how many of `relevant` are among them and divide by the length of `relevant`."],
+    ["Вземи само първите count елемента от found; ако са по-малко, вземи всичките.", "Take only the first count items of found; if there are fewer, take all of them."],
+    ["Преброй колко от relevant са сред тях и раздели на броя на relevant, не на count.", "Count how many of relevant are among them and divide by the number of relevant, not by count."],
   ],
   "BASIC-019": [
     ["Цикъл от 1 до `tries`, а вътре try/catch около `await call()`.", "A loop from 1 to `tries`, with try/catch around `await call()` inside."],
@@ -114,8 +114,8 @@ window.HINTS = {
     ["За всеки въпрос питай и двете версии и увеличи брояча на тази, която е права. Победителят идва от сравнението накрая.", "For every question ask both versions and increase the counter of the one that is right. The winner comes from comparing at the end."],
   ],
   "BASIC-028": [
-    ["Един цикъл може да събере всичко: брой минали, цена и сбор на `ms`.", "One loop can collect everything: number passed, cost and the sum of `ms`."],
-    ["Средното е сборът делен на броя. Внимавай с празния масив: 0, не деление на 0.", "The average is the sum divided by the count. Watch the empty array: 0, not division by 0."],
+    ["Един цикъл може да събере всичко: колко са минали, цената на всяко изпълнение и сбора на ms.", "One loop can collect everything: how many passed, the cost of every run and the sum of ms."],
+    ["Цената на входа и на изхода се смята поотделно, всяка със своята цена. Закръгляш само средното време, не цената.", "The cost of the input and of the output is counted separately, each with its own price. Round only the average time, not the cost."],
   ],
   "BACKEND-001": [
     ["Функцията връща друга функция `(req, res, next) => ...`. Вътре извикай `schema.safeParse(req.body)`.", "The function returns another function `(req, res, next) => ...`. Inside, call `schema.safeParse(req.body)`."],
@@ -382,8 +382,8 @@ window.HINTS = {
     ["Сложи Promise-а в `running` преди `await`, а го махни в `finally`.", "Put the Promise into `running` before `await`, and remove it in `finally`."],
   ],
   "AIOPS-004": [
-    ["`Object.keys(before)` дава имената на оценките.", "`Object.keys(before)` gives the names of the scores."],
-    ["Спадът е `before[name] - after[name]`; пази името, ако е по-голям от `allowed`.", "The drop is `before[name] - after[name]`; keep the name if it is bigger than `allowed`."],
+    ["Мини през имената на оценките от before в техния ред.", "Go through the names of the scores of before in their order."],
+    ["Спадът е старото минус новото. Пази името само когато спадът е строго по-голям от allowed; по-добра оценка никога не е спад.", "The drop is the old one minus the new one. Keep the name only when the drop is strictly bigger than allowed; a better score is never a drop."],
   ],
   "AIOPS-005": [
     ["Последните две цифри са остатъкът при деление на 100: `userNumber % 100`.", "The last two digits are the remainder of division by 100: `userNumber % 100`."],
@@ -534,8 +534,8 @@ window.HINTS = {
     ["Остави цитатите, чийто текст не е точно в техния източник, и от тях върни само текста.", "Keep the quotes whose text is not exactly in their source, and return only their text."],
   ],
   "RAG-006": [
-    ["`findIndex` намира първия, който е в `relevant`.", "`findIndex` finds the first one that is in `relevant`."],
-    ["-1 значи 0; иначе `1 / (index + 1)`.", "-1 means 0; otherwise `1 / (index + 1)`."],
+    ["Намери мястото на първия елемент от found, който е в relevant. Редът на relevant няма значение.", "Find the place of the first item of found that is in relevant. The order of relevant doesn't matter."],
+    ["Ако няма такъв, резултатът е 0. Иначе е 1, делено на мястото, като първото място е 1, а не 0.", "If there is none, the result is 0. Otherwise it is 1 divided by the place, where the first place is 1, not 0."],
   ],
   "WORK-001": [
     ["Пусни `try:work:1` и виж кои парчета се намират. В кое парче е изречението за 30 дни и какво още има в него?", "Run `try:work:1` and see which chunks are found. Which chunk has the sentence about 30 days, and what else is in it?"],

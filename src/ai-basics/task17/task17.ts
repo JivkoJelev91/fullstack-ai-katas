@@ -12,9 +12,11 @@ export interface Verdict {
   reason: string;
 }
 
-// Call the model like this:
+// ============================================================================
+// YOUR CODE: only inside judge. Call the model like this:
 //   const answer = await llm.complete({ model: "claude-haiku-5-5", maxTokens: 200, messages });
 //   answer.text is what the model wrote
+// ============================================================================
 export async function judge(answer: string, rule: string, llm: LLMClient): Promise<Verdict> {
   throw new Error("Not implemented: judge");
 }

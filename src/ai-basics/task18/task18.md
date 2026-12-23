@@ -9,7 +9,10 @@ A bad RAG answer often comes from a bad search. Write `recallAt(found, relevant,
 ## Example 1
 
 ```text
-INPUT:  found = ["a", "b", "c", "d"], relevant = ["a", "d"], count = 4
+INPUT:  recallAt(found, relevant, count)
+        found    = ["a", "b", "c", "d"]
+        relevant = ["a", "d"]
+        count    = 4
 OUTPUT: 1
 ```
 
@@ -18,7 +21,10 @@ OUTPUT: 1
 ## Example 2
 
 ```text
-INPUT:  found = ["a", "b", "c", "d"], relevant = ["a", "d"], count = 2
+INPUT:  recallAt(found, relevant, count)
+        found    = ["a", "b", "c", "d"]
+        relevant = ["a", "d"]
+        count    = 2
 OUTPUT: 0.5
 ```
 
@@ -27,14 +33,46 @@ OUTPUT: 0.5
 ## Example 3
 
 ```text
-INPUT:  found = ["a", "b"], relevant = ["x"], count = 2
+INPUT:  recallAt(found, relevant, count)
+        found    = ["a", "b"]
+        relevant = ["x"]
+        count    = 2
 OUTPUT: 0
 ```
+
+**Explanation:** `x` was not found.
 
 ## Example 4
 
 ```text
-INPUT:  found = ["a"], relevant = ["a", "b"], count = 5
+INPUT:  recallAt(found, relevant, count)
+        found    = ["a", "b", "c"]
+        relevant = ["c"]
+        count    = 2
+OUTPUT: 0
+```
+
+**Explanation:** `c` was found, but in place 3, after the first 2.
+
+## Example 5
+
+```text
+INPUT:  recallAt(found, relevant, count)
+        found    = ["a", "b", "c", "d"]
+        relevant = ["a", "b", "c", "d"]
+        count    = 1
+OUTPUT: 0.25
+```
+
+**Explanation:** 1 of the 4 relevant ids is in the first 1.
+
+## Example 6
+
+```text
+INPUT:  recallAt(found, relevant, count)
+        found    = ["a"]
+        relevant = ["a", "b"]
+        count    = 5
 OUTPUT: 0.5
 ```
 
@@ -42,4 +80,4 @@ OUTPUT: 0.5
 
 ## See your logs
 
-Put `console.log` anywhere in `task18.ts`, then run `npm run try:basics:18` (or open `task18.ts` and press **F5**). It calls `recallAt` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:18 2`.
+Put `console.log` anywhere in `task18.ts`, then run `npm run try:basics:18` (or open `task18.ts` and press **F5**). It runs Example 1 once and shows only your `console.log` (and the error, if one is thrown). For another example, add its number: `npm run try:basics:18 2`.

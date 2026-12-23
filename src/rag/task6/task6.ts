@@ -5,6 +5,10 @@
  *
  * Keep the exported names and signatures unchanged; the tests depend on them.
  */
+// ============================================================================
+// YOUR CODE: only inside this function.
+// ============================================================================
+
 export function firstHit(found: string[], relevant: string[]): number {
   throw new Error("Not implemented: firstHit");
 }

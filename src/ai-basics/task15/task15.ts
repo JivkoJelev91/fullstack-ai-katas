@@ -11,6 +11,10 @@ export interface EvalResult {
   actual: string;
 }
 
+// ============================================================================
+// YOUR CODE: only inside this function.
+// ============================================================================
+
 export function scoreByCategory(results: EvalResult[]): Record<string, number> {
   throw new Error("Not implemented: scoreByCategory");
 }

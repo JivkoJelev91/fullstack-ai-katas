@@ -18,6 +18,9 @@ export interface Comparison {
   winner: "A" | "B" | "tie";
 }
 
+// ============================================================================
+// YOUR CODE: only inside compare. answerA(question) and answerB(question) return a Promise<string>.
+// ============================================================================
 export async function compare(cases: Case[], answerA: Answer, answerB: Answer): Promise<Comparison> {
   throw new Error("Not implemented: compare");
 }

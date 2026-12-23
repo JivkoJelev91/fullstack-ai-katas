@@ -27,6 +27,10 @@ export interface Report {
 
 const TOKENS_PER_PRICE = 1_000_000; // prices are for 1 million tokens
 
+// ============================================================================
+// YOUR CODE: only inside this function.
+// ============================================================================
+
 export function report(runs: Run[], price: Price): Report {
   throw new Error("Not implemented: report");
 }
