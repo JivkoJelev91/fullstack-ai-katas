@@ -9,9 +9,9 @@ Write `listConversations(db, userId)`: with one SQL query, return the conversati
 ## Example 1
 
 ```text
-INPUT:  userId = "u1"
-        conversations: c1 (u1, "Trip"), c2 (u1, "Empty"), c3 (u2, "Bob")
-        messages:      c1-m1 (in c1), c1-m2 (in c1)
+INPUT:  db     = conversations: c1 (u1, "Trip"), c2 (u1, "Empty"), c3 (u2, "Bob")
+                 messages:      c1-m1 (in c1), c1-m2 (in c1)
+        userId = "u1"
 OUTPUT: [ { title: "Empty", messages: 0 }, { title: "Trip", messages: 2 } ]
 ```
 

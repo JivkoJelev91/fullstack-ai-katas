@@ -33,7 +33,7 @@ data: {"text":"He said \"no\""}
 ## Example 3
 
 ```text
-INPUT:  no pieces
+INPUT:  answer = (no pieces)
 OUTPUT: 200, body: ""
 ```
 

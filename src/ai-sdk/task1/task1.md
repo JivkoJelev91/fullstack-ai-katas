@@ -12,7 +12,7 @@ The starter shows the call and where the text (`result.text`) and the tokens (`r
 
 ```text
 INPUT:  question = "What is RAG?"
-        the model answers "Search, then answer." (10 input + 5 output tokens)
+        model    = answers "Search, then answer." (10 input + 5 output tokens)
 OUTPUT: { text: "Search, then answer.", totalTokens: 15 }
 ```
 

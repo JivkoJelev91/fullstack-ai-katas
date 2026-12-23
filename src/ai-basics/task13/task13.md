@@ -4,14 +4,15 @@
 
 ## REQUIREMENT
 
-An agent is a loop. Write `runAgent(question, model, tools, maxSteps)`: start with `{ role: "user", content: question }`, then repeat: call the model with all messages, add its message; if it has no `toolCalls`, return its `content`; otherwise run every tool call and add every result. If the model was called `maxSteps` times and still wants tools, throw an `Error`. `runTool` from BASIC-012 is ready in the starter.
+An agent is a loop. Write `runAgent(question, model, tools, maxSteps)`: start with `{ role: "user", content: question }`, then repeat: call the model with all messages, add its message; if it has no `toolCalls`, return its `content`; otherwise run every tool call and add every result. If the model was called `maxSteps` times and still wants tools, throw `Error("Too many steps")`. `runTool` from BASIC-012 is ready in the starter.
 
 ## Example 1
 
 ```text
-INPUT:  question = "Weather in Sofia?", maxSteps = 5
-        tools = { getWeather: returns { city, temperature: 21 } }
-        the model answers: call getWeather({ city: "Sofia" }), then "It is 21 degrees."
+INPUT:  question = "Weather in Sofia?"
+        model    = answers [call getWeather({ city: "Sofia" }), "It is 21 degrees."]; the 2nd answer comes only with the right 3 messages, otherwise it answers "the model got: <the messages>"
+        tools    = { getWeather: returns { city, temperature: 21 } }
+        maxSteps = 5
 OUTPUT: "It is 21 degrees."
 ```
 
@@ -20,7 +21,7 @@ OUTPUT: "It is 21 degrees."
 ## Example 2
 
 ```text
-INPUT:  question = "Hi", maxSteps = 5, the model answers "Hello!"
+INPUT:  question = "Hi", model = answers "Hello!", tools = same as Example 1, maxSteps = 5
 OUTPUT: "Hello!"
 ```
 
@@ -29,8 +30,10 @@ OUTPUT: "Hello!"
 ## Example 3
 
 ```text
-INPUT:  question = "Sofia and Varna?", maxSteps = 5
-        the model answers: call getWeather(Sofia), call getWeather(Varna), "Both are warm."
+INPUT:  question = "Sofia and Varna?"
+        model    = answers [call getWeather(Sofia), call getWeather(Varna), "Both are warm."]
+        tools    = same as Example 1
+        maxSteps = 5
 OUTPUT: "Both are warm."
 ```
 
@@ -39,11 +42,20 @@ OUTPUT: "Both are warm."
 ## Example 4
 
 ```text
-INPUT:  question = "Weather in Sofia?", maxSteps = 3, the model always calls getWeather(Sofia)
-OUTPUT: throws an Error
+INPUT:  question = "Weather in Sofia?", model = answers [call getWeather(Sofia), call getWeather(Sofia), call getWeather(Sofia), "It is 21 degrees."], tools = same as Example 1, maxSteps = 3
+OUTPUT: throws Error("Too many steps")
 ```
 
-**Explanation:** after 3 calls it still wants tools.
+**Explanation:** after 3 calls it still wants tools, so the 4th answer is never asked for.
+
+## Example 5
+
+```text
+INPUT:  question = "Weather in Sofia?", model = answers [call getWeather(Sofia), call getWeather(Sofia), "It is 21 degrees."], tools = same as Example 1, maxSteps = 3
+OUTPUT: "It is 21 degrees."
+```
+
+**Explanation:** call 3 is the last one allowed, and it answers with text.
 
 ## See your logs
 

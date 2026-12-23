@@ -10,6 +10,25 @@
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",
       "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "Debug one test (asks for its number)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/tests/support/debug-test.mjs",
+      "args": ["${fileDirname}", "${input:testNumber}"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "autoAttachChildProcesses": true,
+      "skipFiles": ["<node_internals>/**", "**/node_modules/**"]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "testNumber",
+      "type": "promptString",
+      "description": "Test number (the number at the start of the test name, for example 8)",
+      "default": "1"
     }
   ]
 }

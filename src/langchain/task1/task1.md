@@ -9,7 +9,8 @@ In LangChain you connect parts with `a.pipe(b)`: the result of `a` goes into `b`
 ## Example 1
 
 ```text
-INPUT:  chain.invoke({ language: "French", text: "Hello" }), the model answers "Bonjour"
+INPUT:  model = answers "Bonjour"
+        chain.invoke({ language: "French", text: "Hello" })
 OUTPUT: "Bonjour"
 ```
 

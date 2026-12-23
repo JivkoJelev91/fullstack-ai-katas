@@ -12,13 +12,13 @@ Write `askUntilDone(llm, question)`:
 - `"max_tokens"`: add `{ role: "assistant", content: <its text> }` and `{ role: "user", content: "Continue" }` to the messages and call again with all messages. The model then writes the next part.
 - Repeat this at most 3 calls in total (`MAX_CALLS`). If the third answer is cut off too, return what you have.
 
-Each example is one call of `askUntilDone`. `answers` is not an argument: it is what the fake model returns, one answer per model call, in order.
+Each example is one call of `askUntilDone`. `llm` gives one answer per model call, in order.
 
 ## Example 1
 
 ```text
-INPUT:  question = "Tell me about Paris."
-        answers  = ["Paris is the capital" (max_tokens), " of France." (end)]
+INPUT:  llm      = answers ["Paris is the capital" (max_tokens), " of France." (end)]
+        question = "Tell me about Paris."
 OUTPUT: "Paris is the capital of France."
 ```
 
@@ -27,8 +27,8 @@ OUTPUT: "Paris is the capital of France."
 ## Example 2
 
 ```text
-INPUT:  question = "Q"
-        answers  = ["Done." (end)]
+INPUT:  llm      = answers ["Done." (end)]
+        question = "Q"
 OUTPUT: "Done."
 ```
 
@@ -37,8 +37,8 @@ OUTPUT: "Done."
 ## Example 3
 
 ```text
-INPUT:  question = "Letters"
-        answers  = ["a" (max_tokens), "b" (max_tokens), "c" (max_tokens), "d" (end)]
+INPUT:  llm      = answers ["a" (max_tokens), "b" (max_tokens), "c" (max_tokens), "d" (end)]
+        question = "Letters"
 OUTPUT: "abc"
 ```
 

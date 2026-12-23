@@ -14,8 +14,8 @@ Write the `POST /chat` route. The browser should show the answer while the model
 ## Example 1
 
 ```text
-INPUT:  POST /chat  { "prompt": "Say hello" }
-        the model sends "Hel", then "lo"
+INPUT:  model = sends the pieces ["Hel", "lo"]
+        POST /chat  { "prompt": "Say hello" }
 OUTPUT: 200, Content-Type: text/plain
         Hello
 ```
@@ -25,7 +25,8 @@ OUTPUT: 200, Content-Type: text/plain
 ## Example 2
 
 ```text
-INPUT:  POST /chat  { "prompt": "" }
+INPUT:  model = same as Example 1
+        POST /chat  { "prompt": "" }
 OUTPUT: 400  { "error": "prompt is required" }
 ```
 

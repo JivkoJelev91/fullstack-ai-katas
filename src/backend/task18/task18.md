@@ -6,12 +6,11 @@
 
 The model writes `[1]` or `[2]` after a fact; you show which documents these are. Write `citedSources(answer, sources)`: return the sources the answer uses, in the order they first appear, each once. `[1]` is the first source. Ignore a number without a source (the model sometimes invents one). Use a regex with `matchAll`; write `\[` and `\]` for real brackets.
 
-`sources` in every example: `["cats.md", "dogs.md"]`.
-
 ## Example 1
 
 ```text
-INPUT:  answer = "Dogs walk [2]. Cats sleep [1]. Dogs bark [2]."
+INPUT:  answer  = "Dogs walk [2]. Cats sleep [1]. Dogs bark [2]."
+        sources = ["cats.md", "dogs.md"]
 OUTPUT: ["dogs.md", "cats.md"]
 ```
 
@@ -20,7 +19,7 @@ OUTPUT: ["dogs.md", "cats.md"]
 ## Example 2
 
 ```text
-INPUT:  answer = "Maybe [2] or [7]."
+INPUT:  answer = "Maybe [2] or [7].", sources = same as Example 1
 OUTPUT: ["dogs.md"]
 ```
 
@@ -29,6 +28,6 @@ OUTPUT: ["dogs.md"]
 ## Example 3
 
 ```text
-INPUT:  answer = "No idea."
+INPUT:  answer = "No idea.", sources = same as Example 1
 OUTPUT: []
 ```

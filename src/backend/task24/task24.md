@@ -14,26 +14,29 @@ One backend for an AI chat app, from earlier tasks (you may copy your code). Wri
 | `GET /conversations/:id/messages` | oldest first | `200 { "data": [ { "role", "content" } ] }` |
 | `POST /conversations/:id/messages` | body `{ content }`, 1–4000 characters, else `400` without calling the model. Call the model with `model: MODEL`, `maxTokens: 500`, messages = system prompt + history + new user message. Save both messages. The model fails → `502`, save nothing. | `201 { "reply" }` |
 
-Each example is the next request of one session as Ana; the model answers "Try Lisbon.", then "In spring.".
+Each example is the next request to the same app, as Ana.
 
 ## Example 1
 
 ```text
-INPUT:  POST /conversations { "title": "Trip" }
+INPUT:  deps = { verifier: "ana-token" → Ana, "bob-token" → Bob, llm: answers ["Try Lisbon.", "In spring."] }
+        POST /conversations { "title": "Trip" }
 OUTPUT: 201 { "id": "c-1", "title": "Trip", "createdAt": "…" }
 ```
 
 ## Example 2
 
 ```text
-INPUT:  POST /conversations/c-1/messages { "content": "Where to go?" }
+INPUT:  deps = same app as Example 1
+        POST /conversations/c-1/messages { "content": "Where to go?" }
 OUTPUT: 201 { "reply": "Try Lisbon." }
 ```
 
 ## Example 3
 
 ```text
-INPUT:  POST /conversations/c-1/messages { "content": "When?" }
+INPUT:  deps = same app as Example 1
+        POST /conversations/c-1/messages { "content": "When?" }
 OUTPUT: 201 { "reply": "In spring." }
 ```
 
@@ -42,7 +45,8 @@ OUTPUT: 201 { "reply": "In spring." }
 ## Example 4
 
 ```text
-INPUT:  GET /conversations/c-1/messages
+INPUT:  deps = same app as Example 1
+        GET /conversations/c-1/messages
 OUTPUT: 200 { "data": [ { "role": "user", "content": "Where to go?" }, { "role": "assistant", "content": "Try Lisbon." },
                         { "role": "user", "content": "When?" }, { "role": "assistant", "content": "In spring." } ] }
 ```
@@ -50,14 +54,16 @@ OUTPUT: 200 { "data": [ { "role": "user", "content": "Where to go?" }, { "role":
 ## Example 5
 
 ```text
-INPUT:  GET /conversations
+INPUT:  deps = same app as Example 1
+        GET /conversations
 OUTPUT: 200 { "data": [ { "id": "c-1", "title": "Trip", "messageCount": 4 } ] }
 ```
 
 ## Example 6
 
 ```text
-INPUT:  GET /conversations/c-1/messages   (as Bob)
+INPUT:  deps = same app as Example 1
+        GET /conversations/c-1/messages   (as Bob)
 OUTPUT: 404 { "error": "…" }
 ```
 

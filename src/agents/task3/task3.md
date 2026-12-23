@@ -9,8 +9,8 @@ When a step fails, an agent makes a new plan that knows what went wrong. Write `
 ## Example 1
 
 ```text
-INPUT:  makePlan(null) → steps: returns "found Ann", throws Error("no email")
-        makePlan("no email") → steps: returns "called Ann"
+INPUT:  makePlan = makePlan(null) → steps: returns "found Ann", throws Error("no email")
+                   makePlan("no email") → steps: returns "called Ann"
 OUTPUT: ["found Ann", "called Ann"]
 ```
 
@@ -19,7 +19,7 @@ OUTPUT: ["found Ann", "called Ann"]
 ## Example 2
 
 ```text
-INPUT:  every plan has one step that always throws Error("no email")
+INPUT:  makePlan = every plan has one step that always throws Error("no email")
 OUTPUT: throws Error("no email")
 ```
 

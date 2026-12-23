@@ -9,7 +9,8 @@ Training takes hours, so your code asks again and again (polling). Write `waitFo
 ## Example 1
 
 ```text
-INPUT:  getJob gives: running, running, done (model "my-model")
+INPUT:  getJob = gives running, running, then done (model "my-model")
+        wait   = waits a moment
 OUTPUT: "my-model"
 ```
 
@@ -18,7 +19,8 @@ OUTPUT: "my-model"
 ## Example 2
 
 ```text
-INPUT:  getJob gives: running, failed
+INPUT:  getJob = gives running, then failed
+        wait   = waits a moment
 OUTPUT: throws Error("Training failed")
 ```
 

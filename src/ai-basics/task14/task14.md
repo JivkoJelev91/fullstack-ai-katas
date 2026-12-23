@@ -12,7 +12,8 @@ Instead of throwing old messages away (BASIC-003), replace them with a summary. 
 INPUT:  messages = [ { role: "user", content: "I am Ana" },
                      { role: "assistant", content: "Hi Ana" },
                      { role: "user", content: "Who am I?" } ]
-        keep = 1, the model answers "The user is Ana."
+        keep     = 1
+        llm      = answers "The user is Ana." to the message below; to any other message it answers "the model got: <what it got>"
 OUTPUT: [ { role: "user", content: "Summary: The user is Ana." },
           { role: "user", content: "Who am I?" } ]
 ```
@@ -22,7 +23,7 @@ OUTPUT: [ { role: "user", content: "Summary: The user is Ana." },
 ## Example 2
 
 ```text
-INPUT:  messages = same as Example 1, keep = 2, the model answers "Ana said hi."
+INPUT:  messages = same as Example 1, keep = 2, llm = answers "Ana said hi." only to the message "user: I am Ana"
 OUTPUT: [ { role: "user", content: "Summary: Ana said hi." },
           { role: "assistant", content: "Hi Ana" },
           { role: "user", content: "Who am I?" } ]
@@ -33,7 +34,7 @@ OUTPUT: [ { role: "user", content: "Summary: Ana said hi." },
 ## Example 3
 
 ```text
-INPUT:  messages = same as Example 1, keep = 3
+INPUT:  messages = same as Example 1, keep = 3, llm = would answer "The user is Ana."
 OUTPUT: [ { role: "user", content: "I am Ana" },
           { role: "assistant", content: "Hi Ana" },
           { role: "user", content: "Who am I?" } ]
@@ -44,7 +45,7 @@ OUTPUT: [ { role: "user", content: "I am Ana" },
 ## Example 4
 
 ```text
-INPUT:  messages = [], keep = 1
+INPUT:  messages = [], keep = 1, llm = would answer "The user is Ana."
 OUTPUT: []
 ```
 

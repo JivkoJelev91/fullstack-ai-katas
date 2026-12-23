@@ -9,7 +9,7 @@ Write `silentUsers(db)`: return the `id` of every user without a conversation, s
 ## Example 1
 
 ```text
-INPUT:  users: u1, u2;  conversations: c1 (user_id u1)
+INPUT:  db = users: u1, u2;  conversations: c1 (user_id u1)
 OUTPUT: ["u2"]
 ```
 

@@ -6,12 +6,12 @@
 
 Before a risky step (send an email, pay) an agent stops and waits for a person. Write `continueRun(steps, run, approved)`: starting from step `run.next`, while steps are left: a `risky` step with `approved` = `false` → `run.status = "waiting"` and return `run`. Otherwise `await step.execute()`, add the result to `run.results`, `run.next + 1`; after a risky step set `approved` to `false` (one approval = one step). No steps left → `run.status = "done"`, return `run`.
 
-`steps` in every example: `search` → "found", `email` (risky) → "sent", `log` → "logged".
-
 ## Example 1
 
 ```text
-INPUT:  run = { next: 0, results: [], status: "new" }, approved = false
+INPUT:  steps    = [ search → "found", email (risky) → "sent", log → "logged" ]
+        run      = { next: 0, results: [], status: "new" }
+        approved = false
 OUTPUT: { next: 1, results: ["found"], status: "waiting" }
 ```
 
@@ -20,7 +20,7 @@ OUTPUT: { next: 1, results: ["found"], status: "waiting" }
 ## Example 2
 
 ```text
-INPUT:  run = { next: 1, results: ["found"], status: "waiting" }, approved = true
+INPUT:  steps = same as Example 1, run = { next: 1, results: ["found"], status: "waiting" }, approved = true
 OUTPUT: { next: 3, results: ["found", "sent", "logged"], status: "done" }
 ```
 

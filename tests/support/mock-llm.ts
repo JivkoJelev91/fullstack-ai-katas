@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { vi } from "vitest";
 import type { CompletionRequest, CompletionResponse, LLMClient } from "../../src/ai/shared/llm";
 
@@ -39,4 +40,15 @@ export function hangUntilAborted(onAbort?: () => void) {
         reject(new DOMException("The operation was aborted", "AbortError"));
       });
     });
+}
+
+/**
+ * A step that answers `text` only when the request has every field of `expected` (messages, model, ...).
+ * Any other request gets the answer "the model got: <the request>", so a wrong request shows up in OUTPUT.
+ */
+export function whenGets(expected: Partial<CompletionRequest>, text: string) {
+  return async (request: CompletionRequest): Promise<CompletionResponse> => {
+    const got = Object.fromEntries(Object.keys(expected).map((key) => [key, request[key as keyof CompletionRequest]]));
+    return reply(isDeepStrictEqual(JSON.parse(JSON.stringify(got)), JSON.parse(JSON.stringify(expected))) ? text : `the model got: ${JSON.stringify(got)}`);
+  };
 }

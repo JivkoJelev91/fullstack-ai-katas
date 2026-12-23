@@ -9,8 +9,9 @@ A real app logs what happened on the way. Write `askWithReport(question, model, 
 ## Example 1
 
 ```text
-INPUT:  question = "Where is order A1?"; every step uses 15 tokens
-        the model answers: call getOrder({ "orderId": "A1" }), then "It is shipped."
+INPUT:  question  = "Where is order A1?"
+        model     = answers [call getOrder({ "orderId": "A1" }), "It is shipped."], every answer uses 15 tokens
+        findOrder = returns { status: "shipped" }
 OUTPUT: { text: "It is shipped.", steps: 2, toolsUsed: ["getOrder"], totalTokens: 30 }
 ```
 
@@ -19,7 +20,7 @@ OUTPUT: { text: "It is shipped.", steps: 2, toolsUsed: ["getOrder"], totalTokens
 ## Example 2
 
 ```text
-INPUT:  question = "Hi", the model answers "Hello!" at once (15 tokens)
+INPUT:  question = "Hi", model = answers "Hello!" at once (15 tokens), findOrder = same as Example 1
 OUTPUT: { text: "Hello!", steps: 1, toolsUsed: [], totalTokens: 15 }
 ```
 

@@ -13,9 +13,9 @@ When the model asks for the tool, `generateText` itself runs it, sends the resul
 ## Example 1
 
 ```text
-INPUT:  question = "Where is order A1?"
-        findOrder("A1") returns { status: "shipped" }
-        the model answers: first a call of getOrder with { "orderId": "A1" }, then "It is shipped."
+INPUT:  question  = "Where is order A1?"
+        model     = answers [call getOrder({ "orderId": "A1" }), "It is shipped."]
+        findOrder = returns { status: "shipped" } for "A1"
 OUTPUT: "It is shipped."
 ```
 

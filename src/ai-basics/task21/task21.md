@@ -9,7 +9,7 @@ Many users ask the same question; save the answer so you don't pay twice. Write 
 ## Example 1
 
 ```text
-INPUT:  question = "How long?", cache = empty, the model answers "5 days"
+INPUT:  question = "How long?", cache = empty, llm = answers "5 days"
 OUTPUT: "5 days"
 ```
 
@@ -18,7 +18,7 @@ OUTPUT: "5 days"
 ## Example 2
 
 ```text
-INPUT:  question = "How long?", cache = { "How long?" → "old" }, the model would answer "new"
+INPUT:  question = "How long?", cache = { "How long?" → "old" }, llm = would answer "new"
 OUTPUT: "old"
 ```
 

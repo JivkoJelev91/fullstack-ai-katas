@@ -106,8 +106,8 @@ window.HINTS = {
     ["При `true` излез от цикъла с `break`: така потокът на модела се затваря. `res.end()` след цикъла е в стартера.", "On `true` leave the loop with `break`: that closes the model stream. `res.end()` after the loop is in the starter."],
   ],
   "BASIC-026": [
-    ["Пусни `limit` работника. Всеки взима следващия свободен индекс (общ брояч), чака задачата и записва резултата на нейното място.", "Start `limit` workers. Each takes the next free index (a shared counter), waits for the job and saves the result at its place."],
-    ["`Promise.all` на работниците казва кога всички са готови; грешка в задача отхвърля и него.", "`Promise.all` of the workers tells when all are done; an error in a job rejects it too."],
+    ["Представи си `limit` души на каса. Всеки обслужва задачи една след друга: свърши една и взима следващата, която никой още не е взел. Така работят най-много `limit` наведнъж.", "Picture `limit` people at a till. Each one does jobs one after another: finishes one and takes the next one nobody has taken yet. So at most `limit` run at once."],
+    ["Задачите не свършват в реда си, затова записвай всеки резултат на мястото на неговата задача, не в края на масива. Функцията свършва, когато свършат всички „души“.", "Jobs don't finish in their order, so save each result at the place of its job, not at the end of the array. The function is done when all the \"people\" are done."],
   ],
   "BASIC-027": [
     ["Направи малка функция „верен ли е отговорът“: `trim` и малки букви от двете страни.", "Write a small function \"is the answer right\": `trim` and lower case on both sides."],
@@ -298,20 +298,20 @@ window.HINTS = {
     ["`human` е истина само ако планът е \"paid\" и приоритетът (вече сменен) е \"high\" или \"urgent\".", "`human` is true only if the plan is \"paid\" and the (already changed) priority is \"high\" or \"urgent\"."],
   ],
   "AI-002": [
-    ["Направи втори Promise, който след `ms` милисекунди хвърля `Error(\"Too slow\")` (`setTimeout` + `reject`).", "Make a second Promise that after `ms` milliseconds rejects with `Error(\"Too slow\")` (`setTimeout` + `reject`)."],
-    ["`Promise.race([answer, timeout])` връща което е първо, със стойност или грешка.", "`Promise.race([answer, timeout])` returns whichever is first, with a value or an error."],
+    ["`answer` и `timer` вече са готови в стартера. Не ги пипаш: само чакаш онова от двете, което свърши първо.", "`answer` and `timer` are already ready in the starter. You don't change them: you only wait for whichever of the two finishes first."],
+    ["`Promise.race` получава масив с двете. С `await` дава текста, ако `answer` е първо, или хвърля `Too slow`, ако `timer` е първо. Върни това, което дава.", "`Promise.race` gets an array with both. With `await` it gives the text if `answer` is first, or throws `Too slow` if `timer` is first. Return what it gives."],
   ],
   "AI-003": [
     ["`map` минава през частите и пази реда.", "`map` goes through the parts and keeps the order."],
     ["Провери `part.type`: текстът се връща същият, картинката става нов обект с `image_url`.", "Check `part.type`: text is returned as it is, a picture becomes a new object with `image_url`."],
   ],
   "AI-004": [
-    ["Добавяй всяко парче към буфер; `indexOf(\"\\n\\n\")` казва дали има цяло събитие.", "Add every chunk to a buffer; `indexOf(\"\\n\\n\")` tells you if there is a whole event."],
-    ["Отрежи събитието от буфера, махни `data: ` отпред и `JSON.parse` остатъка. Повтаряй, докато няма `\\n\\n`.", "Cut the event out of the buffer, remove `data: ` at the start and `JSON.parse` the rest. Repeat until there is no `\\n\\n`."],
+    ["Не разчитай, че едно парче е едно събитие. Събирай парчетата в един низ (буфера). Цяло събитие има само когато в него се появи `\\n\\n`.", "Don't count on one chunk being one event. Collect the chunks in one string (the buffer). There is a whole event only when `\\n\\n` shows up in it."],
+    ["Когато има цяло събитие, вземи текста преди `\\n\\n`, без `data: ` отпред, и го прочети като JSON. В буфера остава само това след `\\n\\n`, а там може да има още едно цяло събитие.", "When there is a whole event, take the text before `\\n\\n`, without `data: ` at the start, and read it as JSON. Only what comes after `\\n\\n` stays in the buffer, and there may be another whole event in it."],
   ],
   "AI-005": [
-    ["Цикъл през моделите с try/catch: при отговор `return` веднага.", "Loop through the models with try/catch: on an answer `return` right away."],
-    ["В catch запомни грешката; след цикъла хвърли последната запомнена.", "In catch remember the error; after the loop throw the last one you remembered."],
+    ["Питай моделите един по един с `await ask(model, question)`. Първият отговор, който получиш, е и резултатът на функцията.", "Ask the models one by one with `await ask(model, question)`. The first answer you get is the result of the function."],
+    ["Когато `ask` хвърли грешка, функцията ти не трябва да спре, а да продължи със следващия модел. Ако никой не отговори, трябва ти грешката на последния.", "When `ask` throws, your function must not stop, but go on with the next model. If nobody answers, you need the last one's error."],
   ],
   "AI-006": [
     ["`Object.entries(fields)` дава име и `{ value, confidence }` в реда им.", "`Object.entries(fields)` gives the name and `{ value, confidence }` in their order."],

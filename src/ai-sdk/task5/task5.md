@@ -9,9 +9,10 @@ Your app keeps the chat as `{ from: "me" | "bot", text }`; the AI SDK wants `{ r
 ## Example 1
 
 ```text
-INPUT:  history  = [ { from: "me",  text: "Do you sell bikes?" },
+INPUT:  model    = answers "A city bike is 400 euros."
+        history  = [ { from: "me",  text: "Do you sell bikes?" },
                      { from: "bot", text: "Yes, city and mountain bikes." } ]
-        question = "How much is a city bike?", the model answers "A city bike is 400 euros."
+        question = "How much is a city bike?"
 OUTPUT: "A city bike is 400 euros."
 ```
 
@@ -20,7 +21,7 @@ OUTPUT: "A city bike is 400 euros."
 ## Example 2
 
 ```text
-INPUT:  history = [], question = "Hi", the model answers "Hello!"
+INPUT:  model = answers "Hello!", history = [], question = "Hi"
 OUTPUT: "Hello!"
 ```
 

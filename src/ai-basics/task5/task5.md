@@ -16,7 +16,7 @@ A ticket is JSON like `{"category":"bug","urgent":true}`, `category` is `"billin
 
 ```text
 INPUT:  question = "I was charged twice"
-        the model answers: "Sure!", then '{"category":"billing","urgent":false}'
+        llm      = answers ["Sure!", '{"category":"billing","urgent":false}']
 OUTPUT: { category: "billing", urgent: false }
 ```
 
@@ -26,7 +26,7 @@ OUTPUT: { category: "billing", urgent: false }
 
 ```text
 INPUT:  question = "The app crashes"
-        the model answers: '{"category":"bug","urgent":true}'
+        llm      = answers ['{"category":"bug","urgent":true}']
 OUTPUT: { category: "bug", urgent: true }
 ```
 
@@ -36,7 +36,7 @@ OUTPUT: { category: "bug", urgent: true }
 
 ```text
 INPUT:  question = "Hello?"
-        the model answers: "Hm", then "Sorry!"
+        llm      = answers ["Hm", "Sorry!"]
 OUTPUT: throws an Error
 ```
 
@@ -46,7 +46,7 @@ OUTPUT: throws an Error
 
 ```text
 INPUT:  question = "Help"
-        the model answers: '{"category":"pizza","urgent":true}', then '{"category":"bug","urgent":true}'
+        llm      = answers ['{"category":"pizza","urgent":true}', '{"category":"bug","urgent":true}']
 OUTPUT: { category: "bug", urgent: true }
 ```
 

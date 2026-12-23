@@ -9,8 +9,9 @@ A trace is a tree of spans (OpenTelemetry): every model call and tool with its c
 ## Example 1
 
 ```text
-INPUT:  steps = [ { name: "plan", kind: "model", run: returns 0.25 },
-                  { name: "getWeather", kind: "tool", run: returns 0.5 } ]
+INPUT:  tracer = a tracer that records every ended span
+        steps  = [ { name: "plan", kind: "model", run: returns 0.25 },
+                   { name: "getWeather", kind: "tool", run: returns 0.5 } ]
 OUTPUT: 0.75, and the ended spans:
         agent.run        cost.usd 0.75
         ├─ plan          step.kind "model"  cost.usd 0.25
@@ -20,7 +21,10 @@ OUTPUT: 0.75, and the ended spans:
 ## Example 2
 
 ```text
-INPUT:  plan returns 0.25, getWeather throws Error("timeout"), then a step answer
+INPUT:  tracer = same as Example 1
+        steps  = [ { name: "plan", kind: "model", run: returns 0.25 },
+                   { name: "getWeather", kind: "tool", run: throws Error("timeout") },
+                   { name: "answer", kind: "model", run: returns 1 } ]
 OUTPUT: throws Error("timeout"); answer does not run; the ended spans:
         agent.run        status ERROR
         ├─ plan          step.kind "model"  cost.usd 0.25

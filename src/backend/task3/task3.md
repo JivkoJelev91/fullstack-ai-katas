@@ -13,12 +13,12 @@ In `createMessages`, write the SQL that creates the table `messages`. Its rules 
 | `role` | `TEXT` | required, only `'user'` or `'assistant'` | `NOT NULL CHECK (role IN ('user', 'assistant'))` |
 | `content` | `TEXT` | required | `NOT NULL` |
 
-The table `users` is in the starter with one user, `u1`. Each example inserts one row into a table that already has `m1, u1, user, Hi`.
+The table `users` is in the starter with one user, `u1`. Each example inserts `row` into a table that already has `{ id: "m1", user_id: "u1", role: "user", content: "Hi" }`.
 
 ## Example 1
 
 ```text
-INPUT:  m2, u1, assistant, Hello
+INPUT:  row = { id: "m2", user_id: "u1", role: "assistant", content: "Hello" }
 OUTPUT: messages = [ { id: "m1", user_id: "u1", role: "user", content: "Hi" },
                    { id: "m2", user_id: "u1", role: "assistant", content: "Hello" } ]
 ```
@@ -28,7 +28,7 @@ OUTPUT: messages = [ { id: "m1", user_id: "u1", role: "user", content: "Hi" },
 ## Example 2
 
 ```text
-INPUT:  m2, nobody, user, Hi
+INPUT:  row = { id: "m2", user_id: "nobody", role: "user", content: "Hi" }
 OUTPUT: the INSERT throws
 ```
 
@@ -37,7 +37,7 @@ OUTPUT: the INSERT throws
 ## Example 3
 
 ```text
-INPUT:  m2, u1, system, Hi
+INPUT:  row = { id: "m2", user_id: "u1", role: "system", content: "Hi" }
 OUTPUT: the INSERT throws
 ```
 
@@ -46,7 +46,7 @@ OUTPUT: the INSERT throws
 ## Example 4
 
 ```text
-INPUT:  m1, u1, user, Hi
+INPUT:  row = { id: "m1", user_id: "u1", role: "user", content: "Hi" }
 OUTPUT: the INSERT throws
 ```
 

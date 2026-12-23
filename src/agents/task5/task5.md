@@ -6,12 +6,11 @@
 
 An agent that calls the same tool with the same arguments again burns steps; the loop in the starter (`runAgent`) asks `isRepeat` before every tool call. Write `isRepeat(previous, call)`: `true` if one of `previous` has the same `name` and the same argument values (key order and spaces don't matter: compare `canonical(JSON.parse(arguments))`, `canonical` is in the starter). Arguments that are not valid JSON → compare the raw text. The `id` doesn't matter.
 
-`previous` in Examples 1-3: `[ { id: "1", name: "getWeather", arguments: '{"city":"Sofia","day":1}' } ]`.
-
 ## Example 1
 
 ```text
-INPUT:  call = { id: "2", name: "getWeather", arguments: '{ "day": 1, "city": "Sofia" }' }
+INPUT:  previous = [ { id: "1", name: "getWeather", arguments: '{"city":"Sofia","day":1}' } ]
+        call     = { id: "2", name: "getWeather", arguments: '{ "day": 1, "city": "Sofia" }' }
 OUTPUT: true
 ```
 
@@ -20,14 +19,14 @@ OUTPUT: true
 ## Example 2
 
 ```text
-INPUT:  call = { id: "2", name: "getWeather", arguments: '{"city":"Varna","day":1}' }
+INPUT:  previous = same as Example 1, call = { id: "2", name: "getWeather", arguments: '{"city":"Varna","day":1}' }
 OUTPUT: false
 ```
 
 ## Example 3
 
 ```text
-INPUT:  call = { id: "2", name: "getForecast", arguments: '{"city":"Sofia","day":1}' }
+INPUT:  previous = same as Example 1, call = { id: "2", name: "getForecast", arguments: '{"city":"Sofia","day":1}' }
 OUTPUT: false
 ```
 

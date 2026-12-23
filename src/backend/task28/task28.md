@@ -9,13 +9,14 @@ A dashboard shows a bar for every day. Write `messagesPerDay(db, chatId)`: retur
 ## Example 1
 
 ```text
-INPUT:  chatId = "c1", messages:
-        1 c1 "Hi"             2026-12-01 09:15:00
-        2 c1 "Are you there?" 2026-12-01 23:59:00
-        3 c2 "Other chat"     2026-12-01 10:00:00
-        4 c1 "Thanks!"        2026-12-03 08:00:00
-        5 c1 "Bye"            2026-12-03 08:01:00
-        6 c1 "One more"       2026-12-03 20:00:00
+INPUT:  db     = messages:
+                 1 c1 "Hi"             2026-12-01 09:15:00
+                 2 c1 "Are you there?" 2026-12-01 23:59:00
+                 3 c2 "Other chat"     2026-12-01 10:00:00
+                 4 c1 "Thanks!"        2026-12-03 08:00:00
+                 5 c1 "Bye"            2026-12-03 08:01:00
+                 6 c1 "One more"       2026-12-03 20:00:00
+        chatId = "c1"
 OUTPUT: [ { day: "2026-12-01", count: 2 }, { day: "2026-12-03", count: 3 } ]
 ```
 
@@ -24,7 +25,7 @@ OUTPUT: [ { day: "2026-12-01", count: 2 }, { day: "2026-12-03", count: 3 } ]
 ## Example 2
 
 ```text
-INPUT:  chatId = "nobody", same messages
+INPUT:  db = same as Example 1, chatId = "nobody"
 OUTPUT: []
 ```
 

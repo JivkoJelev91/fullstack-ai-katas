@@ -3,19 +3,30 @@
 import { tryExample } from "../try-helpers";
 import { runLimited } from "./task26";
 
-const start = Date.now();
-let running = 0;
-const job = (index: number, ms: number, result: string) => async () => {
-  running++;
-  console.log(`(${Date.now() - start} ms: job ${index} starts, ${running} running)`);
-  await new Promise((resolve) => setTimeout(resolve, ms));
-  running--;
-  console.log(`(${Date.now() - start} ms: job ${index} is done)`);
-  return result;
-};
+// The jobs of the examples: each waits `ms`, then returns its name and how many jobs were running when it started.
+function makeJobs(list: Array<[name: string, ms: number]>) {
+  let running = 0;
+  return list.map(([name, ms]) => {
+    const job = async () => {
+      running++;
+      const result = `${name} (${running} running)`;
+      await new Promise((resolve) => setTimeout(resolve, ms));
+      running--;
+      return result;
+    };
+    Object.defineProperty(job, "name", { value: `job ${name}, takes ${ms} ms` });
+    return job;
+  });
+}
+async function fail(): Promise<string> {
+  throw new Error("429 Too Many Requests");
+}
+Object.defineProperty(fail, "name", { value: 'job fail, throws Error("429 Too Many Requests")' });
 
 await tryExample(1, {
-  1: () => runLimited([job(0, 30, "a"), job(1, 10, "b"), job(2, 10, "c"), job(3, 10, "d")], 2),
-  2: () => runLimited([job(0, 30, "result 0"), job(1, 20, "result 1"), job(2, 10, "result 2")], 3),
-  3: () => runLimited([], 2),
+  1: () => runLimited(makeJobs([["a", 100], ["b", 20], ["c", 20], ["d", 20]]), 2),
+  2: () => runLimited(makeJobs([["x", 60], ["y", 40], ["z", 20]]), 3),
+  3: () => runLimited(makeJobs([["p", 10], ["q", 10], ["r", 10]]), 1),
+  4: () => runLimited([], 2),
+  5: () => runLimited([...makeJobs([["ok", 10]]), fail], 2),
 });

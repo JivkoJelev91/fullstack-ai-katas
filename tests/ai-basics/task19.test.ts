@@ -1,77 +1,41 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { retry } from "../../src/ai-basics/task19/task19";
 
-const failing = (times: number) => vi.fn(async () => {
-  if (times-- > 0) throw new Error("busy");
+// A call that throws this many times, then returns "ok" (the same as in try.ts).
+const failing = (failures: number) => async () => {
+  if (failures-- > 0) throw new Error("busy");
   return "ok";
-});
-const makeWait = () => vi.fn(async (_seconds: number) => {});
+};
+const wait = async (_seconds: number) => {};
 
+// The tests check only what retry returns or throws: the OUTPUT in task19.md.
 describe("BASIC-019", () => {
-  it.each([
-    [0, []],
-    [2, [[1], [2]]],
-  ])("fails %d times, then works", async (times, waits) => {
-    const wait = makeWait();
-    expect(await retry(failing(times), 3, wait)).toBe("ok");
-    expect(wait.mock.calls, "the calls of wait").toEqual(waits);
+  it("1. Example 1: throws on try 1 and 2, works on try 3", async () => {
+    expect(await retry(failing(2), 3, wait)).toBe("ok");
   });
 
-  it("throws the error after the last try", async () => {
-    const call = failing(99);
-    const wait = makeWait();
-    await expect(retry(call, 3, wait)).rejects.toThrow("busy");
-    expect(call).toHaveBeenCalledTimes(3);
-    expect(wait.mock.calls, "the calls of wait").toEqual([[1], [2]]);
+  it("2. Example 2: throws on try 1 to 4, works on try 5", async () => {
+    expect(await retry(failing(4), 5, wait)).toBe("ok");
   });
 
-  it.each([
-    [1, 2, [[1]]],
-    [4, 5, [[1], [2], [3], [4]]],
-  ])("fails %d times with %d tries, and then works", async (times, tries, waits) => {
-    const wait = makeWait();
-    expect(await retry(failing(times), tries, wait)).toBe("ok");
-    expect(wait.mock.calls).toEqual(waits);
+  it("3. Example 3: always throws", async () => {
+    await expect(retry(failing(Infinity), 3, wait)).rejects.toThrow("busy");
   });
 
-  it("doesn't wait when there is only one try", async () => {
-    const call = failing(1);
-    const wait = makeWait();
-    await expect(retry(call, 1, wait)).rejects.toThrow("busy");
-    expect([call.mock.calls.length, wait.mock.calls.length]).toEqual([1, 0]);
-  });
-
-  it("calls only once when it works", async () => {
-    const call = failing(0);
-    await retry(call, 3, makeWait());
-    expect(call).toHaveBeenCalledTimes(1);
-  });
-
-  it("waits until wait() is done before it tries again", async () => {
-    const order: string[] = [];
-    let first = true;
-    const call = vi.fn(async () => {
-      order.push("call");
-      if (first) {
-        first = false;
-        throw new Error("busy");
-      }
-      return "ok";
-    });
-    const wait = vi.fn(async (seconds: number) => {
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      order.push("waited " + seconds);
-    });
-    expect(await retry(call, 3, wait)).toBe("ok");
-    expect(order).toEqual(["call", "waited 1", "call"]);
-  });
-
-  it("throws the error of the last try", async () => {
+  it("4. Example 4: throws the error of the last try", async () => {
     const errors = [new Error("first"), new Error("second"), new Error("third")];
     let index = 0;
-    const call = vi.fn(async (): Promise<string> => {
+    const call = async (): Promise<string> => {
       throw errors[index++]!;
-    });
-    await expect(retry(call, 3, makeWait())).rejects.toBe(errors[2]);
+    };
+    await expect(retry(call, 3, wait)).rejects.toThrow("third");
+  });
+
+  it("5. works on try 1", async () => {
+    expect(await retry(failing(0), 3, wait)).toBe("ok");
+  });
+
+  it("6. throws when the only try fails", async () => {
+    await expect(retry(failing(1), 1, wait)).rejects.toThrow("busy");
   });
 });

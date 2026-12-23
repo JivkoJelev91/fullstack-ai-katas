@@ -9,13 +9,13 @@ A graph can stop, wait for a person (even for days) and continue. The graph is d
 ## Example 1
 
 ```text
-INPUT:  { amount: 120 }, the person answers "yes"
+INPUT:  state = { amount: 120 }, the person answers "yes"
 OUTPUT: { amount: 120, result: "paid" }
 ```
 
 ## Example 2
 
 ```text
-INPUT:  { amount: 120 }, the person answers "no"
+INPUT:  state = { amount: 120 }, the person answers "no"
 OUTPUT: { amount: 120, result: "rejected" }
 ```

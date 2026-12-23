@@ -14,8 +14,9 @@ Slow work runs later in a worker, not in the request. Write `createQueue(handler
 ## Example 1
 
 ```text
-INPUT:  maxAttempts = 3; enqueue A, enqueue B; the handler throws on A's first try
-        runNext(), runNext(), runNext(), runNext()
+INPUT:  handler = throws on A's first try
+        options = { maxAttempts: 3 }
+        enqueue A, enqueue B, then runNext(), runNext(), runNext(), runNext()
 OUTPUT: true, true, true, false
 ```
 
@@ -24,6 +25,8 @@ OUTPUT: true, true, true, false
 ## Example 2
 
 ```text
-INPUT:  maxAttempts = 3; enqueue A; the handler always throws; runAll()
+INPUT:  handler = always throws
+        options = { maxAttempts: 3 }
+        enqueue A, then runAll()
 OUTPUT: 3   (A ends as "failed" with attempts: 3)
 ```

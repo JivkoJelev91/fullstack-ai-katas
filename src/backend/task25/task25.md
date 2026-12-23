@@ -14,12 +14,15 @@ The RAG half of the AI backend (BACKEND-015 to 018) behind authentication. Write
 | `DELETE /documents/:id` | delete the document and its chunks | `204`, empty body |
 | `POST /ask` | body `{ question }`, non-empty string, else `400`. Embed it (`embedder.embed([question])`), score only the caller's chunks with cosine similarity, keep the best 3. No chunks → `{ "answer": NO_ANSWER, "citations": [] }` without the model. Else call the model (`MODEL`, `maxTokens: 500`) with `SYSTEM_PROMPT` and the user message `"Sources:\n[1] …\n[2] …\n\nQuestion: …"`. Citations = every valid `[n]` once, in order of first use. The model fails → `502`. | `200 { "answer", "citations": [ { "source", "documentId" } ] }` |
 
-Each example is the next request of one session as Ana.
+Each example is the next request to the same app, as Ana.
 
 ## Example 1
 
 ```text
-INPUT:  POST /documents { "title": "Cats", "content": "Cats sleep 16 hours a day.\n\nCats purr when happy." }
+INPUT:  deps = { verifier: "ana-token" → Ana, "bob-token" → Bob,
+                 llm: answers "About 16 hours [1].",
+                 embedder: a fake that counts words about cats, dogs and cooking }
+        POST /documents { "title": "Cats", "content": "Cats sleep 16 hours a day.\n\nCats purr when happy." }
 OUTPUT: 201 { "id": "d-1", "title": "Cats", "chunkCount": 2 }
 ```
 
@@ -28,21 +31,24 @@ OUTPUT: 201 { "id": "d-1", "title": "Cats", "chunkCount": 2 }
 ## Example 2
 
 ```text
-INPUT:  POST /ask { "question": "How long do cats sleep?" }, the model answers "About 16 hours [1]."
+INPUT:  deps = same app as Example 1
+        POST /ask { "question": "How long do cats sleep?" }
 OUTPUT: 200 { "answer": "About 16 hours [1].", "citations": [ { "source": 1, "documentId": "d-1" } ] }
 ```
 
 ## Example 3
 
 ```text
-INPUT:  DELETE /documents/d-1
+INPUT:  deps = same app as Example 1
+        DELETE /documents/d-1
 OUTPUT: 204
 ```
 
 ## Example 4
 
 ```text
-INPUT:  POST /ask { "question": "How long do cats sleep?" }
+INPUT:  deps = same app as Example 1
+        POST /ask { "question": "How long do cats sleep?" }
 OUTPUT: 200 { "answer": NO_ANSWER, "citations": [] }
 ```
 

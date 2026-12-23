@@ -37,7 +37,8 @@ OUTPUT: { role: "tool", toolCallId: "call_3", content: "Error: No data for Mars"
 ## Example 4
 
 ```text
-INPUT:  a tool that returns "ok"
+INPUT:  call  = { id: "call_4", name: "getStatus", arguments: "{}" }
+        tools = { getStatus: returns "ok" }
 OUTPUT: content = '"ok"'   (with the quotes; 5 → "5", false → "false")
 ```
 

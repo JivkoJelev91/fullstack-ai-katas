@@ -5,7 +5,13 @@
  *
  * Keep the exported names and signatures unchanged; the tests depend on them.
  */
-// Read the chunks with: for await (const chunk of chunks) { ... }
-export async function readTexts(chunks: AsyncIterable<string>): Promise<string[]> {
+
+// ============================================================================
+// YOUR CODE: only inside this function.
+// chunks: the pieces of the answer as the network cut them, in order.
+// An event: 'data: ' + JSON like {"text":"Hel"} + '\n\n'. Return the text of every complete event.
+// ============================================================================
+
+export async function readTexts(chunks: string[]): Promise<string[]> {
   throw new Error("Not implemented: readTexts");
 }

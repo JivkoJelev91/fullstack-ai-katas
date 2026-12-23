@@ -16,6 +16,6 @@ OUTPUT: "Buy milk\nMilk is cheap"
 ## Example 2
 
 ```text
-INPUT:  same notes, tool call { "word": "pizza" }
+INPUT:  notes = same as Example 1, tool call { "word": "pizza" }
 OUTPUT: "No notes found"
 ```

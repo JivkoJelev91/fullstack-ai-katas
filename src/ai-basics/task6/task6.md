@@ -35,7 +35,7 @@ OUTPUT: ["a", "a", "ab"]
 ## Example 3
 
 ```text
-INPUT:  no pieces
+INPUT:  pieces = (none, the stream ends at once)
 OUTPUT: []
 ```
 

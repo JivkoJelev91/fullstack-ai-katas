@@ -9,7 +9,7 @@ Every model call costs money, so a user may send only `limit` requests per minut
 ## Example 1
 
 ```text
-INPUT:  limiter = createLimiter(2)
+INPUT:  limit = 2
         allow("ann", 0), allow("ann", 10), allow("ann", 20), allow("bob", 20), allow("ann", 60)
 OUTPUT: true, true, false, true, true
 ```

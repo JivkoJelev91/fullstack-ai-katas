@@ -123,6 +123,13 @@ function formatError(error: ErrorLike, root: string): string {
   const lines: string[] = [];
   const unwanted = describeUnwantedCalls(error.message ?? "");
   if (unwanted) error = { ...error, message: unwanted, expected: undefined, actual: undefined, diff: undefined };
+  // `rejects` on a function that returned: Vitest prints "rejected promise" as the expected value, which means nothing to the user.
+  const resolved = /^promise resolved (.*) instead of rejecting/s.exec(error.message ?? "");
+  if (resolved) {
+    return shorten(
+      ["It returned a value, but it must throw an error.", `${green("EXPECTED ->")} throws (see the test name)`, `${red("RECEIVED ->")} returned ${resolved[1]}`].join("\n"),
+    );
+  }
   const name = error.name && error.name !== "AssertionError" && error.name !== "Error" ? `${error.name}: ` : "";
   let message = (error.message ?? String(error)).replace(" // Object.is equality", "").trim();
   // A field-by-field difference makes sense only when both sides are objects or arrays; otherwise (e.g. undefined) show both whole.

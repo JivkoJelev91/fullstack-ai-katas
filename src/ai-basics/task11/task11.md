@@ -11,7 +11,7 @@ RAG in one step: write `answerFromSources(question, sources, llm)`. No sources â
 ```text
 INPUT:  question = "How long do refunds take?"
         sources  = ["Refunds take 5 days.", "Refunds are free."]
-        the model answers "5 days [1]"
+        llm      = answers "5 days [1]" to the message below; to any other message it answers "the model got: <what it got>"
 OUTPUT: "5 days [1]"
 ```
 
@@ -27,7 +27,7 @@ Question: How long do refunds take?
 ## Example 2
 
 ```text
-INPUT:  question = "How long do refunds take?", sources = []
+INPUT:  question = "How long do refunds take?", sources = [], llm = would answer "5 days [1]"
 OUTPUT: "I don't know."
 ```
 

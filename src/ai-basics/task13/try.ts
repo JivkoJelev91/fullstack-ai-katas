@@ -15,5 +15,6 @@ await tryExample(1, {
   1: () => runAgent("Weather in Sofia?", model(weather("Sofia"), { content: "It is 21 degrees." }), tools, 5),
   2: () => runAgent("Hi", model({ content: "Hello!" }), tools, 5),
   3: () => runAgent("Sofia and Varna?", model(weather("Sofia"), weather("Varna"), { content: "Both are warm." }), tools, 5),
-  4: () => runAgent("Weather in Sofia?", model(weather("Sofia")), tools, 3),
+  4: () => runAgent("Weather in Sofia?", model(weather("Sofia"), weather("Sofia"), weather("Sofia"), { content: "It is 21 degrees." }), tools, 3),
+  5: () => runAgent("Weather in Sofia?", model(weather("Sofia"), weather("Sofia"), { content: "It is 21 degrees." }), tools, 3),
 });

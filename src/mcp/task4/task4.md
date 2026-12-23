@@ -6,26 +6,27 @@
 
 A resource is something the app can read, with an address (URI) like `note://2`. Write `createServer(notes)`: register one template `server.registerResource("note", new ResourceTemplate("note://{id}", { list }), config, read)`. `list` returns `{ resources: [ { uri: "note://<id>", name: <title> } ] }` for every note in order. `read(uri, variables)` returns `{ contents: [ { uri: uri.href, text } ] }` for `variables.id`; no such note → throw `Error("Note not found: <id>")`.
 
-`notes` in every example: `{ id: "1", title: "Shopping", text: "Milk, bread" }`, `{ id: "2", title: "Ideas", text: "Learn MCP" }`.
-
 ## Example 1
 
 ```text
-INPUT:  listResources()
+INPUT:  notes = [ { id: "1", title: "Shopping", text: "Milk, bread" }, { id: "2", title: "Ideas", text: "Learn MCP" } ]
+        listResources()
 OUTPUT: resources: [ { uri: "note://1", name: "Shopping" }, { uri: "note://2", name: "Ideas" } ]
 ```
 
 ## Example 2
 
 ```text
-INPUT:  readResource({ uri: "note://2" })
+INPUT:  notes = same as Example 1
+        readResource({ uri: "note://2" })
 OUTPUT: contents: [ { uri: "note://2", text: "Learn MCP" } ]
 ```
 
 ## Example 3
 
 ```text
-INPUT:  readResource({ uri: "note://9" })
+INPUT:  notes = same as Example 1
+        readResource({ uri: "note://9" })
 OUTPUT: throws Error("Note not found: 9")
 ```
 

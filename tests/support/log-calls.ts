@@ -6,11 +6,14 @@ function show(value: unknown): string {
   if (value === undefined) return "undefined";
   if (typeof value === "function") return `[function ${value.name || "anonymous"}]`;
   if (typeof value === "string") return JSON.stringify(value);
+  // JSON.stringify shows an Error as {}; show it the way the task .md writes it.
+  if (value instanceof Error) return `Error(${JSON.stringify(value.message)})`;
   const seen = new WeakSet<object>();
   try {
     const text = JSON.stringify(value, (_key, item: unknown) => {
       if (typeof item === "function") return `[function ${item.name || "anonymous"}]`;
       if (typeof item === "bigint") return `${item}n`;
+      if (item instanceof Error) return `Error(${JSON.stringify(item.message)})`;
       if (item instanceof Map) return Object.fromEntries(item);
       if (item instanceof Set) return [...item];
       if (item && typeof item === "object") {

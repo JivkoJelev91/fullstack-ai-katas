@@ -9,7 +9,7 @@ A hundred users ask the same question in the same second; they can all wait for 
 ## Example 1
 
 ```text
-INPUT:  question = "a", running = empty, ask answers "answer to a"
+INPUT:  question = "a", running = empty, ask = answers "answer to a"
 OUTPUT: "answer to a"
 ```
 
@@ -18,7 +18,7 @@ OUTPUT: "answer to a"
 ## Example 2
 
 ```text
-INPUT:  question = "a", running = { "a" → a promise that gives "ready" }
+INPUT:  question = "a", running = { "a" → a promise that gives "ready" }, ask = would answer "answer to a"
 OUTPUT: "ready"
 ```
 

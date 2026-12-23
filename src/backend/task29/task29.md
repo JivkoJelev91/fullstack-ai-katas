@@ -9,12 +9,12 @@ The chat list shows the newest message of every chat, newest chat on top. Write 
 ## Example 1
 
 ```text
-INPUT:  messages:
-        1 work "Meeting at 10?"     2026-12-01 09:00:00
-        2 home "Buy bread"          2026-12-01 12:00:00
-        3 work "Yes, see you"       2026-12-01 09:05:00
-        4 trip "Tickets are booked" 2026-11-20 18:00:00
-        5 home "And milk"           2026-12-01 12:00:00
+INPUT:  db = messages:
+             1 work "Meeting at 10?"     2026-12-01 09:00:00
+             2 home "Buy bread"          2026-12-01 12:00:00
+             3 work "Yes, see you"       2026-12-01 09:05:00
+             4 trip "Tickets are booked" 2026-11-20 18:00:00
+             5 home "And milk"           2026-12-01 12:00:00
 OUTPUT: [ { chatId: "home", content: "And milk" },
           { chatId: "work", content: "Yes, see you" },
           { chatId: "trip", content: "Tickets are booked" } ]
@@ -25,7 +25,7 @@ OUTPUT: [ { chatId: "home", content: "And milk" },
 ## Example 2
 
 ```text
-INPUT:  no messages
+INPUT:  db = messages: (none)
 OUTPUT: []
 ```
 

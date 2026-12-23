@@ -12,8 +12,8 @@ To prove a new prompt is better, run both on the same questions. Write `compare(
 INPUT:  cases = [ { question: "Capital of France?", expected: "Paris" },
                   { question: "Capital of Italy?",  expected: "Rome" },
                   { question: "Capital of Spain?",  expected: "Madrid" } ]
-        A answers: "Paris", "It is Rome.", "Madrid"
-        B answers: " paris ", "Rome", "Barcelona"
+        answerA = answers ["Paris", "It is Rome.", "Madrid"]
+        answerB = answers [" paris ", "Rome", "Barcelona"]
 OUTPUT: { a: 2, b: 2, winner: "tie" }
 ```
 
@@ -22,7 +22,7 @@ OUTPUT: { a: 2, b: 2, winner: "tie" }
 ## Example 2
 
 ```text
-INPUT:  cases = [], answerA, answerB
+INPUT:  cases = [], answerA = same as Example 1, answerB = same as Example 1
 OUTPUT: { a: 0, b: 0, winner: "tie" }
 ```
 

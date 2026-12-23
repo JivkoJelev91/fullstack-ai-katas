@@ -18,7 +18,7 @@ The table `messages` in every example:
 ## Example 1
 
 ```text
-INPUT:  conversationId = "c1", after = 0, limit = 2
+INPUT:  db = the table messages above, conversationId = "c1", after = 0, limit = 2
 OUTPUT: [ { seq: 1, content: "one" }, { seq: 2, content: "two" } ]
 ```
 
@@ -27,7 +27,7 @@ OUTPUT: [ { seq: 1, content: "one" }, { seq: 2, content: "two" } ]
 ## Example 2
 
 ```text
-INPUT:  conversationId = "c1", after = 2, limit = 2
+INPUT:  db = the table messages above, conversationId = "c1", after = 2, limit = 2
 OUTPUT: [ { seq: 3, content: "three" } ]
 ```
 

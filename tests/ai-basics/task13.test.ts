@@ -1,57 +1,65 @@
 import { describe, expect, it } from "vitest";
 import { runAgent } from "../../src/ai-basics/task13/task13";
-import { assistant, call, scriptedToolModel } from "../support/mock-tool-model";
+import { assistant, call, scriptedToolModel, whenGets } from "../support/mock-tool-model";
 
+// The tests check only what runAgent returns or throws. The last answer of the fake model comes only
+// when it gets the right messages; otherwise it answers "the model got: ...", so a wrong request shows up in OUTPUT.
 const tools = { getWeather: async ({ city }: { city: string }) => ({ city, temperature: 21 }) };
-const wantsSofia = assistant("", [call("call_1", "getWeather", { city: "Sofia" })]);
+const wants = (city: string) => assistant("", [call(`call_${city}`, "getWeather", { city })]);
+const result = (city: string) => ({ role: "tool" as const, toolCallId: `call_${city}`, content: JSON.stringify({ city, temperature: 21 }) });
 
 describe("BASIC-013", () => {
-  it("returns the answer when the model needs no tools", async () => {
-    const { model, requests } = scriptedToolModel(assistant("Hello!"));
-    expect(await runAgent("Hi", model, tools, 5)).toBe("Hello!");
-    expect(requests[0]!.messages).toEqual([{ role: "user", content: "Hi" }]);
-  });
-
-  it("runs the tool and sends the result back", async () => {
-    const { model, requests } = scriptedToolModel(wantsSofia, assistant("It is 21 degrees."));
+  it("1. Example 1: one tool step", async () => {
+    const question = { role: "user" as const, content: "Weather in Sofia?" };
+    const { model } = scriptedToolModel(
+      whenGets([question], wants("Sofia")),
+      whenGets([question, wants("Sofia").message, result("Sofia")], assistant("It is 21 degrees.")),
+    );
     expect(await runAgent("Weather in Sofia?", model, tools, 5)).toBe("It is 21 degrees.");
-    expect(requests[1]!.messages).toEqual([
-      { role: "user", content: "Weather in Sofia?" },
-      wantsSofia.message,
-      { role: "tool", toolCallId: "call_1", content: '{"city":"Sofia","temperature":21}' },
-    ]);
   });
 
-  it("runs every tool call of one message", async () => {
-    const two = assistant("", [call("a", "getWeather", { city: "Sofia" }), call("b", "getWeather", { city: "Varna" })]);
-    const { model, requests } = scriptedToolModel(two, assistant("Done"));
-    await runAgent("Weather?", model, tools, 5);
-    const results = requests[1]!.messages.filter((message) => message.role === "tool");
-    expect(results.map((message) => message.toolCallId)).toEqual(["a", "b"]);
+  it("2. Example 2: no tool calls", async () => {
+    const { model } = scriptedToolModel(whenGets([{ role: "user", content: "Hi" }], assistant("Hello!")));
+    expect(await runAgent("Hi", model, tools, 5)).toBe("Hello!");
   });
 
-  it("throws when the model never stops", async () => {
-    const { model, chat } = scriptedToolModel(wantsSofia);
-    await expect(runAgent("Weather in Sofia?", model, tools, 3)).rejects.toThrow();
-    expect(chat, "the model must be called exactly maxSteps times").toHaveBeenCalledTimes(3);
-  });
-
-  it("can use tools in two steps", async () => {
-    const wantsVarna = assistant("", [call("call_2", "getWeather", { city: "Varna" })]);
-    const { model, requests } = scriptedToolModel(wantsSofia, wantsVarna, assistant("Both are warm."));
+  it("3. Example 3: two tool steps", async () => {
+    const question = { role: "user" as const, content: "Sofia and Varna?" };
+    const { model } = scriptedToolModel(
+      wants("Sofia"),
+      wants("Varna"),
+      whenGets([question, wants("Sofia").message, result("Sofia"), wants("Varna").message, result("Varna")], assistant("Both are warm.")),
+    );
     expect(await runAgent("Sofia and Varna?", model, tools, 5)).toBe("Both are warm.");
-    expect(requests.map((request) => request.messages.length)).toEqual([1, 3, 5]);
   });
 
-  it("needs only one step when the model answers at once", async () => {
-    const { model, chat } = scriptedToolModel(assistant("Hello!"));
+  it("4. Example 4: still wants tools after maxSteps calls", async () => {
+    const { model } = scriptedToolModel(wants("Sofia"), wants("Sofia"), wants("Sofia"), assistant("It is 21 degrees."));
+    await expect(runAgent("Weather in Sofia?", model, tools, 3)).rejects.toThrow("Too many steps");
+  });
+
+  it("5. Example 5: the answer comes on the last allowed call", async () => {
+    const { model } = scriptedToolModel(wants("Sofia"), wants("Sofia"), assistant("It is 21 degrees."));
+    expect(await runAgent("Weather in Sofia?", model, tools, 3)).toBe("It is 21 degrees.");
+  });
+
+  it("6. runs every tool call of one message", async () => {
+    const question = { role: "user" as const, content: "Weather?" };
+    const two = assistant("", [call("call_Sofia", "getWeather", { city: "Sofia" }), call("call_Varna", "getWeather", { city: "Varna" })]);
+    const { model } = scriptedToolModel(two, whenGets([question, two.message, result("Sofia"), result("Varna")], assistant("Done")));
+    expect(await runAgent("Weather?", model, tools, 5)).toBe("Done");
+  });
+
+  it("7. needs only one call when the model answers at once", async () => {
+    const { model } = scriptedToolModel(assistant("Hello!"));
     expect(await runAgent("Hi", model, tools, 1)).toBe("Hello!");
-    expect(chat).toHaveBeenCalledTimes(1);
   });
 
-  it.each([1, 2])("stops after %d steps", async (maxSteps) => {
-    const { model, chat } = scriptedToolModel(wantsSofia);
-    await expect(runAgent("Weather?", model, tools, maxSteps)).rejects.toThrow();
-    expect(chat).toHaveBeenCalledTimes(maxSteps);
+  it.each([
+    [8, 1],
+    [9, 2],
+  ])("%d. throws after maxSteps = %d calls that want tools", async (_n, maxSteps) => {
+    const { model } = scriptedToolModel(...Array.from({ length: maxSteps }, () => wants("Sofia")), assistant("too late"));
+    await expect(runAgent("Weather?", model, tools, maxSteps)).rejects.toThrow("Too many steps");
   });
 });

@@ -9,7 +9,7 @@ Write `triage(question, plan, llm)`. The model gives the question a priority (it
 ## Example 1
 
 ```text
-INPUT:  question = "The site is down!", plan = "free", the model answers '{"priority":"urgent"}'
+INPUT:  question = "The site is down!", plan = "free", llm = answers '{"priority":"urgent"}'
 OUTPUT: { priority: "high", human: false }
 ```
 
@@ -18,7 +18,7 @@ OUTPUT: { priority: "high", human: false }
 ## Example 2
 
 ```text
-INPUT:  question = "We lost all our data!", plan = "paid", the model answers '{"priority":"urgent"}'
+INPUT:  question = "We lost all our data!", plan = "paid", llm = answers '{"priority":"urgent"}'
 OUTPUT: { priority: "urgent", human: true }
 ```
 
@@ -27,7 +27,7 @@ OUTPUT: { priority: "urgent", human: true }
 ## Example 3
 
 ```text
-INPUT:  question = "I can't log in", plan = "paid", the model answers '{"priority":"high"}'
+INPUT:  question = "I can't log in", plan = "paid", llm = answers '{"priority":"high"}'
 OUTPUT: { priority: "high", human: true }
 ```
 
@@ -36,7 +36,7 @@ OUTPUT: { priority: "high", human: true }
 ## Example 4
 
 ```text
-INPUT:  question = "Do you have a dark mode?", plan = "paid", the model answers '{"priority":"low"}'
+INPUT:  question = "Do you have a dark mode?", plan = "paid", llm = answers '{"priority":"low"}'
 OUTPUT: { priority: "low", human: false }
 ```
 
@@ -45,7 +45,7 @@ OUTPUT: { priority: "low", human: false }
 ## Example 5
 
 ```text
-INPUT:  question = "Can I change my name?", plan = "free", the model answers '{"priority":"low"}'
+INPUT:  question = "Can I change my name?", plan = "free", llm = answers '{"priority":"low"}'
 OUTPUT: { priority: "low", human: false }
 ```
 

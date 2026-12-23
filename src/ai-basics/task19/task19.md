@@ -9,7 +9,9 @@ Sometimes the model is busy and the call fails. Write `retry(call, tries, wait)`
 ## Example 1
 
 ```text
-INPUT:  tries = 3, call: throws, throws, returns "ok"
+INPUT:  call  = throws Error("busy") on try 1 and 2, returns "ok" on try 3
+        tries = 3
+        wait  = waits the number of seconds it gets
 OUTPUT: "ok"
 ```
 
@@ -18,7 +20,9 @@ OUTPUT: "ok"
 ## Example 2
 
 ```text
-INPUT:  tries = 5, call: throws 4 times, then returns "ok"
+INPUT:  call  = throws Error("busy") on try 1 to 4, returns "ok" on try 5
+        tries = 5
+        wait  = waits the number of seconds it gets
 OUTPUT: "ok"
 ```
 
@@ -27,11 +31,24 @@ OUTPUT: "ok"
 ## Example 3
 
 ```text
-INPUT:  tries = 3, call: always throws Error("busy")
+INPUT:  call  = always throws Error("busy")
+        tries = 3
+        wait  = waits the number of seconds it gets
 OUTPUT: throws Error("busy")
 ```
 
 **Explanation:** `wait(1)`, `wait(2)`; try 3 is the last, so its error is thrown without waiting.
+
+## Example 4
+
+```text
+INPUT:  call  = throws Error("first") on try 1, Error("second") on try 2, Error("third") on try 3
+        tries = 3
+        wait  = waits the number of seconds it gets
+OUTPUT: throws Error("third")
+```
+
+**Explanation:** try 3 is the last, so its own error, `"third"`, is thrown, not a new one.
 
 ## See your logs
 

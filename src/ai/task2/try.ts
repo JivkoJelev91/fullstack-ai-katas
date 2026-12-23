@@ -3,13 +3,9 @@
 import { tryExample } from "../../ai-basics/try-helpers";
 import { withTimeout } from "./task2";
 
-const after1ms = async (answer: () => string) => {
-  await new Promise((resolve) => setTimeout(resolve, 1));
-  return answer();
-};
-
 await tryExample(1, {
-  1: () => withTimeout(after1ms(() => "Hi"), 50),
-  2: () => withTimeout(new Promise<string>(() => {}), 50),
-  3: () => withTimeout(after1ms(() => { throw new Error("Down"); }), 50),
+  1: () => withTimeout("Hi", 1, 1000),
+  2: () => withTimeout("Hello", null, 50),
+  3: () => withTimeout("Bye", 100, 20),
+  4: () => withTimeout("Ok", 10, 100),
 });

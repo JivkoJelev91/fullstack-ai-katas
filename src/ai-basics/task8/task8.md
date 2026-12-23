@@ -9,8 +9,9 @@ Semantic search: write `findBest(questionVector, documents, count)`. Compare the
 ## Example 1
 
 ```text
-INPUT:  questionVector = [1, 0], count = 2
-        documents = [ { id: "cats", vector: [0, 1] }, { id: "refunds", vector: [1, 0] }, { id: "prices", vector: [4, 3] } ]
+INPUT:  questionVector = [1, 0]
+        documents      = [ { id: "cats", vector: [0, 1] }, { id: "refunds", vector: [1, 0] }, { id: "prices", vector: [4, 3] } ]
+        count          = 2
 OUTPUT: ["refunds", "prices"]
 ```
 

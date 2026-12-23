@@ -18,7 +18,7 @@ OUTPUT: { role: "tool", toolCallId: "call_7", content: "Order A1: shipped.\n[cut
 ## Example 2
 
 ```text
-INPUT:  result = { temperature: 21 }, maxChars = 100
+INPUT:  callId = "call_1", result = { temperature: 21 }, maxChars = 100
 OUTPUT: content = '{"temperature":21}'
 ```
 
@@ -27,7 +27,7 @@ OUTPUT: content = '{"temperature":21}'
 ## Example 3
 
 ```text
-INPUT:  result = "Hello", maxChars = 5
+INPUT:  callId = "call_1", result = "Hello", maxChars = 5
 OUTPUT: content = "Hello"
 ```
 
@@ -36,7 +36,7 @@ OUTPUT: content = "Hello"
 ## Example 4
 
 ```text
-INPUT:  result = [1, 2, 3, 4, 5], maxChars = 5
+INPUT:  callId = "call_1", result = [1, 2, 3, 4, 5], maxChars = 5
 OUTPUT: content = "[1,2,\n[cut: 6 more characters]"
 ```
 

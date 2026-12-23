@@ -9,7 +9,8 @@ A middleware runs before the route handler: it either sends a response, or calls
 ## Example 1
 
 ```text
-INPUT:  POST /conversations { "title": "Trip ideas", "extra": 1 }
+INPUT:  schema = CreateConversationSchema (in the starter: title 1-100 characters, model "fast" or "smart", default "fast")
+        POST /conversations { "title": "Trip ideas", "extra": 1 }
 OUTPUT: 201 { "title": "Trip ideas", "model": "fast" }
 ```
 
@@ -18,7 +19,8 @@ OUTPUT: 201 { "title": "Trip ideas", "model": "fast" }
 ## Example 2
 
 ```text
-INPUT:  POST /conversations { "title": "", "model": "huge" }
+INPUT:  schema = same as Example 1
+        POST /conversations { "title": "", "model": "huge" }
 OUTPUT: 400 { "error": "Validation failed", "fields": ["title", "model"] }
 ```
 
@@ -27,7 +29,8 @@ OUTPUT: 400 { "error": "Validation failed", "fields": ["title", "model"] }
 ## Example 3
 
 ```text
-INPUT:  POST /items { "name": 42 }   (route with validateBody(z.object({ name: z.string() })))
+INPUT:  schema = z.object({ name: z.string() })
+        POST /items { "name": 42 }
 OUTPUT: 400 { "error": "Validation failed", "fields": ["name"] }
 ```
 
@@ -36,7 +39,8 @@ OUTPUT: 400 { "error": "Validation failed", "fields": ["name"] }
 ## Example 4
 
 ```text
-INPUT:  POST /items { "name": "Pen" }
+INPUT:  schema = same as Example 3
+        POST /items { "name": "Pen" }
 OUTPUT: 201 { "name": "Pen" }
 ```
 

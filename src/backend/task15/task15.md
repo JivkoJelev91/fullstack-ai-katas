@@ -9,21 +9,24 @@ Reading a document takes time, so the endpoint only checks it, queues it and ans
 ## Example 1
 
 ```text
-INPUT:  POST /documents { "type": "text", "content": "Cats purr." }
+INPUT:  queue = []
+        POST /documents { "type": "text", "content": "Cats purr." }
 OUTPUT: 202 {}      (queue after it: ["Cats purr."])
 ```
 
 ## Example 2
 
 ```text
-INPUT:  POST /documents { "type": "video", "content": "Cats purr." }
+INPUT:  queue = []
+        POST /documents { "type": "video", "content": "Cats purr." }
 OUTPUT: 415 {}      (queue after it: [])
 ```
 
 ## Example 3
 
 ```text
-INPUT:  POST /documents { "type": "text", "content": "A text with more than 20 characters" }
+INPUT:  queue = []
+        POST /documents { "type": "text", "content": "A text with more than 20 characters" }
 OUTPUT: 413 {}      (queue after it: [])
 ```
 

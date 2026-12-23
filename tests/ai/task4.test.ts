@@ -1,36 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { readTexts } from "../../src/ai/task4/task4";
 
-async function* stream(...chunks: string[]) {
-  for (const chunk of chunks) yield chunk;
-}
-
+// Tests 1-4 are the examples in task4.md, with the same data. Every test checks only what readTexts returns.
+// npm run test:ai:4 3 runs only test 3; npm run try:ai:4 3 runs the same call without the tests.
 describe("AI-004", () => {
-  it("reads events that are cut in the middle", async () => {
-    expect(await readTexts(stream('data: {"te', 'xt":"Hel"}\n\ndata: {"text":"lo"}\n\n'))).toEqual(["Hel", "lo"]);
+  it("1. Example 1: an event cut in the middle, then a whole one", async () => {
+    expect(await readTexts(['data: {"te', 'xt":"Hel"}\n\ndata: {"text":"lo"}\n\n'])).toEqual(["Hel", "lo"]);
   });
 
-  const events = 'data: {"text":"one"}\n\ndata: {"text":"two"}\n\ndata: {"text":"three"}\n\n';
-
-  it.each([1, 2, 7, 22, 1000])("reads three events from chunks of %d letters", async (size) => {
-    const chunks = [];
-    for (let i = 0; i < events.length; i += size) chunks.push(events.slice(i, i + size));
-    expect(await readTexts(stream(...chunks))).toEqual(["one", "two", "three"]);
+  it("2. Example 2: the last event never gets its \\n\\n", async () => {
+    expect(await readTexts(['data: {"text":"Hi"}\n\ndata: {"text":"Bye"}'])).toEqual(["Hi"]);
   });
 
-  it("returns [] when there are no chunks", async () => {
-    expect(await readTexts(stream())).toEqual([]);
+  it("3. Example 3: the \\n\\n itself is cut in two", async () => {
+    expect(await readTexts(['data: {"text":"o', 'ne"}\n', '\ndata: {"text":"two"}\n\n'])).toEqual(["one", "two"]);
   });
 
-  it("leaves out an event that is not complete at the end", async () => {
-    expect(await readTexts(stream('data: {"text":"Hi"}\n\ndata: {"te'))).toEqual(["Hi"]);
-  });
-
-  it("reads several events from one chunk", async () => {
-    expect(await readTexts(stream('data: {"text":"a"}\n\ndata: {"text":"b"}\n\ndata: {"text":"c"}\n\n'))).toEqual(["a", "b", "c"]);
-  });
-
-  it("keeps spaces and new lines inside a text", async () => {
-    expect(await readTexts(stream('data: {"text":" a\\nb "}\n\n'))).toEqual([" a\nb "]);
+  it("4. Example 4: no chunks → []", async () => {
+    expect(await readTexts([])).toEqual([]);
   });
 });

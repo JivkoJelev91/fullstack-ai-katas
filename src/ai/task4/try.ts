@@ -3,12 +3,9 @@
 import { tryExample } from "../../ai-basics/try-helpers";
 import { readTexts } from "./task4";
 
-async function* chunks(...pieces: string[]) {
-  yield* pieces;
-}
-
 await tryExample(1, {
-  1: () => readTexts(chunks('data: {"te', 'xt":"Hel"}\n\ndata: {"text":"lo"}\n\n')),
-  2: () => readTexts(chunks('data: {"text":"Hi"}\n\ndata: {"te')),
-  3: () => readTexts(chunks()),
+  1: () => readTexts(['data: {"te', 'xt":"Hel"}\n\ndata: {"text":"lo"}\n\n']),
+  2: () => readTexts(['data: {"text":"Hi"}\n\ndata: {"text":"Bye"}']),
+  3: () => readTexts(['data: {"text":"o', 'ne"}\n', '\ndata: {"text":"two"}\n\n']),
+  4: () => readTexts([]),
 });

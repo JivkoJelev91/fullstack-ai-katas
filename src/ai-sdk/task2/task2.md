@@ -12,7 +12,7 @@ When the model's answer does not match the schema, `generateText` throws a `NoOb
 
 ```text
 INPUT:  email = "Hi, I am Ana from Acme."
-        the model answers '{"name":"Ana","company":"Acme"}'
+        model = answers '{"name":"Ana","company":"Acme"}'
 OUTPUT: { name: "Ana", company: "Acme" }
 ```
 
@@ -22,7 +22,7 @@ OUTPUT: { name: "Ana", company: "Acme" }
 
 ```text
 INPUT:  email = "Hi, I am Ana."
-        the model answers '{"name":"Ana"}'
+        model = answers '{"name":"Ana"}'
 OUTPUT: throws NoObjectGeneratedError
 ```
 

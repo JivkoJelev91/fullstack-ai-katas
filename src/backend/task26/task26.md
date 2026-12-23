@@ -9,14 +9,14 @@ Write `saveSetting(db, key, value)`: save the setting in `settings` (`key` is th
 ## Example 1
 
 ```text
-INPUT:  settings = []; saveSetting(db, "theme", "dark")
+INPUT:  db = settings: [], key = "theme", value = "dark"
 OUTPUT: settings = [ { key: "theme", value: "dark" } ]
 ```
 
 ## Example 2
 
 ```text
-INPUT:  settings = [ { key: "theme", value: "dark" } ]; saveSetting(db, "theme", "light")
+INPUT:  db = settings: [ { key: "theme", value: "dark" } ], key = "theme", value = "light"
 OUTPUT: settings = [ { key: "theme", value: "light" } ]
 ```
 

@@ -9,14 +9,14 @@
 ## Example 1
 
 ```text
-INPUT:  answer = "Go away", rule = "Be polite", the model writes "FAIL: It is rude."
+INPUT:  answer = "Go away", rule = "Be polite", llm = answers "FAIL: It is rude."
 OUTPUT: { passed: false, reason: "It is rude." }
 ```
 
 ## Example 2
 
 ```text
-INPUT:  the model writes "  PASS  "
+INPUT:  answer = "Hi", rule = "Be polite", llm = answers "  PASS  "
 OUTPUT: { passed: true, reason: "" }
 ```
 
@@ -25,7 +25,7 @@ OUTPUT: { passed: true, reason: "" }
 ## Example 3
 
 ```text
-INPUT:  the model writes "FAIL: Too long: 5 lines"
+INPUT:  answer = "Hi", rule = "Be polite", llm = answers "FAIL: Too long: 5 lines"
 OUTPUT: { passed: false, reason: "Too long: 5 lines" }
 ```
 
@@ -34,7 +34,7 @@ OUTPUT: { passed: false, reason: "Too long: 5 lines" }
 ## Example 4
 
 ```text
-INPUT:  the model writes "I think PASS"   (or "PASS because it is nice", or "")
+INPUT:  answer = "Hi", rule = "Be polite", llm = answers "I think PASS"   (or "PASS because it is nice", or "")
 OUTPUT: throws an Error
 ```
 

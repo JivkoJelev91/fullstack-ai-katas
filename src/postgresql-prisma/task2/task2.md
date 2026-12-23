@@ -48,7 +48,9 @@ Starting data in every example: product 1 (1200 cents, stock 5, active), product
 ## Example 1
 
 ```text
-INPUT:  placeOrder(db, { customerId: 1, items: [ { productId: 1, quantity: 2 }, { productId: 2, quantity: 1 } ] })
+INPUT:  placeOrder(db, input)
+        db    = customer 1; product 1 (1200 cents, stock 5), product 2 (2500 cents, stock 1), product 3 (not active)
+        input = { customerId: 1, items: [ { productId: 1, quantity: 2 }, { productId: 2, quantity: 1 } ] }
 OUTPUT: { id: 1, customerId: 1, status: "PLACED", totalCents: 4900, createdAt: Date, cancelledAt: null,
           items: [ { productId: 1, quantity: 2, unitPriceCents: 1200 }, { productId: 2, quantity: 1, unitPriceCents: 2500 } ] }
 ```
@@ -58,7 +60,9 @@ OUTPUT: { id: 1, customerId: 1, status: "PLACED", totalCents: 4900, createdAt: D
 ## Example 2
 
 ```text
-INPUT:  placeOrder(db, { customerId: 1, items: [ { productId: 1, quantity: 1 }, { productId: 2, quantity: 1 } ] })
+INPUT:  placeOrder(db, input)
+        db    = after Example 1 (product 1 stock 3, product 2 stock 0)
+        input = { customerId: 1, items: [ { productId: 1, quantity: 1 }, { productId: 2, quantity: 1 } ] }
 OUTPUT: throws InsufficientStockError (productId 2)
 ```
 
@@ -67,7 +71,9 @@ OUTPUT: throws InsufficientStockError (productId 2)
 ## Example 3
 
 ```text
-INPUT:  placeOrder(db, { customerId: 1, items: [ { productId: 3, quantity: 1 } ] })
+INPUT:  placeOrder(db, input)
+        db    = after the examples before it
+        input = { customerId: 1, items: [ { productId: 3, quantity: 1 } ] }
 OUTPUT: throws NotFoundError
 ```
 
@@ -76,14 +82,18 @@ OUTPUT: throws NotFoundError
 ## Example 4
 
 ```text
-INPUT:  placeOrder(db, { customerId: 1, items: [ { productId: 1, quantity: 0 } ] })
+INPUT:  placeOrder(db, input)
+        db    = after the examples before it
+        input = { customerId: 1, items: [ { productId: 1, quantity: 0 } ] }
 OUTPUT: throws ValidationError
 ```
 
 ## Example 5
 
 ```text
-INPUT:  getOrder(db, 1)   /   getOrder(db, 999)
+INPUT:  getOrder(db, orderId)
+        db = after the examples before it
+        orderId = 1   /   orderId = 999
 OUTPUT: { id: 1, customerId: 1, status: "PLACED", totalCents: 4900, createdAt: Date, cancelledAt: null,
           items: [ { productId: 1, quantity: 2, unitPriceCents: 1200 }, { productId: 2, quantity: 1, unitPriceCents: 2500 } ] }
         /   throws NotFoundError
@@ -92,7 +102,9 @@ OUTPUT: { id: 1, customerId: 1, status: "PLACED", totalCents: 4900, createdAt: D
 ## Example 6
 
 ```text
-INPUT:  cancelOrder(db, 1)
+INPUT:  cancelOrder(db, orderId)
+        db      = after the examples before it
+        orderId = 1
 OUTPUT: { id: 1, customerId: 1, status: "CANCELLED", totalCents: 4900, createdAt: Date, cancelledAt: Date, items: [...] }
 ```
 
@@ -101,8 +113,10 @@ OUTPUT: { id: 1, customerId: 1, status: "CANCELLED", totalCents: 4900, createdAt
 ## Example 7
 
 ```text
-INPUT:  cancelOrder(db, 1) again   /   cancelOrder(db, 999)
-OUTPUT: throws InvalidStateError   /   throws NotFoundError
+INPUT:  cancelOrder(db, orderId)
+        db = after Example 6
+        orderId = 1 again              /   orderId = 999
+OUTPUT: throws InvalidStateError       /   throws NotFoundError
 ```
 
 ## Rules

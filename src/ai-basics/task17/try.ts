@@ -4,8 +4,8 @@ import { fakeLLM, tryExample } from "../try-helpers";
 import { judge } from "./task17";
 
 await tryExample(1, {
-  1: () => judge("Thank you!", "Be polite", fakeLLM("PASS")),
-  2: () => judge("Thank you!", "Be polite", fakeLLM("  PASS  ")),
-  3: () => judge("Thank you!", "Be polite", fakeLLM("FAIL: Too long: 5 lines")),
-  4: () => judge("Thank you!", "Be polite", fakeLLM("I think PASS")),
+  1: () => judge("Go away", "Be polite", fakeLLM("FAIL: It is rude.")),
+  2: () => judge("Hi", "Be polite", fakeLLM("  PASS  ")),
+  3: () => judge("Hi", "Be polite", fakeLLM("FAIL: Too long: 5 lines")),
+  4: () => judge("Hi", "Be polite", fakeLLM("I think PASS")),
 });

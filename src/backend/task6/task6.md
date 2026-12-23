@@ -9,7 +9,7 @@ A question without its answer is broken data. Write `saveExchange(db, question, 
 ## Example 1
 
 ```text
-INPUT:  messages is empty, question = "Hi", answer = "Hello!"
+INPUT:  db = messages: [], question = "Hi", answer = "Hello!"
 OUTPUT: messages = [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" } ]
 ```
 
@@ -18,7 +18,7 @@ OUTPUT: messages = [ { role: "user", content: "Hi" }, { role: "assistant", conte
 ## Example 2
 
 ```text
-INPUT:  messages = [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" } ]; question = "Hi", answer = null
+INPUT:  db = messages: [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" } ], question = "Hi", answer = null
 OUTPUT: throws; messages = [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" } ]
 ```
 

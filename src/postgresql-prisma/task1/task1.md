@@ -73,7 +73,9 @@ Don't let raw Prisma errors escape, and don't write anything to the database whe
 ## Example 1
 
 ```text
-INPUT:  createAuthor(db, { name: "  Ursula K. Le Guin ", email: " Ursula@Example.COM " })
+INPUT:  createAuthor(db, input)
+        db    = empty
+        input = { name: "  Ursula K. Le Guin ", email: " Ursula@Example.COM " }
 OUTPUT: { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com", createdAt: Date }
 ```
 
@@ -82,7 +84,9 @@ OUTPUT: { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com", created
 ## Example 2
 
 ```text
-INPUT:  after Example 1: createAuthor(db, { name: "Someone", email: "URSULA@example.com" })
+INPUT:  createAuthor(db, input)
+        db    = after Example 1
+        input = { name: "Someone", email: "URSULA@example.com" }
 OUTPUT: throws ConflictError
 ```
 
@@ -91,14 +95,18 @@ OUTPUT: throws ConflictError
 ## Example 3
 
 ```text
-INPUT:  createAuthor(db, { name: "", email: "nope" })
+INPUT:  createAuthor(db, input)
+        db    = after the examples before it
+        input = { name: "", email: "nope" }
 OUTPUT: throws ValidationError
 ```
 
 ## Example 4
 
 ```text
-INPUT:  createBook(db, { title: "The Dispossessed", isbn: "978-0-06-051275-4", publishedYear: 1974, authorId: 1 })
+INPUT:  createBook(db, input)
+        db    = after the examples before it (author 1)
+        input = { title: "The Dispossessed", isbn: "978-0-06-051275-4", publishedYear: 1974, authorId: 1 }
 OUTPUT: { id: 1, title: "The Dispossessed", isbn: "9780060512754", publishedYear: 1974, authorId: 1, createdAt: Date }
 ```
 
@@ -107,14 +115,18 @@ OUTPUT: { id: 1, title: "The Dispossessed", isbn: "9780060512754", publishedYear
 ## Example 5
 
 ```text
-INPUT:  createBook(db, { title: "Ghost", isbn: "9780000000001", publishedYear: 2000, authorId: 999 })
+INPUT:  createBook(db, input)
+        db    = after the examples before it
+        input = { title: "Ghost", isbn: "9780000000001", publishedYear: 2000, authorId: 999 }
 OUTPUT: throws NotFoundError
 ```
 
 ## Example 6
 
 ```text
-INPUT:  getAuthorWithBooks(db, 1)
+INPUT:  getAuthorWithBooks(db, authorId)
+        db       = after the examples before it
+        authorId = 1
 OUTPUT: { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com", createdAt: Date,
           books: [ { id: 1, title: "The Dispossessed", isbn: "9780060512754", publishedYear: 1974, authorId: 1, createdAt: Date } ] }
 ```
@@ -122,7 +134,9 @@ OUTPUT: { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com", created
 ## Example 7
 
 ```text
-INPUT:  listBooks(db, { search: "dispo", pageSize: 5 })
+INPUT:  listBooks(db, query)
+        db    = after the examples before it
+        query = { search: "dispo", pageSize: 5 }
 OUTPUT: { items: [ { id: 1, title: "The Dispossessed", isbn: "9780060512754", publishedYear: 1974, authorId: 1,
                      createdAt: Date, author: { id: 1, name: "Ursula K. Le Guin" } } ],
           total: 1, page: 1, pageSize: 5, totalPages: 1 }
@@ -133,29 +147,38 @@ OUTPUT: { items: [ { id: 1, title: "The Dispossessed", isbn: "9780060512754", pu
 ## Example 8
 
 ```text
-INPUT:  listBooks(db, { pageSize: 51 })
+INPUT:  listBooks(db, query)
+        db    = after the examples before it
+        query = { pageSize: 51 }
 OUTPUT: throws ValidationError
 ```
 
 ## Example 9
 
 ```text
-INPUT:  updateBook(db, 1, { title: "  The Dispossessed (2nd ed.) " })
+INPUT:  updateBook(db, bookId, changes)
+        db      = after the examples before it
+        bookId  = 1
+        changes = { title: "  The Dispossessed (2nd ed.) " }
 OUTPUT: { id: 1, title: "The Dispossessed (2nd ed.)", isbn: "9780060512754", publishedYear: 1974, authorId: 1, createdAt: Date }
 ```
 
 ## Example 10
 
 ```text
-INPUT:  updateBook(db, 1, {})   /   updateBook(db, 999, { title: "x" })
-OUTPUT: throws ValidationError  /   throws NotFoundError
+INPUT:  updateBook(db, bookId, changes)
+        db = after the examples before it
+        bookId = 1, changes = {}     /   bookId = 999, changes = { title: "x" }
+OUTPUT: throws ValidationError       /   throws NotFoundError
 ```
 
 ## Example 11
 
 ```text
-INPUT:  deleteAuthor(db, 1)   /   deleteAuthor(db, 2) (no books)   /   deleteAuthor(db, 999)
-OUTPUT: throws ConflictError  /   undefined (deleted)              /   throws NotFoundError
+INPUT:  deleteAuthor(db, authorId)
+        db = after the examples before it, plus author 2 with no books
+        authorId = 1            /   authorId = 2            /   authorId = 999
+OUTPUT: throws ConflictError    /   undefined (deleted)     /   throws NotFoundError
 ```
 
 **Explanation:** author 1 still has a book.

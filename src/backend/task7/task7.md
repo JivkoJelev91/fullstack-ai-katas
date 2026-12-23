@@ -9,7 +9,8 @@ Write `requireAuth(verifier)`, a middleware for protected routes. The header mus
 ## Example 1
 
 ```text
-INPUT:  GET /me, Authorization: Bearer good-token
+INPUT:  verifier = verify("good-token") returns { id: "u1", email: "ana@example.com" }, any other token → null
+        GET /me, Authorization: Bearer good-token
 OUTPUT: 200 { "id": "u1", "email": "ana@example.com" }
 ```
 
@@ -18,7 +19,8 @@ OUTPUT: 200 { "id": "u1", "email": "ana@example.com" }
 ## Example 2
 
 ```text
-INPUT:  GET /me, Authorization: Bearer expired-token
+INPUT:  verifier = same as Example 1
+        GET /me, Authorization: Bearer expired-token
 OUTPUT: 401 { "error": "Invalid token" }
 ```
 
@@ -27,7 +29,8 @@ OUTPUT: 401 { "error": "Invalid token" }
 ## Example 3
 
 ```text
-INPUT:  GET /me, no Authorization header
+INPUT:  verifier = same as Example 1
+        GET /me, no Authorization header
 OUTPUT: 401 { "error": "Missing token" }
 ```
 
@@ -36,7 +39,8 @@ OUTPUT: 401 { "error": "Missing token" }
 ## Example 4
 
 ```text
-INPUT:  GET /me, Authorization: "Bearer "   (or "Bearer", "Basic YW5hOnB3", "Token good-token", "good-token")
+INPUT:  verifier = same as Example 1
+        GET /me, Authorization: "Bearer "   (or "Bearer", "Basic YW5hOnB3", "Token good-token", "good-token")
 OUTPUT: 401 { "error": "Missing token" }
 ```
 

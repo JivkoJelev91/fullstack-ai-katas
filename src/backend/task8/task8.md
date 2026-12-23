@@ -12,7 +12,10 @@ A JWT is `header.payload.signature`, three base64url parts. header = `{"alg":"HS
 ## Example 1
 
 ```text
-INPUT:  signToken({ sub: "u1", email: "ana@example.com" }, "s3cret", { expiresInSeconds: 3600, now: 1767225600000 })
+INPUT:  signToken(claims, secret, options)
+        claims  = { sub: "u1", email: "ana@example.com" }
+        secret  = "s3cret"
+        options = { expiresInSeconds: 3600, now: 1767225600000 }
 OUTPUT: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MSIsImVtYWlsIjoiYW5hQGV4YW1wbGUuY29tIiwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjE3NjcyMjkyMDB9.YGRw0_g4RwwhHHTpgRL2uVH1g2WdAIPnkxIqbysE3F0"
 ```
 
@@ -21,14 +24,20 @@ OUTPUT: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MSIsImVtYWlsIjoiYW5hQG
 ## Example 2
 
 ```text
-INPUT:  verifyToken(<the token of Example 1>, "s3cret", 1767225600000)
+INPUT:  verifyToken(token, secret, now)
+        token  = <the token of Example 1>
+        secret = "s3cret"
+        now    = 1767225600000
 OUTPUT: { sub: "u1", email: "ana@example.com", iat: 1767225600, exp: 1767229200 }
 ```
 
 ## Example 3
 
 ```text
-INPUT:  verifyToken(<the token of Example 1>, "another-secret", 1767225600000)
+INPUT:  verifyToken(token, secret, now)
+        token  = <the token of Example 1>
+        secret = "another-secret"
+        now    = 1767225600000
 OUTPUT: null
 ```
 
@@ -37,7 +46,10 @@ OUTPUT: null
 ## Example 4
 
 ```text
-INPUT:  verifyToken(<the token of Example 1>, "s3cret", 1767229200000)
+INPUT:  verifyToken(token, secret, now)
+        token  = <the token of Example 1>
+        secret = "s3cret"
+        now    = 1767229200000
 OUTPUT: null
 ```
 
@@ -46,6 +58,9 @@ OUTPUT: null
 ## Example 5
 
 ```text
-INPUT:  verifyToken("a.b.c", "s3cret")   (or "abc", "a.b")
+INPUT:  verifyToken(token, secret, now)
+        token  = "a.b.c"   (or "abc", "a.b")
+        secret = "s3cret"
+        now    = not given, so Date.now()
 OUTPUT: null
 ```

@@ -9,8 +9,9 @@ Your agent connects to an MCP server and runs its tools (the loop of BASIC-013).
 ## Example 1
 
 ```text
-INPUT:  question = "2 + 3?", the server has the tool add
-        the model answers: call add({ "a": 2, "b": 3 }), then "It is 5."
+INPUT:  question = "2 + 3?"
+        model    = answers [call add({ "a": 2, "b": 3 }), "It is 5."]
+        client   = connected to a server with the tool add
 OUTPUT: "It is 5."
 ```
 

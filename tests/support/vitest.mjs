@@ -9,5 +9,8 @@ const upperDrive = (folder) => folder.replace(/^[a-z]:/, (drive) => drive.toUppe
 const root = upperDrive(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."));
 const cli = path.join(root, "node_modules", "vitest", "vitest.mjs");
 
-const child = spawn(process.execPath, [cli, ...process.argv.slice(2)], { cwd: upperDrive(process.cwd()), stdio: "inherit" });
+// npm run test:backend:14 8  ->  only the test whose name starts with "8. "
+const args = process.argv.slice(2).flatMap((arg) => (/^\d+$/.test(arg) ? ["-t", `(^|\\s)${arg}\\. `] : [arg]));
+
+const child = spawn(process.execPath, [cli, ...args], { cwd: upperDrive(process.cwd()), stdio: "inherit" });
 child.on("exit", (code, signal) => process.exit(code ?? (signal ? 1 : 0)));

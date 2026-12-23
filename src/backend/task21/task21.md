@@ -9,13 +9,15 @@ Write `requestLogger(log)`: a middleware that lets every request through and, wh
 ## Example 1
 
 ```text
-INPUT:  GET /hello   (the route answers 200)
+INPUT:  log = saves every entry it gets
+        GET /hello   (the route answers 200)
 OUTPUT: log({ method: "GET", path: "/hello", status: 200 })
 ```
 
 ## Example 2
 
 ```text
-INPUT:  GET /nothing   (no such route)
+INPUT:  log = same as Example 1
+        GET /nothing   (no such route)
 OUTPUT: log({ method: "GET", path: "/nothing", status: 404 })
 ```

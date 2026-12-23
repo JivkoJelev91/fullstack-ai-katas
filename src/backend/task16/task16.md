@@ -9,7 +9,7 @@ One call for all pieces is much cheaper than one per piece. Write `embedChunks(d
 ## Example 1
 
 ```text
-INPUT:  documentId = "d1", texts = ["Cats purr.", "Dogs bark."], the embedder returns [[1, 0], [0, 1]]
+INPUT:  documentId = "d1", texts = ["Cats purr.", "Dogs bark."], embedder = returns [[1, 0], [0, 1]]
 OUTPUT: [ { id: "d1:0", text: "Cats purr.", vector: [1, 0] },
           { id: "d1:1", text: "Dogs bark.", vector: [0, 1] } ]
 ```

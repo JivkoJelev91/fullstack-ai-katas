@@ -4,46 +4,68 @@
 
 ## REQUIREMENT
 
-Write `askAny(question, models)`. When one model is down, another one can answer, so ask the models in order:
+When one model is down, another one can answer. Write `askAny(question, models)`: ask the models in order, and return the first answer.
 
 - A model answers → return its answer. The models after it are not asked.
 - A model throws → ask the next one, with the same question.
-- Every model throws → throw the error of the last one. Each model is asked once.
+- Every model throws → throw the error of the last one.
 
-`ask(model, messages)` is ready in the starter.
+`ask(model, question)` is ready in the starter: `await ask(model, question)` gives the model's text, or throws the model's error if it is down. You don't use `complete` yourself: `ask` calls it for you. From outside you can't tell which model is down: you find out only by asking it.
+
+- `question`: the user's question.
+- `models`: the models, in order. Each one has `name` and `does` (what it does when you ask it), so `console.log(models[i])` shows them.
 
 ## Example 1
 
 ```text
 INPUT:  question = "How?"
-        models: the first throws Error("A"), the second answers "Hello"
+        models   = [modelA, modelB]
+                   modelA: throws Error("A")
+                   modelB: answers "Hello"
 OUTPUT: "Hello"
 ```
 
-**Explanation:** the first model is asked with `[{ role: "user", content: "How?" }]` and throws. So the second is asked with the same messages, answers `"Hello"`, and that is returned.
+**Explanation:** modelA is down, so modelB is asked, and its answer is returned.
 
 ## Example 2
 
 ```text
-INPUT:  question = "Why?"
-        models: the first throws, the second throws, the third answers "Third"
-OUTPUT: "Third"
+INPUT:  question = "Hi?"
+        models   = [modelC, modelD]
+                   modelC: answers "Hi there"
+                   modelD: answers "Hey"
+OUTPUT: "Hi there"
 ```
 
-**Explanation:** the first two are down, so the third gets the question and its answer is returned.
+**Explanation:** modelC answers, so modelD is not asked.
 
 ## Example 3
 
 ```text
-INPUT:  question = "When?"
-        models: the first throws Error("A"), the second throws Error("B")
-OUTPUT: throws Error("B")
+INPUT:  question = "Why?"
+        models   = [modelE, modelF, modelG]
+                   modelE: throws Error("E")
+                   modelF: throws Error("F")
+                   modelG: answers "Third"
+OUTPUT: "Third"
 ```
 
-**Explanation:** every model is down, so the last one's error is thrown.
+**Explanation:** the first two are down, so modelG answers.
+
+## Example 4
+
+```text
+INPUT:  question = "When?"
+        models   = [modelH, modelI]
+                   modelH: throws Error("H")
+                   modelI: throws Error("I")
+OUTPUT: throws Error("I")
+```
+
+**Explanation:** every model is down, so the error of the last one, modelI, is thrown.
 
 ## See your logs
 
-Put `console.log` anywhere in `task5.ts`, then run `npm run try:ai:5` (or open `task5.ts` and press **F5**). It calls `askAny` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:ai:5 2`.
+Put `console.log` in `task5.ts`, then run `npm run try:ai:5` (or press **F5** in `task5.ts`): it runs Example 1. Another example: `npm run try:ai:5 2`. `console.log(models[i])` shows `{ name: 'modelA', does: 'throws Error("A")', complete: ... }`.
 
-**With a real model:** add `real` at the end: `npm run try:ai:5 1 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one.
+**With a real model:** add `real` at the end: `npm run try:ai:5 1 real`. The model on your computer (Ollama) answers instead of the models that answer, so the text can differ from the example. The first line shows which model answers; without Ollama it is the fake one.

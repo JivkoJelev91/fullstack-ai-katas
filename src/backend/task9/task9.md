@@ -6,19 +6,19 @@
 
 If you look only for the id, `u1` can type the id of `u2`'s conversation and read it. Write `findMine(conversations, id, userId)`: return the conversation with this `id` only if it belongs to `userId`, otherwise `undefined`.
 
-`conversations` in every example: `{ id: "c1", userId: "u1", title: "Trip" }`, `{ id: "c3", userId: "u2", title: "Bob's notes" }`.
-
 ## Example 1
 
 ```text
-INPUT:  id = "c1", userId = "u1"
+INPUT:  conversations = [ { id: "c1", userId: "u1", title: "Trip" }, { id: "c3", userId: "u2", title: "Bob's notes" } ]
+        id            = "c1"
+        userId        = "u1"
 OUTPUT: { id: "c1", userId: "u1", title: "Trip" }
 ```
 
 ## Example 2
 
 ```text
-INPUT:  id = "c3", userId = "u1"
+INPUT:  conversations = same as Example 1, id = "c3", userId = "u1"
 OUTPUT: undefined
 ```
 
@@ -27,7 +27,7 @@ OUTPUT: undefined
 ## Example 3
 
 ```text
-INPUT:  id = "xyz", userId = "u1"
+INPUT:  conversations = same as Example 1, id = "xyz", userId = "u1"
 OUTPUT: undefined
 ```
 

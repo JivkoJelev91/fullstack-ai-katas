@@ -22,7 +22,7 @@ OUTPUT: { u1: ["Prices", "Salaries"], u2: ["Prices"], u3: [] }
 ## Example 2
 
 ```text
-INPUT:  users, documents = same as Example 1, access = []
+INPUT:  users = same as Example 1, documents = same as Example 1, access = []
 OUTPUT: { u1: [], u2: [], u3: [] }
 ```
 

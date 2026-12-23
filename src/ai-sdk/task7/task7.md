@@ -6,19 +6,22 @@
 
 Short questions go to a cheap model, long ones to a big one; the rest of the app asks for a model by your own name. Write `createModels(fast, smart)`: return `customProvider({ languageModels: { fast, smart } })`. Write `answer(provider, question)`: the name is `"smart"` when the question is longer than 100 characters, otherwise `"fast"`; call `generateText` with `provider.languageModel(name)` and `question` as `prompt`; return `{ model: name, text }`. Only the picked model is called.
 
-In every example the fast model answers "In 2 days." and the smart one "Here is a full answer.".
-
 ## Example 1
 
 ```text
-INPUT:  question = "Where is my order?"   (18 characters)
+INPUT:  answer(createModels(fast, smart), question)
+        fast     = answers "In 2 days."
+        smart    = answers "Here is a full answer."
+        question = "Where is my order?"   (18 characters)
 OUTPUT: { model: "fast", text: "In 2 days." }
 ```
 
 ## Example 2
 
 ```text
-INPUT:  a question of exactly 100 characters
+INPUT:  answer(createModels(fast, smart), question)
+        fast, smart = same as Example 1
+        question    = "aaa…a"   (exactly 100 characters)
 OUTPUT: { model: "fast", text: "In 2 days." }
 ```
 
@@ -27,7 +30,9 @@ OUTPUT: { model: "fast", text: "In 2 days." }
 ## Example 3
 
 ```text
-INPUT:  a question of 101 characters
+INPUT:  answer(createModels(fast, smart), question)
+        fast, smart = same as Example 1
+        question    = "aaa…a"   (101 characters)
 OUTPUT: { model: "smart", text: "Here is a full answer." }
 ```
 

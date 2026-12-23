@@ -1,41 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { askAny } from "../../src/ai/task5/task5";
-import { reply, scriptedLLM } from "../support/mock-llm";
+import type { LLMClient } from "../../src/ai/shared/llm";
+import { reply } from "../support/mock-llm";
+
+// Tests 1-4 are the examples in task5.md, with the same data. Every test checks only what askAny returns or throws.
+// npm run test:ai:5 4 runs only test 4; npm run try:ai:5 4 runs the same call without the tests.
+const answers = (name: string, text: string) =>
+  ({ name, does: `answers "${text}"`, complete: async () => reply(text) }) as LLMClient;
+const throws = (name: string, message: string) =>
+  ({ name, does: `throws Error("${message}")`, complete: async () => { throw new Error(message); } }) as LLMClient;
 
 describe("AI-005", () => {
-  it("asks only the first model when it works", async () => {
-    const second = scriptedLLM(reply("Hello"));
-    expect(await askAny("Why?", [scriptedLLM(reply("Hi")).llm, second.llm])).toBe("Hi");
-    expect(second.complete).not.toHaveBeenCalled();
+  it("1. Example 1: modelA throws, modelB answers \"Hello\" → \"Hello\"", async () => {
+    expect(await askAny("How?", [throws("modelA", "A"), answers("modelB", "Hello")])).toBe("Hello");
   });
 
-  it("asks the second when the first throws", async () => {
-    expect(await askAny("How?", [scriptedLLM(new Error("A")).llm, scriptedLLM(reply("Hello")).llm])).toBe("Hello");
+  it("2. Example 2: modelC answers \"Hi there\", modelD answers \"Hey\" → \"Hi there\"", async () => {
+    expect(await askAny("Hi?", [answers("modelC", "Hi there"), answers("modelD", "Hey")])).toBe("Hi there");
   });
 
-  it("throws the last error when all throw", async () => {
-    await expect(askAny("When?", [scriptedLLM(new Error("A")).llm, scriptedLLM(new Error("B")).llm])).rejects.toThrow("B");
+  it("3. Example 3: modelE and modelF throw, modelG answers \"Third\" → \"Third\"", async () => {
+    expect(await askAny("Why?", [throws("modelE", "E"), throws("modelF", "F"), answers("modelG", "Third")])).toBe("Third");
   });
 
-  const down = () => scriptedLLM(new Error("down")).llm;
-
-  it("can use the third model", async () => {
-    expect(await askAny("Why?", [down(), down(), scriptedLLM(reply("Third")).llm])).toBe("Third");
-  });
-
-  it("works with one model", async () => {
-    expect(await askAny("Why?", [scriptedLLM(reply("Only")).llm])).toBe("Only");
-  });
-
-  it("sends the same question to the next model", async () => {
-    const second = scriptedLLM(reply("Hi"));
-    await askAny("How?", [down(), second.llm]);
-    expect(second.calls[0]!.messages).toEqual([{ role: "user", content: "How?" }]);
-  });
-
-  it("asks every model once when all are down", async () => {
-    const models = [scriptedLLM(new Error("A")), scriptedLLM(new Error("B")), scriptedLLM(new Error("C"))];
-    await expect(askAny("Why?", models.map((model) => model.llm))).rejects.toThrow("C");
-    expect(models.map((model) => model.complete.mock.calls.length)).toEqual([1, 1, 1]);
+  it("4. Example 4: modelH and modelI throw → throws Error(\"I\")", async () => {
+    await expect(askAny("When?", [throws("modelH", "H"), throws("modelI", "I")])).rejects.toThrow(new Error("I"));
   });
 });

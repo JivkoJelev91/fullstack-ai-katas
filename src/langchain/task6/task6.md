@@ -9,13 +9,13 @@ A small refund is paid at once, a big one goes to a person. The graph is done; w
 ## Example 1
 
 ```text
-INPUT:  { amount: 50 }
+INPUT:  state = { amount: 50 }
 OUTPUT: "pay"   (the graph returns { amount: 50, result: "paid" })
 ```
 
 ## Example 2
 
 ```text
-INPUT:  { amount: 51 }
+INPUT:  state = { amount: 51 }
 OUTPUT: "askHuman"   (the graph returns { amount: 51, result: "waiting for a person" })
 ```

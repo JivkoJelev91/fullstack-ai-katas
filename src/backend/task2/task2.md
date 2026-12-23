@@ -9,28 +9,28 @@ Routes just `throw`, and one error handler (a middleware with 4 parameters, the 
 ## Example 1
 
 ```text
-INPUT:  the route throws new NotFoundError("Conversation not found")
+INPUT:  err = new NotFoundError("Conversation not found")   (thrown by the route)
 OUTPUT: 404 { "error": "Conversation not found" }
 ```
 
 ## Example 2
 
 ```text
-INPUT:  the route throws new BadRequestError("Title too long")
+INPUT:  err = new BadRequestError("Title too long")
 OUTPUT: 400 { "error": "Title too long" }
 ```
 
 ## Example 3
 
 ```text
-INPUT:  the route throws new AppError(409, "Already exists")
+INPUT:  err = new AppError(409, "Already exists")
 OUTPUT: 409 { "error": "Already exists" }
 ```
 
 ## Example 4
 
 ```text
-INPUT:  the route throws new Error("connection to db-prod-7 failed")
+INPUT:  err = new Error("connection to db-prod-7 failed")
 OUTPUT: 500 { "error": "Internal server error" }
 ```
 
