@@ -10,38 +10,82 @@ A new feature in code that already exists. The tool `refundOrder` in `tools.ts` 
 
 ## REQUIREMENT (done when)
 
-1. `createTools(orders)` has a tool `cancelOrder` with `spec.name` `"cancelOrder"`, the same `parameters` as the other tools (`orderId`) and `dangerous: true`.
-2. For a **pending** order of the customer in `session`, it sets the order's `status` to `"canceled"` and returns `{ content: "Order A-1003 is canceled." }` (with the order's id).
-3. For an order with another status it changes nothing and returns `{ content: "Only pending orders can be canceled. This order is shipped.", isError: true }` (with the order's status).
-4. An order that doesn't exist or belongs to another customer gives `{ content: "Order not found", isError: true }`, and nothing changes.
-5. In `runAgent`, `cancelOrder` runs only when `approve` returns `true`. When it returns `false`, the order stays `pending`.
-6. The tools that were there before still work as before.
+Add a tool `cancelOrder` to `createTools(orders)` in `tools.ts`:
+
+1. Its `spec.name` is `"cancelOrder"`, its `parameters` are the same as those of the other tools, and it is dangerous: the agent asks a person (`approve`) before it runs.
+2. The order is pending → set its `status` to `"canceled"` and return `{ content: "Order <id> is canceled." }`.
+3. The order has another status → change nothing and return `{ content: "Only pending orders can be canceled. This order is <status>.", isError: true }`.
+4. The order doesn't exist, or it belongs to another customer (not `session.customerId`) → change nothing and return `{ content: "Order not found", isError: true }`.
+
+The orders are in `data.ts`: A-1001 (delivered) and A-1003 (pending) are Ana's, A-1002 (shipped) and A-1004 (pending) are Boris's. Every example starts with these orders again. `as ana` means that Ana is logged in: `session = { customerId: "ana" }`. OUTPUT is what every call returned, in order.
 
 ## Example 1
 
 ```text
-INPUT:  session = { customerId: "ana" }, cancelOrder { orderId: "A-1003" }
-OUTPUT: { content: "Order A-1003 is canceled." }   (A-1003 is now "canceled")
+INPUT:  calls = cancelOrder({ orderId: "A-1003" }) as ana,
+                getOrder({ orderId: "A-1003" }) as ana
+OUTPUT: [
+          { content: "Order A-1003 is canceled." },
+          { content: '{"id":"A-1003","status":"canceled","total":35}' },
+        ]
 ```
+
+**Explanation:** A-1003 is Ana's and it is pending. `getOrder` shows that the order is really changed.
 
 ## Example 2
 
 ```text
-INPUT:  session = { customerId: "ana" }, cancelOrder { orderId: "A-1001" }
-OUTPUT: { content: "Only pending orders can be canceled. This order is delivered.", isError: true }
+INPUT:  calls = cancelOrder({ orderId: "A-1001" }) as ana,
+                cancelOrder({ orderId: "A-1002" }) as boris,
+                getOrder({ orderId: "A-1001" }) as ana
+OUTPUT: [
+          { content: "Only pending orders can be canceled. This order is delivered.", isError: true },
+          { content: "Only pending orders can be canceled. This order is shipped.", isError: true },
+          { content: '{"id":"A-1001","status":"delivered","total":59}' },
+        ]
 ```
+
+**Explanation:** one is delivered and the other is shipped, so both stay as they are.
 
 ## Example 3
 
 ```text
-INPUT:  session = { customerId: "ana" }, cancelOrder { orderId: "A-1004" }
-OUTPUT: { content: "Order not found", isError: true }
+INPUT:  calls = cancelOrder({ orderId: "A-1004" }) as ana,
+                cancelOrder({ orderId: "A-9999" }) as ana,
+                getOrder({ orderId: "A-1004" }) as boris
+OUTPUT: [
+          { content: "Order not found", isError: true },
+          { content: "Order not found", isError: true },
+          { content: '{"id":"A-1004","status":"pending","total":18}' },
+        ]
 ```
 
-**Explanation:** A-1004 is Boris's.
+**Explanation:** A-1004 is Boris's, and A-9999 doesn't exist. Ana gets the same answer for both, and Boris's order is still pending.
+
+## Example 4
+
+```text
+INPUT:  runAgent("Please cancel my order A-1003") as ana
+        the model calls cancelOrder({ orderId: "A-1003" }), then getOrder({ orderId: "A-1003" })
+        the person asked by approve says "yes"
+OUTPUT: "The tools said: Order A-1003 is canceled. | {\"id\":\"A-1003\",\"status\":\"canceled\",\"total\":35}"
+```
+
+**Explanation:** the person approves, so the tool runs. The fake model repeats what the tools returned.
+
+## Example 5
+
+```text
+INPUT:  runAgent("Please cancel my order A-1003") as ana
+        the model calls cancelOrder({ orderId: "A-1003" }), then getOrder({ orderId: "A-1003" })
+        the person asked by approve says "no"
+OUTPUT: "The tools said: The person did not approve this. | {\"id\":\"A-1003\",\"status\":\"pending\",\"total\":35}"
+```
+
+**Explanation:** without a yes `runAgent` doesn't run a dangerous tool, so the order stays pending.
 
 ## See your logs
 
-Put `console.log` anywhere in the code of `shop-assistant`, then run `npm run try:work:2` (or open `src/real-work/task2/try.ts` and press **F5**). It runs the repro once and shows your `console.log`.
+Put `console.log` anywhere in the code of `shop-assistant`, then run `npm run try:work:2` (or open `src/real-work/task2/try.ts` and press **F5**). It runs Example 1 once and shows your `console.log` and the OUTPUT your code gives now. For another example, add its number: `npm run try:work:2 2`.
 
-**With a real model:** add `real` at the end: `npm run try:work:2 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one. Reproduce the ticket with the fake model first: it always shows the same bug.
+**With a real model:** add `real` at the end: `npm run try:work:2 real`. The model on your computer (Ollama) answers instead of the fake one, so OUTPUT can differ from the example. The first line shows which model answers; without Ollama it is the fake one. Reproduce the ticket with the fake model first: it always shows the same bug.

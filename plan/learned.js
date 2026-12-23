@@ -198,8 +198,8 @@ window.LEARNED = {
     [["Защо е важно","Why it matters"],["Всеки доставчик има прекъсвания. С резерва продуктът продължава да работи, но промптът трябва да е проверен и на резервния модел, защото той отговаря различно.","Every provider has outages. With a backup the product keeps working, but the prompt has to be tested on the backup model too, because it answers differently."]],
   ],
   "BASIC-026": [
-    [["Какво учи","What it teaches"],["Ограничена паралелност: много задачи наведнъж, но не всички.","Limited parallel work: many jobs at once, but not all of them."]],
-    [["Как работи","How it works"],["Има определен брой места. Щом една работа свърши, мястото ѝ веднага се заема от следващата, а резултатите се връщат в първоначалния ред.","There is a fixed number of places. As soon as one job is done, the next one takes its place, and the results come back in the original order."]],
+    [["Какво учи","What it teaches"],["Ограничена паралелност: много заявки наведнъж, но не всички.","Limited parallel work: many requests at once, but not all of them."]],
+    [["Как работи","How it works"],["Има определен брой места. Щом една заявка свърши, мястото ѝ веднага се заема от следващата, а отговорите се връщат в реда на въпросите.","There is a fixed number of places. As soon as one request is done, the next one takes its place, and the answers come back in the order of the questions."]],
     [["Защо е важно","Why it matters"],["Така се обработват хиляди документи. Една по една е прекалено бавно, а всички наведнъж удря лимита на доставчика и заявките се отхвърлят.","This is how thousands of documents are processed. One by one is too slow, and all at once hits the provider's limit and requests are refused."]],
   ],
   "AI-004": [
@@ -452,6 +452,16 @@ window.LEARNED = {
     [["Как работи","How it works"],["Съдията получава отговора и едно ясно правило и трябва да каже „да“ или „не“ с причина в точен формат. Всичко друго се брои за грешка, а не за оценка.","The judge gets the answer and one clear rule and has to say “yes” or “no” with a reason in an exact format. Anything else counts as an error, not as a grade."]],
     [["Защо е важно","Why it matters"],["Учтивост или полезност не могат да се проверят с просто сравнение. Съдията също греши, затова от време на време се сравнява с оценки от хора.","Politeness or usefulness can't be checked with a simple comparison. The judge makes mistakes too, so from time to time it is compared with grades from people."]],
   ],
+  "BASIC-029": [
+    [["Какво учи","What it teaches"],["Работа на групи: пращаш няколко заявки заедно, чакаш всички и чак тогава продължаваш.","Working in groups: you send a few requests together, wait for all of them, and only then go on."]],
+    [["Как работи","How it works"],["Броят в групата е лимитът, затова никога не го надвишаваш. Всяка група е толкова бавна, колкото най-бавната ѝ заявка.","The size of the group is the limit, so you never go over it. Every group is as slow as its slowest request."]],
+    [["Защо е важно","Why it matters"],["Това е най-простият начин да обработиш много данни, без доставчикът да ти откаже. Стига, когато заявките отнемат горе-долу еднакво време.","This is the simplest way to process a lot of data without the provider refusing you. It is enough when the requests take about the same time."]],
+  ],
+  "BASIC-030": [
+    [["Какво учи","What it teaches"],["Готова библиотека за ограничена паралелност вместо собствен код.","A ready library for limited parallel work instead of your own code."]],
+    [["Как работи","How it works"],["Библиотеката държи опашка. Щом се освободи място, пуска следващата заявка, а ти само чакаш резултатите.","The library keeps a queue. As soon as a place is free, it starts the next request, and you only wait for the results."]],
+    [["Защо е важно","Why it matters"],["Следенето на свободните места лесно се бърка. Проверена библиотека спестява тези грешки и кодът остава кратък.","Tracking the free places is easy to get wrong. A tested library saves you those mistakes and the code stays short."]],
+  ],
   "BASIC-027": [
     [["Какво учи","What it teaches"],["Сравнение на два промпта с числа, а не по усещане.","Comparing two prompts with numbers, not by feeling."]],
     [["Как работи","How it works"],["И двата варианта получават едни и същи въпроси. Отговорите се проверяват по едно правило, което не наказва за главни букви и интервали, и се брои кой е познал повече.","Both versions get the same questions. The answers are checked by one rule that doesn't punish capital letters and spaces, and you count which one got more right."]],
@@ -654,7 +664,7 @@ window.LEARNED = {
   ],
   "INT-008": [
     [["Какво учи","What it teaches"],["Поправяне на чужд код под напрежение.","Fixing somebody else's code under pressure."]],
-    [["Как работи","How it works"],["Четеш кода, пускаш тестовете и оправяш по един бъг наведнъж, като проверяваш след всеки. Сред типичните бъгове е тихата промяна на данните, които са ти дали.","You read the code, run the tests and fix one bug at a time, checking after each. A typical bug is silently changing the data you were given."]],
+    [["Как работи","How it works"],["Четеш кода, пускаш тестовете и оправяш по един бъг наведнъж, като проверяваш след всеки. Типични бъгове са „някоя“ вместо „всяка“, забравени главни букви и обърнат ред.","You read the code, run the tests and fix one bug at a time, checking after each. Typical bugs are \"some\" instead of \"every\", forgotten upper case and a reversed order."]],
     [["Защо е важно","Why it matters"],["Все повече интервюта са такива, защото истинската работа е повече четене, отколкото писане. Гледат как разсъждаваш, а не само дали стигаш докрай.","More and more interviews are like this, because real work is more reading than writing. They look at how you reason, not only whether you finish."]],
   ],
   "INT-009": [

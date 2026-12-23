@@ -4,20 +4,44 @@
 
 ## REQUIREMENT
 
-In LangChain you connect parts with `a.pipe(b)`: the result of `a` goes into `b`. Write `makeChain(model)`: return `prompt.pipe(model).pipe(new StringOutputParser())`, where the prompt is `ChatPromptTemplate.fromMessages([...])` with the system message `Translate to {language}.` and the human message `{text}`. `StringOutputParser` takes only the text from the answer.
+In LangChain you build a chain from ready parts. Each part has `invoke(input)`, and `a.pipe(b)` makes one new part: what `a` returns goes into `b`. Write `makeChain(model)`: return a chain of three parts, in this order:
+
+1. A prompt with two messages: a system message `Translate to {language}.` and a human message `{text}` ("human" is LangChain's name for `user`). LangChain puts the values of the input in the place of `{language}` and `{text}`.
+2. `model`, which gets the messages and answers with a message.
+3. A `StringOutputParser`, which takes only the text from that message.
+
+Each example calls `makeChain(model).invoke(input)`. If the model gets other messages, it answers `the model got: <the messages>`, so you see the mistake in OUTPUT.
 
 ## Example 1
 
 ```text
-INPUT:  model = answers "Bonjour"
-        chain.invoke({ language: "French", text: "Hello" })
+INPUT:  model = answers "Bonjour" to { role: "system", content: "Translate to French." }, { role: "user", content: "Hello" }
+        input = { language: "French", text: "Hello" }
 OUTPUT: "Bonjour"
 ```
 
-**Explanation:** the model gets system `Translate to French.` and human `Hello`.
+**Explanation:** the prompt makes the two messages, the model answers with a message, and the parser gives its text.
+
+## Example 2
+
+```text
+INPUT:  model = answers "Danke" to { role: "system", content: "Translate to German." }, { role: "user", content: "Thank you" }
+        input = { language: "German", text: "Thank you" }
+OUTPUT: "Danke"
+```
+
+**Explanation:** the same chain with other values.
+
+## Example 3
+
+```text
+INPUT:  model = answers "Buonanotte" to { role: "system", content: "Translate to Italian." }, { role: "user", content: "Good night" }
+        input = { language: "Italian", text: "Good night" }
+OUTPUT: "Buonanotte"
+```
 
 ## See your logs
 
-Run `npm run try:langchain:1` (or open `task1.ts` and press **F5**). It invokes your chain once, with Example 1, and prints the answer.
+Put `console.log` anywhere in `task1.ts`, then run `npm run try:langchain:1` (or open `task1.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:langchain:1 2`.
 
-**With a real model:** add `real` at the end: `npm run try:langchain:1 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one.
+**With a real model:** add `real` at the end: `npm run try:langchain:1 real`. The model on your computer (Ollama) answers instead of the fake one, so log the result of the chain to see it. The first line shows which model answers; without Ollama it is the fake one.

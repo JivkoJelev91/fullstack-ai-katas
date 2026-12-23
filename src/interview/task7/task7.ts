@@ -7,8 +7,14 @@
  */
 export interface Step {
   name: string;
+  /** The names of the steps that must run before this one. */
   needs: string[];
 }
+
+// ============================================================================
+// YOUR CODE: only inside this function.
+// steps: the plan, in any order.
+// ============================================================================
 
 export function stepOrder(steps: Step[]): string[] {
   throw new Error("Not implemented: stepOrder");

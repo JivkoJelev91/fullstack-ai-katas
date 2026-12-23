@@ -1,20 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { type Meeting, busyHours } from "../../src/interview/task4/task4";
+import { busyHours } from "../../src/interview/task4/task4";
+
+// Tests 1-4 are the examples in task4.md, with the same data. Every test checks only what busyHours returns.
+// npm run test:interview:4 1 runs only test 1; npm run try:interview:4 1 runs the same call without the tests.
 
 describe("INT-004", () => {
-  it.each<[Meeting[], Meeting[]]>([
-    [[[9, 11], [10, 12]], [[9, 12]]],
-    [[[9, 10], [10, 11]], [[9, 11]]],
-    [[[14, 15], [9, 10]], [[9, 10], [14, 15]]],
-    [[[9, 17], [10, 11]], [[9, 17]]],
-    [[], []],
-  ])("%j → %j", (meetings, expected) => {
-    expect(busyHours(meetings)).toEqual(expected);
+  it("1. Example 1: two overlap, one is alone", () => {
+    expect(busyHours([[14, 15], [10, 12], [9, 11]])).toEqual([[9, 12], [14, 15]]);
   });
 
-  it("does not change the input", () => {
-    const meetings: Meeting[] = [[14, 15], [9, 11], [10, 12]];
-    busyHours(meetings);
-    expect(meetings).toEqual([[14, 15], [9, 11], [10, 12]]);
+  it("2. Example 2: two that touch", () => {
+    expect(busyHours([[9, 10], [10, 11]])).toEqual([[9, 11]]);
+  });
+
+  it("3. Example 3: one inside the other", () => {
+    expect(busyHours([[9, 17], [10, 11]])).toEqual([[9, 17]]);
+  });
+
+  it("4. Example 4: three in a chain, one is alone", () => {
+    expect(busyHours([[13, 15], [16, 18], [8, 9], [14, 16]])).toEqual([[8, 9], [13, 18]]);
   });
 });

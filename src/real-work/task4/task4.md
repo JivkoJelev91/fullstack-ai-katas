@@ -18,34 +18,60 @@ Before v2 it was 19/20.
 
 ## REQUIREMENT (done when)
 
-1. `parseCategory(text)` finds the category in the model's answer whatever its case, spaces, new lines, a dot at the end or a `Category:` in front: `"Shipping"`, `" returns "`, `"Billing."`, `"Category: billing"` and `"SHIPPING"` all give their category.
-2. An answer that is none of the four categories is still `"other"`: `"I am not sure"` → `"other"`, `""` → `"other"`.
-3. The eval gives **19/20**. The one case that stays wrong is the model's mistake, not the parser's: write in a comment next to it in `classifier-cases.ts` why it can't be fixed in `parseCategory`, and don't change the recorded data.
-4. `classify(llm, ticket)` returns what `parseCategory` makes of the model's answer.
+Change `parseCategory(text)` in `classifier.ts`. `text` is what the model answered.
+
+1. These differences don't matter: upper or lower case, spaces and new lines at the ends, one dot at the end, and the word `Category:` in front.
+2. What is left is exactly one of the four categories (`billing`, `shipping`, `returns`, `other`) → return it. Anything else → return `"other"`.
+3. The eval gives **19** right of 20. The one case that stays wrong is the model's mistake, not the parser's. Write in a comment next to it in `classifier-cases.ts` why `parseCategory` can't fix it, and don't change the recorded data. (There is no test for the comment.)
+
+If one example has several calls, OUTPUT is what each of them returned, in order.
 
 ## Example 1
 
 ```text
-INPUT:  parseCategory("Category: billing")   (or "Shipping", " returns ", "Billing.", "SHIPPING")
-OUTPUT: "billing"   (each gives its own category)
+INPUT:  parseCategory("Category: billing")
+OUTPUT: "billing"
 ```
+
+**Explanation:** `Category:` in front doesn't matter.
 
 ## Example 2
 
 ```text
-INPUT:  parseCategory("I am not sure")   (or "")
-OUTPUT: "other"
+INPUT:  parseCategory("SHIPPING"), parseCategory(" returns \n"), parseCategory("Billing.")
+OUTPUT: ["shipping", "returns", "billing"]
 ```
+
+**Explanation:** upper case, a space and a new line at the ends, a dot at the end.
 
 ## Example 3
 
 ```text
-INPUT:  the eval in evals/classifier-cases.ts
-OUTPUT: 19/20
+INPUT:  parseCategory("Returns."), parseCategory("I am not sure"), parseCategory(""), parseCategory("not billing")
+OUTPUT: ["returns", "other", "other", "other"]
 ```
 
-**Explanation:** the one wrong case is the model's mistake, not the parser's.
+**Explanation:** the last three are not exactly one of the categories.
+
+## Example 4
+
+```text
+INPUT:  classify(llm, "How do I send back the shoes?")
+        llm = answers "Category: Returns.\n"
+OUTPUT: "returns"
+```
+
+**Explanation:** all the differences together. `classify` asks the model and gives its answer to `parseCategory`.
+
+## Example 5
+
+```text
+INPUT:  classifierScore(parseCategory), the eval in evals/classifier-cases.ts
+OUTPUT: 19
+```
+
+**Explanation:** 19 of the 20 tickets get the right category. Before the fix it was 8.
 
 ## See your logs
 
-Put `console.log` anywhere in the code of `shop-assistant`, then run `npm run try:work:4` (or open `src/real-work/task4/try.ts` and press **F5**). It runs the repro once and shows your `console.log`.
+Put `console.log` anywhere in the code of `shop-assistant`, then run `npm run try:work:4` (or open `src/real-work/task4/try.ts` and press **F5**). It runs Example 1 once and shows your `console.log` and the OUTPUT your code gives now. For another example, add its number: `npm run try:work:4 2`.

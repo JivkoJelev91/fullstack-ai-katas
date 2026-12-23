@@ -19,36 +19,86 @@ There was no second try and nobody used the backup model. `ReliableOptions.backu
 
 ## REQUIREMENT (done when)
 
-1. A `529` error is retried like `429`, `500`, `502` and `503`, with the same waits (500 ms, then 1000 ms, …).
-2. When the main model still fails with one of these errors after all retries, and `backupModel` is set, `completeReliably` calls the model **once** more with the same request and `model: backupModel`, and returns that answer. If that call fails too, its error is thrown.
-3. Without `backupModel` the last error is thrown, as before.
-4. An error that is not worth a retry (for example `400`, or an error that is not an `LLMProviderError`) is thrown at once: no retry and no backup model.
+Change `llm-client.ts`, and for the last rule `assistant.ts`:
+
+1. A `529` error is retried like `429`, `500`, `502` and `503`, with the same waits (500 ms, then 1000 ms).
+2. The main model still fails with one of these errors after all retries, and `backupModel` is given → call the model **once** more, with the same request but `model: backupModel`, and return that answer. If this call fails too, throw its error.
+3. There is no `backupModel` → throw the last error, as before.
+4. Any other error, like `400`, is thrown at once: no retry and no backup model.
 5. `answerQuestion` uses `claude-sonnet-5-5` as its backup model.
+
+In the examples a fake provider does what the plan says, call by call: `529` means that this call throws `LLMProviderError("Overloaded", 529)`, a text means that the model answers it. The last one repeats. The provider adds to every answer and error which call it was and how long your code waited before it, so you see it in OUTPUT. OUTPUT is the `text` of the answer.
 
 ## Example 1
 
 ```text
-INPUT:  retries = 2, backupModel = "claude-sonnet-5-5"
-        claude-haiku-5-5 → 529, 529, 529; claude-sonnet-5-5 → "You have 30 days."
-OUTPUT: "You have 30 days."
+INPUT:  claude-haiku-5-5  = 529, 529, 529
+        claude-sonnet-5-5 = "You have 30 days."
+        retries           = 2
+        backupModel       = "claude-sonnet-5-5"
+OUTPUT: "You have 30 days. (claude-sonnet-5-5, call 4, waits 500 + 1000 ms)"
 ```
 
-**Explanation:** 4 calls, waits 500 then 1000; after the retries the backup model is called once.
+**Explanation:** the first call and the 2 retries fail, so the backup model gets the fourth call.
 
 ## Example 2
 
 ```text
-INPUT:  retries = 2, no backupModel, claude-haiku-5-5 → 529 every time
-OUTPUT: throws LLMProviderError("Overloaded", 529)   (the 3rd one)
+INPUT:  claude-haiku-5-5  = 529, "You have 30 days."
+        claude-sonnet-5-5 = "the backup model was called"
+        retries           = 2
+        backupModel       = "claude-sonnet-5-5"
+OUTPUT: "You have 30 days. (claude-haiku-5-5, call 2, waits 500 ms)"
 ```
+
+**Explanation:** the first retry works, so the backup model isn't needed.
 
 ## Example 3
 
 ```text
-INPUT:  backupModel = "claude-sonnet-5-5", claude-haiku-5-5 → LLMProviderError("Bad request", 400)
-OUTPUT: throws LLMProviderError("Bad request", 400)
+INPUT:  claude-haiku-5-5  = 529
+        retries           = 2
+        backupModel       = not given
+OUTPUT: throws LLMProviderError("Overloaded (call 3, waits 500 + 1000 ms)", 529)
 ```
+
+**Explanation:** 3 calls fail and there is no backup model, so the last error is thrown.
+
+## Example 4
+
+```text
+INPUT:  claude-haiku-5-5  = 529
+        claude-sonnet-5-5 = 503, "too late"
+        retries           = 2
+        backupModel       = "claude-sonnet-5-5"
+OUTPUT: throws LLMProviderError("Unavailable (call 4, waits 500 + 1000 ms)", 503)
+```
+
+**Explanation:** the backup model is called only once, and its error is thrown.
+
+## Example 5
+
+```text
+INPUT:  claude-haiku-5-5  = 529, 400
+        claude-sonnet-5-5 = "the backup model was called"
+        retries           = 2
+        backupModel       = "claude-sonnet-5-5"
+OUTPUT: throws LLMProviderError("Bad request (call 2, waits 500 ms)", 400)
+```
+
+**Explanation:** the `529` is retried. The `400` says that the request itself is wrong, so another try or another model won't help.
+
+## Example 6
+
+```text
+INPUT:  answerQuestion("How many days do I have to return an item?", llm)
+        claude-haiku-5-5  = 529
+        claude-sonnet-5-5 = "You have 30 days."
+OUTPUT: "You have 30 days. (claude-sonnet-5-5, call 4)"
+```
+
+**Explanation:** OUTPUT is the `answer`. Here the waits are real, about 1.5 seconds, so the provider doesn't count them.
 
 ## See your logs
 
-Put `console.log` anywhere in the code of `shop-assistant`, then run `npm run try:work:5` (or open `src/real-work/task5/try.ts` and press **F5**). It runs the repro once and shows your `console.log`.
+Put `console.log` anywhere in the code of `shop-assistant`, then run `npm run try:work:5` (or open `src/real-work/task5/try.ts` and press **F5**). It runs Example 1 once and shows your `console.log` and the OUTPUT your code gives now. For another example, add its number: `npm run try:work:5 2`.

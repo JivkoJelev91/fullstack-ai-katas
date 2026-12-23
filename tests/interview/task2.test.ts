@@ -1,43 +1,50 @@
 import { describe, expect, it } from "vitest";
 import { amountToPay } from "../../src/interview/task2/task2";
 
-const discounts = [
-  { id: "d1", percent: 10 },
-  { id: "d2", percent: 20 },
-];
+// Tests 1-3 are the examples in task2.md, with the same data. Every test checks only what amountToPay returns.
+// npm run test:interview:2 1 runs only test 1; npm run try:interview:2 1 runs the same call without the tests.
 
 describe("INT-002", () => {
-  it("uses only the biggest discount", () => {
-    const links = [
-      { customer: "Ana", discountId: "d1" },
-      { customer: "Ana", discountId: "d2" },
-    ];
-    expect(amountToPay([{ customer: "Ana", total: 100 }, { customer: "Boris", total: 50 }], discounts, links)).toEqual([80, 50]);
+  it("1. Example 1: Ana has two discounts, Boris none", () => {
+    expect(amountToPay([
+  { customer: "Ana", total: 100 },
+  { customer: "Boris", total: 50 },
+], [
+  { id: "d1", percent: 10 },
+  { id: "d2", percent: 20 },
+], [
+  { customer: "Ana", discountId: "d1" },
+  { customer: "Ana", discountId: "d2" },
+])).toEqual([80, 50]);
   });
 
-  it("does not depend on the order of the discounts", () => {
-    const links = [
-      { customer: "Ana", discountId: "d2" },
-      { customer: "Ana", discountId: "d1" },
-    ];
-    expect(amountToPay([{ customer: "Ana", total: 200 }], discounts, links)).toEqual([160]);
+  it("2. Example 2: the biggest discount is not the last one", () => {
+    expect(amountToPay([
+  { customer: "Ana", total: 200 },
+  { customer: "Boris", total: 60 },
+], [
+  { id: "d1", percent: 10 },
+  { id: "d2", percent: 20 },
+], [
+  { customer: "Ana", discountId: "d2" },
+  { customer: "Boris", discountId: "d1" },
+  { customer: "Ana", discountId: "d1" },
+])).toEqual([160, 54]);
   });
 
-  it("gives one discount to many customers", () => {
-    const links = [
-      { customer: "Ana", discountId: "d1" },
-      { customer: "Boris", discountId: "d1" },
-    ];
-    expect(amountToPay([{ customer: "Ana", total: 100 }, { customer: "Boris", total: 50 }], discounts, links)).toEqual([90, 45]);
-  });
-
-  it.each([
-    ["no discounts", [], [100, 200]],
-    ["only Ana has one", [["Ana", "d1"]], [90, 200]],
-    ["different discounts", [["Ana", "d1"], ["Boris", "d2"]], [90, 160]],
-    ["both have both", [["Ana", "d1"], ["Ana", "d2"], ["Boris", "d2"], ["Boris", "d1"]], [80, 160]],
-  ] as Array<[string, string[][], number[]]>)("%s", (_name, rows, expected) => {
-    const links = rows.map(([customer, discountId]) => ({ customer: customer!, discountId: discountId! }));
-    expect(amountToPay([{ customer: "Ana", total: 100 }, { customer: "Boris", total: 200 }], discounts, links)).toEqual(expected);
+  it("3. Example 3: a customer with two orders", () => {
+    expect(amountToPay([
+  { customer: "Vera", total: 40 },
+  { customer: "Ana", total: 300 },
+  { customer: "Vera", total: 80 },
+], [
+  { id: "spring", percent: 25 },
+  { id: "club", percent: 5 },
+  { id: "vip", percent: 50 },
+], [
+  { customer: "Vera", discountId: "club" },
+  { customer: "Vera", discountId: "spring" },
+  { customer: "Ana", discountId: "vip" },
+])).toEqual([30, 150, 60]);
   });
 });

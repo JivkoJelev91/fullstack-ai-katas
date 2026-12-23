@@ -23,41 +23,78 @@ The model did what the prompt says: it answered from the sources it got. So the 
 
 ## REQUIREMENT (done when)
 
-1. `answerQuestion("How many days do I have to return an item?", llm)` sends the model sources where the **first** one is from the article `returns` and has the whole sentence `You have 30 days after delivery to send an item back.`
-2. `splitIntoChunks(article)` makes **one chunk per section** of the article, in order. The text under `# Title` is the first section, and every `## Heading` starts a new one. A section that has no text is skipped.
-3. The text of a chunk is `<article title>: <section text>` for the first section and `<article title> > <heading>: <section text>` for the others. The lines of a section are joined with one space, without spaces at the start or the end.
-4. The ids stay `<article id>#<number>`, counted from 0.
-5. What worked before still works: `How much does shipping cost?` gets a source from `shipping` first, `When do I get my refund money?` from `returns` and `Can I exchange for another size?` from `exchanges`. These tests ("still works") pass already before your fix. They are there so the fix doesn't break them.
+Change `splitIntoChunks(article)` in `chunker.ts`. Today it cuts the text every 80 characters. After the fix it makes **one chunk per section** of the article, in order:
 
-For the article `returns` that is these 3 chunks:
+1. The text under `# Title` is the first section. Every line that starts with `## ` is a heading and starts a new section.
+2. A section without text gives no chunk.
+3. The `text` of a chunk is `<article title>: <section text>` for the first section, and `<article title> > <heading>: <section text>` for the others.
+4. In the section text the lines are joined with one space; empty lines and spaces at the ends of a line are dropped.
+5. The `id` stays `<article id>#<number>`. The number counts the chunks from 0.
 
-```
-returns#0  "Returns: We want you to love what you buy. If something is not right, we are happy to help. You have 30 days after delivery to send an item back. It must be unused and in its box."
-returns#1  "Returns > How to return: Open your order, press Return and print the label. Drop the parcel at any post office."
-returns#2  "Returns > Refunds: We send the money back within 5 days after the item arrives at our store."
-```
+The search (`retriever.ts`) and the prompt don't change. In the examples `answerQuestion` gets a fake model that answers from the first source that names a number of days or a price, like the real one did.
 
 ## Example 1
 
 ```text
 INPUT:  answerQuestion("How many days do I have to return an item?", llm)
-OUTPUT: { answer: "You have 30 days.",
-          sources: [ { id: "returns#0", articleId: "returns",
-                       text: "Returns: We want you to love what you buy. If something is not right, we are happy to help. You have 30 days after delivery to send an item back. It must be unused and in its box." }, ... ] }
+OUTPUT: {
+          answer: "You have 30 days.",
+          sources: [
+            { id: "returns#0", articleId: "returns", text: "Returns: We want you to love what you buy. If something is not right, we are happy to help. You have 30 days after delivery to send an item back. It must be unused and in its box." },
+            { id: "returns#2", articleId: "returns", text: "Returns > Refunds: We send the money back within 5 days after the item arrives at our store." },
+          ],
+        }
 ```
 
-**Explanation:** with one chunk per section, the rule about 30 days is in one chunk, so the search finds it first.
+**Explanation:** the rule about 30 days is now in one chunk together with the word "Returns", so the search finds it first.
 
 ## Example 2
 
 ```text
-INPUT:  splitIntoChunks(<the article "returns">)
-OUTPUT: returns#0  "Returns: We want you to love what you buy. If something is not right, we are happy to help. You have 30 days after delivery to send an item back. It must be unused and in its box."
-        returns#1  "Returns > How to return: Open your order, press Return and print the label. Drop the parcel at any post office."
-        returns#2  "Returns > Refunds: We send the money back within 5 days after the item arrives at our store."
+INPUT:  splitIntoChunks(article), where article is "returns" in data.ts
+OUTPUT: [
+          { id: "returns#0", articleId: "returns", text: "Returns: We want you to love what you buy. If something is not right, we are happy to help. You have 30 days after delivery to send an item back. It must be unused and in its box." },
+          { id: "returns#1", articleId: "returns", text: "Returns > How to return: Open your order, press Return and print the label. Drop the parcel at any post office." },
+          { id: "returns#2", articleId: "returns", text: "Returns > Refunds: We send the money back within 5 days after the item arrives at our store." },
+        ]
 ```
 
-**Explanation:** the text under `# Returns` is the first section; every `## Heading` starts a new one.
+**Explanation:** three sections: the text under `# Returns`, then `## How to return` and `## Refunds`.
+
+## Example 3
+
+```text
+INPUT:  splitIntoChunks({ id: "x", title: "Help", text })
+        text =
+        # Help
+
+        ## Empty
+
+        ## Two lines
+
+        First line.
+        Second line.
+
+        Third.
+OUTPUT: [{ id: "x#0", articleId: "x", text: "Help > Two lines: First line. Second line. Third." }]
+```
+
+**Explanation:** there is no text under `# Help` and under `## Empty`, so they give no chunk, and the first chunk has number 0. After "Second line." there are two spaces in the text; they are dropped.
+
+## Example 4
+
+```text
+INPUT:  answerQuestion("How much does shipping cost?", llm)
+OUTPUT: {
+          answer: "It costs 4 euros.",
+          sources: [
+            { id: "shipping#1", articleId: "shipping", text: "Shipping > Shipping costs: Shipping is free for orders over 50 euros. Below that it costs 4 euros." },
+            { id: "shipping#0", articleId: "shipping", text: "Shipping: We ship every order within 2 working days. Delivery takes 1 to 3 days." },
+          ],
+        }
+```
+
+**Explanation:** another question, the same search: the section about the costs is the first source.
 
 ## How to work on a ticket
 
@@ -68,6 +105,6 @@ OUTPUT: returns#0  "Returns: We want you to love what you buy. If something is n
 
 ## See your logs
 
-Put `console.log` anywhere in the code of `shop-assistant`, then run `npm run try:work:1` (or open `src/real-work/task1/try.ts` and press **F5**). It runs the repro once and shows your `console.log`.
+Put `console.log` anywhere in the code of `shop-assistant`, then run `npm run try:work:1` (or open `src/real-work/task1/try.ts` and press **F5**). It runs Example 1 once and shows your `console.log` and the OUTPUT your code gives now. For another example, add its number: `npm run try:work:1 2`.
 
-**With a real model:** add `real` at the end: `npm run try:work:1 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one. Reproduce the ticket with the fake model first: it always shows the same bug.
+**With a real model:** add `real` at the end: `npm run try:work:1 real`. The model on your computer (Ollama) answers instead of the fake one, so OUTPUT can differ from the example. The first line shows which model answers; without Ollama it is the fake one. Reproduce the ticket with the fake model first: it always shows the same bug.

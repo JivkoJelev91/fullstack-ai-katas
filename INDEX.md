@@ -167,6 +167,8 @@ Workflow for every task: read the spec → open the starter file → implement �
 | BASIC-026 | At Most N at Once | 2 | [task26.md](src/ai-basics/task26/task26.md) | [src/ai-basics/task26/task26.ts](src/ai-basics/task26/task26.ts) | `npm run test:basics:26` |
 | BASIC-027 | Prompt A or Prompt B | 1 | [task27.md](src/ai-basics/task27/task27.md) | [src/ai-basics/task27/task27.ts](src/ai-basics/task27/task27.ts) | `npm run test:basics:27` |
 | BASIC-028 | Cost and Speed in the Report | 1 | [task28.md](src/ai-basics/task28/task28.md) | [src/ai-basics/task28/task28.ts](src/ai-basics/task28/task28.ts) | `npm run test:basics:28` |
+| BASIC-029 | At Most N at Once: Groups | 1 | [task29.md](src/ai-basics/task29/task29.md) | [src/ai-basics/task29/task29.ts](src/ai-basics/task29/task29.ts) | `npm run test:basics:29` |
+| BASIC-030 | At Most N at Once: p-limit | 1 | [task30.md](src/ai-basics/task30/task30.md) | [src/ai-basics/task30/task30.ts](src/ai-basics/task30/task30.ts) | `npm run test:basics:30` |
 | AIOPS-001 | A Dangerous Text | 1 | [task1.md](src/ai-production/task1/task1.md) | [src/ai-production/task1/task1.ts](src/ai-production/task1/task1.ts) | `npm run test:aiops:1` |
 | AIOPS-002 | How Slow Is It | 1 | [task2.md](src/ai-production/task2/task2.md) | [src/ai-production/task2/task2.ts](src/ai-production/task2/task2.ts) | `npm run test:aiops:2` |
 | AIOPS-005 | A New Model for Some Users | 1 | [task5.md](src/ai-production/task5/task5.md) | [src/ai-production/task5/task5.ts](src/ai-production/task5/task5.ts) | `npm run test:aiops:5` |

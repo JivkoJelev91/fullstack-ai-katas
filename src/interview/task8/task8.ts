@@ -10,9 +10,14 @@ export interface Doc {
   text: string;
 }
 
+// ============================================================================
+// YOUR CODE: only inside this function: find and fix the 3 bugs.
+// docs: all documents. query: the words to look for. a.localeCompare(b) is negative when a comes before b in the alphabet.
+// ============================================================================
+
 export function search(docs: Doc[], query: string): Doc[] {
   const words = query.split(" ");
   return docs
-    .sort((a, b) => a.title.localeCompare(b.title))
-    .filter((doc) => words.some((word) => doc.text.includes(word)));
+    .filter((doc) => words.some((word) => doc.text.includes(word)))
+    .sort((a, b) => b.title.localeCompare(a.title));
 }

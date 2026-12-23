@@ -10,6 +10,13 @@ import { StringOutputParser } from "@langchain/core/output_parsers";
 import { ChatPromptTemplate } from "@langchain/core/prompts";
 import type { Runnable } from "@langchain/core/runnables";
 
+// ============================================================================
+// YOUR CODE: only inside this function.
+// ChatPromptTemplate.fromMessages([[role, text], ...]) makes the prompt part; a role is "system" or "human".
+// new StringOutputParser() makes the last part.
+// a.pipe(b) joins two parts and returns one new part, which has pipe too.
+// ============================================================================
+
 export function makeChain(model: BaseChatModel): Runnable<{ language: string; text: string }, string> {
   throw new Error("Not implemented: makeChain");
 }

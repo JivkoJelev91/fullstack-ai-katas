@@ -1,40 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { buildGraph } from "../../src/langchain/task4/task4";
+import { play } from "../../src/langchain/task4/play";
 
-// Typed loosely, because the empty starter returns nothing yet.
-const build = buildGraph as () => any;
+// Tests 1-3 are the examples in task4.md, with the same data. Every test checks only the messages after every call, in order.
+// npm run test:langchain:4 1 runs only test 1; npm run try:langchain:4 1 runs the same call without the tests.
 
 describe("LC-004", () => {
-  it("remembers every conversation on its own", async () => {
-    const graph = build();
-    const send = async (thread_id: string, text: string) => (await graph.invoke({ messages: [text] }, { configurable: { thread_id } })).messages;
-    expect(await send("ann", "Hi")).toEqual(["Hi", "I have 1 messages"]);
-    expect(await send("ann", "Bye")).toEqual(["Hi", "I have 1 messages", "Bye", "I have 3 messages"]);
-    expect(await send("bob", "Hi")).toEqual(["Hi", "I have 1 messages"]);
+  it("1. Example 1: ann, ann again, bob", async () => {
+    expect(await play([["ann", ["Hi"]], ["ann", ["Bye"]], ["bob", ["Hello"]]])).toEqual([
+  ["Hi", "I have 1 messages"],
+  ["Hi", "I have 1 messages", "Bye", "I have 3 messages"],
+  ["Hello", "I have 1 messages"],
+]);
   }, 20_000);
 
-  it("counts two messages that are sent together", async () => {
-    const { messages } = await build().invoke({ messages: ["Hi", "Are you there?"] }, { configurable: { thread_id: "x" } });
-    expect(messages).toEqual(["Hi", "Are you there?", "I have 2 messages"]);
-  });
+  it("2. Example 2: two messages in one call", async () => {
+    expect(await play([["shop", ["Hi", "Are you there?"]], ["shop", ["Thanks"]]])).toEqual([
+  ["Hi", "Are you there?", "I have 2 messages"],
+  ["Hi", "Are you there?", "I have 2 messages", "Thanks", "I have 4 messages"],
+]);
+  }, 20_000);
 
-  it("keeps counting in a long conversation", async () => {
-    const graph = build();
-    for (let i = 0; i < 4; i++) await graph.invoke({ messages: ["Hi"] }, { configurable: { thread_id: "x" } });
-    const { messages } = await graph.invoke({ messages: ["Bye"] }, { configurable: { thread_id: "x" } });
-    expect(messages).toHaveLength(10);
-    expect(messages.at(-1)).toBe("I have 9 messages");
-  });
-
-  it("remembers the state of the conversation", async () => {
-    const graph = build(), thread = { configurable: { thread_id: "x" } };
-    await graph.invoke({ messages: ["Hi"] }, thread);
-    expect((await graph.getState(thread)).values.messages).toEqual(["Hi", "I have 1 messages"]);
-  });
-
-  it("another graph doesn't know the conversation", async () => {
-    const thread = { configurable: { thread_id: "x" } };
-    await build().invoke({ messages: ["Hi"] }, thread);
-    expect((await build().invoke({ messages: ["Hi"] }, thread)).messages).toEqual(["Hi", "I have 1 messages"]);
-  });
+  it("3. Example 3: ann, bob, ann", async () => {
+    expect(await play([["ann", ["One"]], ["bob", ["Two"]], ["ann", ["Three"]]])).toEqual([
+  ["One", "I have 1 messages"],
+  ["Two", "I have 1 messages"],
+  ["One", "I have 1 messages", "Three", "I have 3 messages"],
+]);
+  }, 20_000);
 });

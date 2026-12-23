@@ -1,23 +1,15 @@
-// Repro of WORK-005: the main model is overloaded, the backup model works. Run it: npm run try:work:5
-import { LLMProviderError, type LLMClient } from "../../ai/shared/llm";
-import { completeReliably } from "../shop-assistant/llm-client";
+// Repro of WORK-005: runs one example from task5.md, without the tests. Shows your console.log and OUTPUT.
+// Example 1: F5 or npm run try:work:5   Example 2: npm run try:work:5 2   (for F5, change the number after tryExample)
+import { tryExample } from "../../ai-basics/try-helpers";
+import { askProvider, askShopWhen } from "../examples";
 
-const llm: LLMClient = {
-  async complete(request) {
-    console.log("call", request.model);
-    if (request.model === "claude-haiku-5-5") throw new LLMProviderError("Overloaded", 529);
-    return { text: "You have 30 days.", stopReason: "end", usage: { inputTokens: 100, outputTokens: 6 } };
-  },
-};
+const show = async (result: unknown) => console.log("OUTPUT:", await result);
 
-const waits: number[] = [];
-try {
-  const response = await completeReliably(
-    llm,
-    { model: "claude-haiku-5-5", maxTokens: 300, messages: [{ role: "user", content: "How many days do I have to return an item?" }] },
-    { retries: 2, wait: async (ms) => void waits.push(ms), backupModel: "claude-sonnet-5-5" },
-  );
-  console.log("OUTPUT:  ", JSON.stringify(response.text), "waits", waits);
-} catch (error) {
-  console.log("THROWS:  ", String(error), "waits", waits);
-}
+await tryExample(1, {
+  1: () => show(askProvider({ "claude-haiku-5-5": [529, 529, 529], "claude-sonnet-5-5": ["You have 30 days."] }, "claude-sonnet-5-5")),
+  2: () => show(askProvider({ "claude-haiku-5-5": [529, "You have 30 days."], "claude-sonnet-5-5": ["the backup model was called"] }, "claude-sonnet-5-5")),
+  3: () => show(askProvider({ "claude-haiku-5-5": [529] })),
+  4: () => show(askProvider({ "claude-haiku-5-5": [529], "claude-sonnet-5-5": [503, "too late"] }, "claude-sonnet-5-5")),
+  5: () => show(askProvider({ "claude-haiku-5-5": [529, 400], "claude-sonnet-5-5": ["the backup model was called"] }, "claude-sonnet-5-5")),
+  6: () => show(askShopWhen({ "claude-haiku-5-5": [529], "claude-sonnet-5-5": ["You have 30 days."] })),
+});

@@ -17,7 +17,12 @@ export class NotesRetriever extends BaseRetriever {
     this.notes = notes;
   }
 
-  // LangChain calls this when somebody calls retriever.invoke(query).
+  // ============================================================================
+  // YOUR CODE: only inside this method.
+  // this.notes: all notes. query: the text to look for.
+  // new Document({ pageContent: "some text" }) makes a document.
+  // ============================================================================
+
   override async _getRelevantDocuments(query: string): Promise<Document[]> {
     throw new Error("Not implemented: _getRelevantDocuments");
   }

@@ -1,38 +1,48 @@
 import { describe, expect, it } from "vitest";
 import { search } from "../../src/interview/task8/task8";
 
-const titles = (docs: Array<{ title: string }>) => docs.map((doc) => doc.title);
+// Tests 1-4 are the examples in task8.md, with the same data. Every test checks only what search returns.
+// npm run test:interview:8 1 runs only test 1; npm run try:interview:8 1 runs the same call without the tests.
 
 describe("INT-008", () => {
-  it("finds the docs of the example and leaves the list as it was", () => {
-    const docs = [
-      { title: "B", text: "a red car" },
-      { title: "A", text: "My car is RED" },
-      { title: "C", text: "a red apple" },
-    ];
-    expect(titles(search(docs, "Red car"))).toEqual(["A", "B"]);
-    expect(titles(docs), "the input list must not change").toEqual(["B", "A", "C"]);
+  it("1. Example 1: Red car: two docs match", () => {
+    expect(search([
+  { title: "Cars", text: "a red car" },
+  { title: "Bikes", text: "My red bike, not a CAR" },
+  { title: "Apples", text: "a red apple" },
+], "Red car")).toEqual([
+  { title: "Bikes", text: "My red bike, not a CAR" },
+  { title: "Cars", text: "a red car" },
+]);
   });
 
-  it("treats big and small letters the same", () => {
-    expect(titles(search([{ title: "B", text: "a car" }, { title: "A", text: "My CAR" }], "Car"))).toEqual(["A", "B"]);
+  it("2. Example 2: the text is in upper case", () => {
+    expect(search([
+  { title: "Notes", text: "call Ann" },
+  { title: "Bill", text: "TRAIN TICKET, 30 euros" },
+], "train ticket")).toEqual([
+  { title: "Bill", text: "TRAIN TICKET, 30 euros" },
+]);
   });
 
-  it("needs every word of the query", () => {
-    expect(titles(search([{ title: "A", text: "red car" }, { title: "C", text: "red apple" }], "red car"))).toEqual(["A"]);
+  it("3. Example 3: one doc has only one of the words", () => {
+    expect(search([
+  { title: "Zoo", text: "cheap tickets" },
+  { title: "Museum", text: "cheap tickets on Sunday" },
+], "cheap Sunday")).toEqual([
+  { title: "Museum", text: "cheap tickets on Sunday" },
+]);
   });
 
-  it("does not change the input list", () => {
-    const docs = [{ title: "B", text: "car" }, { title: "A", text: "car" }];
-    search(docs, "car");
-    expect(titles(docs)).toEqual(["B", "A"]);
-  });
-
-  it("finds big letters in the text and sorts the result", () => {
-    expect(titles(search([{ title: "C", text: "BLUE BUS" }, { title: "A", text: "a blue bus" }, { title: "B", text: "blue car" }], "Blue Bus"))).toEqual(["A", "C"]);
-  });
-
-  it("returns nothing when one of the words is missing", () => {
-    expect(titles(search([{ title: "A", text: "red" }, { title: "B", text: "car" }], "red car"))).toEqual([]);
+  it("4. Example 4: all docs match, sorted by title", () => {
+    expect(search([
+  { title: "Lunch", text: "soup and bread" },
+  { title: "Dinner", text: "soup and fish" },
+  { title: "Snack", text: "soup in a cup" },
+], "soup")).toEqual([
+  { title: "Dinner", text: "soup and fish" },
+  { title: "Lunch", text: "soup and bread" },
+  { title: "Snack", text: "soup in a cup" },
+]);
   });
 });

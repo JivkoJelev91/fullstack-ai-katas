@@ -5,6 +5,7 @@ import { splitExamples } from "./task6";
 
 await tryExample(1, {
   1: () => splitExamples(["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"], 5),
-  2: () => splitExamples([1, 2, 3], 10),
-  3: () => splitExamples([], 5),
+  2: () => splitExamples(["a", "b", "c", "d"], 4),
+  3: () => splitExamples(["a", "b", "c"], 10),
+  4: () => splitExamples(["a", "b", "c", "d", "e"], 2),
 });

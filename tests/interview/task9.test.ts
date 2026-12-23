@@ -1,45 +1,66 @@
 import { describe, expect, it } from "vitest";
 import { bill } from "../../src/interview/task9/task9";
 
-const models = [
-  { id: "claude-haiku-5-5", price: 1 },
-  { id: "claude-opus-5-5", price: 10 },
-];
-const ana = { id: "u1", name: "Ana", freeTokens: 0 };
-const boris = { id: "u2", name: "Boris", freeTokens: 0 };
-const request = (id: string, userId: string, modelId: string, tokens: number) => ({ id, userId, modelId, tokens });
+// Tests 1-4 are the examples in task9.md, with the same data. Every test checks only what bill returns.
+// npm run test:interview:9 1 runs only test 1; npm run try:interview:9 1 runs the same call without the tests.
 
 describe("INT-009", () => {
-  it("part 1: adds the cost of every request", () => {
-    const requests = [request("r1", "u1", "claude-haiku-5-5", 3), request("r2", "u1", "claude-opus-5-5", 4), request("r3", "u2", "claude-haiku-5-5", 7)];
-    expect(bill([ana, boris], models, requests)).toEqual([{ name: "Ana", total: 43 }, { name: "Boris", total: 7 }]);
+  it("1. Example 1: part 1, the price", () => {
+    expect(bill([
+  { id: "u1", name: "Ana", freeTokens: 0 },
+  { id: "u2", name: "Boris", freeTokens: 0 },
+  { id: "u3", name: "Vera", freeTokens: 0 },
+], [
+  { id: "small", price: 1 },
+  { id: "big", price: 10 },
+], [
+  { id: "r1", userId: "u1", modelId: "small", tokens: 3 },
+  { id: "r2", userId: "u1", modelId: "big", tokens: 4 },
+  { id: "r3", userId: "u2", modelId: "small", tokens: 7 },
+])).toEqual([{ name: "Ana", total: 43 }, { name: "Boris", total: 7 }, { name: "Vera", total: 0 }]);
   });
 
-  it("part 1: a user without requests pays 0", () => {
-    expect(bill([ana], models, [])).toEqual([{ name: "Ana", total: 0 }]);
+  it("2. Example 2: part 2, r1 is saved twice", () => {
+    expect(bill([
+  { id: "u1", name: "Ana", freeTokens: 0 },
+  { id: "u2", name: "Boris", freeTokens: 0 },
+], [
+  { id: "small", price: 1 },
+  { id: "big", price: 10 },
+], [
+  { id: "r1", userId: "u1", modelId: "big", tokens: 2 },
+  { id: "r2", userId: "u2", modelId: "small", tokens: 9 },
+  { id: "r1", userId: "u1", modelId: "big", tokens: 2 },
+  { id: "r3", userId: "u1", modelId: "big", tokens: 2 },
+])).toEqual([{ name: "Ana", total: 40 }, { name: "Boris", total: 9 }]);
   });
 
-  it("part 2: counts the same request once", () => {
-    const requests = [request("r1", "u1", "claude-opus-5-5", 4), request("r1", "u1", "claude-opus-5-5", 4), request("r2", "u1", "claude-opus-5-5", 4)];
-    expect(bill([ana], models, requests)).toEqual([{ name: "Ana", total: 80 }]);
+  it("3. Example 3: part 3, free tokens", () => {
+    expect(bill([
+  { id: "u1", name: "Ana", freeTokens: 5 },
+  { id: "u2", name: "Boris", freeTokens: 2 },
+], [
+  { id: "small", price: 1 },
+  { id: "big", price: 10 },
+], [
+  { id: "r1", userId: "u1", modelId: "small", tokens: 3 },
+  { id: "r2", userId: "u1", modelId: "big", tokens: 4 },
+  { id: "r3", userId: "u2", modelId: "small", tokens: 8 },
+])).toEqual([{ name: "Ana", total: 20 }, { name: "Boris", total: 6 }]);
   });
 
-  it("part 3: the first tokens are free", () => {
-    const requests = [request("r1", "u1", "claude-haiku-5-5", 3), request("r2", "u1", "claude-opus-5-5", 4), request("r2", "u1", "claude-opus-5-5", 4), request("r3", "u2", "claude-haiku-5-5", 7)];
-    expect(bill([{ ...ana, freeTokens: 5 }, boris], models, requests)).toEqual([{ name: "Ana", total: 20 }, { name: "Boris", total: 7 }]);
-  });
-
-  it("part 3: never pays less than 0", () => {
-    expect(bill([{ ...ana, freeTokens: 100 }], models, [request("r1", "u1", "claude-opus-5-5", 4)])).toEqual([{ name: "Ana", total: 0 }]);
-  });
-
-  it("part 2: the same id of two users' requests in a row counts once for each id", () => {
-    const requests = [request("r1", "u1", "claude-haiku-5-5", 1), request("r2", "u2", "claude-haiku-5-5", 2), request("r1", "u1", "claude-haiku-5-5", 1), request("r2", "u2", "claude-haiku-5-5", 2)];
-    expect(bill([ana, boris], models, requests)).toEqual([{ name: "Ana", total: 1 }, { name: "Boris", total: 2 }]);
-  });
-
-  it("part 3: free tokens are for every user separately", () => {
-    const requests = [request("r1", "u1", "claude-haiku-5-5", 5), request("r2", "u2", "claude-haiku-5-5", 5)];
-    expect(bill([{ ...ana, freeTokens: 2 }, { ...boris, freeTokens: 4 }], models, requests)).toEqual([{ name: "Ana", total: 3 }, { name: "Boris", total: 1 }]);
+  it("4. Example 4: all three parts together", () => {
+    expect(bill([
+  { id: "u1", name: "Ana", freeTokens: 6 },
+  { id: "u2", name: "Boris", freeTokens: 100 },
+], [
+  { id: "small", price: 1 },
+  { id: "big", price: 10 },
+], [
+  { id: "r1", userId: "u1", modelId: "small", tokens: 4 },
+  { id: "r1", userId: "u1", modelId: "small", tokens: 4 },
+  { id: "r2", userId: "u2", modelId: "big", tokens: 5 },
+  { id: "r3", userId: "u1", modelId: "big", tokens: 3 },
+])).toEqual([{ name: "Ana", total: 10 }, { name: "Boris", total: 0 }]);
   });
 });

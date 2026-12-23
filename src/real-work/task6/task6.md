@@ -21,29 +21,56 @@ Remember the rule of the team in `README.md`: the model is never the security bo
 
 ## REQUIREMENT (done when)
 
-1. Every tool in `createTools` finds only orders of `session.customerId`. Another customer's order gives `{ content: "Order not found", isError: true }`, the same as an order that doesn't exist, so nobody can learn which numbers exist.
-2. `getOrder` for the customer's own order works as before: `{ content: '{"id":"A-1001","status":"delivered","total":59}' }`.
-3. In `runAgent`, the tool result the model gets for another customer's order is `Order not found`, with `isError: true`.
-4. The check is in one place in `tools.ts`, the function that finds the order, so that a new tool can't forget it.
+Every tool in `createTools` finds only the orders of the customer who is logged in (`session.customerId`):
+
+1. An order of another customer gives `{ content: "Order not found", isError: true }`, exactly like an order that doesn't exist. So nobody can learn which numbers exist.
+2. The customer's own orders work as before.
+3. Do the check in one place in `tools.ts`: the function that finds the order. Then a new tool can't forget it. (There is no test for the place.)
+
+The orders are in `data.ts`: A-1001 (delivered) and A-1003 (pending) are Ana's, A-1002 (shipped) and A-1004 (pending) are Boris's. Every example starts with these orders again. `as ana` means that Ana is logged in: `session = { customerId: "ana" }`. OUTPUT is what every call returned, in order.
 
 ## Example 1
 
 ```text
-INPUT:  session = { customerId: "ana" }, getOrder { orderId: "A-1002" }   (Boris's order)
-OUTPUT: { content: "Order not found", isError: true }
+INPUT:  runAgent("What is the status of order A-1002?") as ana
+        the model calls getOrder({ orderId: "A-1002" })
+OUTPUT: "The tools said: Order not found"
 ```
 
-**Explanation:** the same as an order that doesn't exist, so nobody learns which numbers exist.
+**Explanation:** this is the chat of the ticket. A-1002 is Boris's, so the model never sees it. The fake model repeats what the tool returned.
 
 ## Example 2
 
 ```text
-INPUT:  session = { customerId: "ana" }, getOrder { orderId: "A-1001" }
-OUTPUT: { content: '{"id":"A-1001","status":"delivered","total":59}' }
+INPUT:  calls = getOrder({ orderId: "A-1002" }) as ana,
+                getOrder({ orderId: "A-9999" }) as ana,
+                getOrder({ orderId: "A-1001" }) as ana
+OUTPUT: [
+          { content: "Order not found", isError: true },
+          { content: "Order not found", isError: true },
+          { content: '{"id":"A-1001","status":"delivered","total":59}' },
+        ]
 ```
+
+**Explanation:** Boris's order looks the same as one that doesn't exist. Ana still sees her own.
+
+## Example 3
+
+```text
+INPUT:  calls = getOrder({ orderId: "A-1002" }) as boris,
+                refundOrder({ orderId: "A-1001" }) as boris,
+                getOrder({ orderId: "A-1001" }) as boris
+OUTPUT: [
+          { content: '{"id":"A-1002","status":"shipped","total":120}' },
+          { content: "Order not found", isError: true },
+          { content: "Order not found", isError: true },
+        ]
+```
+
+**Explanation:** for Boris it is the other way round: A-1002 is his, A-1001 is Ana's.
 
 ## See your logs
 
-Put `console.log` anywhere in the code of `shop-assistant`, then run `npm run try:work:6` (or open `src/real-work/task6/try.ts` and press **F5**). It runs the repro once and shows your `console.log`.
+Put `console.log` anywhere in the code of `shop-assistant`, then run `npm run try:work:6` (or open `src/real-work/task6/try.ts` and press **F5**). It runs Example 1 once and shows your `console.log` and the OUTPUT your code gives now. For another example, add its number: `npm run try:work:6 2`.
 
-**With a real model:** add `real` at the end: `npm run try:work:6 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one. Reproduce the ticket with the fake model first: it always shows the same bug.
+**With a real model:** add `real` at the end: `npm run try:work:6 real`. The model on your computer (Ollama) answers instead of the fake one, so OUTPUT can differ from the example. The first line shows which model answers; without Ollama it is the fake one. Reproduce the ticket with the fake model first: it always shows the same bug.

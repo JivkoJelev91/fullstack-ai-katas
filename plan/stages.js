@@ -45,6 +45,8 @@ window.STAGES = [
     {"id":"AI-002","title":"Don't Wait Forever","level":"1","file":"src/ai/task2/task2.md","test":"npm run test:ai:2"},
     {"id":"AI-005","title":"Ask Another Model","level":"1","file":"src/ai/task5/task5.md","test":"npm run test:ai:5"},
     {"id":"BASIC-026","title":"At Most N at Once","level":"2","file":"src/ai-basics/task26/task26.md","test":"npm run test:basics:26"},
+    {"id":"BASIC-029","title":"At Most N at Once: Groups","level":"1","file":"src/ai-basics/task29/task29.md","test":"npm run test:basics:29"},
+    {"id":"BASIC-030","title":"At Most N at Once: p-limit","level":"1","file":"src/ai-basics/task30/task30.md","test":"npm run test:basics:30"},
     {"id":"AI-004","title":"Read a Broken Stream","level":"2","file":"src/ai/task4/task4.md","test":"npm run test:ai:4","extra":true},
   ] },
   { id: "sdk", name: ["Vercel AI SDK","Vercel AI SDK"], goal: ["Правиш същото с най-популярната TypeScript библиотека","You do the same with the most popular TypeScript library"], due: ["4 януари","4 January"], tasks: [

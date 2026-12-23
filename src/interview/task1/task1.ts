@@ -16,7 +16,9 @@ export interface Course {
 }
 
 export interface Enrollment {
+  /** The id of a student in `students`. */
   studentId: string;
+  /** The id of a course in `courses`. */
   courseId: string;
 }
 
@@ -24,6 +26,11 @@ export interface StudentCourses {
   name: string;
   courses: string[];
 }
+
+// ============================================================================
+// YOUR CODE: only inside this function.
+// students, courses: the two lists. enrollments: which student takes which course.
+// ============================================================================
 
 export function coursesByStudent(students: Student[], courses: Course[], enrollments: Enrollment[]): StudentCourses[] {
   throw new Error("Not implemented: coursesByStudent");

@@ -5,37 +5,45 @@
  *
  * Keep the exported names and signatures unchanged; the tests depend on them.
  */
-import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
+import { Annotation, END, START, StateGraph, type LangGraphRunnableConfig } from "@langchain/langgraph";
 
 export const State = Annotation.Root({
   city: Annotation<string>,
   weather: Annotation<string>,
+  weatherStep: Annotation<number>,
   news: Annotation<string>,
+  newsStep: Annotation<number>,
   summary: Annotation<string>,
+  summaryStep: Annotation<number>,
 });
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+// ============================================================================
+// HELPERS: ready, don't change them. Your code goes only in buildGraph.
+// ============================================================================
 
-/** How many times summary ran (the tests read it). */
-export const runs = { summary: 0 };
+/** Which step of the graph runs now, counted from 1. LangGraph gives it to every node. */
+const step = (config: LangGraphRunnableConfig) => Number(config.metadata?.langgraph_step);
 
-// The nodes are done.
-export async function weather(state: typeof State.State) {
-  await wait(50);
-  return { weather: `Sunny in ${state.city}` };
+export function weather(state: typeof State.State, config: LangGraphRunnableConfig) {
+  return { weather: `Sunny in ${state.city}`, weatherStep: step(config) };
 }
 
-export async function news(state: typeof State.State) {
-  await wait(50);
-  return { news: `Concert in ${state.city}` };
+export function news(state: typeof State.State, config: LangGraphRunnableConfig) {
+  return { news: `Concert in ${state.city}`, newsStep: step(config) };
 }
 
-export function summary(state: typeof State.State) {
-  runs.summary++;
-  return { summary: `${state.weather}. ${state.news}.` };
+export function summary(state: typeof State.State, config: LangGraphRunnableConfig) {
+  return { summary: `${state.weather}. ${state.news}.`, summaryStep: step(config) };
 }
 
-// new StateGraph(State).addNode(...).addEdge(from, to)...compile()
-export function buildGraph() {
+// ============================================================================
+// YOUR CODE: only inside this function.
+// new StateGraph(State)                      a graph without steps
+//   .addNode("name", someFunction)           adds a step that runs this function
+//   .addEdge("from", "to")                   what comes next; START and END are the start and the end of the graph
+//   .compile()                               makes the graph ready to run
+// ============================================================================
+
+export function buildGraph(): any {
   throw new Error("Not implemented: buildGraph");
 }

@@ -1,116 +1,131 @@
-import request from "supertest";
-import { describe, expect, it, vi } from "vitest";
-import { createAiBackend, MODEL, NO_ANSWER, SYSTEM_PROMPT, type TokenVerifier } from "../../src/backend/task25/task25";
-import { keywordEmbedder } from "../support/fake-embedder";
-import { expectError, expectStatus } from "../support/http";
-import { reply, scriptedLLM } from "../support/mock-llm";
+import { describe, expect, it } from "vitest";
+import { createAiBackend, MODEL, SYSTEM_PROMPT } from "../../src/backend/task25/task25";
+import { modelTable, play, vectorTable, verifier } from "../support/play-requests";
 
-const verifier: TokenVerifier = {
-  verify: async (token) =>
-    token === "ana-token" ? { id: "u1", email: "ana@example.com" } : token === "bob-token" ? { id: "u2", email: "bob@example.com" } : null,
-};
+// Tests 1-6 are the examples in task25.md, with the same data. Every test makes a new app, sends its requests one by one
+// and checks only the responses. npm run test:backend:25 1 runs only test 1.
 
-const cats = { title: "Cats", content: "Cats sleep 16 hours a day.\n\nCats purr when happy." };
-const dogs = { title: "Dogs", content: "Dogs need daily walks.\n\nCooking soup for dogs is fine." };
-
-function setup(options: { failEmbed?: boolean } = {}, ...steps: Parameters<typeof scriptedLLM>) {
-  const fake = scriptedLLM(...(steps.length ? steps : [reply("unused")]));
-  const base = keywordEmbedder([["cat", "purr"], ["dog", "walk"], ["soup", "cook"]]);
-  const embed = options.failEmbed ? vi.fn(async () => Promise.reject(new Error("embedding down"))) : base.embed;
-  const app = createAiBackend({ verifier, llm: fake.llm, embedder: { dimensions: 3, embed } });
-  const as = (token: string) => ({
-    get: (url: string) => request(app).get(url).set("Authorization", `Bearer ${token}`),
-    post: (url: string, body: object) => request(app).post(url).set("Authorization", `Bearer ${token}`).send(body),
-    delete: (url: string) => request(app).delete(url).set("Authorization", `Bearer ${token}`),
-  });
-  return { ...fake, app, embed, ana: as("ana-token"), bob: as("bob-token") };
-}
+const embedder = vectorTable({
+  "Cats purr when happy.": [0.8, 0.6, 0],
+  "Cats sleep 16 hours a day.": [1, 0.1, 0],
+  "Dogs need daily walks.": [0, 1, 0],
+  "Soup is good for cats and dogs.": [0.5, 0.5, 0.7],
+  "How long do cats sleep?": [1, 0, 0],
+  "What do dogs need?": [0, 1, 0],
+});
+/** A request of the task: the right model, maxTokens and system prompt, with this user message. */
+const sent = (content: string) => ({ model: MODEL, maxTokens: 500, messages: [{ role: "system" as const, content: SYSTEM_PROMPT }, { role: "user" as const, content }] });
 
 describe("BACKEND-025", () => {
-  describe("health and auth", () => {
-    it("serves /health without a token and protects everything else", async () => {
-      const { app } = setup();
-      expectStatus(await request(app).get("/health"), 200, "GET /health needs no token.");
-      expectError(await request(app).get("/documents"), 401, "GET /documents without a token must return 401.");
-      expectError(await request(app).post("/ask").send({ question: "Hi" }), 401, "POST /ask without a token must return 401.");
-    });
+  it("1. Example 1: upload, ask, delete, ask again", async () => {
+    const app = createAiBackend({ verifier, embedder, llm: modelTable([[sent("Sources:\n[1] Cats sleep 16 hours a day.\n[2] Cats purr when happy.\n\nQuestion: How long do cats sleep?"), "About 16 hours [1]."]]) });
+    const responses = await play(app, [
+      ["ana", "POST", "/documents", { title: "Cats", content: "Cats purr when happy.\n\nCats sleep 16 hours a day." }],
+      ["ana", "POST", "/ask", { question: "How long do cats sleep?" }],
+      ["ana", "DELETE", "/documents/<id1>"],
+      ["ana", "GET", "/documents"],
+      ["ana", "POST", "/ask", { question: "How long do cats sleep?" }],
+    ]);
+    expect(responses).toEqual([
+      { status: 201, body: { id: "<id1>", title: "Cats", chunkCount: 2 } },
+      { status: 200, body: { answer: "About 16 hours [1].", citations: [{ source: 1, documentId: "<id1>" }] } },
+      { status: 204 },
+      { status: 200, body: { data: [] } },
+      { status: 200, body: { answer: "I could not find this in your documents.", citations: [] } },
+    ]);
   });
 
-  describe("documents", () => {
-    it("uploads a document as chunks and lists it", async () => {
-      const { ana, embed } = setup();
-      const res = await ana.post("/documents", cats);
-      expectStatus(res, 201, "A valid upload must return 201.");
-      expect(res.body, "The body must be { id, title, chunkCount }").toEqual({ id: res.body.id, title: "Cats", chunkCount: 2 });
-      expect(embed, "Both paragraphs must be embedded in one call").toHaveBeenCalledExactlyOnceWith([
-        "Cats sleep 16 hours a day.",
-        "Cats purr when happy.",
-      ]);
-      const list = await ana.get("/documents");
-      expect(list.body, "GET /documents lists the document").toEqual({ data: [{ id: res.body.id, title: "Cats", chunkCount: 2 }] });
-    });
-
-    it("returns 400 for invalid input and 502 when embedding fails", async () => {
-      const { ana } = setup();
-      expectError(await ana.post("/documents", { title: "", content: "x" }), 400, "An empty title must return 400.");
-      expectError(await ana.post("/documents", { title: "Blank", content: "  \n\n  " }), 400, "Content without paragraphs must return 400.");
-      const failing = setup({ failEmbed: true });
-      expectError(await failing.ana.post("/documents", cats), 502, "A failing embedder must return 502.");
-      expect((await failing.ana.get("/documents")).body, "Nothing may be stored after an embedding failure").toEqual({ data: [] });
-    });
-
-    it("deletes only the caller's own documents", async () => {
-      const { ana, bob } = setup();
-      const id = (await ana.post("/documents", cats)).body.id;
-      expectError(await bob.delete(`/documents/${id}`), 404, "Bob may not delete Ana's document: 404.");
-      expectStatus(await ana.delete(`/documents/${id}`), 204, "Ana deletes her document: 204.");
-      expect((await ana.get("/documents")).body, "The document is gone").toEqual({ data: [] });
-    });
+  it("2. Example 2: the best 3 chunks of two documents, many citations", async () => {
+    const app = createAiBackend({ verifier, embedder, llm: modelTable([[sent("Sources:\n[1] Cats sleep 16 hours a day.\n[2] Cats purr when happy.\n[3] Soup is good for cats and dogs.\n\nQuestion: How long do cats sleep?"), "They purr [2], sleep [1] and purr again [2]. They eat soup [3]. They fly [7]."]]) });
+    const responses = await play(app, [
+      ["ana", "POST", "/documents", { title: "Dogs", content: "\n\n  Dogs need daily walks.  \n\n\n\nSoup is good for cats and dogs." }],
+      ["ana", "POST", "/documents", { title: "Cats", content: "Cats purr when happy.\n\nCats sleep 16 hours a day." }],
+      ["ana", "GET", "/documents"],
+      ["ana", "POST", "/ask", { question: "How long do cats sleep?" }],
+    ]);
+    expect(responses).toEqual([
+      { status: 201, body: { id: "<id1>", title: "Dogs", chunkCount: 2 } },
+      { status: 201, body: { id: "<id2>", title: "Cats", chunkCount: 2 } },
+      { status: 200, body: { data: [{ id: "<id1>", title: "Dogs", chunkCount: 2 }, { id: "<id2>", title: "Cats", chunkCount: 2 }] } },
+      { status: 200, body: { answer: "They purr [2], sleep [1] and purr again [2]. They eat soup [3]. They fly [7].", citations: [{ source: 2, documentId: "<id2>" }, { source: 1, documentId: "<id2>" }, { source: 3, documentId: "<id1>" }] } },
+    ]);
   });
 
-  describe("POST /ask", () => {
-    it("answers from the best chunks with citations", async () => {
-      const { ana, calls } = setup({}, reply("About 16 hours [1]."));
-      const catsId = (await ana.post("/documents", cats)).body.id;
-      await ana.post("/documents", dogs);
+  it("3. Example 3: every user has only their own documents", async () => {
+    const app = createAiBackend({ verifier, embedder, llm: modelTable([[sent("Sources:\n[1] Dogs need daily walks.\n[2] Soup is good for cats and dogs.\n\nQuestion: What do dogs need?"), "Daily walks [1]."]]) });
+    const responses = await play(app, [
+      ["ana", "POST", "/documents", { title: "Cats", content: "Cats purr when happy.\n\nCats sleep 16 hours a day." }],
+      ["bob", "GET", "/documents"],
+      ["bob", "POST", "/ask", { question: "How long do cats sleep?" }],
+      ["bob", "DELETE", "/documents/<id1>"],
+      ["bob", "POST", "/documents", { title: "Dogs", content: "\n\n  Dogs need daily walks.  \n\n\n\nSoup is good for cats and dogs." }],
+      ["bob", "POST", "/ask", { question: "What do dogs need?" }],
+      ["ana", "GET", "/documents"],
+    ]);
+    expect(responses).toEqual([
+      { status: 201, body: { id: "<id1>", title: "Cats", chunkCount: 2 } },
+      { status: 200, body: { data: [] } },
+      { status: 200, body: { answer: "I could not find this in your documents.", citations: [] } },
+      { status: 404, body: { error: "<any message>" } },
+      { status: 201, body: { id: "<id2>", title: "Dogs", chunkCount: 2 } },
+      { status: 200, body: { answer: "Daily walks [1].", citations: [{ source: 1, documentId: "<id2>" }] } },
+      { status: 200, body: { data: [{ id: "<id1>", title: "Cats", chunkCount: 2 }] } },
+    ]);
+  });
 
-      const res = await ana.post("/ask", { question: "How long do cats sleep?" });
-      expectStatus(res, 200, "A valid question must return 200.");
-      expect(res.body, "The body must be { answer, citations: [{ source, documentId }] }").toEqual({
-        answer: "About 16 hours [1].",
-        citations: [{ source: 1, documentId: catsId }],
-      });
-      expect(calls[0]?.model, `model must be "${MODEL}"`).toBe(MODEL);
-      expect(calls[0]?.messages[0], "The first message is the system prompt").toEqual({ role: "system", content: SYSTEM_PROMPT });
-      const prompt = calls[0]?.messages[1]?.content ?? "";
-      expect(prompt.startsWith("Sources:\n[1] Cats "), "Source [1] must be a cats chunk (the best match)").toBe(true);
-      expect(prompt.match(/^\[\d\] /gm)?.length, "Only the best 3 of 4 chunks are sent").toBe(3);
-      expect(prompt.endsWith("\n\nQuestion: How long do cats sleep?"), "The prompt ends with the question").toBe(true);
-    });
+  it("4. Example 4: health, tokens, unknown route", async () => {
+    const app = createAiBackend({ verifier, embedder, llm: modelTable([]) });
+    const responses = await play(app, [
+      ["no token", "GET", "/health"],
+      ["no token", "GET", "/documents"],
+      ["wrong token", "POST", "/ask", { question: "How long do cats sleep?" }],
+      ["ana", "GET", "/no-such-route"],
+    ]);
+    expect(responses).toEqual([
+      { status: 200, body: { status: "ok" } },
+      { status: 401, body: { error: "<any message>" } },
+      { status: 401, body: { error: "<any message>" } },
+      { status: 404, body: { error: "<any message>" } },
+    ]);
+  });
 
-    it("never uses another user's documents", async () => {
-      const { ana, bob, complete } = setup({}, reply("unused"));
-      await ana.post("/documents", cats);
-      const res = await bob.post("/ask", { question: "How long do cats sleep?" });
-      expect(res.body, "Bob has no documents, so he gets NO_ANSWER").toEqual({ answer: NO_ANSWER, citations: [] });
-      expect(complete, "The model must not be called without sources").not.toHaveBeenCalled();
-    });
+  it("5. Example 5: wrong title, content or question", async () => {
+    const app = createAiBackend({ verifier, embedder, llm: modelTable([]) });
+    const responses = await play(app, [
+      ["ana", "POST", "/documents", { title: "", content: "Dogs need daily walks." }],
+      ["ana", "POST", "/documents", { title: "x".repeat(201), content: "Dogs need daily walks." }],
+      ["ana", "POST", "/documents", { title: "Empty", content: "  \n\n  " }],
+      ["ana", "POST", "/documents", { title: "Nothing" }],
+      ["ana", "POST", "/ask", { question: "" }],
+      ["ana", "DELETE", "/documents/no-such-id"],
+      ["ana", "GET", "/documents"],
+    ]);
+    expect(responses).toEqual([
+      { status: 400, body: { error: "<any message>" } },
+      { status: 400, body: { error: "<any message>" } },
+      { status: 400, body: { error: "<any message>" } },
+      { status: 400, body: { error: "<any message>" } },
+      { status: 400, body: { error: "<any message>" } },
+      { status: 404, body: { error: "<any message>" } },
+      { status: 200, body: { data: [] } },
+    ]);
+  });
 
-    it("stops using a deleted document's chunks", async () => {
-      const { ana, complete } = setup({}, reply("unused"));
-      const id = (await ana.post("/documents", cats)).body.id;
-      await ana.delete(`/documents/${id}`);
-      const res = await ana.post("/ask", { question: "How long do cats sleep?" });
-      expect(res.body, "After the delete there are no chunks left: NO_ANSWER").toEqual({ answer: NO_ANSWER, citations: [] });
-      expect(complete, "The model must not be called").not.toHaveBeenCalled();
-    });
-
-    it("returns 400 for an empty question and 502 when the model fails", async () => {
-      const ok = setup();
-      expectError(await ok.ana.post("/ask", { question: "" }), 400, "An empty question must return 400.");
-      const failing = setup({}, new Error("provider down"));
-      await failing.ana.post("/documents", cats);
-      expectError(await failing.ana.post("/ask", { question: "Cats?" }), 502, "A failing model must return 502.");
-    });
+  it("6. Example 6: the embedder and the model fail", async () => {
+    const app = createAiBackend({ verifier, embedder, llm: modelTable([[{}, new Error("provider down")]]) });
+    const responses = await play(app, [
+      ["ana", "POST", "/documents", { title: "Birds", content: "Birds can sing." }],
+      ["ana", "GET", "/documents"],
+      ["ana", "POST", "/documents", { title: "Cats", content: "Cats purr when happy.\n\nCats sleep 16 hours a day." }],
+      ["ana", "POST", "/ask", { question: "Do cats fly?" }],
+      ["ana", "POST", "/ask", { question: "How long do cats sleep?" }],
+    ]);
+    expect(responses).toEqual([
+      { status: 502, body: { error: "<any message>" } },
+      { status: 200, body: { data: [] } },
+      { status: 201, body: { id: "<id1>", title: "Cats", chunkCount: 2 } },
+      { status: 502, body: { error: "<any message>" } },
+      { status: 502, body: { error: "<any message>" } },
+    ]);
   });
 });

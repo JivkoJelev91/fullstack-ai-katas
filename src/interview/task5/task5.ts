@@ -5,6 +5,11 @@
  *
  * Keep the exported names and signatures unchanged; the tests depend on them.
  */
+// ============================================================================
+// YOUR CODE: only inside this class.
+// limit: the most answers to keep. You can add your own fields to the class.
+// ============================================================================
+
 export class AnswerCache {
   constructor(private readonly limit: number) {}
 

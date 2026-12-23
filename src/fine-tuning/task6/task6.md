@@ -4,33 +4,52 @@
 
 ## REQUIREMENT
 
-A model tested on the examples it trained on looks perfect, so put part aside, the same way every time. Write `splitExamples(examples, every)`: count from 1; example number `every`, `2 × every`, … goes to `test`, all others to `train`, both in order. Don't change `examples`.
+If you test a model with the same examples you trained it on, it looks perfect: it has already seen the answers. So before the training you put some examples aside, only for the test. Write `splitExamples(examples, every)`: return `{ train, test }`.
+
+- Count the examples from 1. Example number `every`, then `2 × every`, `3 × every` and so on go to `test`.
+- All the others go to `train`.
+- Both lists keep the order of `examples`.
 
 ## Example 1
 
 ```text
-INPUT:  examples = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"], every = 5
+INPUT:  examples = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"]
+        every    = 5
 OUTPUT: { train: ["a", "b", "c", "d", "f", "g", "h", "i", "k"], test: ["e", "j"] }
 ```
 
-**Explanation:** numbers 5 (e) and 10 (j) go to `test`: 1 of every 5.
+**Explanation:** number 5 is e and number 10 is j, so they go to `test`.
 
 ## Example 2
 
 ```text
-INPUT:  examples = [1, 2, 3], every = 10
-OUTPUT: { train: [1, 2, 3], test: [] }
+INPUT:  examples = ["a", "b", "c", "d"]
+        every    = 4
+OUTPUT: { train: ["a", "b", "c"], test: ["d"] }
 ```
 
-**Explanation:** fewer examples than `every`.
+**Explanation:** number 4 is the last one, d.
 
 ## Example 3
 
 ```text
-INPUT:  examples = [], every = 5
-OUTPUT: { train: [], test: [] }
+INPUT:  examples = ["a", "b", "c"]
+        every    = 10
+OUTPUT: { train: ["a", "b", "c"], test: [] }
 ```
+
+**Explanation:** there is no example number 10, so `test` is empty.
+
+## Example 4
+
+```text
+INPUT:  examples = ["a", "b", "c", "d", "e"]
+        every    = 2
+OUTPUT: { train: ["a", "c", "e"], test: ["b", "d"] }
+```
+
+**Explanation:** every second example goes to `test`: b and d.
 
 ## See your logs
 
-Put `console.log` anywhere in `task6.ts`, then run `npm run try:ft:6` (or open `task6.ts` and press **F5**). It calls `splitExamples` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:ft:6 2`.
+Put `console.log` anywhere in `task6.ts`, then run `npm run try:ft:6` (or open `task6.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:ft:6 2`.

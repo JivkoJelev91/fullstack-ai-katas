@@ -15,7 +15,7 @@
 - Когато тестовете на задача минат, отбележи я в базата на страницата: документ `progress/main`, поле `done.<ID>` = true (например `done.EXPRESS-013`). Прочетената теория е `done.theory-<етап>`.
 
 ## Нова задача
-- Кратка, една идея, във формат LeetCode: `## REQUIREMENT`, после `## Example 1`, `## Example 2`... (INPUT, OUTPUT, кратко **Explanation:**). Две подсказки без код в `plan/hints.js`. `src/<категория>/taskN/taskN.md` + `taskN.ts`, тестове в `tests/<категория>/taskN.test.ts`, команда в `package.json`, ред в `INDEX.md`, `LEARNING-PATH.md` и `plan/stages.js`.
+- Кратка, една идея, във формат LeetCode: `## REQUIREMENT`, после `## Example 1`, `## Example 2`... (INPUT, OUTPUT, кратко **Explanation:**). **Example 1 винаги е нормален, работещ случай**, никога edge case, грешка или празен резултат; те са от Example 2 нататък. Две подсказки без код в `plan/hints.js`. `src/<категория>/taskN/taskN.md` + `taskN.ts`, тестове в `tests/<категория>/taskN.test.ts`, команда в `package.json`, ред в `INDEX.md`, `LEARNING-PATH.md` и `plan/stages.js`.
 - Никой тест не минава с празното решение. Тестовете се проверяват с решение извън проекта.
 
 ## Бележки (`docs/notes/`, индекс `docs/notes/README.md`)

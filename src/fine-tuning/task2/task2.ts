@@ -10,7 +10,11 @@ export interface Example {
   answer: string;
 }
 
-// JSON.parse throws when the text is not valid JSON.
+// ============================================================================
+// YOUR CODE: only inside this function.
+// file: one text with many lines. JSON.parse(line) gives the object, or throws when the line is not valid JSON.
+// ============================================================================
+
 export function cleanExamples(file: string): Example[] {
   throw new Error("Not implemented: cleanExamples");
 }

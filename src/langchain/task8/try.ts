@@ -5,5 +5,6 @@ import { graph } from "./task8";
 
 await tryExample(1, {
   1: () => graph.invoke({ question: "Hi" }),
-  2: () => graph.invoke({ question: "Hi", log: ["started"] }),
+  2: () => graph.invoke({ question: "Where is my order?", log: ["started"] }),
+  3: () => graph.invoke({ question: "Bye", log: ["started", "user: Ann"] }),
 });

@@ -5,10 +5,13 @@
  *
  * Keep the exported names and signatures unchanged; the tests depend on them.
  */
-export interface Job {
-  status: "running" | "done" | "failed";
-  model: string;
-}
+import type { Job } from "./training";
+
+// ============================================================================
+// YOUR CODE: only inside this function.
+// const job = await getJob();   gives { status, model }
+// await wait();                 waits a moment
+// ============================================================================
 
 export async function waitForModel(getJob: () => Promise<Job>, wait: () => Promise<void>): Promise<string> {
   throw new Error("Not implemented: waitForModel");

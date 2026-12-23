@@ -22,34 +22,78 @@ The team wrote in `README.md` that only the last messages of the chat go with ev
 
 ## REQUIREMENT (done when)
 
-1. `trimHistory(history, max)` returns the last `max` messages of `history`, in the same order. When there are `max` or fewer, it returns all of them.
-2. It doesn't change the array it gets (it doesn't today either: the test "still works" passes before the fix, like the one for a short history).
-3. `buildMessages(system, history, question)` with a history of 40 messages returns 12 messages: the system prompt, the last 10 of the history and the question.
-4. `npm run try:work:3` shows the input of a 40-message chat stays flat after message 10, and the line `OUTPUT` shows how many tokens one chat of 40 messages costs now, compared to before.
+1. `trimHistory(history, max)` returns the last `max` messages of `history`, in the same order. If there are `max` or fewer, it returns all of them.
+2. `buildMessages(system, history, question)` returns the system prompt, then the last 10 messages of the history (`MAX_HISTORY`), then the question. It already uses `trimHistory`, so it needs no change of its own.
+3. The input of a long chat stops growing. Example 3 is the same chat as in the logs above; it shows the numbers after the fix.
 
 ## Example 1
 
 ```text
-INPUT:  trimHistory([ { role: "user", content: "m1" }, { role: "assistant", content: "m2" }, ... { role: "assistant", content: "m6" } ], 3)
-OUTPUT: [ { role: "assistant", content: "m4" }, { role: "user", content: "m5" }, { role: "assistant", content: "m6" } ]
+INPUT:  history = [
+                    { role: "user", content: "m1" },
+                    { role: "assistant", content: "m2" },
+                    { role: "user", content: "m3" },
+                    { role: "assistant", content: "m4" },
+                    { role: "user", content: "m5" },
+                    { role: "assistant", content: "m6" },
+                  ]
+        max     = 3
+OUTPUT: [
+          { role: "assistant", content: "m4" },
+          { role: "user", content: "m5" },
+          { role: "assistant", content: "m6" },
+        ]
 ```
+
+**Explanation:** the last 3 of 6 messages.
 
 ## Example 2
 
 ```text
-INPUT:  buildMessages("SYS", [ { role: "user", content: "m1" }, ... { role: "assistant", content: "m40" } ], "new?")
-OUTPUT: [ { role: "system", content: "SYS" },
-          { role: "user", content: "m31" }, { role: "assistant", content: "m32" }, ... { role: "assistant", content: "m40" },
-          { role: "user", content: "new?" } ]
+INPUT:  system   = "Be short."
+        history  = [
+                     { role: "user", content: "m1" },
+                     { role: "assistant", content: "m2" },
+                     { role: "user", content: "m3" },
+                     { role: "assistant", content: "m4" },
+                     { role: "user", content: "m5" },
+                     { role: "assistant", content: "m6" },
+                     { role: "user", content: "m7" },
+                     { role: "assistant", content: "m8" },
+                     { role: "user", content: "m9" },
+                     { role: "assistant", content: "m10" },
+                     { role: "user", content: "m11" },
+                     { role: "assistant", content: "m12" },
+                   ]
+        question = "new?"
+OUTPUT: [
+          { role: "system", content: "Be short." },
+          { role: "user", content: "m3" },
+          { role: "assistant", content: "m4" },
+          { role: "user", content: "m5" },
+          { role: "assistant", content: "m6" },
+          { role: "user", content: "m7" },
+          { role: "assistant", content: "m8" },
+          { role: "user", content: "m9" },
+          { role: "assistant", content: "m10" },
+          { role: "user", content: "m11" },
+          { role: "assistant", content: "m12" },
+          { role: "user", content: "new?" },
+        ]
 ```
+
+**Explanation:** only the last 10 of the 12 messages are sent, so m1 and m2 are not there.
 
 ## Example 3
 
 ```text
-INPUT:  trimHistory([ { role: "user", content: "m1" }, { role: "assistant", content: "m2" } ], 3)
-OUTPUT: [ { role: "user", content: "m1" }, { role: "assistant", content: "m2" } ]
+INPUT:  the input tokens of a chat where the customer writes 40 messages
+        (npm run try:work:3 3)
+OUTPUT: { message1: 46, message10: 174, message20: 175, message40: 175, total: 6605 }
 ```
+
+**Explanation:** before the fix: 46, 276, 534, 1049 and 21868 in total. The first message has no history yet, so it costs the same.
 
 ## See your logs
 
-Put `console.log` anywhere in the code of `shop-assistant`, then run `npm run try:work:3` (or open `src/real-work/task3/try.ts` and press **F5**). It runs the repro once and shows your `console.log`.
+Put `console.log` anywhere in the code of `shop-assistant`, then run `npm run try:work:3` (or open `src/real-work/task3/try.ts` and press **F5**). It runs Example 1 once and shows your `console.log` and the OUTPUT your code gives now. For another example, add its number: `npm run try:work:3 2`.

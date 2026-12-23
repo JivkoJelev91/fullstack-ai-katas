@@ -1,34 +1,31 @@
 import { describe, expect, it } from "vitest";
 import { classify, parseCategory } from "../../src/real-work/shop-assistant/classifier";
-import { CLASSIFIER_CASES, classifierScore } from "../../src/real-work/shop-assistant/evals/classifier-cases";
-import { reply, scriptedLLM } from "../support/mock-llm";
+import { classifierScore } from "../../src/real-work/shop-assistant/evals/classifier-cases";
+
+// Tests 1-5 are the examples in task4.md, with the same data. Every test checks only what the code returns.
+// npm run test:work:4 1 runs only test 1; npm run try:work:4 1 runs the same call without the tests.
+
+/** A model that always gives this answer. */
+const says = (text: string) => ({ complete: async () => ({ text, stopReason: "end" as const, usage: { inputTokens: 40, outputTokens: 3 } }) });
 
 describe("WORK-004", () => {
-  it.each([
-    ["Shipping", "shipping"],
-    [" returns ", "returns"],
-    ["returns\n", "returns"],
-    ["Billing.", "billing"],
-    ["Category: billing", "billing"],
-    ["SHIPPING", "shipping"],
-    ["Returns.", "returns"],
-  ])("%j → %s", (text, expected) => {
-    expect(parseCategory(text)).toBe(expected);
+  it("1. Example 1: Category: billing", () => {
+    expect(parseCategory("Category: billing")).toEqual("billing");
   });
 
-  it.each([["I am not sure"], [""]])("still works: %j → other", (text) => {
-    expect(parseCategory(text)).toBe("other");
+  it("2. Example 2: case, spaces, a dot", () => {
+    expect([parseCategory("SHIPPING"), parseCategory(" returns \n"), parseCategory("Billing.")]).toEqual(["shipping", "returns", "billing"]);
   });
 
-  it("the eval gives 19/20 and its data is not changed", () => {
-    expect(CLASSIFIER_CASES).toHaveLength(20);
-    const last = CLASSIFIER_CASES[19]!;
-    expect([last.modelOutput, last.expected]).toEqual(["billing", "shipping"]);
-    expect(classifierScore(parseCategory)).toBe(19);
+  it("3. Example 3: answers that are not a category", () => {
+    expect([parseCategory("Returns."), parseCategory("I am not sure"), parseCategory(""), parseCategory("not billing")]).toEqual(["returns", "other", "other", "other"]);
   });
 
-  it("classify parses the model's answer", async () => {
-    const { llm } = scriptedLLM(reply("Category: Returns."));
-    expect(await classify(llm, "How do I send back the shoes?")).toBe("returns");
+  it("4. Example 4: classify, all differences together", async () => {
+    expect(await classify(says("Category: Returns.\n"), "How do I send back the shoes?")).toEqual("returns");
+  });
+
+  it("5. Example 5: the eval → 19 of 20", () => {
+    expect(classifierScore(parseCategory)).toEqual(19);
   });
 });

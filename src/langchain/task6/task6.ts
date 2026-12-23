@@ -9,11 +9,19 @@ import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 
 export const State = Annotation.Root({ amount: Annotation<number>, result: Annotation<string> });
 
-export function choosePath(state: typeof State.State): "pay" | "askHuman" {
+// ============================================================================
+// YOUR CODE: only inside this function.
+// state.amount: how much money to pay back, in euros.
+// ============================================================================
+
+export function choosePath(state: { amount: number }): "pay" | "askHuman" {
   throw new Error("Not implemented: choosePath");
 }
 
-// Everything below is done.
+// ============================================================================
+// READY: the graph that uses your function. Don't change it.
+// ============================================================================
+
 export const graph = new StateGraph(State)
   .addNode("pay", () => ({ result: "paid" }))
   .addNode("askHuman", () => ({ result: "waiting for a person" }))

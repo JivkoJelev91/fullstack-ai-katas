@@ -1,61 +1,38 @@
 import { describe, expect, it } from "vitest";
-import { runAgent } from "../../src/real-work/shop-assistant/agent";
-import { copyOrders } from "../../src/real-work/shop-assistant/data";
-import { createTools } from "../../src/real-work/shop-assistant/tools";
-import { assistant, call, scriptedToolModel } from "../support/mock-tool-model";
+import { askAgent, callTools } from "../../src/real-work/examples";
 
-const ana = { customerId: "ana" };
-const setup = () => {
-  const orders = copyOrders();
-  return { orders, tools: createTools(orders), status: (id: string) => orders.find((o) => o.id === id)!.status };
-};
+// Tests 1-5 are the examples in task2.md, with the same data. Every test checks only what the code returns.
+// npm run test:work:2 1 runs only test 1; npm run try:work:2 1 runs the same call without the tests.
 
 describe("WORK-002", () => {
-  it("has a dangerous tool cancelOrder with an orderId", () => {
-    const { tools } = setup();
-    expect(tools.cancelOrder?.spec.name).toBe("cancelOrder");
-    expect(tools.cancelOrder?.dangerous).toBe(true);
-    expect(tools.cancelOrder?.spec.parameters).toEqual(tools.getOrder!.spec.parameters);
+  it("1. Example 1: Ana cancels her pending order", async () => {
+    expect(await callTools([["ana", "cancelOrder", "A-1003"], ["ana", "getOrder", "A-1003"]])).toEqual([
+  { content: "Order A-1003 is canceled." },
+  { content: '{"id":"A-1003","status":"canceled","total":35}' },
+]);
   });
 
-  it("cancels Ana's pending order A-1003", async () => {
-    const { tools, status } = setup();
-    expect(await tools.cancelOrder!.run({ orderId: "A-1003" }, ana)).toEqual({ content: "Order A-1003 is canceled." });
-    expect(status("A-1003")).toBe("canceled");
+  it("2. Example 2: a delivered and a shipped order", async () => {
+    expect(await callTools([["ana", "cancelOrder", "A-1001"], ["boris", "cancelOrder", "A-1002"], ["ana", "getOrder", "A-1001"]])).toEqual([
+  { content: "Only pending orders can be canceled. This order is delivered.", isError: true },
+  { content: "Only pending orders can be canceled. This order is shipped.", isError: true },
+  { content: '{"id":"A-1001","status":"delivered","total":59}' },
+]);
   });
 
-  it("doesn't cancel an order that is not pending", async () => {
-    const { tools, status } = setup();
-    expect(await tools.cancelOrder!.run({ orderId: "A-1001" }, ana)).toEqual({ content: "Only pending orders can be canceled. This order is delivered.", isError: true });
-    expect(await tools.cancelOrder!.run({ orderId: "A-1002" }, { customerId: "boris" })).toEqual({
-      content: "Only pending orders can be canceled. This order is shipped.",
-      isError: true,
-    });
-    expect(status("A-1001")).toBe("delivered");
-    expect(status("A-1002")).toBe("shipped");
+  it("3. Example 3: another customer's order and one that doesn't exist", async () => {
+    expect(await callTools([["ana", "cancelOrder", "A-1004"], ["ana", "cancelOrder", "A-9999"], ["boris", "getOrder", "A-1004"]])).toEqual([
+  { content: "Order not found", isError: true },
+  { content: "Order not found", isError: true },
+  { content: '{"id":"A-1004","status":"pending","total":18}' },
+]);
   });
 
-  it("doesn't find another customer's order or one that doesn't exist", async () => {
-    const { tools, status } = setup();
-    expect(await tools.cancelOrder!.run({ orderId: "A-1004" }, ana)).toEqual({ content: "Order not found", isError: true });
-    expect(await tools.cancelOrder!.run({ orderId: "A-9999" }, ana)).toEqual({ content: "Order not found", isError: true });
-    expect(status("A-1004")).toBe("pending");
+  it("4. Example 4: in the agent, the person says yes", async () => {
+    expect(await askAgent("Please cancel my order A-1003", ["cancelOrder", "getOrder"], "A-1003", "yes")).toEqual("The tools said: Order A-1003 is canceled. | {\"id\":\"A-1003\",\"status\":\"canceled\",\"total\":35}");
   });
 
-  it.each([
-    [true, "canceled"],
-    [false, "pending"],
-  ])("in the agent, approve → %s leaves the order %s", async (yes, expected) => {
-    const { tools, status } = setup();
-    const { model } = scriptedToolModel(assistant("", [call("c1", "cancelOrder", { orderId: "A-1003" })]), assistant("ok"));
-    const asked: string[] = [];
-    await runAgent("Cancel A-1003", model, { tools, session: ana, approve: async (c) => (asked.push(c.name), yes) });
-    expect(asked).toEqual(["cancelOrder"]);
-    expect(status("A-1003")).toBe(expected);
-  });
-
-  it("still works: refundOrder refunds Ana's delivered order", async () => {
-    const { tools } = setup();
-    expect(await tools.refundOrder!.run({ orderId: "A-1001" }, ana)).toEqual({ content: "Order A-1001 is refunded: 59 euros." });
+  it("5. Example 5: in the agent, the person says no", async () => {
+    expect(await askAgent("Please cancel my order A-1003", ["cancelOrder", "getOrder"], "A-1003", "no")).toEqual("The tools said: The person did not approve this. | {\"id\":\"A-1003\",\"status\":\"pending\",\"total\":35}");
   });
 });

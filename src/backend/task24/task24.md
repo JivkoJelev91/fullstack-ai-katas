@@ -4,70 +4,137 @@
 
 ## REQUIREMENT
 
-One backend for an AI chat app, from earlier tasks (you may copy your code). Write `createAiBackend({ verifier, llm })` that returns the Express app; data is kept in memory. Every route except `GET /health` needs `Authorization: Bearer <token>` checked with `verifier.verify`, otherwise `401` (BACKEND-007). Another user's conversation is `404` (BACKEND-009). Errors are `{ "error": "<any message>" }`; unknown route `404`; unexpected error `500` `{ "error": "Internal server error" }` (BACKEND-002).
+This is one backend for an AI chat app, made of things you already wrote (you may copy your code). Write `createAiBackend({ verifier, llm })`: it returns the Express app. Keep the data in memory, inside the function, so that every app has its own.
 
-| Endpoint | Rule | Success |
+**Rules for every route**
+
+- Every route except `GET /health` needs the header `Authorization: Bearer <token>`. `await verifier.verify(token)` gives the user, or `null` for a wrong token. No token or a wrong one → `401`.
+- A user sees only their own conversations. A conversation of another user, or one that doesn't exist → `404`.
+- Every error has the body `{ "error": "<any message>" }`. An unknown route (with a good token) → `404`.
+- An error you didn't expect, for example `verify` throws → `500` with exactly `{ "error": "Internal server error" }`.
+
+**The routes**
+
+| Route | What it does | Success |
 | --- | --- | --- |
-| `GET /health` | no auth | `200 { "status": "ok" }` |
-| `POST /conversations` | body `{ title }`, 1–100 characters, else `400` | `201 { "id", "title", "createdAt" }` |
-| `GET /conversations` | the caller's, oldest first | `200 { "data": [ { "id", "title", "messageCount" } ] }` |
-| `GET /conversations/:id/messages` | oldest first | `200 { "data": [ { "role", "content" } ] }` |
-| `POST /conversations/:id/messages` | body `{ content }`, 1–4000 characters, else `400` without calling the model. Call the model with `model: MODEL`, `maxTokens: 500`, messages = system prompt + history + new user message. Save both messages. The model fails → `502`, save nothing. | `201 { "reply" }` |
+| `GET /health` | nothing to check, no token | `200 { "status": "ok" }` |
+| `POST /conversations` | Body `{ title }`: a text of 1 to 100 characters, otherwise `400`. Saves a new conversation. | `201 { "id", "title", "createdAt" }` |
+| `GET /conversations` | The user's conversations, the oldest first. `messageCount` is how many messages are saved. | `200 { "data": [ { "id", "title", "messageCount" } ] }` |
+| `GET /conversations/:id/messages` | The messages, the oldest first. | `200 { "data": [ { "role", "content" } ] }` |
+| `POST /conversations/:id/messages` | Body `{ content }`: a text of 1 to 4000 characters, otherwise `400`. Asks the model and saves two messages: the user's and the answer (role `"assistant"`). | `201 { "reply": "<the answer>" }` |
 
-Each example is the next request to the same app, as Ana.
+**The call to the model:** `llm.complete({ model: MODEL, maxTokens: 500, messages })`. `messages` are the system prompt (`SYSTEM_PROMPT`), then all saved messages of the conversation, then the new message of the user. The model throws → `502`, and nothing is saved.
+
+**How to read the examples.** Every example is a new app that gets the requests of INPUT one after another; OUTPUT has the response to each of them: status and body. Ana's token is `ana-token` and Bob's is `bob-token`. For another token `verifier.verify(token)` gives `null`, and for the broken token it throws. You choose the ids, the time and the text of the errors, so in the examples they are written `<id1>` (the first created id), `<time>` and `<any message>`.
+
+`model` is what the fake model answers to which messages. If it gets other messages, another `model` or another `maxTokens`, it answers `the model got: ...`, so you see the mistake in `reply`.
 
 ## Example 1
 
 ```text
-INPUT:  deps = { verifier: "ana-token" → Ana, "bob-token" → Bob, llm: answers ["Try Lisbon.", "In spring."] }
-        POST /conversations { "title": "Trip" }
-OUTPUT: 201 { "id": "c-1", "title": "Trip", "createdAt": "…" }
+INPUT:  model = answers "Try Lisbon." to [system, user "Where to go?"]
+                answers "In spring." to [system, user "Where to go?", assistant "Try Lisbon.", user "When?"]
+        1. Ana: POST /conversations { "title": "Trip" }
+        2. Ana: POST /conversations/<id1>/messages { "content": "Where to go?" }
+        3. Ana: POST /conversations/<id1>/messages { "content": "When?" }
+        4. Ana: GET /conversations/<id1>/messages
+        5. Ana: GET /conversations
+OUTPUT: 1. 201 { "id": "<id1>", "title": "Trip", "createdAt": "<time>" }
+        2. 201 { "reply": "Try Lisbon." }
+        3. 201 { "reply": "In spring." }
+        4. 200 { "data": [
+             { "role": "user", "content": "Where to go?" },
+             { "role": "assistant", "content": "Try Lisbon." },
+             { "role": "user", "content": "When?" },
+             { "role": "assistant", "content": "In spring." } ] }
+        5. 200 { "data": [{ "id": "<id1>", "title": "Trip", "messageCount": 4 }] }
 ```
+
+**Explanation:** with the second question the model also gets the first question and its answer, so it knows what "When?" is about.
 
 ## Example 2
 
 ```text
-INPUT:  deps = same app as Example 1
-        POST /conversations/c-1/messages { "content": "Where to go?" }
-OUTPUT: 201 { "reply": "Try Lisbon." }
+INPUT:  1. no token:     GET /health
+        2. no token:     GET /conversations
+        3. wrong token:  POST /conversations { "title": "Trip" }
+        4. Ana:          GET /no-such-route
+        5. broken token: GET /conversations
+        6. Ana:          GET /conversations
+OUTPUT: 1. 200 { "status": "ok" }
+        2. 401 { "error": "<any message>" }
+        3. 401 { "error": "<any message>" }
+        4. 404 { "error": "<any message>" }
+        5. 500 { "error": "Internal server error" }
+        6. 200 { "data": [] }
 ```
+
+**Explanation:** for the broken token `verify` throws. That is not the user's mistake, so it is `500`, and the message doesn't tell what happened inside.
 
 ## Example 3
 
 ```text
-INPUT:  deps = same app as Example 1
-        POST /conversations/c-1/messages { "content": "When?" }
-OUTPUT: 201 { "reply": "In spring." }
+INPUT:  model = answers "Hello Bob." to [system, user "Hi"]
+        1. Ana: POST /conversations { "title": "Trip" }
+        2. Ana: POST /conversations { "title": "Work" }
+        3. Bob: GET /conversations
+        4. Bob: GET /conversations/<id1>/messages
+        5. Bob: POST /conversations/<id1>/messages { "content": "Hi" }
+        6. Ana: GET /conversations/no-such-id/messages
+        7. Ana: GET /conversations
+OUTPUT: 1. 201 { "id": "<id1>", "title": "Trip", "createdAt": "<time>" }
+        2. 201 { "id": "<id2>", "title": "Work", "createdAt": "<time>" }
+        3. 200 { "data": [] }
+        4. 404 { "error": "<any message>" }
+        5. 404 { "error": "<any message>" }
+        6. 404 { "error": "<any message>" }
+        7. 200 { "data": [{ "id": "<id1>", "title": "Trip", "messageCount": 0 }, { "id": "<id2>", "title": "Work", "messageCount": 0 }] }
 ```
 
-**Explanation:** the model got the system prompt, the first question and answer, and "When?".
+**Explanation:** for Bob Ana's conversation looks like one that doesn't exist. His message is not saved in it.
 
 ## Example 4
 
 ```text
-INPUT:  deps = same app as Example 1
-        GET /conversations/c-1/messages
-OUTPUT: 200 { "data": [ { "role": "user", "content": "Where to go?" }, { "role": "assistant", "content": "Try Lisbon." },
-                        { "role": "user", "content": "When?" }, { "role": "assistant", "content": "In spring." } ] }
+INPUT:  model = answers "Hello." to any request that gets to it
+        1. Ana: POST /conversations { "title": "" }
+        2. Ana: POST /conversations { "title": "x" × 101 }
+        3. Ana: POST /conversations { "name": "Trip" }
+        4. Ana: POST /conversations { "title": "x" × 100 }
+        5. Ana: POST /conversations/<id1>/messages { "content": "" }
+        6. Ana: POST /conversations/<id1>/messages { "content": "x" × 4001 }
+        7. Ana: POST /conversations/<id1>/messages { "content": 5 }
+        8. Ana: GET /conversations/<id1>/messages
+OUTPUT: 1. 400 { "error": "<any message>" }
+        2. 400 { "error": "<any message>" }
+        3. 400 { "error": "<any message>" }
+        4. 201 { "id": "<id1>", "title": "x" × 100, "createdAt": "<time>" }
+        5. 400 { "error": "<any message>" }
+        6. 400 { "error": "<any message>" }
+        7. 400 { "error": "<any message>" }
+        8. 200 { "data": [] }
 ```
+
+**Explanation:** 100 characters are fine, 101 are too many. `5` is a number, not a text. Nothing is saved for a wrong request.
 
 ## Example 5
 
 ```text
-INPUT:  deps = same app as Example 1
-        GET /conversations
-OUTPUT: 200 { "data": [ { "id": "c-1", "title": "Trip", "messageCount": 4 } ] }
+INPUT:  model = throws Error("provider down") for [system, user "Hi"]
+                answers "Hello." to [system, user "Hello?"]
+        1. Ana: POST /conversations { "title": "Trip" }
+        2. Ana: POST /conversations/<id1>/messages { "content": "Hi" }
+        3. Ana: GET /conversations/<id1>/messages
+        4. Ana: POST /conversations/<id1>/messages { "content": "Hello?" }
+        5. Ana: GET /conversations/<id1>/messages
+OUTPUT: 1. 201 { "id": "<id1>", "title": "Trip", "createdAt": "<time>" }
+        2. 502 { "error": "<any message>" }
+        3. 200 { "data": [] }
+        4. 201 { "reply": "Hello." }
+        5. 200 { "data": [{ "role": "user", "content": "Hello?" }, { "role": "assistant", "content": "Hello." }] }
 ```
 
-## Example 6
-
-```text
-INPUT:  deps = same app as Example 1
-        GET /conversations/c-1/messages   (as Bob)
-OUTPUT: 404 { "error": "…" }
-```
-
-**Explanation:** c-1 is Ana's, so for Bob it doesn't exist.
+**Explanation:** "Hi" is not saved, because there was no answer. So the next call has only "Hello?".
 
 ## Try it by hand
 

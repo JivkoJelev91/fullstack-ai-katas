@@ -3,12 +3,14 @@
 import { tryExample } from "../../ai-basics/try-helpers";
 import { toJsonl } from "./task5";
 
-const examples = [
+await tryExample(1, {
+  1: () => toJsonl("You are a polite support agent.", [
   { question: "Where is my order?", answer: "It arrives tomorrow." },
   { question: "Can I return it?", answer: "Yes, within 30 days." },
-];
-
-await tryExample(1, {
-  1: () => toJsonl("You are a polite support agent.", examples),
-  2: () => toJsonl("You are a polite support agent.", []),
+]),
+  2: () => toJsonl("Answer in steps.", [
+  { question: "How do I log in?", answer: "1. Open the app\n2. Click Log in" },
+  { question: "How do I pay?", answer: "By card." },
+]),
+  3: () => toJsonl("Say \"hi\" first.", [{ question: "What is \"AI\"?", answer: "hi, it's a model." }]),
 });

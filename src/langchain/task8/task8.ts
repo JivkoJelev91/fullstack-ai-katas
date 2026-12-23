@@ -7,13 +7,22 @@
  */
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 
+// ============================================================================
+// YOUR CODE: only the field `log`. Now every new log replaces the old one.
+// Annotation<T>({ reducer, default }) makes a field with a reducer:
+//   reducer: (old, update) => ...   returns the new value of the field; update is what the node returned
+//   default: () => ...              returns the value at the start
+// ============================================================================
+
 export const State = Annotation.Root({
   question: Annotation<string>,
-  // Change this line: without a reducer, every new log replaces the old one.
   log: Annotation<string[]>(),
 });
 
-// Everything below is done.
+// ============================================================================
+// READY: don't change anything below.
+// ============================================================================
+
 export function check(state: typeof State.State) {
   return { log: [`checked: ${state.question}`] };
 }

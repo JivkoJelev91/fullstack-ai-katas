@@ -9,11 +9,19 @@ import { Annotation, END, MemorySaver, START, StateGraph, interrupt } from "@lan
 
 export const State = Annotation.Root({ amount: Annotation<number>, result: Annotation<string> });
 
-export function approve(state: typeof State.State): { result: string } {
+// ============================================================================
+// YOUR CODE: only inside this function.
+// interrupt(question) stops the graph the first time; after the person answers, it returns the answer (a text).
+// ============================================================================
+
+export function approve(state: { amount: number }): { result: string } {
   throw new Error("Not implemented: approve");
 }
 
-// Everything below is done. The graph needs a checkpointer, because it must remember where it stopped.
+// ============================================================================
+// READY: don't change it. MemorySaver keeps where the graph stopped.
+// ============================================================================
+
 export const graph = new StateGraph(State)
   .addNode("approve", approve)
   .addEdge(START, "approve")

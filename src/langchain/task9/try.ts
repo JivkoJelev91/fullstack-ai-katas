@@ -1,13 +1,9 @@
-// Runs the graph with the example from task9.md, without the tests. Only your console.log is shown.
-// Run it: npm run try:langchain:9   (change the data below to try other cases)
-import { tryIt } from "../../ai-basics/try-helpers";
-import { buildGraph, runs } from "./task9";
+// Runs your function with one example from task9.md, without the tests. Only your console.log is shown.
+// Example 1: F5 or npm run try:langchain:9   Example 2: npm run try:langchain:9 2   (for F5, change the number after tryExample)
+import { tryExample } from "../../ai-basics/try-helpers";
+import { buildGraph } from "./task9";
 
-const start = Date.now();
-await tryIt(() => (buildGraph() as any).invoke({ city: "Varna" }), {
-  city: "Varna",
-  weather: "Sunny in Varna",
-  news: "Concert in Varna",
-  summary: "Sunny in Varna. Concert in Varna.",
+await tryExample(1, {
+  1: () => buildGraph().invoke({ city: "Varna" }),
+  2: () => buildGraph().invoke({ city: "Sofia" }),
 });
-console.log(`It took ${Date.now() - start} ms, summary ran ${runs.summary} time(s). Expected: about 50 ms, 1 time.`);

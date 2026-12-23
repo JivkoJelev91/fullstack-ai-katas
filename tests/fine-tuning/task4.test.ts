@@ -1,34 +1,23 @@
-import { describe, expect, it, vi } from "vitest";
-import { waitForModel, type Job } from "../../src/fine-tuning/task4/task4";
+import { describe, expect, it } from "vitest";
+import { waitWith } from "../../src/fine-tuning/task4/training";
 
-const jobs = (...statuses: Job["status"][]) => async (): Promise<Job> => {
-  const status = statuses.shift();
-  if (!status) throw new Error("getJob was called too many times");
-  return { status, model: status === "done" ? "my-model" : "" };
-};
+// Tests 1-4 are the examples in task4.md, with the same data. Every test checks only what waitForModel returns or throws.
+// npm run test:ft:4 1 runs only test 1; npm run try:ft:4 1 runs the same call without the tests.
 
 describe("FT-004", () => {
-  it("waits until the model is ready", async () => {
-    const wait = vi.fn(async () => {});
-    expect(await waitForModel(jobs("running", "running", "done"), wait)).toBe("my-model");
-    expect(wait).toHaveBeenCalledTimes(2);
+  it("1. Example 1: running, running, done", async () => {
+    expect(await waitWith([{ status: "running", model: "" }, { status: "running", model: "" }, { status: "done", model: "my-model" }])).toEqual("my-model");
   });
 
-  it("throws when the training fails", async () => {
-    const wait = vi.fn(async () => {});
-    await expect(waitForModel(jobs("running", "failed"), wait)).rejects.toThrow("Training failed");
-    expect(wait).toHaveBeenCalledTimes(1);
+  it("2. Example 2: running, failed", async () => {
+    await expect(waitWith([{ status: "running", model: "" }, { status: "failed", model: "" }])).rejects.toThrow(new Error("Training failed"));
   });
 
-  it.each([0, 1, 5])("waits %d times", async (times) => {
-    const wait = vi.fn(async () => {});
-    expect(await waitForModel(jobs(...Array(times).fill("running"), "done"), wait)).toBe("my-model");
-    expect(wait).toHaveBeenCalledTimes(times);
+  it("3. Example 3: done at once", async () => {
+    expect(await waitWith([{ status: "done", model: "shop-bot-7" }])).toEqual("shop-bot-7");
   });
 
-  it("doesn't wait when the training has already failed", async () => {
-    const wait = vi.fn(async () => {});
-    await expect(waitForModel(jobs("failed"), wait)).rejects.toThrow("Training failed");
-    expect(wait).not.toHaveBeenCalled();
+  it("4. Example 4: running 5 times, done", async () => {
+    expect(await waitWith([{ status: "running", model: "" }, { status: "running", model: "" }, { status: "running", model: "" }, { status: "running", model: "" }, { status: "running", model: "" }, { status: "done", model: "shop-bot-8" }])).toEqual("shop-bot-8");
   });
 });

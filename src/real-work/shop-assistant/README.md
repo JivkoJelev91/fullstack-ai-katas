@@ -38,6 +38,7 @@ customer question
 | `agent.ts` | `runAgent(...)`: the agent loop; a dangerous tool runs only after `approve` says yes |
 | `model-choice.ts` | `pickModel(results, needs)`: the model for the classifier (WORK-007) |
 | `evals/` | recorded data for the evals |
+| `../examples.ts` | the fake models of the examples in the tickets; you don't change it |
 
 ## Rules of the team
 

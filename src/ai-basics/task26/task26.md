@@ -4,67 +4,50 @@
 
 ## REQUIREMENT
 
-You have many requests for the model. Sending all at once gets `429 Too Many Requests`; sending them one by one is slow. Write `runLimited(jobs, limit)`: run every job, at most `limit` at the same time, and return their results in the order of `jobs`.
+You have many questions for the model. Sending all at once gets `429 Too Many Requests`; sending them one by one is slow.
 
-- At the start, start `limit` jobs (all of them, if there are fewer).
-- Every time a job finishes, start the next job that has not started yet. Don't wait for the others.
-- A job throws → throw its error.
+Write `askAll(ask, questions, limit)`: send every question to the model, with at most `limit` requests running at the same time, and return the answers in the order of `questions`.
 
-A job is a function: `job()` starts it and gives a Promise, and `await` of that Promise gives its result. `job()` without `await` starts it and goes on at once, so several jobs can run at the same time. `await Promise.all([...])` waits until all the Promises in the array are done.
+- When one request finishes, send the next question at once, even if other requests are still running.
+- If a request throws, throw its error.
 
-- `jobs`: the jobs, in order. In the examples each job waits some milliseconds, then returns its name and how many jobs were running when it started: `"a (1 running)"`. So the OUTPUT shows if more than `limit` ran at once.
-- `limit`: the most jobs running at the same time.
+`ask(question)` sends one request and gives a Promise; `await` gives the answer. `await Promise.all([...])` waits for several Promises.
 
 ## Example 1
 
 ```text
-INPUT:  jobs  = [a, b, c, d]
-                a: takes 100 ms, b: 20 ms, c: 20 ms, d: 20 ms
-        limit = 2
-OUTPUT: ["a (1 running)", "b (2 running)", "c (2 running)", "d (2 running)"]
+INPUT:  ask       = the model: answers "Capital of Japan?" in 60 ms, "Capital of Egypt?" in 40 ms, the others in 20 ms;
+                    throws Error("429 Too Many Requests") if more than 3 requests run at once
+        questions = ["Capital of Japan?", "Capital of Egypt?", "Capital of Cuba?", "Capital of Norway?"]
+        limit     = 3
+OUTPUT: ["Tokyo", "Cairo", "Havana", "Oslo"]
 ```
 
-**Explanation:** a and b start at 0 ms. b finishes at 20 ms, so c starts (a and c run). c finishes at 40 ms, so d starts (a and d run). Never more than 2.
+**Explanation:** Japan, Egypt and Cuba are sent first. Cuba finishes first, so Norway is sent at once, while Japan and Egypt are still running. The answers are in the order of `questions`.
 
 ## Example 2
 
 ```text
-INPUT:  jobs  = [x, y, z]
-                x: takes 60 ms, y: 40 ms, z: 20 ms
-        limit = 3
-OUTPUT: ["x (1 running)", "y (2 running)", "z (3 running)"]
+INPUT:  ask       = the model: answers "Capital of France?" in 400 ms, the others in 20 ms;
+                    throws Error("429 Too Many Requests") if more than 2 requests run at once;
+                    throws Error("Too slow") if a question is sent after 300 ms
+        questions = ["Capital of France?", "Capital of Italy?", "Capital of Spain?", "Capital of Greece?"]
+        limit     = 2
+OUTPUT: ["Paris", "Rome", "Madrid", "Athens"]
 ```
 
-**Explanation:** all three start at once. z finishes first, but the results follow the order of `jobs`.
+**Explanation:** France is slow. Spain and Greece are sent while France is still running, so nothing is too slow. The answer for France comes last, but it is first in the OUTPUT, because its question is first.
 
 ## Example 3
 
 ```text
-INPUT:  jobs  = [p, q, r]
-                p: takes 10 ms, q: 10 ms, r: 10 ms
-        limit = 1
-OUTPUT: ["p (1 running)", "q (1 running)", "r (1 running)"]
-```
-
-**Explanation:** with `limit = 1` every job waits for the one before it.
-
-## Example 4
-
-```text
-INPUT:  jobs  = []
-        limit = 2
-OUTPUT: []
-```
-
-## Example 5
-
-```text
-INPUT:  jobs  = [ok, fail]
-                ok: takes 10 ms, fail: throws Error("429 Too Many Requests")
-        limit = 2
-OUTPUT: throws Error("429 Too Many Requests")
+INPUT:  ask       = the model: answers "Capital of Peru?" in 20 ms,
+                    throws Error("500 Server Error") for "Capital of Chile?"
+        questions = ["Capital of Peru?", "Capital of Chile?"]
+        limit     = 2
+OUTPUT: throws Error("500 Server Error")
 ```
 
 ## See your logs
 
-Put `console.log` in `task26.ts`, then run `npm run try:basics:26` (or press **F5** in `task26.ts`): it runs Example 1. Another example: `npm run try:basics:26 2`. `console.log(jobs[i])` shows `[AsyncFunction: job a, takes 100 ms]`.
+Put `console.log` in `task26.ts`, then press **F5** or run `npm run try:basics:26` (Example 1). Another example: `npm run try:basics:26 2`.

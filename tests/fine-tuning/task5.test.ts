@@ -1,42 +1,33 @@
 import { describe, expect, it } from "vitest";
 import { toJsonl } from "../../src/fine-tuning/task5/task5";
 
-const system = "You are a polite support agent.";
-const line = (question: string, answer: string, sys = system) =>
-  `{"messages":[{"role":"system","content":${JSON.stringify(sys)}},{"role":"user","content":${JSON.stringify(question)}},{"role":"assistant","content":${JSON.stringify(answer)}}]}`;
+// Tests 1-3 are the examples in task5.md, with the same data. Every test checks only what toJsonl returns.
+// npm run test:ft:5 1 runs only test 1; npm run try:ft:5 1 runs the same call without the tests.
 
 describe("FT-005", () => {
-  it("writes one line for every example", () => {
-    const examples = [
-      { question: "Where is my order?", answer: "It arrives tomorrow." },
-      { question: "Can I return it?", answer: "Yes, within 30 days." },
-    ];
-    expect(toJsonl(system, examples)).toBe(
-      '{"messages":[{"role":"system","content":"You are a polite support agent."},{"role":"user","content":"Where is my order?"},{"role":"assistant","content":"It arrives tomorrow."}]}\n' +
-        '{"messages":[{"role":"system","content":"You are a polite support agent."},{"role":"user","content":"Can I return it?"},{"role":"assistant","content":"Yes, within 30 days."}]}',
-    );
+  it("1. Example 1: two examples → two lines", () => {
+    expect(toJsonl("You are a polite support agent.", [
+  { question: "Where is my order?", answer: "It arrives tomorrow." },
+  { question: "Can I return it?", answer: "Yes, within 30 days." },
+])).toEqual([
+        `{"messages":[{"role":"system","content":"You are a polite support agent."},{"role":"user","content":"Where is my order?"},{"role":"assistant","content":"It arrives tomorrow."}]}`,
+        `{"messages":[{"role":"system","content":"You are a polite support agent."},{"role":"user","content":"Can I return it?"},{"role":"assistant","content":"Yes, within 30 days."}]}`,
+      ].join("\n"));
   });
 
-  it("returns an empty text without examples", () => {
-    expect(toJsonl(system, [])).toBe("");
+  it("2. Example 2: a new line inside an answer", () => {
+    expect(toJsonl("Answer in steps.", [
+  { question: "How do I log in?", answer: "1. Open the app\n2. Click Log in" },
+  { question: "How do I pay?", answer: "By card." },
+])).toEqual([
+        `{"messages":[{"role":"system","content":"Answer in steps."},{"role":"user","content":"How do I log in?"},{"role":"assistant","content":"1. Open the app\\n2. Click Log in"}]}`,
+        `{"messages":[{"role":"system","content":"Answer in steps."},{"role":"user","content":"How do I pay?"},{"role":"assistant","content":"By card."}]}`,
+      ].join("\n"));
   });
 
-  it("has no new line at the end", () => {
-    expect(toJsonl(system, [{ question: "a", answer: "b" }])).toBe(line("a", "b"));
-  });
-
-  it("keeps a new line inside an answer on the same line of the file", () => {
-    const text = toJsonl(system, [{ question: "Steps?", answer: "1. Open\n2. Click" }, { question: "x", answer: "y" }]);
-    expect(text.split("\n")).toHaveLength(2);
-    expect(JSON.parse(text.split("\n")[0]!).messages[2].content).toBe("1. Open\n2. Click");
-  });
-
-  it("escapes quotes", () => {
-    expect(toJsonl("Say \"hi\"", [{ question: 'What is "AI"?', answer: "It's a model." }])).toBe(line('What is "AI"?', "It's a model.", 'Say "hi"'));
-  });
-
-  it("keeps the order of the examples", () => {
-    const examples = ["1", "2", "3"].map((n) => ({ question: `q${n}`, answer: `a${n}` }));
-    expect(toJsonl("s", examples)).toBe([line("q1", "a1", "s"), line("q2", "a2", "s"), line("q3", "a3", "s")].join("\n"));
+  it("3. Example 3: one example, with quotes", () => {
+    expect(toJsonl("Say \"hi\" first.", [{ question: "What is \"AI\"?", answer: "hi, it's a model." }])).toEqual([
+        `{"messages":[{"role":"system","content":"Say \\"hi\\" first."},{"role":"user","content":"What is \\"AI\\"?"},{"role":"assistant","content":"hi, it's a model."}]}`,
+      ].join("\n"));
   });
 });

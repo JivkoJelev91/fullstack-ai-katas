@@ -10,6 +10,11 @@ export interface Example {
   answer: string;
 }
 
+// ============================================================================
+// YOUR CODE: only inside this function.
+// JSON.stringify(object) gives the object as one line of text; the fields stay in the order you wrote them.
+// ============================================================================
+
 export function toJsonl(system: string, examples: Example[]): string {
   throw new Error("Not implemented: toJsonl");
 }

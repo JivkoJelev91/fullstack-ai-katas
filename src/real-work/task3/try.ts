@@ -1,18 +1,16 @@
-// Repro of WORK-003: a chat of 40 messages, and the input tokens of every request. Run it: npm run try:work:3
-import type { ChatMessage } from "../../ai/shared/llm";
-import { buildMessages } from "../shop-assistant/history";
-import { AGENT_PROMPT } from "../shop-assistant/prompts";
+// Repro of WORK-003: runs one example from task3.md, without the tests. Shows your console.log and OUTPUT.
+// Example 1: F5 or npm run try:work:3   Example 2: npm run try:work:3 2   (for F5, change the number after tryExample)
+import { tryExample } from "../../ai-basics/try-helpers";
+import { chatCost } from "../examples";
+import { buildMessages, trimHistory } from "../shop-assistant/history";
 
-/** About 4 characters are one token. */
-const tokens = (messages: ChatMessage[]) => Math.ceil(messages.reduce((sum, m) => sum + m.content.length, 0) / 4);
+/** A chat of n messages: m1 from the user, m2 from the assistant, and so on. */
+const chat = (n: number) => Array.from({ length: n }, (_, i) => ({ role: i % 2 === 0 ? ("user" as const) : ("assistant" as const), content: `m${i + 1}` }));
 
-const history: ChatMessage[] = [];
-let total = 0;
-for (let n = 1; n <= 40; n++) {
-  const question = `Question number ${n} about my order, with a few more words in it.`;
-  const input = tokens(buildMessages(AGENT_PROMPT, history, question));
-  total += input;
-  if ([1, 10, 20, 40].includes(n)) console.log(`message ${String(n).padStart(2)}   input ${String(input).padStart(4)} tokens`);
-  history.push({ role: "user", content: question }, { role: "assistant", content: "Here is a short answer to that question." });
-}
-console.log("OUTPUT:   one chat of 40 messages =", total, "input tokens (before the fix: 21868)");
+const show = async (result: unknown) => console.log("OUTPUT:", await result);
+
+await tryExample(1, {
+  1: () => show(trimHistory(chat(6), 3)),
+  2: () => show(buildMessages("Be short.", chat(12), "new?")),
+  3: () => show(chatCost()),
+});

@@ -2,9 +2,10 @@
 
 **THE STANDARD (user, 2026-12-23, after AI-002/AI-005): short, exact, clear, LeetCode style. Every test is an example, every example is a test.**
 - Test N = `## Example N`, same data, test name starts with `N. Example N: ...`. No `it.each`, no extra tests: an edge case worth testing gets its own example in the .md. `try.ts` has every example, so `npm run try:<cat>:N N` and `npm run test:<cat>:N N` run the same case.
+- **Example 1 is always a normal, working case** (user, 2026-12-23, BASIC-026): never an edge case, an error, an empty result or a trap that a simple first version fails. Those come from Example 2 on. All examples of one task use the same kind of data (BASIC-026 mixed capitals, sums and colors, and they looked like different tasks).
 - INPUT is what the function gets, written so `console.log` of a parameter shows the same thing. A function or object parameter (a model, a job) carries a `name`/`does` so its log matches INPUT; the .md says how to use it (which helper, what `await` gives), never the solution.
 - Async tasks (Promise, timeout, retry, streams): prefer plain values in INPUT (arrays, numbers), with the timing/failing behaviour in a ready helper or in the fake's description. Check every task with the question: is there one line in the .md or starter that, copied, solves it? Then rewrite.
-- Run `node tests/support/audit-tasks.mjs` (lists tasks whose tests ≠ examples, not numbered, `it.each`, checks of mock calls, no try.ts). Work stage by stage in the plan order, unsolved tasks first; commit after each stage.
+- Run `node tests/support/audit-tasks.mjs` (lists tasks whose tests ≠ examples, not numbered, `it.each`, checks of mock calls, no try.ts). Work stage by stage in the plan order; commit after each stage. **Solved tasks are never changed** (user said it twice on 2026-12-23): only tasks from the user's current one onwards.
 
 > What every task in AI-Engineer must meet before the user sees it, because they kept losing time on broken specs and tests (feedback)
 > Пренесено от паметта на Claude на 2026-12-08.

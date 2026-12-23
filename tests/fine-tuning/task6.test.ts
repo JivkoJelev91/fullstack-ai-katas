@@ -1,39 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { splitExamples } from "../../src/fine-tuning/task6/task6";
 
+// Tests 1-4 are the examples in task6.md, with the same data. Every test checks only what splitExamples returns.
+// npm run test:ft:6 1 runs only test 1; npm run try:ft:6 1 runs the same call without the tests.
+
 describe("FT-006", () => {
-  it("puts every 5th example in the test part", () => {
-    expect(splitExamples(["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"], 5)).toEqual({
-      train: ["a", "b", "c", "d", "f", "g", "h", "i", "k"],
-      test: ["e", "j"],
-    });
+  it("1. Example 1: [\"a\", \"b\", \"c\", \"d\", \"e\", \"f\", \"g\", \"h\", \"i\", \"j\", \"k\"], every = 5", () => {
+    expect(splitExamples(["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"], 5)).toEqual({ train: ["a", "b", "c", "d", "f", "g", "h", "i", "k"], test: ["e", "j"] });
   });
 
-  it.each([
-    [2, [1, 2, 3, 4, 5], [1, 3, 5], [2, 4]],
-    [3, [1, 2, 3, 4, 5, 6], [1, 2, 4, 5], [3, 6]],
-    [1, [1, 2, 3], [], [1, 2, 3]],
-    [10, [1, 2, 3], [1, 2, 3], []],
-    [4, [1, 2, 3, 4], [1, 2, 3], [4]],
-  ])("every %d", (every, examples, train, test) => {
-    expect(splitExamples(examples, every)).toEqual({ train, test });
+  it("2. Example 2: [\"a\", \"b\", \"c\", \"d\"], every = 4", () => {
+    expect(splitExamples(["a", "b", "c", "d"], 4)).toEqual({ train: ["a", "b", "c"], test: ["d"] });
   });
 
-  it("returns two empty lists without examples", () => {
-    expect(splitExamples([], 5)).toEqual({ train: [], test: [] });
+  it("3. Example 3: [\"a\", \"b\", \"c\"], every = 10", () => {
+    expect(splitExamples(["a", "b", "c"], 10)).toEqual({ train: ["a", "b", "c"], test: [] });
   });
 
-  it("gives the same split every time", () => {
-    const examples = Array.from({ length: 50 }, (_, i) => `q${i}`);
-    expect(splitExamples(examples, 5)).toEqual(splitExamples(examples, 5));
-    expect(splitExamples(examples, 5).test).toHaveLength(10);
-  });
-
-  it("works with objects and doesn't change the list", () => {
-    const examples = [{ q: "a" }, { q: "b" }, { q: "c" }];
-    const { train, test } = splitExamples(examples, 3);
-    expect(train).toEqual([{ q: "a" }, { q: "b" }]);
-    expect(test[0]).toBe(examples[2]);
-    expect(examples).toHaveLength(3);
+  it("4. Example 4: [\"a\", \"b\", \"c\", \"d\", \"e\"], every = 2", () => {
+    expect(splitExamples(["a", "b", "c", "d", "e"], 2)).toEqual({ train: ["a", "c", "e"], test: ["b", "d"] });
   });
 });

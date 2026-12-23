@@ -1,32 +1,42 @@
 // Runs your function with one example from task26.md, without the tests. Only your console.log is shown.
 // Example 1: F5 or npm run try:basics:26   Example 2: npm run try:basics:26 2   (for F5, change the number after tryExample)
 import { tryExample } from "../try-helpers";
-import { runLimited } from "./task26";
+import { askAll } from "./task26";
 
-// The jobs of the examples: each waits `ms`, then returns its name and how many jobs were running when it started.
-function makeJobs(list: Array<[name: string, ms: number]>) {
+/** A fake model. answers: question → [answer or Error, ms]. max: the most requests at once. lastSend: after this many ms a new question is too late. */
+function makeAsk(answers: Record<string, [answer: string | Error, ms: number]>, max: number, lastSend = Infinity) {
   let running = 0;
-  return list.map(([name, ms]) => {
-    const job = async () => {
-      running++;
-      const result = `${name} (${running} running)`;
-      await new Promise((resolve) => setTimeout(resolve, ms));
-      running--;
-      return result;
-    };
-    Object.defineProperty(job, "name", { value: `job ${name}, takes ${ms} ms` });
-    return job;
-  });
+  let start: number | undefined;
+  return async function model(question: string): Promise<string> {
+    start ??= Date.now();
+    if (running >= max) throw new Error("429 Too Many Requests");
+    if (Date.now() - start > lastSend) throw new Error("Too slow");
+    running++;
+    const [answer, ms] = answers[question] ?? [new Error(`Unknown question: ${question}`), 0];
+    await new Promise((resolve) => setTimeout(resolve, ms));
+    running--;
+    if (answer instanceof Error) throw answer;
+    return answer;
+  };
 }
-async function fail(): Promise<string> {
-  throw new Error("429 Too Many Requests");
-}
-Object.defineProperty(fail, "name", { value: 'job fail, throws Error("429 Too Many Requests")' });
 
 await tryExample(1, {
-  1: () => runLimited(makeJobs([["a", 100], ["b", 20], ["c", 20], ["d", 20]]), 2),
-  2: () => runLimited(makeJobs([["x", 60], ["y", 40], ["z", 20]]), 3),
-  3: () => runLimited(makeJobs([["p", 10], ["q", 10], ["r", 10]]), 1),
-  4: () => runLimited([], 2),
-  5: () => runLimited([...makeJobs([["ok", 10]]), fail], 2),
+  1: () =>
+    askAll(
+      makeAsk({ "Capital of Japan?": ["Tokyo", 60], "Capital of Egypt?": ["Cairo", 40], "Capital of Cuba?": ["Havana", 20], "Capital of Norway?": ["Oslo", 20] }, 3),
+      ["Capital of Japan?", "Capital of Egypt?", "Capital of Cuba?", "Capital of Norway?"],
+      3,
+    ),
+  2: () =>
+    askAll(
+      makeAsk({ "Capital of France?": ["Paris", 400], "Capital of Italy?": ["Rome", 20], "Capital of Spain?": ["Madrid", 20], "Capital of Greece?": ["Athens", 20] }, 2, 300),
+      ["Capital of France?", "Capital of Italy?", "Capital of Spain?", "Capital of Greece?"],
+      2,
+    ),
+  3: () =>
+    askAll(
+      makeAsk({ "Capital of Peru?": ["Lima", 20], "Capital of Chile?": [new Error("500 Server Error"), 0] }, 2),
+      ["Capital of Peru?", "Capital of Chile?"],
+      2,
+    ),
 });

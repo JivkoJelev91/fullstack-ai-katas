@@ -8,17 +8,21 @@
 export interface User {
   id: string;
   name: string;
+  /** How many tokens this user gets for free. */
   freeTokens: number;
 }
 
 export interface Model {
   id: string;
+  /** The price of one token. */
   price: number;
 }
 
 export interface ModelRequest {
   id: string;
+  /** The id of a user in `users`. */
   userId: string;
+  /** The id of a model in `models`. */
   modelId: string;
   tokens: number;
 }
@@ -27,6 +31,11 @@ export interface UserBill {
   name: string;
   total: number;
 }
+
+// ============================================================================
+// YOUR CODE: only inside this function.
+// users, models: the two lists. requests: every call to a model, in order of time.
+// ============================================================================
 
 export function bill(users: User[], models: Model[], requests: ModelRequest[]): UserBill[] {
   throw new Error("Not implemented: bill");

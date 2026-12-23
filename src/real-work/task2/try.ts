@@ -1,28 +1,14 @@
-// Repro of WORK-002: Ana asks the agent to cancel her order. Run it: npm run try:work:2
-import type { ToolChatModel, ToolChatResponse } from "../../agents/shared/tool-chat";
-import { realToolsOr } from "../../ai-basics/try-helpers";
-import { runAgent } from "../shop-assistant/agent";
-import { copyOrders } from "../shop-assistant/data";
-import { createTools } from "../shop-assistant/tools";
+// Repro of WORK-002: runs one example from task2.md, without the tests. Shows your console.log and OUTPUT.
+// Example 1: F5 or npm run try:work:2   Example 2: npm run try:work:2 2   (for F5, change the number after tryExample)
+import { tryExample } from "../../ai-basics/try-helpers";
+import { askAgent, callTools } from "../examples";
 
-const answers: ToolChatResponse[] = [
-  { message: { role: "assistant", content: "", toolCalls: [{ id: "c1", name: "cancelOrder", arguments: '{"orderId":"A-1003"}' }] }, usage: { inputTokens: 50, outputTokens: 10 } },
-  { message: { role: "assistant", content: "Done, your order is canceled." }, usage: { inputTokens: 80, outputTokens: 8 } },
-];
-let step = 0;
-const model: ToolChatModel = {
-  async chat({ messages }) {
-    const last = messages.at(-1)!;
-    if (last.role === "tool") console.log("tool result:", last.content);
-    return answers[Math.min(step++, answers.length - 1)]!;
-  },
-};
+const show = async (result: unknown) => console.log("OUTPUT:", await result);
 
-const orders = copyOrders();
-const text = await runAgent("Please cancel my order A-1003", realToolsOr(model), {
-  tools: createTools(orders),
-  session: { customerId: "ana" },
-  approve: async (call) => (console.log("approve?", call.name, call.arguments, "→ yes"), true),
+await tryExample(1, {
+  1: () => show(callTools([["ana", "cancelOrder", "A-1003"], ["ana", "getOrder", "A-1003"]])),
+  2: () => show(callTools([["ana", "cancelOrder", "A-1001"], ["boris", "cancelOrder", "A-1002"], ["ana", "getOrder", "A-1001"]])),
+  3: () => show(callTools([["ana", "cancelOrder", "A-1004"], ["ana", "cancelOrder", "A-9999"], ["boris", "getOrder", "A-1004"]])),
+  4: () => show(askAgent("Please cancel my order A-1003", ["cancelOrder", "getOrder"], "A-1003", "yes")),
+  5: () => show(askAgent("Please cancel my order A-1003", ["cancelOrder", "getOrder"], "A-1003", "no")),
 });
-console.log("answer:     ", text);
-console.log("OUTPUT:      A-1003 is", orders.find((o) => o.id === "A-1003")!.status);
