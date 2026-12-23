@@ -7,7 +7,10 @@
  */
 import type { AgentMessage } from "../shared/tool-chat";
 
-// text.slice(0, n) gives the first n characters
+// ============================================================================
+// YOUR CODE: only inside this function.
+// typeof result === "string" says if it is a string. text.slice(0, n) gives the first n characters.
+// ============================================================================
 export function toolMessage(callId: string, result: unknown, maxChars: number): AgentMessage {
   throw new Error("Not implemented: toolMessage");
 }

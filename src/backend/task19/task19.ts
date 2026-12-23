@@ -22,6 +22,12 @@ export interface Job {
 
 export type JobHandler = (job: Job) => Promise<void>;
 
+// ============================================================================
+// YOUR CODE: inside the four methods below.
+// jobs.set(id, job) / jobs.get(id) keep the jobs by id. waiting.push(id) adds at the end, waiting.shift() takes the oldest.
+// try { await handler(job) } catch (error) { (error as Error).message }  catches what the handler throws.
+// ============================================================================
+
 export function createQueue(handler: JobHandler, options: { maxAttempts?: number } = {}) {
   const { maxAttempts = 3 } = options;
   // Storage: all jobs by id, and the ids waiting to run, oldest first.

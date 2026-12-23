@@ -15,4 +15,5 @@ await tryExample(1, {
   2: () => runTool({ id: "call_2", name: "getStock", arguments: "{}" }, tools),
   3: () => runTool({ id: "call_3", name: "getWeather", arguments: '{"city":"Mars"}' }, tools),
   4: () => runTool({ id: "call_4", name: "getStatus", arguments: "{}" }, { getStatus: async () => "ok" }),
+  5: () => runTool({ id: "call_5", name: "getTags", arguments: '{"post":7}' }, { getTags: async ({ post }: { post: number }) => (post === 7 ? ["ai", "ts"] : []) }),
 });

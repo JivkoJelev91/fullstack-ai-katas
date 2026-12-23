@@ -4,7 +4,7 @@
 
 ## REQUIREMENT
 
-A model can't run code; it asks you to run a function (a tool). Write `runTool(call, tools)`: find the function named `call.name`, run it with the parsed `call.arguments` (always valid JSON), and return `{ role: "tool", toolCallId: call.id, content }`. `content` is the result as `JSON.stringify` text; for a missing function `Unknown tool: <name>`; if the function throws, `Error: <its message>`. Never throw: the model must see the error.
+A model can't run code; it asks you to run a function (a tool). Write `runTool(call, tools)`: find the function named `call.name`, run it with `JSON.parse(call.arguments)` (`arguments` is always valid JSON text) and `await` its result, and return `{ role: "tool", toolCallId: call.id, content }`. `content` is the result as `JSON.stringify` text; for a missing function `Unknown tool: <name>`; if the function throws, `Error: <its message>`. Never throw: the model must see the error.
 
 ## Example 1
 
@@ -39,11 +39,21 @@ OUTPUT: { role: "tool", toolCallId: "call_3", content: "Error: No data for Mars"
 ```text
 INPUT:  call  = { id: "call_4", name: "getStatus", arguments: "{}" }
         tools = { getStatus: returns "ok" }
-OUTPUT: content = '"ok"'   (with the quotes; 5 → "5", false → "false")
+OUTPUT: { role: "tool", toolCallId: "call_4", content: '"ok"' }
 ```
 
-**Explanation:** `JSON.stringify` keeps the quotes of a text.
+**Explanation:** `JSON.stringify("ok")` keeps the quotes of a text, so `content` is the 4 characters `"ok"`.
+
+## Example 5
+
+```text
+INPUT:  call  = { id: "call_5", name: "getTags", arguments: '{"post":7}' }
+        tools = { getTags: returns ["ai", "ts"] for post 7 }
+OUTPUT: { role: "tool", toolCallId: "call_5", content: '["ai","ts"]' }
+```
+
+**Explanation:** a list becomes JSON text too.
 
 ## See your logs
 
-Put `console.log` anywhere in `task12.ts`, then run `npm run try:basics:12` (or open `task12.ts` and press **F5**). It calls `runTool` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:12 2`.
+Put `console.log` anywhere in `task12.ts`, then run `npm run try:basics:12` (or open `task12.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:basics:12 2`.

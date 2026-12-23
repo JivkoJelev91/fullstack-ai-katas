@@ -1,68 +1,54 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { route, routerPrompt, type Agent } from "../../src/agents/task4/task4";
-import { reply, scriptedLLM } from "../support/mock-llm";
+import { scriptedLLM, whenGets } from "../support/mock-llm";
 
-function makeAgents() {
-  const make = (name: string, description: string) => {
-    const answer = vi.fn(async (question: string) => `${name}: ${question}`);
-    return { name, description, answer } satisfies Agent;
-  };
-  return [make("general", "Anything else"), make("billing", "Invoices and payments"), make("tech", "Bugs and errors")];
-}
+// Tests 1-6 are the examples in task4.md, with the same data. Every test checks only what route returns.
+// The router answers its text only to the right request; any other request → "the model got: ...", which is no agent's name.
+// npm run test:agents:4 1 runs only test 1; npm run try:agents:4 1 runs the same call without the tests.
+
+const agent = (name: string, description: string): Agent => ({ name, description, answer: async (question) => `${name}: ${question}` });
+const agents = () => [agent("general", "Anything else"), agent("billing", "Invoices and payments"), agent("tech", "Bugs and errors")];
+
+/** The router model: answers `text` only to the request of step 1 of the spec. */
+const router = (list: Agent[], question: string, text: string) =>
+  scriptedLLM(
+    whenGets(
+      {
+        model: "claude-haiku-5-5",
+        maxTokens: 20,
+        messages: [
+          { role: "system", content: routerPrompt(list) },
+          { role: "user", content: question },
+        ],
+      },
+      text,
+    ),
+  ).llm;
+
+const run = (question: string, text: string, list = agents()) => route(question, list, router(list, question, text));
 
 describe("AGENT-004", () => {
-  it.each([
-    ["Where is my invoice?", "billing", { agent: "billing", answer: "billing: Where is my invoice?" }],
-    ["The app crashes", " Tech\n", { agent: "tech", answer: "tech: The app crashes" }],
-    ["Do you sell gifts?", "sales", { agent: "general", answer: "general: Do you sell gifts?" }],
-  ])("question %j, router answers %j", async (question, routerText, expected) => {
-    expect(await route(question, makeAgents(), scriptedLLM(reply(routerText)).llm)).toEqual(expected);
+  it("1. Example 1: Where is my invoice?, router answers billing", async () => {
+    expect(await run("Where is my invoice?", "billing")).toEqual({ agent: "billing", answer: "billing: Where is my invoice?" });
   });
 
-  it("uses the first agent when the router model throws", async () => {
-    expect(await route("Hello", makeAgents(), scriptedLLM(new Error("down")).llm)).toEqual({ agent: "general", answer: "general: Hello" });
+  it('2. Example 2: The app crashes, router answers " Tech\\n"', async () => {
+    expect(await run("The app crashes", " Tech\n")).toEqual({ agent: "tech", answer: "tech: The app crashes" });
   });
 
-  it("calls the router once with the right request", async () => {
-    const agents = makeAgents();
-    const router = scriptedLLM(reply("billing"));
-    await route("Where is my invoice?", agents, router.llm);
-    expect(router.complete).toHaveBeenCalledTimes(1);
-    expect(router.calls[0]).toMatchObject({
-      model: "claude-haiku-5-5",
-      maxTokens: 20,
-      messages: [
-        { role: "system", content: routerPrompt(agents) },
-        { role: "user", content: "Where is my invoice?" },
-      ],
-    });
+  it("3. Example 3: Do you sell gifts?, router answers sales", async () => {
+    expect(await run("Do you sell gifts?", "sales")).toEqual({ agent: "general", answer: "general: Do you sell gifts?" });
   });
 
-  it("calls only the chosen agent, once", async () => {
-    const agents = makeAgents();
-    await route("The app crashes", agents, scriptedLLM(reply("tech")).llm);
-    expect(agents.map((agent) => agent.answer.mock.calls.length)).toEqual([0, 0, 1]);
-    expect(agents[2]!.answer).toHaveBeenCalledWith("The app crashes");
+  it("4. Example 4: Hello, router throws", async () => {
+    expect(await route("Hello", agents(), scriptedLLM(new Error("down")).llm)).toEqual({ agent: "general", answer: "general: Hello" });
   });
 
-  it("calls only the first agent when the router fails", async () => {
-    const agents = makeAgents();
-    await route("Hello", agents, scriptedLLM(new Error("down")).llm);
-    expect(agents.map((agent) => agent.answer.mock.calls.length)).toEqual([1, 0, 0]);
+  it("5. Example 5: Pay, router answers bill", async () => {
+    expect(await run("Pay", "bill")).toEqual({ agent: "general", answer: "general: Pay" });
   });
 
-  it("uses the first agent of the list, whatever its name", async () => {
-    const agents = makeAgents().reverse();
-    expect(await route("?", agents, scriptedLLM(reply("nobody")).llm)).toEqual({ agent: "tech", answer: "tech: ?" });
-  });
-
-  it("does not accept a part of a name", async () => {
-    expect(await route("Pay", makeAgents(), scriptedLLM(reply("bill")).llm)).toEqual({ agent: "general", answer: "general: Pay" });
-  });
-
-  it("passes the agent's answer as it is", async () => {
-    const agents = makeAgents();
-    agents[1]!.answer.mockResolvedValueOnce("Your invoice is INV-7.");
-    expect(await route("Invoice?", agents, scriptedLLM(reply("BILLING")).llm)).toEqual({ agent: "billing", answer: "Your invoice is INV-7." });
+  it("6. Example 6: agents [tech, billing, general], router answers nobody", async () => {
+    expect(await run("?", "nobody", agents().reverse())).toEqual({ agent: "tech", answer: "tech: ?" });
   });
 });

@@ -13,6 +13,11 @@ export interface Agent {
   answer(question: string): Promise<string>;
 }
 
+// ============================================================================
+// HELPERS: ready, don't change them. You don't write code here.
+// Your code goes only in route, at the bottom of the file.
+// ============================================================================
+
 /** Already written: the system message for the router. */
 export function routerPrompt(agents: Agent[]): string {
   return [
@@ -21,9 +26,13 @@ export function routerPrompt(agents: Agent[]): string {
   ].join("\n");
 }
 
+// ============================================================================
+// YOUR CODE: only inside this function.
 // Call the model like this:
 //   const reply = await llm.complete({ model: "...", maxTokens: ..., messages: [{ role: "system", content: "..." }, { role: "user", content: "..." }] });
 //   reply.text is what the model wrote
+// try { ... } catch { ... } catches an error of llm.complete. agents.find((a) => ...) gives the first match or undefined.
+// ============================================================================
 export async function route(question: string, agents: Agent[], llm: LLMClient): Promise<{ agent: string; answer: string }> {
   throw new Error("Not implemented: route");
 }

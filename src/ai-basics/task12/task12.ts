@@ -15,6 +15,12 @@ export interface ToolMessage {
   content: string;
 }
 
+// ============================================================================
+// YOUR CODE: only inside this function.
+// tools[name] is the function (undefined when there is none). await tool(args) runs it.
+// try { ... } catch (error) { ... } catches what it throws; (error as Error).message is its text.
+// ============================================================================
+
 export async function runTool(call: ToolCall, tools: Tools): Promise<ToolMessage> {
   throw new Error("Not implemented: runTool");
 }

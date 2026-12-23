@@ -3,7 +3,9 @@ import type { ChatMessage } from "../../src/ai/shared/llm";
 import { compact } from "../../src/ai-basics/task14/task14";
 import { reply, scriptedLLM, whenGets } from "../support/mock-llm";
 
-// The tests check only what compact returns. The fake model answers only to the right message;
+// Tests 1-4 are the examples in task14.md, with the same data. Every test checks only what compact returns.
+// npm run test:basics:14 1 runs only test 1; npm run try:basics:14 1 runs the same call without the tests.
+// The fake model answers only to the right message;
 // any other message → it answers "the model got: ...", so a wrong message shows up in the summary.
 const messages: ChatMessage[] = [
   { role: "user", content: "I am Ana" },
@@ -31,15 +33,14 @@ describe("BASIC-014", () => {
     expect(await compact(messages, 3, llm)).toEqual(messages);
   });
 
-  it("4. Example 4: no messages", async () => {
-    expect(await compact([], 1, scriptedLLM(reply("The user is Ana.")).llm)).toEqual([]);
-  });
-
-  it.each([
-    [5, 4],
-    [6, 100],
-  ])("%d. returns the messages when keep is %d", async (_n, keep) => {
-    const { llm } = scriptedLLM(reply("x"));
-    expect(await compact(messages, keep, llm)).toEqual(messages);
+  it("4. Example 4: four messages, keep = 2", async () => {
+    const four: ChatMessage[] = [
+      { role: "user", content: "Book a table" },
+      { role: "assistant", content: "For how many?" },
+      { role: "user", content: "Two" },
+      { role: "assistant", content: "Done, 19:00." },
+    ];
+    const { llm } = scriptedLLM(whenGets(user("user: Book a table\nassistant: For how many?"), "Table for two."));
+    expect(await compact(four, 2, llm)).toEqual([{ role: "user", content: "Summary: Table for two." }, ...four.slice(2)]);
   });
 });

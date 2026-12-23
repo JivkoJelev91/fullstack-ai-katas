@@ -14,6 +14,11 @@ export interface Tool {
   schema: z.ZodType;
 }
 
+// ============================================================================
+// YOUR CODE: only inside this function.
+// z.toJSONSchema(schema) gives the JSON Schema of a zod schema.
+// ============================================================================
+
 export function describeTools(tools: Tool[]): ToolSpec[] {
   throw new Error("Not implemented: describeTools");
 }

@@ -4,7 +4,7 @@
 
 ## REQUIREMENT
 
-An agent is a loop. Write `runAgent(question, model, tools, maxSteps)`: start with `{ role: "user", content: question }`, then repeat: call the model with all messages, add its message; if it has no `toolCalls`, return its `content`; otherwise run every tool call and add every result. If the model was called `maxSteps` times and still wants tools, throw `Error("Too many steps")`. `runTool` from BASIC-012 is ready in the starter.
+An agent is a loop. Write `runAgent(question, model, tools, maxSteps)`: start with `{ role: "user", content: question }`, then repeat: call the model with all messages, add its message; if it has no `toolCalls`, return its `content`; otherwise run every tool call and add every result. If the model was called `maxSteps` times and still wants tools, throw `Error("Too many steps")`. `runTool(call, tools)` is ready in the starter: it runs one tool call and returns the message with its result, to add to the messages.
 
 ## Example 1
 
@@ -57,8 +57,20 @@ OUTPUT: "It is 21 degrees."
 
 **Explanation:** call 3 is the last one allowed, and it answers with text.
 
+## Example 6
+
+```text
+INPUT:  question = "Weather?"
+        model    = answers [one message that calls getWeather(Sofia) and getWeather(Varna), "Done"]; "Done" comes only with the right 4 messages
+        tools    = same as Example 1
+        maxSteps = 5
+OUTPUT: "Done"
+```
+
+**Explanation:** one message can ask for several tools. You run both and add both results, so call 2 gets 4 messages: question, the message with 2 tool calls, result of Sofia, result of Varna.
+
 ## See your logs
 
-Put `console.log` anywhere in `task13.ts`, then run `npm run try:basics:13` (or open `task13.ts` and press **F5**). It calls `runAgent` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:13 2`.
+Put `console.log` anywhere in `task13.ts`, then run `npm run try:basics:13` (or open `task13.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:basics:13 2`.
 
 **With a real model:** add `real` at the end: `npm run try:basics:13 1 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one.

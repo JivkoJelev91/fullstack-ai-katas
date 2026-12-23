@@ -3,11 +3,12 @@
 import { tryExample } from "../../ai-basics/try-helpers";
 import { isRepeat } from "./task5";
 
-const previous = [{ id: "1", name: "getWeather", arguments: '{"city":"Sofia","day":1}' }];
-
 await tryExample(1, {
-  1: () => isRepeat(previous, { id: "2", name: "getWeather", arguments: '{ "day": 1, "city": "Sofia" }' }),
-  2: () => isRepeat(previous, { id: "2", name: "getWeather", arguments: '{"city":"Varna","day":1}' }),
-  3: () => isRepeat(previous, { id: "2", name: "getForecast", arguments: '{"city":"Sofia","day":1}' }),
-  4: () => isRepeat([], { id: "2", name: "getWeather", arguments: '{"city":"Sofia","day":1}' }),
+  1: () => isRepeat([{ id: "1", name: "getWeather", arguments: "{\"city\":\"Sofia\",\"day\":1}" }], { id: "2", name: "getWeather", arguments: "{ \"day\": 1, \"city\": \"Sofia\" }" }),
+  2: () => isRepeat([{ id: "1", name: "getWeather", arguments: "{\"city\":\"Sofia\",\"day\":1}" }], { id: "2", name: "getWeather", arguments: "{\"city\":\"Varna\",\"day\":1}" }),
+  3: () => isRepeat([{ id: "1", name: "getWeather", arguments: "{\"city\":\"Sofia\",\"day\":1}" }], { id: "2", name: "getForecast", arguments: "{\"city\":\"Sofia\",\"day\":1}" }),
+  4: () => isRepeat([{ id: "1", name: "getWeather", arguments: "{\"city\":\"Sofia\",\"day\":1}" }], { id: "2", name: "getWeather", arguments: "{\"city\":\"Sofia\",\"day\":\"1\"}" }),
+  5: () => isRepeat([{ id: "1", name: "find", arguments: "{\"where\":{\"a\":1,\"b\":2}}" }], { id: "2", name: "find", arguments: "{\"where\":{\"b\":2,\"a\":1}}" }),
+  6: () => isRepeat([{ id: "1", name: "getWeather", arguments: "{city: Sofia" }], { id: "2", name: "getWeather", arguments: "{city: Sofia" }),
+  7: () => isRepeat([{ id: "1", name: "find", arguments: "{\"where\":{\"a\":1,\"b\":2}}" }], { id: "2", name: "find", arguments: "{\"where\":{\"b\":3,\"a\":1}}" }),
 });

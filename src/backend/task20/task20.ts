@@ -16,6 +16,12 @@ export interface Run {
   status: "new" | "waiting" | "done";
 }
 
+// ============================================================================
+// YOUR CODE: only inside this function.
+// steps[run.next] is the next step. await step.execute() runs it and gives its result.
+// Change run itself and return it.
+// ============================================================================
+
 export async function continueRun(steps: Step[], run: Run, approved: boolean): Promise<Run> {
   throw new Error("Not implemented: continueRun");
 }

@@ -1,5 +1,5 @@
 // Used by the try.ts files: runs your function and prints what it returned, without the tests.
-import { inspect } from "node:util";
+import { inspect, isDeepStrictEqual } from "node:util";
 import type { LLMClient } from "../ai/shared/llm";
 import { OLLAMA_MODEL, ollama, ollamaProblem, ollamaTools } from "../ai/shared/ollama";
 import type { ToolCall, ToolChatModel, ToolChatResponse, ToolSpec } from "../agents/shared/tool-chat";
@@ -75,16 +75,42 @@ export function fakeLLM(...answers: string[]): LLMClient {
 }
 
 /**
- * A fake model like the one in the tests: answers `text` only when it gets exactly `messages`.
+ * A fake model like the one in the tests: answers `text` only when it gets exactly `messages` (and the other `fields`, like model or maxTokens).
  * Any other messages → it answers "the model got: <the messages>", so a wrong message shows up in what your function returns.
  */
-export function fakeLLMWhen(messages: Array<{ role: string; content: string }>, text: string): LLMClient {
+export function fakeLLMWhen(messages: Array<{ role: string; content: string }>, text: string, fields: Record<string, unknown> = {}): LLMClient {
   return realOr({
     async complete(request) {
-      const got = JSON.stringify(request.messages);
-      return { text: got === JSON.stringify(messages) ? text : `the model got: {"messages":${got}}`, usage: { inputTokens: 100, outputTokens: 20 }, stopReason: "end" };
+      const expected = { ...fields, messages };
+      const got = Object.fromEntries(Object.keys(expected).map((key) => [key, request[key as keyof typeof request]]));
+      const same = isDeepStrictEqual(JSON.parse(JSON.stringify(got)), JSON.parse(JSON.stringify(expected)));
+      return { text: same ? text : `the model got: ${JSON.stringify(got)}`, usage: { inputTokens: 100, outputTokens: 20 }, stopReason: "end" };
     },
   });
+}
+
+type ToolAnswer = { content: string; toolCalls?: ToolCall[] };
+
+/**
+ * A fake tool-calling model like the one in the tests: answers the steps in order (the last one repeats).
+ * `specs` describe the tools only for the real model ("real" in the command).
+ * A step { when: messages, answer } answers only when the model gets exactly these messages;
+ * any other messages → it answers the text "the model got: <the messages>".
+ */
+export function fakeToolModelWhen(steps: Array<ToolAnswer | { when: unknown[]; answer: ToolAnswer }>, specs: ToolSpec[] = []): ToolChatModel {
+  let index = 0;
+  return realToolsOr({
+    async chat(request) {
+      const step = steps[Math.min(index++, steps.length - 1)]!;
+      let answer: ToolAnswer;
+      if ("when" in step) {
+        const got = JSON.stringify(request.messages);
+        answer = isDeepStrictEqual(JSON.parse(got), JSON.parse(JSON.stringify(step.when))) ? step.answer : { content: `the model got: ${got}` };
+      } else answer = step;
+      const response: ToolChatResponse = { message: { role: "assistant", ...structuredClone(answer) }, usage: { inputTokens: 50, outputTokens: 10 } };
+      return response;
+    },
+  }, specs);
 }
 
 /** A fake tool-calling model: answers with the given messages in order (the last one repeats)  */

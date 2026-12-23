@@ -1,43 +1,41 @@
-import { describe, expect, it, vi } from "vitest";
-import { runPlan, type Step } from "../../src/agents/task3/task3";
+import { describe, expect, it } from "vitest";
+import { alwaysFails, planTable, returns, throws } from "../../src/agents/task3/plans";
+import { runPlan } from "../../src/agents/task3/task3";
 
-const works = (result: string): Step => async () => result;
-const fails: Step = async () => {
-  throw new Error("no email");
-};
+// Tests 1-5 are the examples in task3.md, with the same data. Every test checks only what runPlan returns or throws.
+// npm run test:agents:3 1 runs only test 1; npm run try:agents:3 1 runs the same call without the tests.
 
 describe("AGENT-003", () => {
-  it("makes a new plan after a problem and keeps the results", async () => {
-    const makePlan = vi.fn(async (problem: string | null) => (problem === null ? [works("found Ann"), fails] : [works("called Ann")]));
+  it("1. Example 1: plan 1 fails with no email, the new plan works", async () => {
+    const makePlan = planTable([
+      [null, [returns("found Ann"), throws("no email")]],
+      ["no email", [returns("called Ann")]],
+    ]);
     expect(await runPlan(makePlan)).toEqual(["found Ann", "called Ann"]);
-    expect(makePlan.mock.calls, "the calls of makePlan").toEqual([[null], ["no email"]]);
   });
 
-  it("gives up after 2 new plans", async () => {
-    const makePlan = vi.fn(async (_problem: string | null) => [fails]);
-    await expect(runPlan(makePlan)).rejects.toThrow("no email");
-    expect(makePlan).toHaveBeenCalledTimes(3);
+  it("2. Example 2: every plan fails → throws the error of plan 3", async () => {
+    await expect(runPlan(alwaysFails())).rejects.toThrow("no email (plan 3)");
   });
 
-  it("returns the results when nothing fails", async () => {
-    const makePlan = vi.fn(async (_problem: string | null) => [works("a"), works("b"), works("c")]);
+  it("3. Example 3: nothing fails", async () => {
+    expect(await runPlan(planTable([[null, [returns("a"), returns("b"), returns("c")]]]))).toEqual(["a", "b", "c"]);
+  });
+
+  it("4. Example 4: the second new plan works", async () => {
+    const makePlan = planTable([
+      [null, [returns("a"), throws("x")]],
+      ["x", [returns("b"), throws("y")]],
+      ["y", [returns("c")]],
+    ]);
     expect(await runPlan(makePlan)).toEqual(["a", "b", "c"]);
-    expect(makePlan).toHaveBeenCalledTimes(1);
   });
 
-  it("returns [] for an empty plan", async () => {
-    expect(await runPlan(async () => [])).toEqual([]);
-  });
-
-  it("can succeed with the second new plan", async () => {
-    const plans = [[works("a"), fails], [works("b"), fails], [works("c")]];
-    expect(await runPlan(async () => plans.shift()!)).toEqual(["a", "b", "c"]);
-  });
-
-  it("doesn't run the steps after a failed one", async () => {
-    const later = vi.fn(works("later"));
-    const plans = [[fails, later], [works("ok")]];
-    expect(await runPlan(async () => plans.shift()!)).toEqual(["ok"]);
-    expect(later).not.toHaveBeenCalled();
+  it("5. Example 5: the step after the failed one never runs", async () => {
+    const makePlan = planTable([
+      [null, [throws("no email"), returns("later")]],
+      ["no email", [returns("ok")]],
+    ]);
+    expect(await runPlan(makePlan)).toEqual(["ok"]);
   });
 });

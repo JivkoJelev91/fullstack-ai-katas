@@ -10,6 +10,11 @@ export interface Tool {
   dangerous: boolean;
 }
 
+// ============================================================================
+// YOUR CODE: only inside this function.
+// userRights.includes(right) says if the user has a right.
+// ============================================================================
+
 export function checkTool(userRights: string[], tool: Tool, approved: boolean): "denied" | "ask" | "run" {
   throw new Error("Not implemented: checkTool");
 }

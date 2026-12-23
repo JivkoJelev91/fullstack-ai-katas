@@ -7,6 +7,10 @@
  */
 import type { AgentMessage, ToolCall, ToolChatModel } from "../shared/tool-chat";
 
+// ============================================================================
+// HELPERS: ready, don't change them. You don't write code here (also runAgent at the bottom).
+// ============================================================================
+
 /** JSON text of a value with the keys of every object sorted: { b: 1, a: 2 } → '{"a":2,"b":1}'. */
 export function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
@@ -16,6 +20,12 @@ export function canonical(value: unknown): string {
   }
   return JSON.stringify(value);
 }
+
+// ============================================================================
+// YOUR CODE: only inside this function.
+// canonical(JSON.parse(text)) gives the same text for the same values. JSON.parse throws when the text is not JSON.
+// previous.some((p) => ...) is true when the function gives true for one of them.
+// ============================================================================
 
 export function isRepeat(previous: ToolCall[], call: ToolCall): boolean {
   throw new Error("Not implemented: isRepeat");

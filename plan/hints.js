@@ -50,16 +50,16 @@ window.HINTS = {
     ["Номерирай източниците с индекса + 1 и ги свържи с нов ред. Между тях и въпроса има един празен ред.", "Number the sources with index + 1 and join them with a new line. One empty line goes between them and the question."],
   ],
   "BASIC-012": [
-    ["Намери функцията по име в `tools`. Ако я няма, върни съобщението веднага.", "Find the function by name in `tools`. If it is not there, return the message right away."],
-    ["Сложи извикването в try/catch: при успех `JSON.stringify` на резултата, при грешка `Error: ` + съобщението ѝ.", "Put the call inside try/catch: on success `JSON.stringify` the result, on error `Error: ` + its message."],
+    ["Намери функцията по име в tools. Ако я няма, върни съобщението веднага.", "Find the function by its name in tools. If it is not there, return the message at once."],
+    ["Сложи извикването в try/catch: при успех резултатът става JSON текст, при грешка Error: и съобщението ѝ.", "Put the call in try/catch: on success the result becomes JSON text, on an error Error: and its message."],
   ],
   "BASIC-013": [
     ["Цикълът се върти най-много `maxSteps` пъти. Във всяка стъпка: питаш модела и добавяш отговора му в съобщенията.", "The loop runs at most `maxSteps` times. Every step: ask the model and add its answer to the messages."],
     ["Отговор без `toolCalls` е краят: връщаш го. Ако цикълът свърши, без да се върнеш, хвърли грешка.", "An answer without `toolCalls` is the end: return it. If the loop ends without returning, throw."],
   ],
   "BASIC-014": [
-    ["Раздели съобщенията на две: по-старите и последните `keep` (`slice` с отрицателно число).", "Split the messages in two: the older ones and the last `keep` (`slice` with a negative number)."],
-    ["По-старите стават редове `role: content`, свързани с нов ред, в едно съобщение към модела.", "The older ones become lines `role: content`, joined with a new line, in one message to the model."],
+    ["Раздели съобщенията на две: по-старите и последните keep.", "Split the messages in two: the older ones and the last keep."],
+    ["По-старите стават редове роля: текст, свързани с нов ред, в едно съобщение към модела. Отговорът му става първото съобщение с Summary: отпред.", "The older ones become lines role: text, joined with a new line, in one message to the model. Its answer becomes the first message, with Summary: in front."],
   ],
   "BASIC-015": [
     ["Пази за всяка категория два брояча: колко са всички и колко са верни.", "Keep two counters for every category: how many in all and how many correct."],
@@ -186,12 +186,12 @@ window.HINTS = {
     ["Числото 1 е първият източник. Добавяй източник само ако го има и още не е в резултата.", "Number 1 is the first source. Add a source only if it exists and is not in the result yet."],
   ],
   "BACKEND-019": [
-    ["Пази всички задачи в `Map` по id и отделен масив с id-тата, които чакат.", "Keep all jobs in a `Map` by id and a separate array with the ids that wait."],
-    ["`runNext` взима първия от масива (`shift`); при неуспех с оставащи опити го слага обратно накрая (`push`).", "`runNext` takes the first from the array (`shift`); on failure with tries left it puts it back at the end (`push`)."],
+    ["Пази всички задачи по id (Map) и отделен списък с id-тата, които чакат, най-старото първо.", "Keep all jobs by id (a Map) and a separate list of the ids that wait, the oldest first."],
+    ["runNext взима първото id от списъка. При неуспех и оставащи опити го слага обратно в края на списъка.", "runNext takes the first id of the list. On a failure with attempts left, it puts it back at the end of the list."],
   ],
   "BACKEND-020": [
-    ["Цикъл `while (run.next < steps.length)`: стъпката е `steps[run.next]`.", "A loop `while (run.next < steps.length)`: the step is `steps[run.next]`."],
-    ["Провери за риск и одобрение преди `execute`; след рискова стъпка нулирай одобрението.", "Check for risk and approval before `execute`; after a risky step reset the approval."],
+    ["Върти, докато има стъпки след run.next. Следващата стъпка винаги е тази на индекс run.next.", "Loop while there are steps after run.next. The next step is always the one at index run.next."],
+    ["Провери риска и одобрението, преди да пуснеш стъпката. След като рискова стъпка мине, одобрението е изразходвано.", "Check the risk and the approval before you run the step. After a risky step has run, the approval is used up."],
   ],
   "BACKEND-021": [
     ["Middleware-ът извиква `next()` веднага, всеки път.", "The middleware calls `next()` right away, every time."],
@@ -354,20 +354,20 @@ window.HINTS = {
     ["Правото се проверява с `userRights.includes(tool.right)`.", "The right is checked with `userRights.includes(tool.right)`."],
   ],
   "AGENT-003": [
-    ["Външен цикъл за плановете (най-много 3), вътрешен за стъпките; резултатите са в един общ масив.", "An outer loop for the plans (at most 3), an inner one for the steps; the results are in one shared array."],
-    ["Сложи вътрешния цикъл в try/catch: при грешка запомни съобщението за следващия `makePlan`; след третия план хвърли.", "Put the inner loop inside try/catch: on error keep the message for the next `makePlan`; after the third plan throw."],
+    ["Два цикъла: външен за плановете (най-много 3) и вътрешен за стъпките на плана. Резултатите са в един общ масив.", "Two loops: an outer one for the plans (at most 3) and an inner one for the steps of a plan. The results are in one shared array."],
+    ["Сложи вътрешния цикъл в try/catch: при грешка запомни съобщението ѝ за следващия makePlan; ако това беше третият план, хвърли грешката.", "Put the inner loop in try/catch: on an error remember its message for the next makePlan; if it was the third plan, throw the error."],
   ],
   "AGENT-004": [
-    ["Извикването на рутера е в try/catch; при грешка името е празно.", "The router call goes inside try/catch; on error the name is empty."],
-    ["`agents.find(a => a.name === name) ?? agents[0]` избира агента.", "`agents.find(a => a.name === name) ?? agents[0]` picks the agent."],
+    ["Сложи извикването на рутера в try/catch: при грешка няма име, и пак продължаваш.", "Put the call of the router in try/catch: on an error there is no name, and you still go on."],
+    ["Търси агент с точно това име; ако няма такъв, вземи първия от списъка. Само на него викаш answer.", "Look for an agent with exactly this name; if there is none, take the first of the list. Call answer only on it."],
   ],
   "AGENT-005": [
-    ["Направи помощна функция „ключ на аргументите“: `canonical(JSON.parse(text))`, а при грешка самият текст.", "Make a helper \"arguments key\": `canonical(JSON.parse(text))`, and on error the text itself."],
-    ["`previous.some(p => p.name === call.name && key(p) === key(call))`.", "`previous.some(p => p.name === call.name && key(p) === key(call))`."],
+    ["Направи си малка функция, която дава „ключ“ на аргументите: подреденият текст, а ако текстът не е JSON, самият текст.", "Write a small function that gives a \"key\" for the arguments: the sorted text, or the text itself when it is not JSON."],
+    ["Повторение е, когато някое от предишните извиквания е със същото име и със същия ключ.", "It is a repeat when one of the previous calls has the same name and the same key."],
   ],
   "AGENT-006": [
-    ["Първо направи текста: `typeof result === \"string\"` ? result : `JSON.stringify(result)`.", "First make the text: `typeof result === \"string\"` ? result : `JSON.stringify(result)`."],
-    ["Ако е дълъг, `slice(0, maxChars)` и бележка с `text.length - maxChars`.", "If it is long, `slice(0, maxChars)` and a note with `text.length - maxChars`."],
+    ["Първо направи текста: string остава какъвто е, всичко друго минава през JSON.stringify.", "First make the text: a string stays as it is, everything else goes through JSON.stringify."],
+    ["Ако текстът е по-дълъг от maxChars, вземи началото му и бележка колко знака си махнал.", "If the text is longer than maxChars, take its start and a note how many characters you left out."],
   ],
   "AIOPS-001": [
     ["Направи текста с малки букви веднъж.", "Make the text lower case once."],
