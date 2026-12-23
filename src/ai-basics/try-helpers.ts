@@ -74,6 +74,19 @@ export function fakeLLM(...answers: string[]): LLMClient {
   });
 }
 
+/**
+ * A fake model like the one in the tests: answers `text` only when it gets exactly `messages`.
+ * Any other messages → it answers "the model got: <the messages>", so a wrong message shows up in what your function returns.
+ */
+export function fakeLLMWhen(messages: Array<{ role: string; content: string }>, text: string): LLMClient {
+  return realOr({
+    async complete(request) {
+      const got = JSON.stringify(request.messages);
+      return { text: got === JSON.stringify(messages) ? text : `the model got: {"messages":${got}}`, usage: { inputTokens: 100, outputTokens: 20 }, stopReason: "end" };
+    },
+  });
+}
+
 /** A fake tool-calling model: answers with the given messages in order (the last one repeats)  */
 export function fakeToolModel(...answers: Array<{ content: string; toolCalls?: ToolCall[] }>): ToolChatModel {
   let index = 0;

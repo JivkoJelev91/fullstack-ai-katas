@@ -10,6 +10,11 @@ export interface Quote {
   text: string;
 }
 
+// ============================================================================
+// YOUR CODE: only inside this function.
+// sources[quote.source - 1] is the source of a quote (source 1 is sources[0]). text.includes(part) says if part is in text.
+// ============================================================================
+
 export function wrongQuotes(quotes: Quote[], sources: string[]): string[] {
   throw new Error("Not implemented: wrongQuotes");
 }

@@ -20,6 +20,12 @@ export interface Access {
   documentId: string;
 }
 
+// ============================================================================
+// YOUR CODE: only inside this function.
+// users: who is there. documents: { id, title }. access: one row = this user can read this document.
+// Return an object: { [user id]: [titles] }.
+// ============================================================================
+
 export function documentsByUser(users: User[], documents: Document[], access: Access[]): Record<string, string[]> {
   throw new Error("Not implemented: documentsByUser");
 }

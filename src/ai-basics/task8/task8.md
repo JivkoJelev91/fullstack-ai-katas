@@ -4,7 +4,9 @@
 
 ## REQUIREMENT
 
-Semantic search: write `findBest(questionVector, documents, count)`. Compare the question's vector with every document's vector and return the ids of the `count` most similar documents, the most similar first. Fewer documents than `count` → all of them. Don't change `documents` (sort a copy). `cosineSimilarity(a, b)` is ready in the starter.
+Semantic search: write `findBest(questionVector, documents, count)`. Compare the question's vector with every document's vector, and return the ids of the `count` most similar documents, the most similar first. Fewer documents than `count` → all of them.
+
+`cosineSimilarity(a, b)` is ready in the starter: it gives how similar two vectors are, from `-1` to `1` (bigger is more similar). `documents` belongs to the caller, so sort a copy (`[...documents]`), not `documents` itself.
 
 ## Example 1
 
@@ -38,10 +40,19 @@ OUTPUT: ["refunds", "prices", "cats"]
 ## Example 4
 
 ```text
+INPUT:  questionVector = [4, 3], documents = same as Example 1, count = 3
+OUTPUT: ["prices", "refunds", "cats"]
+```
+
+**Explanation:** similarities: prices 1, refunds 0.8, cats 0.6.
+
+## Example 5
+
+```text
 INPUT:  questionVector = [1, 0], documents = same as Example 1, count = 0
 OUTPUT: []
 ```
 
 ## See your logs
 
-Put `console.log` anywhere in `task8.ts`, then run `npm run try:basics:8` (or open `task8.ts` and press **F5**). It calls `findBest` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:8 2`.
+Put `console.log` anywhere in `task8.ts`, then run `npm run try:basics:8` (or open `task8.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:basics:8 2`.

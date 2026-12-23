@@ -170,20 +170,20 @@ window.HINTS = {
     ["Проверката е преди извикването на модела; добавянето на цената е след него.", "The check is before the model call; adding the cost is after it."],
   ],
   "BACKEND-015": [
-    ["Проверките са в реда от условието: първо типът, после дължината.", "The checks go in the order of the task: first the type, then the length."],
-    ["При всеки отговор `return res.status(...).json({})`, за да не продължи надолу.", "For every response `return res.status(...).json({})`, so it doesn't go on."],
+    ["Проверките са в реда от условието: първо типът, после дължината. Всеки грешен случай отговаря веднага и не продължава надолу.", "The checks go in the order of the spec: first the type, then the length. Every wrong case answers at once and does not go further down."],
+    ["Чак когато и двете проверки минат, добави текста в края на опашката. Позицията е колко документа има в опашката след това.", "Only when both checks pass, add the text at the end of the queue. The position is how many documents are in the queue after that."],
   ],
   "BACKEND-016": [
-    ["Едно извикване `await embedder.embed(texts)` дава всички вектори наведнъж.", "One call `await embedder.embed(texts)` gives all vectors at once."],
-    ["`texts.map((text, i) => ...)` дава и позицията за id-то и вектора на същата позиция.", "`texts.map((text, i) => ...)` gives the position for the id and the vector at the same position."],
+    ["Извикай embedder-а веднъж с целия масив текстове. Получаваш масив вектори в същия ред.", "Call the embedder once with the whole array of texts. You get an array of vectors in the same order."],
+    ["Мини през текстовете с позицията им: позицията е и в id-то, и показва кой вектор е на този текст.", "Go through the texts with their position: the position is in the id, and it also says which vector belongs to this text."],
   ],
   "BACKEND-017": [
-    ["Първо `filter` по `userId`, после всичко друго.", "First `filter` by `userId`, then everything else."],
-    ["Сортирай по `cosineSimilarity` с `queryVector` (от голямо към малко), вземи `count` и само `text`.", "Sort by `cosineSimilarity` with `queryVector` (largest first), take `count` and only `text`."],
+    ["Първо остави само парчетата на този потребител. Всичко останало прави само с тях.", "First keep only this user's chunks. Do everything else only with them."],
+    ["Подреди ги по сходство с въпроса, от най-голямото, вземи първите count и от всяко само текста.", "Sort them by similarity to the question, the biggest first, take the first count, and from each only the text."],
   ],
   "BACKEND-018": [
-    ["Регексът `/\\[(\\d+)\\]/g` с `matchAll` дава всяко число в скоби.", "The regex `/\\[(\\d+)\\]/g` with `matchAll` gives every number in brackets."],
-    ["Числото n е `sources[n - 1]`. Добавяй само ако съществува и още го няма в резултата.", "Number n is `sources[n - 1]`. Add it only if it exists and is not in the result yet."],
+    ["Регексът търси отваряща скоба, едно или повече числа и затваряща скоба; числата слагаш в група, за да ги вземеш после. С matchAll минаваш през всички намерени.", "The regex looks for an opening bracket, one or more digits and a closing bracket; put the digits in a group so you can take them later. matchAll goes through every match."],
+    ["Числото 1 е първият източник. Добавяй източник само ако го има и още не е в резултата.", "Number 1 is the first source. Add a source only if it exists and is not in the result yet."],
   ],
   "BACKEND-019": [
     ["Пази всички задачи в `Map` по id и отделен масив с id-тата, които чакат.", "Keep all jobs in a `Map` by id and a separate array with the ids that wait."],
@@ -522,16 +522,16 @@ window.HINTS = {
     ["`remove`: ключовете на `saved`, които ги няма в `now` (`in`).", "`remove`: the keys of `saved` that are not in `now` (`in`)."],
   ],
   "RAG-003": [
-    ["`Map` id → точки; добави `1 / (index + 1)` от всеки списък.", "A `Map` id → points; add `1 / (index + 1)` from each list."],
-    ["Сортирай ключовете по точки, от голямо към малко.", "Sort the keys by points, largest first."],
+    ["Пази точките на всяко id на едно място (обект или Map). Мини през двата списъка и добавяй точките на всяко място.", "Keep the points of every id in one place (an object or a Map). Go through both lists and add the points of every place."],
+    ["Първото място е с индекс 0, а точките му са 1. След това подреди id-тата по точки, от най-много.", "The first place has index 0, and its points are 1. Then sort the ids by points, the most first."],
   ],
   "RAG-004": [
     ["Започни с `must` с едното правило за компанията.", "Start with `must` holding the one rule for the company."],
     ["Само ако `documentIds.length > 0`, добави второто правило с `any`.", "Only if `documentIds.length > 0`, add the second rule with `any`."],
   ],
   "RAG-005": [
-    ["Източникът на цитат е `sources[quote.source - 1]`.", "A quote's source is `sources[quote.source - 1]`."],
-    ["`filter` на цитатите, чийто текст не е `includes` в източника им, после `map` към текста.", "`filter` the quotes whose text is not `includes` in their source, then `map` to the text."],
+    ["Намери източника на всеки цитат: номер 1 е първият елемент на sources.", "Find the source of every quote: number 1 is the first item of sources."],
+    ["Остави цитатите, чийто текст не е точно в техния източник, и от тях върни само текста.", "Keep the quotes whose text is not exactly in their source, and return only their text."],
   ],
   "RAG-006": [
     ["`findIndex` намира първия, който е в `relevant`.", "`findIndex` finds the first one that is in `relevant`."],

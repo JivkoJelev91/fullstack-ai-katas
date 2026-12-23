@@ -8,8 +8,8 @@ import { createApp } from "./task15";
 
 const PORT = Number(process.env.PORT ?? 3000);
 
-// The queue starts empty. GET /queue (only in this file) shows what is in it.
-const queue: string[] = [];
+// The queue starts with one document. GET /queue (only in this file) shows what is in it.
+const queue: string[] = ["Old doc."];
 
 const app = createApp(queue);
 app.get("/queue", (_req, res) => {
@@ -25,6 +25,6 @@ app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`BACKEND-015 running on http://localhost:${PORT} with an empty queue (GET /queue shows it)`);
+  console.log(`BACKEND-015 running on http://localhost:${PORT} with queue = ["Old doc."] (GET /queue shows it)`);
   console.log("Send requests from src/backend/task15/requests.http");
 });

@@ -22,19 +22,32 @@ OUTPUT: { u1: ["Prices", "Salaries"], u2: ["Prices"], u3: [] }
 ## Example 2
 
 ```text
+INPUT:  users = same as Example 1, documents = same as Example 1
+        access    = [ { userId: "u1", documentId: "d2" },
+                      { userId: "u1", documentId: "d1" } ]
+OUTPUT: { u1: ["Salaries", "Prices"], u2: [], u3: [] }
+```
+
+**Explanation:** the titles follow the order of the `access` rows (d2 first), not the order of `documents`.
+
+## Example 3
+
+```text
 INPUT:  users = same as Example 1, documents = same as Example 1, access = []
 OUTPUT: { u1: [], u2: [], u3: [] }
 ```
 
 **Explanation:** no rows: every user still has a key, with `[]`.
 
-## Example 3
+## Example 4
 
 ```text
 INPUT:  users = [], documents = same as Example 1, access = []
 OUTPUT: {}
 ```
 
+**Explanation:** no users, so no keys.
+
 ## See your logs
 
-Put `console.log` anywhere in `task10.ts`, then run `npm run try:basics:10` (or open `task10.ts` and press **F5**). It calls `documentsByUser` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:10 2`.
+Put `console.log` anywhere in `task10.ts`, then run `npm run try:basics:10` (or open `task10.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:basics:10 2`.

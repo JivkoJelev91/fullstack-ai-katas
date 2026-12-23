@@ -7,7 +7,11 @@
  */
 import express, { type Express } from "express";
 
-// queue comes from the caller: ./server.ts (npm run dev:backend:15) or the tests in tests/backend/task15.test.ts.
+// ============================================================================
+// YOUR CODE: only inside app.post("/documents", ...).
+// queue comes from the caller: ./server.ts (npm run dev:backend:15) or the tests. It already has documents.
+// req.body is the JSON body. res.status(202).json({ ... }) answers with a status and a body.
+// ============================================================================
 export function createApp(queue: string[]): Express {
   const app = express();
   app.use(express.json());

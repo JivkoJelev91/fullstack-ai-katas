@@ -9,5 +9,6 @@ await tryExample(1, {
   1: () => findBest([1, 0], documents, 2),
   2: () => findBest([0, 1], documents, 1),
   3: () => findBest([1, 0], documents, 10),
-  4: () => findBest([1, 0], documents, 0),
+  4: () => findBest([4, 3], documents, 3),
+  5: () => findBest([1, 0], documents, 0),
 });

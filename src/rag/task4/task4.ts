@@ -9,6 +9,11 @@ export interface Filter {
   must: Array<{ key: string; match: { value: string } | { any: string[] } }>;
 }
 
+// ============================================================================
+// YOUR CODE: only inside this function.
+// Return a plain object: { must: [ ... ] }.
+// ============================================================================
+
 export function buildFilter(companyId: string, documentIds: string[]): Filter {
   throw new Error("Not implemented: buildFilter");
 }

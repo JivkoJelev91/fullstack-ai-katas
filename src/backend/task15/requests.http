@@ -1,27 +1,39 @@
 # BACKEND-015 manual requests.
-# 1. Start the server: npm run dev:backend:15
+# 1. Start the server: npm run dev:backend:15   (it starts with queue = ["Old doc."])
 # 2. Click "Send Request" above a request (VS Code extension "REST Client").
+# The queue keeps its documents until the server restarts, so every accepted POST gets the next position.
 
 @host = http://localhost:3000
-# The queue keeps its documents until the server restarts.
 
-### Text (expect 202 {})
+### Example 1: text (expect 202 { "position": 2 } right after the start)
 POST {{host}}/documents
 Content-Type: application/json
 
 { "type": "text", "content": "Cats purr." }
 
-### Wrong type (expect 415 {})
+### Example 3: wrong type (expect 415 {})
 POST {{host}}/documents
 Content-Type: application/json
 
 { "type": "video", "content": "Cats purr." }
 
-### Too long (expect 413 {})
+### Example 4: 21 characters (expect 413 {})
 POST {{host}}/documents
 Content-Type: application/json
 
-{ "type": "text", "content": "A text with more than 20 characters" }
+{ "type": "text", "content": "Twenty-one characters" }
 
-### What is in the queue (expect ["Cats purr."] after the requests above)
+### Example 5: exactly 20 characters (expect 202 with the next position)
+POST {{host}}/documents
+Content-Type: application/json
+
+{ "type": "text", "content": "Exactly twenty chars" }
+
+### Example 6: wrong type and too long (expect 415 {}: the type is checked first)
+POST {{host}}/documents
+Content-Type: application/json
+
+{ "type": "video", "content": "Twenty-one characters" }
+
+### What is in the queue
 GET {{host}}/queue

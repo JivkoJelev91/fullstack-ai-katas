@@ -42,6 +42,15 @@ OUTPUT: ["a b"]
 
 **Explanation:** the whole text fits in one chunk.
 
+## Example 5
+
+```text
+INPUT:  text = "a b c d e f g", size = 4, overlap = 2
+OUTPUT: ["a b c d", "c d e f", "e f g"]
+```
+
+**Explanation:** with `overlap = 2` every next chunk starts with the last 2 words of the previous one: `c d`, then `e f`.
+
 ## See your logs
 
-Put `console.log` anywhere in `task9.ts`, then run `npm run try:basics:9` (or open `task9.ts` and press **F5**). It calls `splitText` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:9 2`.
+Put `console.log` anywhere in `task9.ts`, then run `npm run try:basics:9` (or open `task9.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:basics:9 2`.

@@ -8,4 +8,5 @@ await tryExample(1, {
   2: () => cosineSimilarity([1, 0], [5, 0]),
   3: () => cosineSimilarity([1, 0], [-1, 0]),
   4: () => cosineSimilarity([0, 0], [1, 2]),
+  5: () => cosineSimilarity([0, 3, 4], [0, 0, 5]),
 });

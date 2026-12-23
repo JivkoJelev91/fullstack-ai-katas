@@ -10,6 +10,11 @@ export interface Part {
   text: string;
 }
 
+// ============================================================================
+// YOUR CODE: only inside this function.
+// line.startsWith("# ") says if a line starts with "# "; line.slice(2) is the line without its first 2 characters.
+// ============================================================================
+
 export function splitByHeading(text: string): Part[] {
   throw new Error("Not implemented: splitByHeading");
 }

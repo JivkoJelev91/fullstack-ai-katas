@@ -9,6 +9,7 @@ const access = [{ userId: "u1", documentId: "d1" }, { userId: "u2", documentId: 
 
 await tryExample(1, {
   1: () => documentsByUser(users, documents, access),
-  2: () => documentsByUser(users, documents, []),
-  3: () => documentsByUser([], documents, []),
+  2: () => documentsByUser(users, documents, [{ userId: "u1", documentId: "d2" }, { userId: "u1", documentId: "d1" }]),
+  3: () => documentsByUser(users, documents, []),
+  4: () => documentsByUser([], documents, []),
 });

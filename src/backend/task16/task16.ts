@@ -13,6 +13,12 @@ export interface Chunk {
   vector: number[];
 }
 
+// ============================================================================
+// YOUR CODE: only inside this function.
+// const vectors = await embedder.embed(list);   one vector per text of list, in the same order
+// array.map((item, i) => ...) gives the item and its position i.
+// ============================================================================
+
 export async function embedChunks(documentId: string, texts: string[], embedder: Embedder): Promise<Chunk[]> {
   throw new Error("Not implemented: embedChunks");
 }

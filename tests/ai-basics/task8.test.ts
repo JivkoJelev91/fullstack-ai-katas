@@ -1,37 +1,33 @@
 import { describe, expect, it } from "vitest";
 import { findBest } from "../../src/ai-basics/task8/task8";
 
-const documents = [
+// Tests 1-5 are the examples in task8.md, with the same data. Every test checks only what findBest returns.
+// npm run test:basics:8 1 runs only test 1; npm run try:basics:8 1 runs the same call without the tests.
+
+const documents = () => [
   { id: "cats", vector: [0, 1] },
   { id: "refunds", vector: [1, 0] },
   { id: "prices", vector: [4, 3] },
 ];
 
 describe("BASIC-008", () => {
-  it("returns the most similar documents, best first", () => {
-    expect(findBest([1, 0], documents, 2)).toEqual(["refunds", "prices"]);
+  it("1. Example 1: question [1, 0], count = 2", () => {
+    expect(findBest([1, 0], documents(), 2)).toEqual(["refunds", "prices"]);
   });
 
-  it("depends on the question", () => {
-    expect(findBest([0, 1], documents, 1)).toEqual(["cats"]);
+  it("2. Example 2: question [0, 1], count = 1", () => {
+    expect(findBest([0, 1], documents(), 1)).toEqual(["cats"]);
   });
 
-  it("returns all documents when there are fewer than count", () => {
-    expect(findBest([1, 0], documents, 10)).toEqual(["refunds", "prices", "cats"]);
+  it("3. Example 3: question [1, 0], count = 10", () => {
+    expect(findBest([1, 0], documents(), 10)).toEqual(["refunds", "prices", "cats"]);
   });
 
-  it("does not change the documents array", () => {
-    const copy = [...documents];
-    findBest([1, 0], copy, 2);
-    expect(copy.map((document) => document.id)).toEqual(["cats", "refunds", "prices"]);
+  it("4. Example 4: question [4, 3], count = 3", () => {
+    expect(findBest([4, 3], documents(), 3)).toEqual(["prices", "refunds", "cats"]);
   });
 
-  it.each([
-    [[1, 0], 1, ["refunds"]],
-    [[4, 3], 3, ["prices", "refunds", "cats"]],
-    [[0, 1], 2, ["cats", "prices"]],
-    [[1, 0], 0, []],
-  ] as Array<[number[], number, string[]]>)("question %j, count %d → %j", (question, count, expected) => {
-    expect(findBest(question, documents, count)).toEqual(expected);
+  it("5. Example 5: question [1, 0], count = 0 → []", () => {
+    expect(findBest([1, 0], documents(), 0)).toEqual([]);
   });
 });

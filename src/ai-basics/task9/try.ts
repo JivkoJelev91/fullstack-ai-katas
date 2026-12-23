@@ -8,4 +8,5 @@ await tryExample(1, {
   2: () => splitText("a b c d", 2, 0),
   3: () => splitText("a b c d e", 3, 1),
   4: () => splitText("a b", 5, 1),
+  5: () => splitText("a b c d e f g", 4, 2),
 });

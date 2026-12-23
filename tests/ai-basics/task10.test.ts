@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { documentsByUser } from "../../src/ai-basics/task10/task10";
 
+// Tests 1-4 are the examples in task10.md, with the same data. Every test checks only what documentsByUser returns.
+// npm run test:basics:10 1 runs only test 1; npm run try:basics:10 1 runs the same call without the tests.
+
 const users = [{ id: "u1" }, { id: "u2" }, { id: "u3" }];
 const documents = [
   { id: "d1", title: "Prices" },
@@ -8,7 +11,7 @@ const documents = [
 ];
 
 describe("BASIC-010", () => {
-  it("groups the titles by user", () => {
+  it("1. Example 1: u1 → d1, u2 → d1, u1 → d2", () => {
     const access = [
       { userId: "u1", documentId: "d1" },
       { userId: "u2", documentId: "d1" },
@@ -17,27 +20,19 @@ describe("BASIC-010", () => {
     expect(documentsByUser(users, documents, access)).toEqual({ u1: ["Prices", "Salaries"], u2: ["Prices"], u3: [] });
   });
 
-  it("keeps the order of the access rows", () => {
+  it("2. Example 2: u1 → d2, u1 → d1", () => {
     const access = [
       { userId: "u1", documentId: "d2" },
       { userId: "u1", documentId: "d1" },
     ];
-    expect(documentsByUser(users, documents, access).u1).toEqual(["Salaries", "Prices"]);
+    expect(documentsByUser(users, documents, access)).toEqual({ u1: ["Salaries", "Prices"], u2: [], u3: [] });
   });
 
-  it("gives every user [] when there is no access", () => {
+  it("3. Example 3: access = [] → every user has []", () => {
     expect(documentsByUser(users, documents, [])).toEqual({ u1: [], u2: [], u3: [] });
   });
 
-  it.each([
-    ["one document for everybody", [["u1", "d1"], ["u2", "d1"], ["u3", "d1"]], { u1: ["Prices"], u2: ["Prices"], u3: ["Prices"] }],
-    ["only the last user", [["u3", "d2"]], { u1: [], u2: [], u3: ["Salaries"] }],
-    ["everything for one user", [["u2", "d1"], ["u2", "d2"]], { u1: [], u2: ["Prices", "Salaries"], u3: [] }],
-  ] as Array<[string, string[][], Record<string, string[]>]>)("%s", (_name, rows, expected) => {
-    expect(documentsByUser(users, documents, rows.map(([userId, documentId]) => ({ userId: userId!, documentId: documentId! })))).toEqual(expected);
-  });
-
-  it("returns {} when there are no users", () => {
+  it("4. Example 4: users = [] → {}", () => {
     expect(documentsByUser([], documents, [])).toEqual({});
   });
 });

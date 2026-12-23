@@ -1,10 +1,10 @@
 # Answers with Citations
 
-**Task ID:** BACKEND-018 · **File:** `src/backend/task18/task18.ts` · **Tests:** `npm run test:backend:18`
+**Task ID:** BACKEND-018 · **File:** `src/backend/task18/task18.ts` · **Tests:** `npm run test:backend:18` · **Try:** F5 or `npm run try:backend:18`
 
 ## REQUIREMENT
 
-The model writes `[1]` or `[2]` after a fact; you show which documents these are. Write `citedSources(answer, sources)`: return the sources the answer uses, in the order they first appear, each once. `[1]` is the first source. Ignore a number without a source (the model sometimes invents one). Use a regex with `matchAll`; write `\[` and `\]` for real brackets.
+The model writes `[1]` or `[2]` after a fact; you show which documents these are. Write `citedSources(answer, sources)`: return the sources the answer uses, in the order they first appear, each once. `[1]` is the first source. `[0]` and a number bigger than the count of sources have no source: ignore them (the model sometimes invents one). Use a regex with `matchAll`; write `\[` and `\]` for real brackets.
 
 ## Example 1
 
@@ -31,3 +31,27 @@ OUTPUT: ["dogs.md"]
 INPUT:  answer = "No idea.", sources = same as Example 1
 OUTPUT: []
 ```
+
+**Explanation:** no `[number]` in the answer.
+
+## Example 4
+
+```text
+INPUT:  answer = "Both [1][2].", sources = same as Example 1
+OUTPUT: ["cats.md", "dogs.md"]
+```
+
+**Explanation:** two citations next to each other are two citations.
+
+## Example 5
+
+```text
+INPUT:  answer = "There is no [0].", sources = same as Example 1
+OUTPUT: []
+```
+
+**Explanation:** `[1]` is the first source, so `[0]` has no source.
+
+## See your logs
+
+Put `console.log` anywhere in `task18.ts`, then run `npm run try:backend:18` (or open `task18.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:backend:18 2`.
