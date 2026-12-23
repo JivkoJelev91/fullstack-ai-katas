@@ -2,34 +2,26 @@ import { describe, expect, it } from "vitest";
 import { createServer } from "../../src/mcp/task1/task1";
 import { connect } from "../support/mcp";
 
-const notes = ["Buy milk", "Call Ana", "Milk is cheap"];
-const search = async (word: string) => {
-  const client = await connect(createServer(notes));
-  return (await client.callTool({ name: "search_notes", arguments: { word } })).content;
-};
+// Tests 1-4 are the examples in task1.md, with the same data. Every test checks only what the MCP client gets back from the tool.
+// npm run test:mcp:1 1 runs only test 1; npm run try:mcp:1 1 runs the same call without the tests.
+
+const notes = () => ["Buy milk", "Call Ana", "Milk is cheap"];
+const search = async (word: string) => (await connect(createServer(notes()))).callTool({ name: "search_notes", arguments: { word } });
 
 describe("MCP-001", () => {
-  it("has the tool search_notes", async () => {
-    const client = await connect(createServer(notes));
-    const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name)).toEqual(["search_notes"]);
-    expect(tools[0]!.inputSchema.properties).toHaveProperty("word");
+  it("1. Example 1: word = milk", async () => {
+    expect(await search("milk")).toEqual({ content: [{ type: "text", text: "Buy milk\nMilk is cheap" }] });
   });
 
-  it("returns the notes with the word", async () => {
-    expect(await search("milk")).toEqual([{ type: "text", text: "Buy milk\nMilk is cheap" }]);
+  it("2. Example 2: word = pizza", async () => {
+    expect(await search("pizza")).toEqual({ content: [{ type: "text", text: "No notes found" }] });
   });
 
-  it("says when nothing is found", async () => {
-    expect(await search("pizza")).toEqual([{ type: "text", text: "No notes found" }]);
+  it("3. Example 3: word = ANA", async () => {
+    expect(await search("ANA")).toEqual({ content: [{ type: "text", text: "Call Ana" }] });
   });
 
-  it.each([
-    ["MILK", "Buy milk\nMilk is cheap"],
-    ["ana", "Call Ana"],
-    ["cheap", "Milk is cheap"],
-    ["mil", "Buy milk\nMilk is cheap"],
-  ])("the word %s", async (word, expected) => {
-    expect(await search(word)).toEqual([{ type: "text", text: expected }]);
+  it("4. Example 4: word = mil", async () => {
+    expect(await search("mil")).toEqual({ content: [{ type: "text", text: "Buy milk\nMilk is cheap" }] });
   });
 });

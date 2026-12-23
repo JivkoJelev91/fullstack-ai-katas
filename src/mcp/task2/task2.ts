@@ -8,8 +8,13 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-// A failed result looks like this:
+// ============================================================================
+// YOUR CODE: only inside createServer, before return. Register the tool like in MCP-001:
+//   server.registerTool("order", { description: "...", inputSchema: z.object({ ... }) }, async (input) => ({ ... }));
+// A refused result looks like this:
 //   { content: [{ type: "text", text: "why it failed" }], isError: true }
+// stock.get(product) is how many are left (undefined when there is no such product).
+// ============================================================================
 export function createServer(stock: Map<string, number>): McpServer {
   const server = new McpServer({ name: "shop", version: "1.0.0" });
   throw new Error("Not implemented: createServer");

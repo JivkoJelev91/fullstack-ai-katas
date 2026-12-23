@@ -490,28 +490,28 @@ window.HINTS = {
     ["Пет `addEdge`: два от START, два към writeSummary, един към END.", "Five `addEdge`s: two from START, two into writeSummary, one to END."],
   ],
   "MCP-001": [
-    ["`server.registerTool(\"search_notes\", { inputSchema: { word: z.string() } }, async ({ word }) => ...)`.", "`server.registerTool(\"search_notes\", { inputSchema: { word: z.string() } }, async ({ word }) => ...)`."],
-    ["Резултатът е `{ content: [{ type: \"text\", text }] }`; текстът е намерените бележки, свързани с нов ред.", "The result is `{ content: [{ type: \"text\", text }] }`; the text is the found notes joined with a new line."],
+    ["Регистрирай един инструмент с името и описанието от условието; входът му е обект с едно текстово поле word. Как се регистрира е показано в стартера.", "Register one tool with the name and description from the spec; its input is an object with one text field, word. The starter shows how to register it."],
+    ["Вътре сравнявай с малки букви от двете страни. Намерените бележки свържи с нов ред; ако няма нито една, текстът е съобщението от условието.", "Inside, compare in lower case on both sides. Join the found notes with a new line; if there are none, the text is the message from the spec."],
   ],
   "MCP-002": [
-    ["Три случая в реда: няма продукт, няма достатъчно, има.", "Three cases in order: no product, not enough, enough."],
-    ["При грешка върни `{ content: [...], isError: true }`; при успех намали `stock` с `set`.", "On error return `{ content: [...], isError: true }`; on success lower `stock` with `set`."],
+    ["Провери трите случая точно в този ред: няма такъв продукт, остават по-малко от поисканите, иначе поръчката минава.", "Check the three cases in exactly this order: no such product, fewer left than asked, otherwise the order goes through."],
+    ["Отказът е нормален резултат с флаг за грешка, не хвърлена грешка. Наличността намаляваш само когато поръчката мине.", "A refusal is a normal result with an error flag, not a thrown error. Lower the stock only when the order goes through."],
   ],
   "MCP-003": [
-    ["Вземи инструментите веднъж преди цикъла и ги превърни в `{ name, description, parameters }`.", "Get the tools once before the loop and turn them into `{ name, description, parameters }`."],
-    ["Цикълът е като в BASIC-013; само изпълнението е `client.callTool({ name, arguments: JSON.parse(...) })`.", "The loop is like BASIC-013; only running the tool is `client.callTool({ name, arguments: JSON.parse(...) })`."],
+    ["Вземи инструментите от сървъра веднъж преди цикъла и ги превърни във формата, който моделът очаква. Давай ги на модела при всяко извикване.", "Get the tools from the server once before the loop and turn them into the shape the model expects. Give them to the model in every call."],
+    ["Цикълът е като в BASIC-013; разликата е само кой изпълнява инструмента: сървърът. Аргументите идват като JSON текст и трябва да ги разчетеш.", "The loop is like BASIC-013; the only difference is who runs the tool: the server. The arguments come as JSON text and you have to parse them."],
   ],
   "MCP-004": [
-    ["`list` е `async () => ({ resources: notes.map(...) })`.", "`list` is `async () => ({ resources: notes.map(...) })`."],
-    ["`read` намира бележката по `variables.id`; ако я няма, хвърля.", "`read` finds the note by `variables.id`; if it is not there, it throws."],
+    ["Ресурсът има шаблон с id и функция, която изброява всички бележки: адрес и заглавие за всяка. Описанието отива в конфигурацията.", "The resource has a template with an id and a function that lists all notes: an address and a title for each. The description goes in the config."],
+    ["При четене намери бележката по id от адреса. Ако я няма, хвърли грешката от условието; ако я има, върни текста ѝ с адреса, който е поискан.", "When reading, find the note by the id from the address. If it is not there, throw the error from the spec; if it is, return its text with the address that was asked for."],
   ],
   "MCP-005": [
-    ["`argsSchema` е обект с две `z.string()`.", "`argsSchema` is an object with two `z.string()`s."],
-    ["`fill` връща `{ messages: [ ... ] }` с текста по шаблона; `\\n\\n` е празният ред.", "`fill` returns `{ messages: [ ... ] }` with the text from the template; `\\n\\n` is the empty line."],
+    ["Регистрирай една подкана с името и описанието от условието. Двата аргумента са текстове, затова и броят думи е текст.", "Register one prompt with the name and description from the spec. Both arguments are texts, so the number of words is a text too."],
+    ["Функцията връща едно съобщение от потребителя. Текстът му е изречението с броя думи, празен ред и после самия текст.", "The function returns one message from the user. Its text is the sentence with the number of words, an empty line, and then the text itself."],
   ],
   "MCP-006": [
-    ["`for (const [server, client] of Object.entries(servers))` и вътре `await client.listTools()`.", "`for (const [server, client] of Object.entries(servers))` and inside `await client.listTools()`."],
-    ["`indexOf(\"__\")` намира първото `__`; `slice` дава сървъра и инструмента.", "`indexOf(\"__\")` finds the first `__`; `slice` gives the server and the tool."],
+    ["За списъка мини през сървърите в реда им и за всеки вземи инструментите му. Пред всяко име сложи името на сървъра и разделителя.", "For the list, go through the servers in their order and get the tools of each. Put the server's name and the separator in front of every name."],
+    ["За извикването раздели името на първия разделител: отляво е сървърът, отдясно е инструментът. Ако сървърът го няма, хвърли грешка; текстовете от резултата свържи с нов ред.", "For the call, split the name at the first separator: the server is on the left, the tool is on the right. If there is no such server, throw; join the texts of the result with a new line."],
   ],
   "RAG-001": [
     ["Раздели на редове и мини по тях, като пазиш текущата част.", "Split into lines and go through them, keeping the current part."],

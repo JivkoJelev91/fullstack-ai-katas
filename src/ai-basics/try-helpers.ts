@@ -94,10 +94,10 @@ type ToolAnswer = { content: string; toolCalls?: ToolCall[] };
 /**
  * A fake tool-calling model like the one in the tests: answers the steps in order (the last one repeats).
  * `specs` describe the tools only for the real model ("real" in the command).
- * A step { when: messages, answer } answers only when the model gets exactly these messages;
+ * A step { when: messages, tools?, answer } answers only when the model gets exactly these messages (and these tools, when given);
  * any other messages → it answers the text "the model got: <the messages>".
  */
-export function fakeToolModelWhen(steps: Array<ToolAnswer | { when: unknown[]; answer: ToolAnswer }>, specs: ToolSpec[] = []): ToolChatModel {
+export function fakeToolModelWhen(steps: Array<ToolAnswer | { when: unknown[]; tools?: unknown[]; answer: ToolAnswer }>, specs: ToolSpec[] = []): ToolChatModel {
   let index = 0;
   return realToolsOr({
     async chat(request) {
@@ -105,7 +105,10 @@ export function fakeToolModelWhen(steps: Array<ToolAnswer | { when: unknown[]; a
       let answer: ToolAnswer;
       if ("when" in step) {
         const got = JSON.stringify(request.messages);
-        answer = isDeepStrictEqual(JSON.parse(got), JSON.parse(JSON.stringify(step.when))) ? step.answer : { content: `the model got: ${got}` };
+        const same = (a: unknown, b: unknown) => isDeepStrictEqual(JSON.parse(JSON.stringify(a)), JSON.parse(JSON.stringify(b)));
+        if (!same(request.messages, step.when)) answer = { content: `the model got: ${got}` };
+        else if (step.tools && !same(request.tools, step.tools)) answer = { content: `the model got the tools: ${JSON.stringify(request.tools)}` };
+        else answer = step.answer;
       } else answer = step;
       const response: ToolChatResponse = { message: { role: "assistant", ...structuredClone(answer) }, usage: { inputTokens: 50, outputTokens: 10 } };
       return response;

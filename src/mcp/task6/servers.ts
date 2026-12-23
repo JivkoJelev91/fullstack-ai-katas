@@ -20,3 +20,10 @@ export function filesServer(): McpServer {
   );
   return server;
 }
+
+// A server whose tool name has "__" in it (Example 7).
+export function dbServer(): McpServer {
+  const server = new McpServer({ name: "db", version: "1.0.0" });
+  server.registerTool("get__row", { description: "Get a row", inputSchema: z.object({}) }, async () => ({ content: [{ type: "text", text: "row 1" }] }));
+  return server;
+}
