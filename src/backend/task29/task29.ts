@@ -12,7 +12,11 @@ export interface LastMessage {
   content: string;
 }
 
-// const { rows } = await db.query<LastMessage>("SQL ...");
+// ============================================================================
+// YOUR CODE: only inside this function.
+// const { rows } = await db.query<LastMessage>("SQL ...");   rows is the array of rows
+// ============================================================================
+
 export async function lastMessages(db: SqlExecutor): Promise<LastMessage[]> {
   throw new Error("Not implemented: lastMessages");
 }

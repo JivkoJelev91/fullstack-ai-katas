@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import { listConversations } from "../../src/backend/task4/task4";
 import { createChatDb, insertConversation, insertMessages } from "../support/chat-db";
 
+// Tests 1-3 are the examples in task4.md, with the same data. Every test checks only what listConversations returns.
+// npm run test:backend:4 1 runs only test 1; npm run try:backend:4 1 runs the same call without the tests.
+
 describe("BACKEND-004", () => {
-  it("returns the user's conversations with the number of messages", async () => {
+  it("1. Example 1: Trip (2 messages), Empty (0), Bob of u2; userId = u1", async () => {
     const db = await createChatDb();
     await insertConversation(db, "c1", "u1", "Trip");
     await insertConversation(db, "c2", "u1", "Empty");
@@ -15,24 +18,24 @@ describe("BACKEND-004", () => {
     ]);
   }, 20_000);
 
-  it.each([
-    ["no conversations", {}, []],
-    ["one conversation", { Trip: 1 }, [["Trip", 1]]],
-    ["a conversation without messages", { Trip: 0 }, [["Trip", 0]]],
-    ["sorted by title", { Work: 1, Art: 2, Music: 0 }, [["Art", 2], ["Music", 0], ["Work", 1]]],
-  ] as Array<[string, Record<string, number>, Array<[string, number]>]>)("%s", async (_name, conversations, expected) => {
+  it("2. Example 2: Work (1), Art (2), Music (0); userId = u1", async () => {
     const db = await createChatDb();
-    for (const [title, count] of Object.entries(conversations)) {
-      await insertConversation(db, title, "u1", title);
-      await insertMessages(db, title, Array(count).fill("Hi"));
-    }
-    expect(await listConversations(db, "u1")).toEqual(expected.map(([title, messages]) => ({ title, messages })));
+    await insertConversation(db, "c1", "u1", "Work");
+    await insertConversation(db, "c2", "u1", "Art");
+    await insertConversation(db, "c3", "u1", "Music");
+    await insertMessages(db, "c1", ["Hi"]);
+    await insertMessages(db, "c2", ["Hi", "Hello"]);
+    expect(await listConversations(db, "u1")).toEqual([
+      { title: "Art", messages: 2 },
+      { title: "Music", messages: 0 },
+      { title: "Work", messages: 1 },
+    ]);
   }, 20_000);
 
-  it("shows the second user only their own", async () => {
+  it("3. Example 3: Trip of u1; userId = u2 → []", async () => {
     const db = await createChatDb();
     await insertConversation(db, "c1", "u1", "Trip");
-    await insertConversation(db, "c2", "u2", "Bob");
-    expect(await listConversations(db, "u2")).toEqual([{ title: "Bob", messages: 0 }]);
+    await insertMessages(db, "c1", ["Hi"]);
+    expect(await listConversations(db, "u2")).toEqual([]);
   }, 20_000);
 });

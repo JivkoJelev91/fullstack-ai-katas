@@ -18,5 +18,17 @@ await db.exec(`
 
 await tryExample(1, {
   1: () => messagesPerDay(db, "c1"),
-  2: () => messagesPerDay(db, "nobody"),
+  2: () => messagesPerDay(db, "c2"),
+  3: () => messagesPerDay(db, "nobody"),
+  4: async () => {
+    await db.exec(`
+      DELETE FROM messages;
+      INSERT INTO messages (chat_id, content, sent_at) VALUES
+        ('c1', 'c', '2027-01-02 10:00:00'),
+        ('c1', 'a', '2026-12-31 10:00:00'),
+        ('c1', 'b', '2027-01-01 00:00:00'),
+        ('c1', 'd', '2027-01-02 11:00:00');
+    `);
+    return messagesPerDay(db, "c1");
+  },
 });

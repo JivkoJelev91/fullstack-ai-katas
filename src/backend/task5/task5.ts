@@ -12,7 +12,12 @@ export interface Message {
   content: string;
 }
 
-// const { rows } = await db.query<Message>("SELECT ... WHERE id = $1", [id]);   $1 is the first value in the list
+// ============================================================================
+// YOUR CODE: only inside this function.
+// const { rows } = await db.query<Message>("SELECT ... $1 ... $2 ... $3", [first, second, third]);
+// $1 is the first value in the list, $2 the second, $3 the third. rows is the array of rows.
+// ============================================================================
+
 export async function messagesAfter(db: SqlExecutor, conversationId: string, after: number, limit: number): Promise<Message[]> {
   throw new Error("Not implemented: messagesAfter");
 }

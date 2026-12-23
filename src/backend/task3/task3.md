@@ -13,7 +13,7 @@ In `createMessages`, write the SQL that creates the table `messages`. Its rules 
 | `role` | `TEXT` | required, only `'user'` or `'assistant'` | `NOT NULL CHECK (role IN ('user', 'assistant'))` |
 | `content` | `TEXT` | required | `NOT NULL` |
 
-The table `users` is in the starter with one user, `u1`. Each example inserts `row` into a table that already has `{ id: "m1", user_id: "u1", role: "user", content: "Hi" }`.
+The table `users` is in the starter with one user, `u1`. Each example runs your SQL, inserts the row `{ id: "m1", user_id: "u1", role: "user", content: "Hi" }`, then inserts `row`. OUTPUT is the whole table after that, or "the INSERT throws" when a rule refuses `row`.
 
 ## Example 1
 
@@ -50,7 +50,16 @@ INPUT:  row = { id: "m1", user_id: "u1", role: "user", content: "Hi" }
 OUTPUT: the INSERT throws
 ```
 
-**Explanation:** `m1` already exists (`PRIMARY KEY`). A missing value (`null` id, user, role or content) is refused too.
+**Explanation:** `m1` already exists, and `PRIMARY KEY` allows every id only once.
+
+## Example 5
+
+```text
+INPUT:  row = { id: "m2", user_id: "u1", role: "user", content: null }
+OUTPUT: the INSERT throws
+```
+
+**Explanation:** `content` is required, and `NOT NULL` refuses `null`.
 
 ## See your logs
 

@@ -130,8 +130,8 @@ window.HINTS = {
     ["Правилата се пишат след типа на колоната, в реда от таблицата.", "The rules go after the column's type, in the order of the table."],
   ],
   "BACKEND-004": [
-    ["Започни от `conversations` и я филтрирай с `WHERE user_id = $1`.", "Start from `conversations` and filter it with `WHERE user_id = $1`."],
-    ["`LEFT JOIN` пази разговорите без съобщения; `COUNT(messages.id)` брои само истинските съобщения, затова там е 0.", "`LEFT JOIN` keeps conversations without messages; `COUNT(messages.id)` counts only real messages, so there it is 0."],
+    ["Започни от таблицата с разговорите и остави само тези на потребителя. После закачи съобщенията към тях.", "Start from the table of conversations and keep only the user's ones. Then attach the messages to them."],
+    ["Обикновеният JOIN губи разговор без съобщения, а LEFT JOIN го пази. Броиш колоната на съобщението, не целия ред: в празния разговор тя е NULL, а NULL не се брои.", "A plain JOIN loses a conversation without messages; LEFT JOIN keeps it. Count the message's column, not the whole row: in the empty conversation it is NULL, and NULL is not counted."],
   ],
   "BACKEND-005": [
     ["Две условия в `WHERE`: разговорът и `seq > after`.", "Two conditions in `WHERE`: the conversation and `seq > after`."],
@@ -214,20 +214,20 @@ window.HINTS = {
     ["За `/ask`: само парчетата на потребителя, сортирани по косинусово сходство, първите 3; цитатите идват от числата в отговора.", "For `/ask`: only the user's chunks, sorted by cosine similarity, the first 3; citations come from the numbers in the answer."],
   ],
   "BACKEND-026": [
-    ["Обикновен `INSERT INTO settings (key, value) VALUES ($1, $2)`.", "A plain `INSERT INTO settings (key, value) VALUES ($1, $2)`."],
-    ["След него `ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`: `EXCLUDED` е редът, който си опитал да вмъкнеш.", "After it `ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`: `EXCLUDED` is the row you tried to insert."],
+    ["Започни с обикновен INSERT на двете стойности. Пусни Example 2: ще видиш грешката, когато ключът вече го има.", "Start with a plain INSERT of the two values. Run Example 2: you will see the error when the key is already there."],
+    ["Добави след VALUES частта, която казва какво да стане при конфликт по key: смени value с новата стойност.", "After VALUES, add the part that says what happens on a conflict on key: set value to the new value."],
   ],
   "BACKEND-027": [
-    ["`users LEFT JOIN conversations ON conversations.user_id = users.id`.", "`users LEFT JOIN conversations ON conversations.user_id = users.id`."],
-    ["`WHERE conversations.id IS NULL` оставя само тези без разговор; после `ORDER BY` и върни масив от id-та.", "`WHERE conversations.id IS NULL` leaves only those without a conversation; then `ORDER BY` and return an array of ids."],
+    ["Започни от users, за да остане всеки потребител, и закачи разговорите му по user_id.", "Start from users, so every user stays, and attach their conversations by user_id."],
+    ["Потребител без разговор има един ред, в който колоните на разговора са NULL. Остави само тези редове, подреди ги и върни само id-тата като масив от текстове.", "A user without a conversation has one row where the conversation's columns are NULL. Keep only those rows, sort them and return just the ids as an array of strings."],
   ],
   "BACKEND-028": [
-    ["`WHERE chat_id = $1`, после групирай по деня (`to_char`).", "`WHERE chat_id = $1`, then group by the day (`to_char`)."],
-    ["`ORDER BY day` подрежда текстовете `YYYY-MM-DD` правилно, защото годината е първа.", "`ORDER BY day` sorts the `YYYY-MM-DD` texts correctly, because the year is first."],
+    ["Първо остави само съобщенията на чата. После превърни времето в ден и групирай по него.", "First keep only the chat's messages. Then turn the time into a day and group by it."],
+    ["Денят е текст YYYY-MM-DD: годината е първа, затова подреждането като текст е и подреждане по време.", "The day is a YYYY-MM-DD text: the year comes first, so sorting it as text is also sorting by time."],
   ],
   "BACKEND-029": [
-    ["Вътрешната заявка: `DISTINCT ON (chat_id)` с `ORDER BY chat_id, sent_at DESC, id DESC`.", "The inner query: `DISTINCT ON (chat_id)` with `ORDER BY chat_id, sent_at DESC, id DESC`."],
-    ["Външната заявка сортира резултата по `sent_at DESC`; затова вътрешната трябва да върне и `sent_at`.", "The outer query sorts the result by `sent_at DESC`; so the inner one must return `sent_at` too."],
+    ["Вътрешната заявка избира по един ред на чат. Подреди така, че в рамките на чата най-новото съобщение да е първо, а при еднакво време по-голямото id.", "The inner query picks one row per chat. Sort so that within a chat the newest message is first, and with the same time the bigger id."],
+    ["Външната заявка подрежда чатовете по времето на тези редове. Затова вътрешната трябва да върне и времето (и id), не само chatId и content.", "The outer query sorts the chats by the time of those rows. So the inner one must return the time (and id) too, not only chatId and content."],
   ],
   "EXPRESS-001": [
     ["Провери тялото първо (zod или ръчно). При грешка `return res.status(400).json({ error })`.", "Check the body first (zod or by hand). On error `return res.status(400).json({ error })`."],

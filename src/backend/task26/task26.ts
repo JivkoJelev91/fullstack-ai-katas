@@ -7,7 +7,11 @@
  */
 import type { SqlExecutor } from "../shared";
 
-// await db.query("SQL ... $1 ... $2", [first, second]);
+// ============================================================================
+// YOUR CODE: only inside this function.
+// await db.query("SQL ... $1 ... $2", [first, second]);   $1 is the first value in the list
+// ============================================================================
+
 export async function saveSetting(db: SqlExecutor, key: string, value: string): Promise<void> {
   throw new Error("Not implemented: saveSetting");
 }

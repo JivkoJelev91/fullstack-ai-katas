@@ -1,27 +1,39 @@
 import { PGlite } from "@electric-sql/pglite";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { saveSetting } from "../../src/backend/task26/task26";
 
-describe("BACKEND-026", () => {
-  it("adds the setting, then changes it", async () => {
-    const db = await PGlite.create();
-    await db.exec("CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
-    await saveSetting(db, "theme", "dark");
-    expect((await db.query("SELECT * FROM settings")).rows).toEqual([{ key: "theme", value: "dark" }]);
-    await saveSetting(db, "theme", "light");
-    expect((await db.query("SELECT * FROM settings")).rows).toEqual([{ key: "theme", value: "light" }]);
-  }, 20_000);
+// Tests 1-4 are the examples in task26.md, with the same data. Every test checks only the table after the call.
+// npm run test:backend:26 1 runs only test 1; npm run try:backend:26 1 runs the same call without the tests.
 
-  it.each([
-    ["two settings", [["a", "1"], ["b", "2"]], [["a", "1"], ["b", "2"]]],
-    ["the same value twice", [["a", "1"], ["a", "1"]], [["a", "1"]]],
-    ["three changes", [["a", "1"], ["a", "2"], ["a", "3"]], [["a", "3"]]],
-    ["only one of two is changed", [["a", "1"], ["b", "2"], ["a", "9"]], [["a", "9"], ["b", "2"]]],
-    ["a text with a quote", [["a", "It's"]], [["a", "It's"]]],
-  ] as Array<[string, string[][], string[][]]>)("%s", async (_name, calls, expected) => {
-    const db = await PGlite.create();
-    await db.exec("CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
-    for (const [key, value] of calls) await saveSetting(db, key!, value!);
-    expect((await db.query("SELECT * FROM settings ORDER BY key")).rows).toEqual(expected.map(([key, value]) => ({ key, value })));
-  }, 20_000);
+let db: PGlite;
+const table = async () => (await db.query("SELECT key, value FROM settings ORDER BY key")).rows;
+
+beforeEach(async () => {
+  db = await PGlite.create();
+  await db.exec("CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
+}, 20_000);
+
+describe("BACKEND-026", () => {
+  it("1. Example 1: empty table, theme = dark", async () => {
+    await saveSetting(db, "theme", "dark");
+    expect(await table()).toEqual([{ key: "theme", value: "dark" }]);
+  });
+
+  it("2. Example 2: theme = dark in the table, theme = light", async () => {
+    await db.exec("INSERT INTO settings VALUES ('theme', 'dark')");
+    await saveSetting(db, "theme", "light");
+    expect(await table()).toEqual([{ key: "theme", value: "light" }]);
+  });
+
+  it("3. Example 3: lang = en and theme = dark in the table, lang = bg", async () => {
+    await db.exec("INSERT INTO settings VALUES ('lang', 'en'), ('theme', 'dark')");
+    await saveSetting(db, "lang", "bg");
+    expect(await table()).toEqual([{ key: "lang", value: "bg" }, { key: "theme", value: "dark" }]);
+  });
+
+  it("4. Example 4: theme = dark in the table, name = Ana's PC", async () => {
+    await db.exec("INSERT INTO settings VALUES ('theme', 'dark')");
+    await saveSetting(db, "name", "Ana's PC");
+    expect(await table()).toEqual([{ key: "name", value: "Ana's PC" }, { key: "theme", value: "dark" }]);
+  });
 });

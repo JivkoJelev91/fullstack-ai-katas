@@ -12,7 +12,11 @@ export interface DayCount {
   count: number;
 }
 
-// const { rows } = await db.query<DayCount>("SQL ... $1", [chatId]);
+// ============================================================================
+// YOUR CODE: only inside this function.
+// const { rows } = await db.query<DayCount>("SQL ... $1 ...", [chatId]);   rows is the array of rows
+// ============================================================================
+
 export async function messagesPerDay(db: SqlExecutor, chatId: string): Promise<DayCount[]> {
   throw new Error("Not implemented: messagesPerDay");
 }

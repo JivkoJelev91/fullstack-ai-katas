@@ -12,6 +12,12 @@ export interface ConversationSummary {
   messages: number;
 }
 
+// ============================================================================
+// YOUR CODE: only inside this function.
+// const result = await db.query<ConversationSummary>("SELECT ... WHERE ... = $1 ...", [userId]);
+// result.rows is the array of rows: [{ title: "...", messages: 2 }, ...]
+// ============================================================================
+
 export async function listConversations(db: SqlExecutor, userId: string): Promise<ConversationSummary[]> {
   throw new Error("Not implemented: listConversations");
 }

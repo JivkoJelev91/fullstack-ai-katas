@@ -7,6 +7,12 @@
  */
 import type { SqlDatabase } from "../shared";
 
+// ============================================================================
+// YOUR CODE: only inside this function.
+// await db.transaction(async (tx) => { ... });   inside, every query goes through tx, not db
+// await tx.query("INSERT INTO ... VALUES ($1, $2)", [first, second]);
+// ============================================================================
+
 export async function saveExchange(db: SqlDatabase, question: string, answer: string | null): Promise<void> {
-  throw new Error("Not implemented: saveExchange");
+  // your code here
 }

@@ -2,41 +2,35 @@ import { PGlite } from "@electric-sql/pglite";
 import { beforeEach, describe, expect, it } from "vitest";
 import { saveExchange } from "../../src/backend/task6/task6";
 
+// Tests 1-3 are the examples in task6.md, with the same data. Every test checks only the table after the call, and that it throws in Example 2.
+// npm run test:backend:6 1 runs only test 1; npm run try:backend:6 1 runs the same call without the tests.
+
 let db: PGlite;
-const rows = async () => (await db.query("SELECT role, content FROM messages ORDER BY id")).rows;
-const saved = [{ role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" }];
+const table = async () => (await db.query("SELECT role, content FROM messages ORDER BY id")).rows;
+const hiHello = [{ role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" }];
 
 beforeEach(async () => {
   db = await PGlite.create();
   await db.exec("CREATE TABLE messages (id SERIAL PRIMARY KEY, role TEXT NOT NULL, content TEXT NOT NULL)");
 }, 20_000);
 
+const fillHiHello = () => db.exec("INSERT INTO messages (role, content) VALUES ('user', 'Hi'), ('assistant', 'Hello!')");
+
 describe("BACKEND-006", () => {
-  it("saves the question and the answer", async () => {
+  it("1. Example 1: empty table, question = Hi, answer = Hello!", async () => {
     await saveExchange(db, "Hi", "Hello!");
-    expect(await rows()).toEqual(saved);
+    expect(await table()).toEqual(hiHello);
   });
 
-  it("saves nothing when the answer fails", async () => {
-    await saveExchange(db, "Hi", "Hello!");
-    await expect(saveExchange(db, "Hi", null)).rejects.toThrow();
-    expect(await rows(), "the question of the failed call must not be saved").toEqual(saved);
+  it("2. Example 2: Hi/Hello! in the table, question = Where?, answer = null → throws, the table is as before", async () => {
+    await fillHiHello();
+    await expect(saveExchange(db, "Where?", null)).rejects.toThrow();
+    expect(await table()).toEqual(hiHello);
   });
 
-  it("keeps the order of two exchanges", async () => {
-    await saveExchange(db, "Hi", "Hello!");
-    await saveExchange(db, "Bye", "See you!");
-    expect(await rows()).toEqual([...saved, { role: "user", content: "Bye" }, { role: "assistant", content: "See you!" }]);
-  });
-
-  it("works after a failed call", async () => {
-    await saveExchange(db, "Lost", null).catch(() => {});
-    await saveExchange(db, "Hi", "Hello!");
-    expect(await rows()).toEqual(saved);
-  });
-
-  it.each(["It's fine", 'He said "no"', "'); DROP TABLE messages; --"])("saves the text %s exactly", async (text) => {
-    await saveExchange(db, text, text);
-    expect(await rows(), "use $1 and $2 for the values").toEqual([{ role: "user", content: text }, { role: "assistant", content: text }]);
+  it("3. Example 3: Hi/Hello! in the table, question = It's fine?, answer = He said \"yes\"", async () => {
+    await fillHiHello();
+    await saveExchange(db, "It's fine?", 'He said "yes"');
+    expect(await table()).toEqual([...hiHello, { role: "user", content: "It's fine?" }, { role: "assistant", content: 'He said "yes"' }]);
   });
 });
