@@ -13,5 +13,6 @@
 // ============================================================================
 
 export async function readTexts(chunks: string[]): Promise<string[]> {
-  throw new Error("Not implemented: readTexts");
+ return [...chunks.join("").matchAll(/data: (.*)\n\n/g)]
+  .map((m) => JSON.parse(m[1]!).text);
 }
