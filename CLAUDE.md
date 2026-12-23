@@ -25,6 +25,6 @@
 - Всяка задача има `try.ts` и `try:<категория>:N`: пуска функцията с примера от .md, показва само логовете и OUTPUT, без тестове (`task-has-try-script.md`). **Никога не махай командата за лог** от .md: заглавният ред `**Try:** F5 or \`npm run try:<категория>:N\`` и разделът „See your logs“ остават винаги, и при съкращаване.
 - Всеки тест показва INPUT и OUTPUT (автоматично чрез `tests/support/log-calls.ts`) (`tests-show-input-output.md`).
 - Express задача: `server.ts`, `requests.http`, `dev:express:N`, „Try it by hand“ с всеки URL и OUTPUT (`express-task-has-server.md`).
-- Теорията на етапа покрива точно задачите му; по едно кратко практично видео от 2025+ на част, с TypeScript (не Python), от известен канал с много гледания (`theory-matches-stage-tasks.md`).
+- Теорията на етапа покрива точно задачите му; по едно кратко практично видео на част, точно по темата ѝ (годината няма значение), с TypeScript (не Python), от известен канал с много гледания (`theory-matches-stage-tasks.md`).
 - Планът се отваря в инсталираното приложение: след публикуване не пращай линка (`uses-installed-plan-app.md`).
 - Обява за работа → ред в `JOB-MARKET.md`, без дубликати (`job-market-tracking.md`).

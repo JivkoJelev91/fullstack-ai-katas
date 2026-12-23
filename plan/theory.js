@@ -368,7 +368,7 @@ A и B хвърлят / A and B throw          → грешката на B / the
     ],
     videos: [
       {"id":"4HlNv1qpZFY","title":"Server-Sent Events Crash Course","by":"Hussein Nasser","minutes":30},
-      {"id":"A5PiecCRnE0","title":"JavaScript Promises in 8 Minutes","by":"Coding2GO","minutes":9,"note":["За „Най-много N наведнъж“ (BASIC-026, BASIC-029, BASIC-030): какво е промис и какво значи `pending`. Самия лимит го няма в клипа, той е в текста.","For \"At most N at once\" (BASIC-026, BASIC-029, BASIC-030): what a promise is and what `pending` means. The limit itself is not in the video, it is in the text."]},
+      {"id":"xD-aSyqpjWY","title":"Managing Promise Concurrency in JavaScript","by":"Andrew Burgess","minutes":13,"note":["За „Най-много N наведнъж“ (BASIC-026, BASIC-029, BASIC-030): начин 2 на ръка. Щом една заявка свърши, тръгва следващата.","For \"At most N at once\" (BASIC-026, BASIC-029, BASIC-030): way 2 by hand. As soon as one request finishes, the next one starts."]},
     ],
     traps: [
       ["Повтаряш заявка, която вече е пратила имейл или е взела пари. Такава стъпка има нужда от **idempotency key**: уникален номер на заявката, по който сървърът познава, че вече я е изпълнил, и не я прави втори път.", "Retrying a request that already sent an email or took money. Such a step needs an **idempotency key**: a unique number of the request by which the server knows it has already done it and doesn't do it twice."],
