@@ -14,6 +14,13 @@ export interface Step {
   run(): Promise<number>;
 }
 
+// ============================================================================
+// YOUR CODE: only inside traceRun. The OpenTelemetry API, like a library you have not read:
+//   tracer.startActiveSpan("name", async (span) => { ... })   runs the callback with a new span; returns what the callback returns
+//   span.setAttribute("key", value)                           puts an attribute on the span
+//   span.setStatus({ code: SpanStatusCode.ERROR })             marks the span as failed
+//   span.end()                                                 ends the span (it is recorded only then)
+// ============================================================================
 export async function traceRun(tracer: Tracer, steps: Step[]): Promise<number> {
   throw new Error("Not implemented: traceRun");
 }

@@ -1,0 +1,21 @@
+# BACKEND-021 manual requests.
+# 1. Start the server: npm run dev:backend:21
+# 2. Click "Send Request" above a request (VS Code extension "REST Client").
+# 3. Look at the server terminal: every request prints one "log got: ..." line.
+
+@host = http://localhost:3000
+
+### Example 1 (terminal: log got: { method: 'GET', path: '/hello', status: 200 })
+GET {{host}}/hello
+
+### Example 2 (terminal: log got: { method: 'GET', path: '/nothing', status: 404 })
+GET {{host}}/nothing
+
+### Example 3 (terminal: log got: { method: 'POST', path: '/notes', status: 201 })
+POST {{host}}/notes
+
+### Example 4, first request (terminal: log got: { method: 'DELETE', path: '/notes', status: 403 })
+DELETE {{host}}/notes
+
+### Example 5 (terminal: log got: { method: 'GET', path: '/hello', status: 200 })
+GET {{host}}/hello?name=ann

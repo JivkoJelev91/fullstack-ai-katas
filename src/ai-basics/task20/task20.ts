@@ -7,6 +7,10 @@
  */
 export const EMAIL = /[a-z0-9.]+@[a-z0-9]+\.[a-z]+/g;
 
+// ============================================================================
+// YOUR CODE: only inside this function.
+// ============================================================================
+
 export function hideEmails(text: string): string {
   throw new Error("Not implemented: hideEmails");
 }

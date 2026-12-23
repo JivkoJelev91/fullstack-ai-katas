@@ -13,7 +13,11 @@ export interface LogEntry {
   status: number;
 }
 
+// ============================================================================
+// YOUR CODE: only inside the returned function.
 // req.method, req.path and res.statusCode have what you need.
+// res.on("finish", () => { ... }) runs the function after the response is sent. next() lets the request go on.
+// ============================================================================
 export function requestLogger(log: (entry: LogEntry) => void): RequestHandler {
   return (req, res, next) => {
     throw new Error("Not implemented: requestLogger");

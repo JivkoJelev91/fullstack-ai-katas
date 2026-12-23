@@ -5,6 +5,11 @@
  *
  * Keep the exported names and signatures unchanged; the tests depend on them.
  */
+// ============================================================================
+// YOUR CODE: only inside this function.
+// running.get(question) is the promise of a question that is asked now (undefined when there is none).
+// ============================================================================
+
 export async function askOnce(
   question: string,
   running: Map<string, Promise<string>>,

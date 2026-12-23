@@ -82,12 +82,12 @@ window.HINTS = {
     ["В catch: ако това е последният опит, хвърли грешката; иначе `await wait(номер на опита)`.", "In catch: if this is the last try, throw the error; otherwise `await wait(the try number)`."],
   ],
   "BASIC-020": [
-    ["Пази `Map` имейл → номер, нов за всяко извикване на функцията.", "Keep a `Map` email → number, new for every call of the function."],
-    ["Във функцията на `replace`: ако имейлът е в `Map`, ползвай номера му; иначе му дай следващия.", "In the `replace` function: if the email is in the `Map`, use its number; otherwise give it the next one."],
+    ["Пази речник имейл → номер, нов при всяко извикване на функцията, не един за всички.", "Keep a lookup email → number, a new one for every call of the function, not one for all."],
+    ["Във функцията, която replace вика за всяко съвпадение: ако имейлът вече има номер, ползвай го; иначе му дай следващия.", "In the function replace calls for every match: if the email already has a number, use it; otherwise give it the next one."],
   ],
   "BASIC-021": [
-    ["`cache.has(question)` казва дали отговорът вече е запазен.", "`cache.has(question)` tells you if the answer is already saved."],
-    ["Ако го няма: питаш модела, после `cache.set`, после връщаш отговора.", "If it is not there: ask the model, then `cache.set`, then return the answer."],
+    ["Първо виж дали въпросът вече е в кеша; ако е, върни отговора и не викай модела.", "First see if the question is already in the cache; if it is, return the answer and don't call the model."],
+    ["Ако го няма: питаш модела, запазваш отговора под въпроса и чак тогава го връщаш.", "If it is not: ask the model, save the answer under the question, and only then return it."],
   ],
   "BASIC-022": [
     ["Пази съобщенията и текста дотук. Цикъл от най-много 3 извиквания.", "Keep the messages and the text so far. A loop of at most 3 calls."],
@@ -146,20 +146,20 @@ window.HINTS = {
     ["`await verify(token)`: потребител → `res.locals.user` и `next()`; `null` → 401.", "`await verify(token)`: a user → `res.locals.user` and `next()`; `null` → 401."],
   ],
   "BACKEND-008": [
-    ["`Buffer.from(JSON.stringify(x)).toString(\"base64url\")` кодира част; `createHmac(\"sha256\", secret).update(text).digest(\"base64url\")` е подписът.", "`Buffer.from(JSON.stringify(x)).toString(\"base64url\")` encodes a part; `createHmac(\"sha256\", secret).update(text).digest(\"base64url\")` is the signature."],
-    ["При проверка сложи всичко в try/catch и връщай `null` при първото нарушено правило.", "When verifying, put everything inside try/catch and return `null` at the first broken rule."],
+    ["Подписът е HMAC на първите две части, свързани с точка. Времената в токена са в секунди, а now е в милисекунди.", "The signature is the HMAC of the first two parts joined with a dot. The times in the token are in seconds, and now is in milliseconds."],
+    ["При проверка сложи всичко в try/catch и връщай null при първото нарушено правило: брой части, алгоритъм, подпис, срок.", "When verifying, put everything in try/catch and return null at the first broken rule: number of parts, algorithm, signature, expiry."],
   ],
   "BACKEND-009": [
     ["`find` по id връща разговора, но това не е достатъчно.", "`find` by id returns the conversation, but that is not enough."],
     ["Сравни и `userId`: само ако и двете съвпадат, разговорът е негов.", "Compare `userId` too: only when both match is the conversation theirs."],
   ],
   "BACKEND-010": [
-    ["Направи хеша на ключа, точно както е описан в условието.", "Make the hash of the key, exactly as the task describes."],
-    ["`users.get(hash)` дава id-то или `undefined`; върни `null` вместо `undefined`.", "`users.get(hash)` gives the id or `undefined`; return `null` instead of `undefined`."],
+    ["Направи хеша на ключа точно както е описан в условието, без да променяш ключа.", "Make the hash of the key exactly as the spec says, without changing the key."],
+    ["Потърси хеша в users. Ако го няма, върни null, не undefined.", "Look for the hash in users. If it is not there, return null, not undefined."],
   ],
   "BACKEND-011": [
-    ["Пази за всеки потребител два данни: кога е започнала минутата му и колко заявки има в нея (`Map`).", "Keep two values for every user: when their minute started and how many requests are in it (a `Map`)."],
-    ["Нова минута започва, ако потребителят е нов или `now - start >= 60`: тогава броят става 1.", "A new minute starts if the user is new or `now - start >= 60`: then the count becomes 1."],
+    ["Пази за всеки потребител две неща: кога е започнала минутата му и колко заявки има в нея.", "Keep two things for every user: when their minute started and how many requests are in it."],
+    ["Нова минута започва, когато потребителят е нов или са минали поне 60 секунди от началото: тогава броят става 1. Иначе добави 1 и сравни с limit.", "A new minute starts when the user is new or at least 60 seconds have passed since the start: then the count becomes 1. Otherwise add 1 and compare with limit."],
   ],
   "BACKEND-013": [
     ["`for await (const piece of answer)` чете парчетата едно по едно.", "`for await (const piece of answer)` reads the pieces one by one."],
@@ -194,12 +194,12 @@ window.HINTS = {
     ["Провери риска и одобрението, преди да пуснеш стъпката. След като рискова стъпка мине, одобрението е изразходвано.", "Check the risk and the approval before you run the step. After a risky step has run, the approval is used up."],
   ],
   "BACKEND-021": [
-    ["Middleware-ът извиква `next()` веднага, всеки път.", "The middleware calls `next()` right away, every time."],
-    ["Преди това закачи `res.on(\"finish\", ...)`: вътре `res.statusCode` вече е известен.", "Before that, attach `res.on(\"finish\", ...)`: inside it `res.statusCode` is already known."],
+    ["Middleware-ът пуска заявката нататък веднага, всеки път.", "The middleware lets the request go on at once, every time."],
+    ["Преди това кажи на отговора какво да прави, когато бъде изпратен: само тогава статусът вече е известен.", "Before that, tell the response what to do when it has been sent: only then is the status known."],
   ],
   "BACKEND-022": [
-    ["Първо провери `DATABASE_URL` и хвърли, ако липсва.", "First check `DATABASE_URL` and throw if it is missing."],
-    ["`Number(env.PORT)` превръща текста в число; без `PORT` ползвай 3000.", "`Number(env.PORT)` turns the text into a number; without `PORT` use 3000."],
+    ["Първо провери адреса на базата и хвърли грешката от условието, ако липсва.", "First check the database address and throw the error from the spec if it is missing."],
+    ["Променливите са текст: портът трябва да стане число. Без порт ползвай 3000.", "Variables are text: the port has to become a number. Without a port use 3000."],
   ],
   "BACKEND-023": [
     ["Препиши инструкциите от таблицата в същия ред, по една на ред.", "Copy the instructions from the table in the same order, one per line."],
@@ -370,28 +370,28 @@ window.HINTS = {
     ["Ако текстът е по-дълъг от maxChars, вземи началото му и бележка колко знака си махнал.", "If the text is longer than maxChars, take its start and a note how many characters you left out."],
   ],
   "AIOPS-001": [
-    ["Направи текста с малки букви веднъж.", "Make the text lower case once."],
-    ["`PHRASES.some(p => text.includes(p.toLowerCase()))`.", "`PHRASES.some(p => text.includes(p.toLowerCase()))`."],
+    ["Направи текста с малки букви веднъж, преди да търсиш.", "Make the text lower case once, before you search."],
+    ["Опасен е, ако някоя от фразите се среща в него цялата, не само една дума от нея.", "It is dangerous if one of the phrases is in it as a whole, not only one word of it."],
   ],
   "AIOPS-002": [
-    ["Сортирай копие с `(a, b) => a - b`.", "Sort a copy with `(a, b) => a - b`."],
-    ["Мястото е `Math.ceil(percent / 100 * length)`; индексът в масива е мястото − 1.", "The place is `Math.ceil(percent / 100 * length)`; the array index is the place − 1."],
+    ["Сортирай копие на времената като числа; без функция за сравнение 100 застава преди 9.", "Sort a copy of the times as numbers; without a compare function 100 comes before 9."],
+    ["Мястото е процентът от броя, закръглено винаги нагоре. Масивът брои от 0, а мястото от 1.", "The place is the percent of the count, always rounded up. The array counts from 0, the place from 1."],
   ],
   "AIOPS-003": [
-    ["`running.get(question)` дава чакащ Promise, ако има; върни `await` на него.", "`running.get(question)` gives a waiting Promise if there is one; return `await` on it."],
-    ["Сложи Promise-а в `running` преди `await`, а го махни в `finally`.", "Put the Promise into `running` before `await`, and remove it in `finally`."],
+    ["Ако въпросът вече се пита, изчакай неговия Promise и не викай ask.", "If the question is being asked already, wait for its Promise and don't call ask."],
+    ["Сложи Promise-а в running веднага, преди да го чакаш; махни въпроса, когато отговорът стане готов, дори при грешка.", "Put the Promise in running at once, before you wait for it; remove the question when the answer is ready, even on an error."],
   ],
   "AIOPS-004": [
     ["Мини през имената на оценките от before в техния ред.", "Go through the names of the scores of before in their order."],
     ["Спадът е старото минус новото. Пази името само когато спадът е строго по-голям от allowed; по-добра оценка никога не е спад.", "The drop is the old one minus the new one. Keep the name only when the drop is strictly bigger than allowed; a better score is never a drop."],
   ],
   "AIOPS-005": [
-    ["Последните две цифри са остатъкът при деление на 100: `userNumber % 100`.", "The last two digits are the remainder of division by 100: `userNumber % 100`."],
-    ["Сравни със `<`, не с `<=`.", "Compare with `<`, not `<=`."],
+    ["Последните две цифри са остатъкът при деление на 100.", "The last two digits are the remainder of dividing by 100."],
+    ["Нов модел е само когато остатъкът е строго по-малък от percent; равното е стар модел.", "It is the new model only when the remainder is strictly less than percent; equal is the old model."],
   ],
   "AIOPS-006": [
-    ["`return tracer.startActiveSpan(\"agent.run\", async (root) => { ... })`; вътре същото за всяка стъпка.", "`return tracer.startActiveSpan(\"agent.run\", async (root) => { ... })`; inside, the same for every step."],
-    ["try/catch около стъпките: в catch статус ERROR, `end()` и хвърли пак. `end()` трябва да се извика и при грешка.", "try/catch around the steps: in catch status ERROR, `end()` and throw again. `end()` must be called on error too."],
+    ["Целият run е в callback-а на главния span; вътре направи същото за всяка стъпка, една след друга, с await.", "The whole run is in the callback of the main span; inside, do the same for every step, one after another, with await."],
+    ["Около всяка стъпка и около целия run: при грешка сложи статус ERROR и хвърли пак. Span-ът трябва да се затвори и при успех, и при грешка.", "Around every step and around the whole run: on an error set the status ERROR and throw again. The span has to be ended both on success and on an error."],
   ],
   "FT-001": [
     ["Пресметни две булеви стойности: трябва ли RAG и трябва ли fine-tuning.", "Compute two booleans: is RAG needed and is fine-tuning needed."],

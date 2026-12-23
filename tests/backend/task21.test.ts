@@ -1,47 +1,30 @@
-import express from "express";
-import request from "supertest";
 import { describe, expect, it } from "vitest";
-import { requestLogger, type LogEntry } from "../../src/backend/task21/task21";
+import { logsOf } from "../../src/backend/task21/play";
+
+// Tests 1-5 are the examples in task21.md, with the same data. Every test checks only what log got.
+// npm run test:backend:21 1 runs only test 1; npm run try:backend:21 1 runs the same requests without the tests.
 
 describe("BACKEND-021", () => {
-  it.each([
-    ["/hello", 200],
-    ["/nothing", 404],
-  ])("GET %s → status %d in the log", async (path, status) => {
-    const logs: LogEntry[] = [];
-    const app = express();
-    app.use(requestLogger((entry) => logs.push(entry)));
-    app.get("/hello", (_req, res) => void res.json({}));
-    await request(app).get(path);
-    await new Promise((resolve) => setImmediate(resolve));
-    expect(logs).toEqual([{ method: "GET", path, status }]);
+  it("1. Example 1: GET /hello", async () => {
+    expect(await logsOf([["GET", "/hello"]])).toEqual([{ method: "GET", path: "/hello", status: 200 }]);
   });
 
-  const run = async (...requests: Array<["get" | "post" | "delete", string]>) => {
-    const logs: LogEntry[] = [];
-    const app = express();
-    app.use(requestLogger((entry) => logs.push(entry)));
-    app.post("/notes", (_req, res) => void res.status(201).json({ saved: true }));
-    app.delete("/notes", (_req, res) => void res.status(403).json({}));
-    const bodies = [];
-    for (const [method, path] of requests) bodies.push((await request(app)[method](path)).body);
-    await new Promise((resolve) => setImmediate(resolve));
-    return { logs, bodies };
-  };
-
-  it.each([
-    ["post", "POST", "/notes", 201],
-    ["delete", "DELETE", "/notes", 403],
-    ["get", "GET", "/notes", 404],
-  ] as const)("%s → %s %s, status %d", async (method, name, path, status) => {
-    expect((await run([method, path])).logs).toEqual([{ method: name, path, status }]);
+  it("2. Example 2: GET /nothing → 404", async () => {
+    expect(await logsOf([["GET", "/nothing"]])).toEqual([{ method: "GET", path: "/nothing", status: 404 }]);
   });
 
-  it("lets the request through", async () => {
-    expect((await run(["post", "/notes"])).bodies).toEqual([{ saved: true }]);
+  it("3. Example 3: POST /notes → 201", async () => {
+    expect(await logsOf([["POST", "/notes"]])).toEqual([{ method: "POST", path: "/notes", status: 201 }]);
   });
 
-  it("writes one line for every request", async () => {
-    expect((await run(["post", "/notes"], ["delete", "/notes"])).logs.map((entry) => entry.status)).toEqual([201, 403]);
+  it("4. Example 4: DELETE /notes, then POST /notes", async () => {
+    expect(await logsOf([["DELETE", "/notes"], ["POST", "/notes"]])).toEqual([
+      { method: "DELETE", path: "/notes", status: 403 },
+      { method: "POST", path: "/notes", status: 201 },
+    ]);
+  });
+
+  it("5. Example 5: GET /hello?name=ann → path without ?", async () => {
+    expect(await logsOf([["GET", "/hello?name=ann"]])).toEqual([{ method: "GET", path: "/hello", status: 200 }]);
   });
 });

@@ -20,12 +20,17 @@ export interface TokenPayload extends TokenClaims {
   exp: number;
 }
 
-// Helpers you can use:
+// ============================================================================
+// HELPERS: node:crypto and Buffer, like a library you have not read. You use them, you don't write them:
 //   Buffer.from(text).toString("base64url")            text -> base64url
 //   Buffer.from(part, "base64url").toString()          base64url -> text
 //   createHmac("sha256", secret).update(data).digest() HMAC-SHA256 as a Buffer
 //   timingSafeEqual(bufferA, bufferB)                   compares equal-length Buffers safely
+// ============================================================================
 
+// ============================================================================
+// YOUR CODE: only inside signToken and verifyToken.
+// ============================================================================
 export function signToken(
   claims: TokenClaims,
   secret: string,

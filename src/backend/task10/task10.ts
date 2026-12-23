@@ -7,6 +7,11 @@
  */
 import { createHash } from "node:crypto";
 
+// ============================================================================
+// YOUR CODE: only inside this function.
+// createHash("sha256").update(text).digest("hex") is the hash of text.
+// ============================================================================
+
 export function findUser(key: string, users: Map<string, string>): string | null {
   throw new Error("Not implemented: findUser");
 }

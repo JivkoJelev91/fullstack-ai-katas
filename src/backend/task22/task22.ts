@@ -10,6 +10,11 @@ export interface Config {
   databaseUrl: string;
 }
 
+// ============================================================================
+// YOUR CODE: only inside this function.
+// Number("42") turns a text into a number.
+// ============================================================================
+
 export function loadConfig(env: Record<string, string | undefined>): Config {
   throw new Error("Not implemented: loadConfig");
 }

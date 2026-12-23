@@ -29,6 +29,22 @@ INPUT:  text = "No emails here"
 OUTPUT: "No emails here"
 ```
 
+## Example 4
+
+```text
+INPUT:  text = "a@x.com b@x.com c@x.com"
+OUTPUT: "[EMAIL_1] [EMAIL_2] [EMAIL_3]"
+```
+
+**Explanation:** this call starts from 1 again, not from where the call before stopped.
+
+## Example 5
+
+```text
+INPUT:  text = "a@x.com b@x.com b@x.com a@x.com"
+OUTPUT: "[EMAIL_1] [EMAIL_2] [EMAIL_2] [EMAIL_1]"
+```
+
 ## See your logs
 
-Put `console.log` anywhere in `task20.ts`, then run `npm run try:basics:20` (or open `task20.ts` and press **F5**). It calls `hideEmails` once, with Example 1, and shows only your `console.log`. For another example, add its number: `npm run try:basics:20 2`.
+Put `console.log` anywhere in `task20.ts`, then run `npm run try:basics:20` (or open `task20.ts` and press **F5**). It runs Example 1 once and shows only your `console.log` (and the error, if one is thrown). For another example, add its number: `npm run try:basics:20 2`.

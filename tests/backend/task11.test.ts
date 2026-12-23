@@ -1,29 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { createLimiter } from "../../src/backend/task11/task11";
+import { play } from "../../src/backend/task11/play";
+
+// Tests 1-6 are the examples in task11.md, with the same data. Every test checks only what the calls of allow return.
+// npm run test:backend:11 1 runs only test 1; npm run try:backend:11 1 runs the same calls without the tests.
 
 describe("BACKEND-011", () => {
-  it("allows 2 requests per minute for every user", () => {
-    const limiter = createLimiter(2);
-    expect(limiter.allow("ann", 0), "ann, second 0: 1 of 2").toBe(true);
-    expect(limiter.allow("ann", 10), "ann, second 10: 2 of 2").toBe(true);
-    expect(limiter.allow("ann", 20), "ann, second 20: too many").toBe(false);
-    expect(limiter.allow("bob", 20), "bob, second 20: his first").toBe(true);
-    expect(limiter.allow("ann", 60), "ann, second 60: a new minute").toBe(true);
+  it("1. Example 1: limit 2, ann and bob", () => {
+    expect(play(2, [["ann", 0], ["ann", 10], ["ann", 20], ["bob", 20], ["ann", 60]])).toEqual([true, true, false, true, true]);
   });
 
-  it.each([
-    ["limit 1", 1, [0, 1, 2], [true, false, false]],
-    ["limit 3", 3, [0, 1, 2, 3], [true, true, true, false]],
-    ["second 59 is the same minute", 1, [0, 59, 60], [true, false, true]],
-    ["the minute starts with the first request", 1, [30, 80, 90], [true, false, true]],
-    ["a new minute has the whole limit", 2, [0, 1, 2, 60, 61, 62], [true, true, false, true, true, false]],
-  ] as Array<[string, number, number[], boolean[]]>)("%s", (_name, limit, times, expected) => {
-    const limiter = createLimiter(limit);
-    expect(times.map((time) => limiter.allow("ann", time))).toEqual(expected);
+  it("2. Example 2: second 59 is the same minute", () => {
+    expect(play(1, [["ann", 0], ["ann", 59], ["ann", 60]])).toEqual([true, false, true]);
   });
 
-  it("a limited user doesn't stop the others", () => {
-    const limiter = createLimiter(1);
-    expect(["ann", "ann", "bob", "eve"].map((user) => limiter.allow(user, 0))).toEqual([true, false, true, true]);
+  it("3. Example 3: the minute starts with the first request", () => {
+    expect(play(1, [["ann", 30], ["ann", 80], ["ann", 90]])).toEqual([true, false, true]);
+  });
+
+  it("4. Example 4: a new minute has the whole limit", () => {
+    expect(play(2, [["ann", 0], ["ann", 1], ["ann", 2], ["ann", 60], ["ann", 61], ["ann", 62]])).toEqual([true, true, false, true, true, false]);
+  });
+
+  it("5. Example 5: a limited user doesn't stop the others", () => {
+    expect(play(1, [["ann", 0], ["ann", 0], ["bob", 0], ["eve", 0]])).toEqual([true, false, true, true]);
+  });
+
+  it("6. Example 6: limit 3", () => {
+    expect(play(3, [["ann", 0], ["ann", 1], ["ann", 2], ["ann", 3]])).toEqual([true, true, true, false]);
   });
 });
