@@ -1,4 +1,5 @@
 // Theory for every stage of the plan. Every text is [Bulgarian, English]. `code` is shared by both languages.
+// `lang` ("ts", "sql") on a part colours its `code`; a block that is a scheme, not code, has no `lang`.
 // Inline formatting: `code` and **bold**.
 window.THEORY = {
   backend: {
@@ -123,7 +124,7 @@ parts: [
           "You don't send the model one text, you send an **array of messages**. Each message has a role (who says it) and a text.\n\n`system`: the rules you, the developer, write. For example \"Answer briefly\". The person doesn't see them.\n`user`: what the person wrote.\n`assistant`: what the model answered before.\n\nThe model **remembers nothing** between two calls. So for every new question you send the whole chat so far: first the rules, then the old messages in order, and the new question last.",
         ],
         pic: "memory",
-        code: `[
+        lang: "ts", code: `[
   { role: "system",    content: "Отговаряй кратко." },
   { role: "user",      content: "Казвам се Ана." },
   { role: "assistant", content: "Здравей, Ана!" },
@@ -323,7 +324,7 @@ data: [DONE]
           "Понякога моделът изобщо не отговаря: нито успех, нито грешка. Без лимит заявката виси, а човекът чака безкрайно. **Timeout** значи: ако няма отговор за N секунди, спираш да чакаш и го смяташ за грешка, която може да се повтори.\n\nВ JavaScript това се прави с `AbortController`, вграден обект, който може да прекъсне заявка: даваш неговия `signal` на заявката и викаш `abort()`, когато времето изтече. Същият `signal` спира заявката и когато човекът затвори страницата. Иначе плащаш за отговор, който никой няма да види.",
           "Sometimes the model doesn't answer at all: no success, no error. Without a limit the request hangs and the person waits forever. A **timeout** means: if there is no answer in N seconds, you stop waiting and treat it as an error that can be retried.\n\nIn JavaScript this is done with `AbortController`, a built-in object that can stop a request: you give its `signal` to the request and call `abort()` when the time is up. The same `signal` also stops the request when the person closes the page. Otherwise you pay for an answer nobody will see.",
         ],
-        code: `const controller = new AbortController();
+        lang: "ts", code: `const controller = new AbortController();
 setTimeout(() => controller.abort(), 30_000);     // timeout
 req.on("close", () => controller.abort());        // човекът си тръгна / the person left
 
@@ -404,7 +405,7 @@ parts: [
           "Досега пишеше всичко на ръка: съобщенията, превода на частите за всеки доставчик, проверката на JSON. **AI SDK** (npm пакетът `ai`) прави това вместо теб. Викаш една функция, `generateText`, и ѝ даваш модел, правила и въпрос.\n\nМоделът е обект, който идва от пакета на доставчика (например `@ai-sdk/anthropic` или `@ai-sdk/openai`). За да смениш доставчика, сменяш само този обект. Останалият код е същият. В тестовете се подава фалшив модел, затова не ти трябва API ключ. Резултатът има `text` (отговора) и `usage` (колко токена са изхарчени).",
           "Until now you wrote everything by hand: the messages, translating parts for each provider, checking JSON. The **AI SDK** (the npm package `ai`) does this for you. You call one function, `generateText`, and give it a model, rules and a question.\n\nThe model is an object from the provider's package (for example `@ai-sdk/anthropic` or `@ai-sdk/openai`). To change the provider you change only this object. The rest of the code stays the same. The tests pass a fake model, so you don't need an API key. The result has `text` (the answer) and `usage` (how many tokens were spent).",
         ],
-        code: `const result = await generateText({
+        lang: "ts", code: `const result = await generateText({
   model,
   instructions: "Translate to English.",
   prompt: "Добро утро",
@@ -507,7 +508,7 @@ parts: [
           "Таблицата е като масив от обекти с еднаква форма: всяка колона има име и тип. Но базата може да прави и повече: да **отказва лоши данни**, дори когато кодът ти има бъг. Правилата за това се наричат **constraints**.\n\n`PRIMARY KEY` прави id-то уникално. `NOT NULL` забранява празна стойност. `CHECK` пази правило, например ролята да е само `user` или `assistant`. `REFERENCES` (foreign key) казва, че колоната сочи ред от друга таблица: не можеш да запишеш съобщение към разговор, който не съществува.",
           "A table is like an array of objects with the same shape: every column has a name and a type. But the database can do more: it can **refuse bad data**, even when your code has a bug. The rules for this are called **constraints**.\n\n`PRIMARY KEY` makes the id unique. `NOT NULL` forbids an empty value. `CHECK` keeps a rule, for example that the role is only `user` or `assistant`. `REFERENCES` (a foreign key) says the column points to a row in another table: you can't save a message for a conversation that doesn't exist.",
         ],
-        code: `CREATE TABLE messages (
+        lang: "sql", code: `CREATE TABLE messages (
   id      SERIAL PRIMARY KEY,
   chat_id INT  NOT NULL REFERENCES chats(id),
   role    TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
@@ -522,7 +523,7 @@ parts: [
           "Данните са в няколко таблици, за да не се повтарят: разговорът е един ред, а съобщенията му са в друга таблица и всяко пази `chat_id`. `JOIN` ги чете заедно: за всеки ред от едната таблица намира реда с това id в другата.\n\nЧети го ред по ред, не всичко наведнъж. На картинката свързващата таблица казва кой студент в кой курс е, а `JOIN` заменя всяко id с името.\n\n`JOIN` пази само редовете, които имат двойка. `LEFT JOIN` пази **всички** редове от лявата таблица; ако няма двойка, колоните отдясно са `NULL` (няма стойност). Затова с `LEFT JOIN` и `WHERE ... IS NULL` намираш „кой няма нито един“. С `GROUP BY` и `COUNT` броиш по колко има всеки.",
           "The data is in several tables so it isn't repeated: a conversation is one row, and its messages are in another table, each with a `chat_id`. `JOIN` reads them together: for every row in one table it finds the row with that id in the other.\n\nRead it row by row, not everything at once. In the picture the connecting table says which student is in which course, and `JOIN` replaces each id with the name.\n\n`JOIN` keeps only the rows that have a pair. `LEFT JOIN` keeps **all** rows from the left table; with no pair, the columns on the right are `NULL` (no value). That's why `LEFT JOIN` with `WHERE ... IS NULL` finds \"who has none\". With `GROUP BY` and `COUNT` you count how many each one has.",
         ],
-        code: `SELECT chats.title, COUNT(messages.id) AS messages
+        lang: "sql", code: `SELECT chats.title, COUNT(messages.id) AS messages
 FROM chats
 LEFT JOIN messages ON messages.chat_id = chats.id
 GROUP BY chats.id
@@ -537,7 +538,7 @@ GROUP BY chats.id
           "Дълъг разговор не се зарежда наведнъж. Екранът казва „имам до номер 2, дай ми следващите“. Това число е **курсорът**: id-то на последния ред, който вече имаш.\n\nЗаявката взима редовете с id по-голямо от курсора, подредени по id, и спира след N. Това е по-добре от `OFFSET` (прескочи първите N), защото не се бърка, когато междувременно се добавят нови редове, и остава бързо при много редове. Бързо е, защото базата има **индекс** по колоната: подреден указател, както азбучният указател в книга.",
           "A long conversation isn't loaded all at once. The screen says \"I have up to number 2, give me the next ones\". That number is the **cursor**: the id of the last row you already have.\n\nThe query takes the rows with an id greater than the cursor, ordered by id, and stops after N. This is better than `OFFSET` (skip the first N), because it doesn't get confused when new rows are added meanwhile, and it stays fast with many rows. It is fast because the database has an **index** on the column: a sorted pointer list, like the index at the back of a book.",
         ],
-        code: `SELECT * FROM messages
+        lang: "sql", code: `SELECT * FROM messages
 WHERE chat_id = $1 AND id > $2   -- $2 = курсорът / the cursor
 ORDER BY id
 LIMIT 20`,
@@ -550,7 +551,7 @@ LIMIT 20`,
           "Понякога две записвания имат смисъл само заедно: въпросът и отговорът, или парите от една сметка към друга. Ако първото мине, а второто се провали, остават счупени данни: въпрос без отговор.\n\n**Транзакцията** групира записванията. `BEGIN` я започва, `COMMIT` записва всичко наведнъж. Ако нещо се провали по средата, `ROLLBACK` отменя всичко, като че ли нищо не е станало. Това „или всичко, или нищо“ се нарича **atomicity**. В кода това е `try`: в него `BEGIN` ... `COMMIT`, а в `catch` → `ROLLBACK` и грешката продължава нагоре.",
           "Sometimes two saves make sense only together: the question and the answer, or money from one account to another. If the first works and the second fails, broken data stays: a question with no answer.\n\nA **transaction** groups the saves. `BEGIN` starts it, `COMMIT` saves everything at once. If something fails in the middle, `ROLLBACK` undoes everything, as if nothing happened. This \"all or nothing\" is called **atomicity**. In code this is a `try`: inside it `BEGIN` ... `COMMIT`, and in the `catch` → `ROLLBACK`, and the error goes on up.",
         ],
-        code: `BEGIN;
+        lang: "sql", code: `BEGIN;
 INSERT INTO messages (role, text) VALUES ('user', 'Hi');
 INSERT INTO messages (role, text) VALUES ('assistant', 'Hello!');
 COMMIT;   -- двете заедно / both together`,
@@ -562,7 +563,7 @@ COMMIT;   -- двете заедно / both together`,
           "Потребител запазва настройка. Ако я има, я сменяш, ако я няма, я добавяш. С две заявки („има ли я?“, после INSERT или UPDATE) две едновременни заявки могат и двете да видят „няма я“ и да запишат два реда.\n\nSQL го прави в **една** заявка: `INSERT ... ON CONFLICT ... DO UPDATE`. Това се нарича upsert. Опитваш да вмъкнеш; ако вече има ред със същия уникален ключ, вместо грешка се обновява съществуващият. `EXCLUDED` е редът, който си опитал да вмъкнеш.",
           "A user saves a setting. If it exists, you change it; if not, you add it. With two queries (\"is it there?\", then INSERT or UPDATE) two requests at the same time can both see \"not there\" and save two rows.\n\nSQL does it in **one** query: `INSERT ... ON CONFLICT ... DO UPDATE`. This is called an upsert. You try to insert; if a row with the same unique key already exists, the existing one is updated instead of an error. `EXCLUDED` is the row you tried to insert.",
         ],
-        code: `INSERT INTO settings (user_id, key, value)
+        lang: "sql", code: `INSERT INTO settings (user_id, key, value)
 VALUES ($1, 'theme', 'dark')
 ON CONFLICT (user_id, key)
 DO UPDATE SET value = EXCLUDED.value`,
@@ -672,7 +673,7 @@ parts: [
           "Асистентът никога не бива да отговаря от документ, който човекът не може да чете. Един потребител чете много документи, а един документ се чете от много потребители. Затова правата са в отделна таблица (както студенти и курсове на картинката): един ред = този потребител може да чете този документ.\n\nФилтрираш по права **в самото търсене**, преди сравнението по близост, не след него. Не разчитай моделът да пази тайна: щом текстът е в съобщението, вече е изтекъл. Векторните бази като Qdrant приемат такъв филтър заедно с вектора.",
           "The assistant must never answer from a document the person can't read. One user reads many documents, and one document is read by many users. So the permissions are in a separate table (like students and courses in the picture): one row = this user can read this document.\n\nYou filter by permission **in the search itself**, before comparing closeness, not after it. Don't rely on the model to keep a secret: once the text is in the message, it has leaked. Vector databases like Qdrant accept such a filter together with the vector.",
         ],
-        code: `SELECT text FROM chunks
+        lang: "sql", code: `SELECT text FROM chunks
 WHERE owner_id = $1          -- първо правата / permissions first
 ORDER BY embedding <=> $2    -- после близост / then closeness
 LIMIT 5`,
@@ -744,7 +745,7 @@ parts: [
           "Моделът не може да провери времето или да прочете базата ти. Той може само да **поиска** да извикаш функция. Казваш му предварително какви инструменти има: име, описание и какви параметри приемат (JSON схема: описание на полетата и типа им). Когато реши, моделът отговаря не с текст, а с „извикай `getWeather` с `{ city: \"Sofia\" }`“.\n\nТвоят код намира функцията по име, проверява параметрите и я пуска. Описанието е най-важното: по него моделът решава кога да ползва инструмента. „gets data“ не казва нищо, „Get today's weather for a city“ казва точно кога.",
           "The model can't check the weather or read your database. It can only **ask** you to call a function. You tell it in advance which tools exist: name, description and which parameters they take (a JSON schema: a description of the fields and their types). When it decides to, the model answers not with text but with \"call `getWeather` with `{ city: \"Sofia\" }`\".\n\nYour code finds the function by name, checks the parameters and runs it. The description matters most: the model uses it to decide when to use the tool. \"gets data\" says nothing, \"Get today's weather for a city\" says exactly when.",
         ],
-        code: `{
+        lang: "ts", code: `{
   name: "getWeather",
   description: "Get today's weather for a city",
   parameters: { type: "object", properties: { city: { type: "string" } }, required: ["city"] }
@@ -966,7 +967,7 @@ parts: [
           "**LangChain** дава готови части за AI приложение: шаблон за prompt, модел, парсер (частта, която взима само нужното от отговора). Всяка част има метод `invoke`: получава вход и връща изход.\n\nЧастите се свързват с `pipe`: изходът на едната отива като вход на следващата. Шаблонът попълва думите в prompt-а, моделът отговаря със съобщение, а парсерът взима само текста. Цялата верига също има `invoke`.",
           "**LangChain** gives ready parts for an AI app: a prompt template, a model, a parser (the part that takes only what you need from the answer). Every part has an `invoke` method: it gets an input and returns an output.\n\nThe parts are joined with `pipe`: the output of one goes in as the input of the next. The template fills the words into the prompt, the model answers with a message, and the parser takes only the text. The whole chain has an `invoke` too.",
         ],
-        code: `prompt.pipe(model).pipe(new StringOutputParser())
+        lang: "ts", code: `prompt.pipe(model).pipe(new StringOutputParser())
 
 { topic: "RAG" } → "Explain RAG in one line" → AIMessage → "RAG finds…"`,
       },
@@ -1634,7 +1635,7 @@ parts: [
           "За fine-tuning пращаш файл с примери във формат **JSONL**: всеки ред е един отделен JSON, един разговор с отговора, който искаш. Моделът ще научи точно това, което е в примерите, включително грешките им.\n\nЗатова чистиш данните преди обучението: махаш редовете, които не са валиден JSON, и повторените въпроси. Стотици чисти примери са по-добри от хиляди с грешки.",
           "For fine-tuning you send a file with examples in **JSONL** format: every line is a separate JSON, one conversation with the answer you want. The model will learn exactly what is in the examples, including their mistakes.\n\nSo you clean the data before training: remove the lines that aren't valid JSON, and the repeated questions. Hundreds of clean examples beat thousands with mistakes.",
         ],
-        code: `{"messages":[{"role":"user","content":"Парцел 15"},{"role":"assistant","content":"PLOT-0015"}]}
+        lang: "ts", code: `{"messages":[{"role":"user","content":"Парцел 15"},{"role":"assistant","content":"PLOT-0015"}]}
 {"messages":[{"role":"user","content":"Парцел 7"},{"role":"assistant","content":"PLOT-0007"}]}`,
       },
       {
@@ -1665,7 +1666,7 @@ status: running → running → done ✓ → модел / model "ft:plots"`,
           "За да обучиш чат модел, качваш файл **JSONL**: един JSON обект на ред, и всеки ред е един цял примерен разговор. Всеки пример има едно и също системно съобщение, после въпроса като `user` и отговора, който искаш, като `assistant`. От хиляди такива редове моделът се учи да отговаря в твоя стил.\n\nВсеки JSON трябва да е на **един** ред. `JSON.stringify` прави точно това: нов ред вътре в текст става `\\n`, затова не разделя файла на грешни редове. Ако има повредени или повторени редове, обучението става по-лошо или се проваля, затова първо чистиш данните (FT-002).",
           "To fine-tune a chat model you upload a **JSONL** file: one JSON object per line, and every line is one whole example conversation. Every example has the same system message, then the question as `user` and the answer you want as `assistant`. From thousands of such lines the model learns to answer in your style.\n\nEvery JSON must be on **one** line. `JSON.stringify` does exactly that: a new line inside a text becomes `\\n`, so it can't split the file into wrong lines. Broken or repeated lines make the training worse or make it fail, so you clean the data first (FT-002).",
         ],
-        code: `{"messages":[{"role":"system","content":"..."},{"role":"user","content":"Where is my order?"},{"role":"assistant","content":"It arrives tomorrow."}]}
+        lang: "ts", code: `{"messages":[{"role":"system","content":"..."},{"role":"user","content":"Where is my order?"},{"role":"assistant","content":"It arrives tomorrow."}]}
 {"messages":[{"role":"system","content":"..."},{"role":"user","content":"Can I return it?"},{"role":"assistant","content":"Yes, within 30 days."}]}`,
       },
       {
@@ -1750,7 +1751,7 @@ parts: [
           "Много задачи на интервю са `JOIN` от етап „База данни“, но с масиви в JavaScript: три списъка, а третият свързва другите два (студенти, курсове и кой къде учи).\n\nНе гледай трите наведнъж. Първо направи `Map` от id към това, което ти трябва (например име), за да го намираш веднага. После мини по свързващия списък ред по ред и за всеки ред намери нужното по id.",
           "Many interview tasks are the `JOIN` from the \"Database\" stage, but with JavaScript arrays: three lists, and the third connects the other two (students, courses and who takes what).\n\nDon't look at all three at once. First make a `Map` from id to what you need (for example a name), so you find it right away. Then go through the connecting list row by row and for every row find what you need by id.",
         ],
-        code: `const titles = new Map([["c1", "Math"], ["c2", "Art"]]);
+        lang: "ts", code: `const titles = new Map([["c1", "Math"], ["c2", "Art"]]);
 ["s1", "c1"] → titles.get("c1") → "Math" → s1: ["Math"]
 ["s1", "c2"] → titles.get("c2") → "Art"  → s1: ["Math", "Art"]`,
       },

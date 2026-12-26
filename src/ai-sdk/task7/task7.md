@@ -4,44 +4,50 @@
 
 ## REQUIREMENT
 
-Short questions go to a cheap model, long ones to a big one; the rest of the app asks for a model by your own name. Write two functions:
+A big model answers better but costs more, and most questions are easy. So short questions go to a cheap model and long ones to the big one.
 
-- `createModels(fast, smart)`: return `customProvider({ languageModels: { fast, smart } })`.
-- `answer(provider, question)`: the name is `"smart"` when the question is longer than 100 characters, otherwise `"fast"`. Call `generateText` with `provider.languageModel(name)` and `question` as `prompt`. Return `{ model: name, text }`.
+Write `answer(provider, question)`. It chooses the model by the length of the question:
 
-Each example calls `answer(createModels(fast, smart), question)`.
+- longer than 100 characters → `"smart"`, the big model;
+- otherwise → `"fast"`, the cheap one.
 
-- `fast`, `smart`: the two models. In the examples fake ones, each with its own answer.
+Ask that model once with `generateText`, with `question` as `prompt`. Return `{ model, text }`: the name you chose and the text of the answer.
+
+- `provider`: holds the two models under your own names. `provider.languageModel("fast")` gives the model with the name `"fast"`, and you pass that model to `generateText`. This way `answer` doesn't know which real model is behind the name, and you can change it in one place.
 - `question`: what the user asks.
+
+`createModels(fast, smart)` is ready in the starter: it makes the `provider` with `customProvider` from the AI SDK. The examples call it for you.
 
 ## Example 1
 
 ```text
-INPUT:  fast     = answers "In 2 days."
-        smart    = answers "Here is a full answer."
+INPUT:  provider = "fast"  → a model that answers "In 2 days."
+                   "smart" → a model that answers "Here is a full answer."
         question = "Where is my order?"   (18 characters)
 OUTPUT: { model: "fast", text: "In 2 days." }
 ```
 
+**Explanation:** 18 characters is not longer than 100, so the cheap model answers.
+
 ## Example 2
 
 ```text
-INPUT:  fast     = answers "In 2 days."
-        smart    = answers "Here is a full answer."
+INPUT:  provider = same as Example 1
+        question = "aaa…a"   (101 characters)
+OUTPUT: { model: "smart", text: "Here is a full answer." }
+```
+
+**Explanation:** 101 is longer than 100, so the big model answers.
+
+## Example 3
+
+```text
+INPUT:  provider = same as Example 1
         question = "aaa…a"   (exactly 100 characters)
 OUTPUT: { model: "fast", text: "In 2 days." }
 ```
 
 **Explanation:** 100 is not longer than 100.
-
-## Example 3
-
-```text
-INPUT:  fast     = answers "In 2 days."
-        smart    = answers "Here is a full answer."
-        question = "aaa…a"   (101 characters)
-OUTPUT: { model: "smart", text: "Here is a full answer." }
-```
 
 ## See your logs
 

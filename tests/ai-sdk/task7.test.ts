@@ -10,11 +10,11 @@ describe("SDK-007", () => {
     expect(await answer(models(), "Where is my order?")).toEqual({ model: "fast", text: "In 2 days." });
   });
 
-  it("2. Example 2: exactly 100 characters → fast", async () => {
-    expect(await answer(models(), "a".repeat(100))).toEqual({ model: "fast", text: "In 2 days." });
+  it("2. Example 2: 101 characters → smart", async () => {
+    expect(await answer(models(), "a".repeat(101))).toEqual({ model: "smart", text: "Here is a full answer." });
   });
 
-  it("3. Example 3: 101 characters → smart", async () => {
-    expect(await answer(models(), "a".repeat(101))).toEqual({ model: "smart", text: "Here is a full answer." });
+  it("3. Example 3: exactly 100 characters → fast", async () => {
+    expect(await answer(models(), "a".repeat(100))).toEqual({ model: "fast", text: "In 2 days." });
   });
 });

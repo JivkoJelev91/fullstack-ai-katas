@@ -334,8 +334,8 @@ window.HINTS = {
     ["Върни `result.output`. Не слагай try/catch: грешката трябва да излезе навън.", "Return `result.output`. Don't add try/catch: the error must go out."],
   ],
   "SDK-003": [
-    ["Инструментът се прави с `tool({ inputSchema: z.object({ orderId: z.string() }), execute: ... })`.", "The tool is made with `tool({ inputSchema: z.object({ orderId: z.string() }), execute: ... })`."],
-    ["Сложи го в `tools: { getOrder: ... }`; `execute` получава `{ orderId }` и връща `findOrder(orderId)`.", "Put it in `tools: { getOrder: ... }`; `execute` gets `{ orderId }` and returns `findOrder(orderId)`."],
+    ["Моделът няма достъп до поръчките, затова му даваш инструмент. Три неща го описват: за какво служи, какво трябва да прати моделът и какво става, когато го поиска.", "The model can't reach the orders, so you give it a tool. Three things describe it: what it is for, what the model must send, and what happens when the model asks for it."],
+    ["Моделът праща обект, а `findOrder` иска само номера в него. Името, с което моделът търси инструмента, е ключът в `tools`.", "The model sends an object, but `findOrder` needs only the id inside it. The name the model looks for is the key in `tools`."],
   ],
   "SDK-004": [
     ["Първо провери `req.body.prompt`; празен или липсващ → 400 и `return`.", "First check `req.body.prompt`; empty or missing → 400 and `return`."],
@@ -346,12 +346,12 @@ window.HINTS = {
     ["Добави въпроса като последно `user` съобщение и подай масива като `messages`.", "Add the question as the last `user` message and pass the array as `messages`."],
   ],
   "SDK-006": [
-    ["Броят стъпки е дължината на `result.steps`.", "The number of steps is the length of `result.steps`."],
-    ["`flatMap` през стъпките и после през `toolCalls` дава всички `toolName` в ред.", "`flatMap` over the steps and then over `toolCalls` gives every `toolName` in order."],
+    ["Три от четирите полета се четат направо от `result`. Само `toolsUsed` се събира.", "Three of the four fields are read straight from `result`. Only `toolsUsed` has to be collected."],
+    ["Имената са на две нива: във всяка стъпка има масив от викания, а във всяко викане има име. Мини през всички стъпки и през всичките им викания.", "The names are two levels deep: every step has an array of calls, and every call has a name. Go through all the steps and all their calls."],
   ],
   "SDK-007": [
-    ["`customProvider({ languageModels: { fast, smart } })` е целият `createModels`.", "`customProvider({ languageModels: { fast, smart } })` is the whole `createModels`."],
-    ["Името зависи от `question.length > 100`; моделът е `provider.languageModel(name)`.", "The name depends on `question.length > 100`; the model is `provider.languageModel(name)`."],
+    ["Първо избери само името според дължината на въпроса. Точно 100 знака още не е дълъг въпрос.", "First choose only the name, by the length of the question. Exactly 100 characters is not a long question yet."],
+    ["По името взимаш модела от `provider`. Същото име после влиза и в отговора.", "With the name you get the model from `provider`. The same name then goes into the answer too."],
   ],
   "AGENT-001": [
     ["`map` през инструментите: нов обект с три полета за всеки.", "`map` over the tools: a new object with three fields for each."],

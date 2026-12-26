@@ -17,15 +17,20 @@ export interface Models {
 }
 
 // ============================================================================
-// YOUR CODE: only inside createModels and answer.
-// How a provider with your own names is made:
-//   customProvider({ languageModels: { fast: ..., smart: ... } })
-//   provider.languageModel("fast") gives the model with that name.
+// HELPERS: ready, don't change them. You don't write code here.
+// Your code goes only in answer, at the bottom of the file.
 // ============================================================================
 
+/** Puts the two models under your own names. provider.languageModel("fast") gives the first one back. */
 export function createModels(fast: LanguageModel, smart: LanguageModel): Models {
-  throw new Error("Not implemented: createModels");
+  return customProvider({ languageModels: { fast, smart } });
 }
+
+// ============================================================================
+// YOUR CODE: only inside this function.
+// provider: the two models by name; provider.languageModel(name) gives the model for generateText.
+// question: what the user asks.
+// ============================================================================
 
 export async function answer(provider: Models, question: string): Promise<{ model: ModelName; text: string }> {
   throw new Error("Not implemented: answer");

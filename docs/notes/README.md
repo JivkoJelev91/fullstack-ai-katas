@@ -4,11 +4,11 @@
 
 - [express-task-has-server.md](express-task-has-server.md): Express task has server: server.ts, requests.http, dev script, initialNotes source comment; 'Try it by hand' lists every URL with OUTPUT; answer 'where' questions without adding files; a client-dependent example (the browser leaves) gets its own `client:<cat>:N <example>` command
 - [task-quality-bar.md](task-quality-bar.md): Task quality bar: every example is in the tests, every tested rule is in the spec, verified with a solution
-- [tasks-teach-without-help.md](tasks-teach-without-help.md): Tasks teach without help: explain one new idea in words, no solution code; the rest is already written
+- [tasks-teach-without-help.md](tasks-teach-without-help.md): Tasks teach without help: say why, explain every part of the one new idea, one whole library example with other data, no solution code; the rest is already written
 - [learned-explanations.md](learned-explanations.md): Solved task → short Bulgarian "На какво те учи" entry in plan/learned.js, shown in the plan app
 - [task-has-try-script.md](task-has-try-script.md): Every task has try.ts + `try:<category>:N`: runs the function with the .md example, shows only the user's logs and OUTPUT, no tests
 - [tests-show-input-output.md](tests-show-input-output.md): Tests show INPUT/OUTPUT: every test, also direct function calls, automatic, see log-calls.ts
-- [theory-matches-stage-tasks.md](theory-matches-stage-tasks.md): Theory matches stage tasks: every task has a theory part, one practical recent video per part, nothing from later stages
+- [theory-matches-stage-tasks.md](theory-matches-stage-tasks.md): Theory matches stage tasks: every task has a theory part, one practical recent video per part, nothing from later stages; every part has a runnable code example in plan/examples.js
 - [uses-installed-plan-app.md](uses-installed-plan-app.md): Uses the installed plan app: don't send the web link after publishing
 - [reply-in-bulgarian.md](reply-in-bulgarian.md): Reply in Bulgarian: chat replies in Bulgarian; code and specs stay English
 - [user-is-male.md](user-is-male.md): User is male: Bulgarian replies use masculine forms: прав си, never права си

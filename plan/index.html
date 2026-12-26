@@ -78,7 +78,13 @@ h1 { font-size: clamp(30px, 4.4vw, 46px); font-weight: 700 }
 .theory { display: grid; gap: 32px; max-width: 760px }
 .theory .idea { font-size: 20px; line-height: 1.5; font-weight: 500 }
 .theory section { display: grid; gap: 10px }
+.theory .example { display: grid; gap: 8px; min-width: 0; margin-top: 6px }
+.theory .example h4 { margin: 0; font-size: 15px; font-weight: 600 }
 pre { margin: 0; background: var(--code); color: var(--code-ink); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font: 14px/1.6 "JetBrains Mono", Consolas, monospace }
+/* Code colours like in an editor (highlight.js). pre is dark in both themes, so one set is enough. */
+.tok-comment { color: #7fae6b } .tok-string { color: #e0a184 } .tok-regex { color: #e58a8a }
+.tok-number { color: #b5cea8 } .tok-word, .tok-param, .tok-option { color: #6fb1e8 } .tok-flow { color: #d193cc }
+.tok-call, .tok-command { color: #dcdcaa } .tok-type { color: #4ec9b0 } .tok-name { color: #9cdcfe }
 .theory ul { margin: 0; padding-left: 20px; display: grid; gap: 8px }
 .pic { margin: 0; background: var(--mist); border-radius: 12px; padding: 18px; display: grid; gap: 14px }
 .pic figcaption { font-size: 14px; color: var(--soft) }
@@ -250,6 +256,8 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
 </div>
 <script src="stages.js"></script>
 <script src="theory.js"></script>
+<script src="examples.js"></script>
+<script src="highlight.js"></script>
 <script src="pictures.js"></script>
 <script src="learned.js"></script>
 <script src="hints.js"></script>
@@ -351,6 +359,11 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     }).join("");
   }
 
+  // examples.js: a short program for the part. The key is the part's id, like in partId.
+  function exampleHtml(stage, part) {
+    const example = window.EXAMPLES[stage.id]?.[part.id ?? part.h[1]];
+    return example ? `<div class="example"><h4>${T("Пример с код", "Code example")}</h4><p>${rich(L(example.say))}</p><pre tabindex="0">${window.highlight(example.code, example.lang ?? "ts")}</pre></div>` : "";
+  }
   function theoryHtml(stage) {
     const theory = THEORY[stage.id];
     const say = (pair) => rich(pair[lang]);
@@ -359,7 +372,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     return `<article class="theory" lang="${lang ? "en" : "bg"}">
       <p class="idea">${say(theory.idea)}</p>
       <p class="parts-read">${lang ? "Parts read" : "Прочетени части"}: <b>${read} / ${theory.parts.length}</b></p>
-      ${theory.parts.map((part) => { const id = partId(stage, part); return `<section class="part${partRead(stage, id) ? " is-read" : ""}"><h3>${partRead(stage, id) ? '<span class="tick" aria-hidden="true">✓</span>' : ""}${say(part.h)}</h3>${part.tasks ? `<p class="for">${lang ? "Tasks" : "Задачи"}: ${part.tasks.map((id) => `<button class="chip" data-go="${stage.id}" data-tab="tasks">${esc(id)}</button>`).join("")}</p>` : ""}${part.p[lang].split("\n\n").map((text) => `<p>${rich(text).replace(/\n/g, "<br>")}</p>`).join("")}${part.pic ? window.picture(part.pic, lang) : ""}${part.code ? `<pre tabindex="0">${esc(part.code)}</pre>` : ""}<label class="part-read"><input type="checkbox" id="${id}" data-done="${id}"${partRead(stage, id) ? " checked" : ""}>${lang ? "I have read this part" : "Прочетох тази част"}</label></section>`; }).join("")}
+      ${theory.parts.map((part) => { const id = partId(stage, part); return `<section class="part${partRead(stage, id) ? " is-read" : ""}"><h3>${partRead(stage, id) ? '<span class="tick" aria-hidden="true">✓</span>' : ""}${say(part.h)}</h3>${part.tasks ? `<p class="for">${lang ? "Tasks" : "Задачи"}: ${part.tasks.map((id) => `<button class="chip" data-go="${stage.id}" data-tab="tasks">${esc(id)}</button>`).join("")}</p>` : ""}${part.p[lang].split("\n\n").map((text) => `<p>${rich(text).replace(/\n/g, "<br>")}</p>`).join("")}${part.pic ? window.picture(part.pic, lang) : ""}${part.code ? `<pre tabindex="0">${part.lang ? window.highlight(part.code, part.lang) : esc(part.code)}</pre>` : ""}${exampleHtml(stage, part)}<label class="part-read"><input type="checkbox" id="${id}" data-done="${id}"${partRead(stage, id) ? " checked" : ""}>${lang ? "I have read this part" : "Прочетох тази част"}</label></section>`; }).join("")}
       <section><h3>${lang ? "Videos" : "Клипчета"}</h3><ul class="videos">${theory.videos.map((video) => `<li${done[`video-${video.id}`] ? ' class="seen"' : ""}><input type="checkbox" id="video-${esc(video.id)}" data-done="video-${esc(video.id)}" aria-label="${lang ? "Watched" : "Изгледано"}: ${esc(video.title)}"${done[`video-${video.id}`] ? " checked" : ""}><a href="https://www.youtube.com/watch?v=${esc(video.id)}" target="_blank" rel="noopener"><b>${esc(video.title)}</b><span>${esc(video.by)}, ${video.minutes} ${lang ? "min" : "мин"}</span></a>${video.note ? `<p>${say(video.note)}</p>` : ""}</li>`).join("")}</ul></section>
       <section><h3>${words[0]}</h3><ul>${theory.traps.map((trap) => `<li>${say(trap)}</li>`).join("")}</ul></section>
       <label class="read"><input type="checkbox" id="${theoryId(stage)}" data-done="${theoryId(stage)}"${done[theoryId(stage)] ? " checked" : ""}>${words[1]}</label>

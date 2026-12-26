@@ -4,16 +4,26 @@
 
 ## REQUIREMENT
 
-A real app logs what happened on the way. Write `askWithReport(question, model, findOrder)`: call `generateText` with `question` as `prompt`, the tool `getOrder` (ready in the starter) and `stopWhen: isStepCount(5)`. Return `{ text, steps, toolsUsed, totalTokens }`:
+When an agent gives a wrong or expensive answer, the final text doesn't say why. So a real app also reports what happened on the way: how many steps, which tools, how many tokens.
 
-- `text`: the final text (`result.text`).
-- `steps`: how many steps there were (`result.steps.length`).
-- `toolsUsed`: the `toolName` of every tool call of every step, in order (each step has `step.toolCalls`).
-- `totalTokens`: the tokens of all steps (`result.usage.totalTokens` is the sum of all steps; each step's own tokens are in `step.usage`).
+Write `askWithReport(question, model, findOrder)`. The call of `generateText` with the tool `getOrder` is ready in the starter, like in SDK-003. From its `result` you make and return `{ text, steps, toolsUsed, totalTokens }`:
+
+- `text`: the final text.
+- `steps`: how many steps there were. A step is one call of the model.
+- `toolsUsed`: the names of all tools the model asked for, in order. A tool asked for twice is there twice.
+- `totalTokens`: the tokens of all steps together.
+
+What you read from `result`:
+
+- `result.text`: the final text.
+- `result.steps`: an array with one object for every step. Its `toolCalls` is an array too, because a step can ask for several tools or for none. Each tool call has a `toolName`.
+- `result.usage.totalTokens`: already the sum of all steps.
+
+The parameters:
 
 - `question`: what the user asks.
-- `model`: the model. In the examples a fake one; every answer uses 15 tokens.
-- `findOrder`: finds an order; you only pass it to `getOrder`.
+- `model`: the model. In the examples a fake one; every step uses 15 tokens.
+- `findOrder`: finds an order; the starter already passes it to the tool.
 
 ## Example 1
 
@@ -24,7 +34,7 @@ INPUT:  question  = "Where is order A1?"
 OUTPUT: { text: "It is shipped.", steps: 2, toolsUsed: ["getOrder"], totalTokens: 30 }
 ```
 
-**Explanation:** 2 steps × 15 tokens = 30.
+**Explanation:** in step 1 the model asks for `getOrder`, in step 2 it writes the answer. That is 2 steps and one tool. Each step used 15 tokens, so `result.usage.totalTokens` is 30.
 
 ## Example 2
 
@@ -34,6 +44,8 @@ INPUT:  question  = "Hi"
         findOrder = returns { status: "shipped" }
 OUTPUT: { text: "Hello!", steps: 1, toolsUsed: [], totalTokens: 15 }
 ```
+
+**Explanation:** the model answers at once and asks for no tool, so `toolsUsed` is empty.
 
 ## Example 3
 
@@ -62,5 +74,7 @@ OUTPUT: { text: "step 5", steps: 5, toolsUsed: ["getOrder", "getOrder", "getOrde
 ## See your logs
 
 Put `console.log` in `task6.ts`, then run `npm run try:sdk:6` (or press **F5** in `task6.ts`): it runs Example 1. Another example: `npm run try:sdk:6 2`.
+
+To see what a step holds, log `result.steps.length` and then `toolCalls` of one step. The whole `result` is long, and most of it you don't need here.
 
 **With a real model:** add `real` at the end: `npm run try:sdk:6 1 real`. The model on your computer (Ollama) answers instead of the fake one, so the answer can differ from the example. The first line shows which model answers; without Ollama it is the fake one.

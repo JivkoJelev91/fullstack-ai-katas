@@ -9,6 +9,6 @@ const models = () => createModels(realSdkOr(sdkModel(text("In 2 days."))), realS
 
 await tryExample(1, {
   1: () => answer(models(), "Where is my order?"),
-  2: () => answer(models(), "a".repeat(100)),
-  3: () => answer(models(), "a".repeat(101)),
+  2: () => answer(models(), "a".repeat(101)),
+  3: () => answer(models(), "a".repeat(100)),
 });

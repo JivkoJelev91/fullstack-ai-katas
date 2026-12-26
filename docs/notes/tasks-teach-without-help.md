@@ -3,7 +3,7 @@
 > The user wants to learn from tasks alone, so a task explains one new thing in words, never with code that is the solution under other names (feedback)
 > Пренесено от паметта на Claude на 2026-12-08.
 
-A task must be solvable without asking Claude. Its EXPLANATION is examples with INPUT/OUTPUT and why (see [[task-quality-bar]]), never code steps. Everything already learned is done in the starter. No example code that can be copied into the solution. Don't remove topics or reduce the number of tasks; one or two harder ones per stage are welcome, with every rule written down.
+A task must be solvable without asking Claude. Its EXPLANATION is examples with INPUT/OUTPUT and why (see [[task-quality-bar]]), never code steps. Everything already learned is done in the starter. Example code only for something new from a library, and always with other data (see "One whole working example" below); never code that solves the task when copied. Don't remove topics or reduce the number of tasks; one or two harder ones per stage are welcome, with every rule written down.
 
 **Why:** on 2026-12-04 the user said the tasks feel like building a project from zero instead of learning. I then added worked code examples, and they said: "explanation, not solutions".
 **How to apply:** before the user reaches a long task, split it or pre-write the parts that are not new. Don't change a task they are solving. See [[task-quality-bar]].
@@ -17,3 +17,11 @@ A task must be solvable without asking Claude. Its EXPLANATION is examples with 
 **How to use it, yes; the solution, no** (user, 2026-12-23): a parameter or helper that must be used in a certain way is like a library the user has not read, so the starter and the .md say how to use it (`await ask(model, question)` gives the text or throws). But they never give the solution: AI-002 was "fixed" by making the timer ready and writing `await Promise.race([a, b])` in REQUIREMENT, so the task became copying one line, and the user said that teaches nothing. Before a task is ready, check: does the .md or the starter contain a line that, copied, solves the task? Then the main idea is given away.
 
 **Every parameter is explained** (user, 2026-12-22, BASIC-025): the .md has `## What you get` right after REQUIREMENT, one line per parameter: what it is and what you do with it (call it / read it / loop over it). The starter has the same as comments above the function. Even if an earlier task used `send` or `signal`, explain them again: the user must not spend time working them out from tests or try.ts. When something in a task is unclear, fix it in the task, not with an explanation in chat: other people will use the repo and the app (user, 2026-12-22).
+
+**One whole working example for a new library thing** (user, 2026-12-26, SDK-003; this changes the older "no example code"): when a task uses something new from a library (`tool`, `streamText`...), the starter comment shows one complete example with **other data** (`getRate` with a currency when the task is `getOrder` with an order): real names, real values, and what it gives at the end. SDK-003 had only `const myTool = tool({ description, inputSchema, execute: async (input) => ... })`: he copied the name `myTool` and the tool was never called, he typed `input` as a string and `findOrder` got an object, and he asked where `execute` and `description` come from. The `getRate` example in the theory he understood without reading the text. So:
+- The first lines of REQUIREMENT say the problem and why the new thing is needed, before any function name.
+- Every part of the new thing gets one line: what it is, who writes it, who calls or reads it, what it gets.
+- A name that must match (a tool's name, a key) is said to be a name, with who looks for it and what happens if it differs. No placeholder names (`myTool`) in examples.
+- What a fake does with unexpected input (`"no order <id>"`) is in the .md, so a wrong OUTPUT can be understood.
+- "See your logs" says what to log and what to see in Example 1.
+- The example must not solve the task: copied as it is, no test passes. Hints have no code.

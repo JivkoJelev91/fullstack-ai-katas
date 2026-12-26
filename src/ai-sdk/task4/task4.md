@@ -4,14 +4,22 @@
 
 ## REQUIREMENT
 
-Write the `POST /chat` route. The browser should show the answer while the model writes it, so send every piece of text as soon as it comes:
+A long answer takes seconds. If the server waits for all of it, the user looks at an empty screen. So the server sends every piece of text as soon as the model writes it.
 
-- `prompt` in the body is missing or `""` → status `400` and `{ "error": "<any message>" }`.
-- Otherwise call `streamText({ model, prompt })` once. Set the content type with `res.type("text/plain")`, send every piece of `result.textStream` with `res.write(piece)`, then `res.end()`.
+Write the `POST /chat` route:
 
-`res.write` sends one piece and keeps the response open; `res.end()` closes it. A response sent in pieces has the header `Transfer-Encoding: chunked`. The pieces come one by one, so read them with `for await`.
+- `prompt` in the body is missing or `""` → status `400` and `{ "error": "<any message>" }`, and the route ends there. Check this first: after the first piece is sent, the status can't be changed.
+- Otherwise send every piece of the model's answer as soon as it comes, and close the response after the last one.
 
-- `model` (given to `createApp`): the model. In the examples a fake one that streams the given pieces when it gets that prompt; for another prompt it streams `"the model got: ..."`.
+Ready in the starter: the call of `streamText` and the content type `text/plain`. What you use:
+
+- `result.textStream`: the pieces of text. They come one by one, so you read them with `for await`.
+- `res.write(text)`: sends some text and keeps the response open.
+- `res.end()`: closes the response. Without it the browser waits forever.
+
+A response sent in pieces has the header `Transfer-Encoding: chunked`. Express adds it by itself when you use `res.write`.
+
+- `model` (given to `createApp`): the model; the starter already uses it. In the examples a fake one that streams the given pieces when it gets that prompt; for another prompt it streams `"the model got: ..."`.
 
 ## Example 1
 
@@ -32,7 +40,7 @@ INPUT:  model = streams "Hi" for the prompt "Hi"
 OUTPUT: 400  { "error": "prompt is required" }
 ```
 
-**Explanation:** the prompt is empty, so the model is not called. Any error message is fine.
+**Explanation:** the prompt is empty, so there is nothing to ask the model. Any error message is fine.
 
 ## Example 3
 
