@@ -24,5 +24,11 @@ export type Contact = z.infer<typeof contactSchema>;
 // ============================================================================
 
 export async function readContact(email: string, model: LanguageModel): Promise<Contact> {
-  throw new Error("Not implemented: readContact");
+  const result = await generateText({
+    model,
+    prompt: email,
+    output: Output.object({ schema: contactSchema }),
+  });
+
+  return result.output;
 }
