@@ -377,6 +377,10 @@ window.HINTS = {
     ["Първо направи текста: string остава какъвто е, всичко друго минава през JSON.stringify.", "First make the text: a string stays as it is, everything else goes through JSON.stringify."],
     ["Ако текстът е по-дълъг от maxChars, вземи началото му и бележка колко знака си махнал.", "If the text is longer than maxChars, take its start and a note how many characters you left out."],
   ],
+  "AGENT-007": [
+    ["Работата има две части: първо докладите на всички помощници, после един въпрос към главния. Всяко питане започва с нов масив от едно съобщение.","The work has two parts: first the reports of all helpers, then one question to the main agent. Every question starts with a new array of one message."],
+    ["Грешката на един помощник се хваща там, където питаш за неговата задача, а не около всички заедно. Така неговият доклад казва какво е станало, а другите продължават.","The error of one helper is caught where you ask about its task, not around all of them together. So its report says what happened, and the others go on."],
+  ],
   "AIOPS-001": [
     ["Направи текста с малки букви веднъж, преди да търсиш.", "Make the text lower case once, before you search."],
     ["Опасен е, ако някоя от фразите се среща в него цялата, не само една дума от нея.", "It is dangerous if one of the phrases is in it as a whole, not only one word of it."],
@@ -532,6 +536,10 @@ window.HINTS = {
   "RAG-003": [
     ["Пази точките на всяко id на едно място (обект или Map). Мини през двата списъка и добавяй точките на всяко място.", "Keep the points of every id in one place (an object or a Map). Go through both lists and add the points of every place."],
     ["Първото място е с индекс 0, а точките му са 1. След това подреди id-тата по точки, от най-много.", "The first place has index 0, and its points are 1. Then sort the ids by points, the most first."],
+  ],
+  "RAG-007": [
+    ["Подредбата по оценка става едва когато имаш всички оценки. Пази всяка оценка заедно с нейното парче, за да не ги объркаш.","You can order by score only when you have all the scores. Keep every score together with its chunk, so you don't mix them up."],
+    ["Ако `sort` получи двойки с парче и число, сравнява числата, най-голямото отпред. Равните остават на местата си. Накрая вземи първите `keep` и от всяка двойка само текста.","If `sort` gets pairs of a chunk and a number, it compares the numbers, the largest first. Equal ones stay in place. At the end take the first `keep` and only the text of each pair."],
   ],
   "RAG-004": [
     ["Започни с `must` с едното правило за компанията.", "Start with `must` holding the one rule for the company."],

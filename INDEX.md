@@ -97,6 +97,7 @@ Workflow for every task: read the spec → open the starter file → implement �
 | RAG-004 | Filter for a Vector Database | 1 | [task4.md](src/rag/task4/task4.md) | [src/rag/task4/task4.ts](src/rag/task4/task4.ts) | `npm run test:rag:4` |
 | RAG-005 | Check the Quotes | 1 | [task5.md](src/rag/task5/task5.md) | [src/rag/task5/task5.ts](src/rag/task5/task5.ts) | `npm run test:rag:5` |
 | RAG-003 | Join Two Searches | 2 | [task3.md](src/rag/task3/task3.md) | [src/rag/task3/task3.ts](src/rag/task3/task3.ts) | `npm run test:rag:3` |
+| RAG-007 | Order the Chunks Again | 1 | [task7.md](src/rag/task7/task7.md) | [src/rag/task7/task7.ts](src/rag/task7/task7.ts) | `npm run test:rag:7` |
 
 ## Агенти (tool calling)
 
@@ -109,6 +110,7 @@ Workflow for every task: read the spec → open the starter file → implement �
 | AGENT-001 | Describe a Tool | 1 | [task1.md](src/agents/task1/task1.md) | [src/agents/task1/task1.ts](src/agents/task1/task1.ts) | `npm run test:agents:1` |
 | AGENT-002 | May It Run | 1 | [task2.md](src/agents/task2/task2.md) | [src/agents/task2/task2.ts](src/agents/task2/task2.ts) | `npm run test:agents:2` |
 | AGENT-004 | Route to the Right Agent | 1 | [task4.md](src/agents/task4/task4.md) | [src/agents/task4/task4.ts](src/agents/task4/task4.ts) | `npm run test:agents:4` |
+| AGENT-007 | Give Work to Subagents | 2 | [task7.md](src/agents/task7/task7.md) | [src/agents/task7/task7.ts](src/agents/task7/task7.ts) | `npm run test:agents:7` |
 | BACKEND-019 | Background Job Queue | 2 | [task19.md](src/backend/task19/task19.md) | [src/backend/task19/task19.ts](src/backend/task19/task19.ts) | `npm run test:backend:19` |
 | AGENT-003 | Make a New Plan | 2 | [task3.md](src/agents/task3/task3.md) | [src/agents/task3/task3.ts](src/agents/task3/task3.ts) | `npm run test:agents:3` |
 | AGENT-005 | The Same Call Again | 1 | [task5.md](src/agents/task5/task5.md) | [src/agents/task5/task5.ts](src/agents/task5/task5.ts) | `npm run test:agents:5` |

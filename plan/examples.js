@@ -580,6 +580,19 @@ console.log(rows);
     },
   },
   rag: {
+    "Order the found chunks again (reranking)": {
+      say: [
+        "Reranker-ът гледа въпроса и парчето заедно. Тук го играе малка функция, която брои общите думи.",
+        "The reranker looks at the question and the chunk together. Here a small function that counts shared words plays it.",
+      ],
+      code: `const words = (text: string) => text.toLowerCase().split(" ");
+const score = (question: string, chunk: string) =>
+  words(question).filter((word) => words(chunk).includes(word)).length;
+
+const question = "when does the pool open";
+console.log(score(question, "the pool rules")); // → 2
+console.log(score(question, "the pool does open at nine")); // → 4, това парче пасва повече / this chunk matches better`,
+    },
     "The two halves of RAG": {
       say: [
         "Подготовката: един документ става парчета, а всички парчета стават вектори с едно викане.",
@@ -687,6 +700,22 @@ console.log(hash("30 days") === hash("31 days")); // → false, прави се 
     },
   },
   agents: {
+    "Helpers with a clean context (subagents, orchestrator)": {
+      say: [
+        "Един помощник: чете дълга страница в свой контекст, а до главния агент стига само едно изречение.",
+        "One helper: it reads a long page in its own context, and only one sentence reaches the main agent.",
+      ],
+      code: `const longPage = "Rome was founded in 753 BC. ".repeat(200); // чете го само помощникът / only the helper reads it
+
+const historyHelper = async (task: string) => {
+  const context = [task, longPage]; // нов, негов контекст / its own new context
+  return { answer: "Rome is about 2,800 years old.", read: context.join("").length };
+};
+
+const { answer, read } = await historyHelper("How old is Rome?");
+console.log(read); // → 5616, толкова букви прочете помощникът / letters the helper read
+console.log(answer.length); // → 30, толкова стигат до главния / letters that reach the main agent`,
+    },
     "A tool: the model asks, the code does": {
       say: [
         "Моделът връща само молба: име и аргументи като JSON текст. Функцията я вика твоят код.",

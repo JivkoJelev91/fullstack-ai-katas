@@ -352,6 +352,11 @@ window.LEARNED = {
     [["Как работи","How it works"],["Двете търсения дават различни оценки, които не могат да се сравнят. Затова се гледа само мястото в класацията: колкото по-напред е документът, толкова повече точки получава, а ако е и в двете, точките се събират.","The two searches give different scores that can't be compared. So only the place in the ranking counts: the higher a document is, the more points it gets, and if it is in both, the points are added."]],
     [["Защо е важно","Why it matters"],["Търсенето по смисъл пропуска точни номера и имена, а търсенето по думи не разбира синоними. Заедно те са стандартът в сериозните RAG системи.","Search by meaning misses exact numbers and names, and search by words doesn't understand synonyms. Together they are the standard in serious RAG systems."]],
   ],
+  "RAG-007": [
+    [["Какво учи","What it teaches"],["Подреждане на намереното с втори, по-точен модел (reranking).","Ordering what was found with a second, more exact model (reranking)."]],
+    [["Как работи","How it works"],["Търсенето взима повече парчета, отколкото трябват. Reranker-ът чете въпроса заедно с всяко парче, дава оценка и при модела отиват само най-добрите.","The search takes more chunks than needed. The reranker reads the question together with every chunk, gives a score, and only the best ones go to the model."]],
+    [["Защо е важно","Why it matters"],["Моделът отговаря добре само ако правилното парче е в контекста. Reranking често поправя лош отговор, без да сменяш prompt-а или модела, и праща по-малко tokens.","The model answers well only if the right chunk is in the context. Reranking often fixes a bad answer without a new prompt or model, and it sends fewer tokens."]],
+  ],
   "BASIC-012": [
     [["Какво учи","What it teaches"],["Изпълнение на инструмент: моделът моли, а твоят код действа.","Running a tool: the model asks, and your code acts."]],
     [["Как работи","How it works"],["Моделът написва името на инструмента и данните за него. Кодът го намира, изпълнява го и връща резултата като съобщение. Грешките също се връщат като текст, за да може моделът да реагира.","The model writes the name of the tool and the data for it. The code finds it, runs it and returns the result as a message. Errors are returned as text too, so the model can react."]],
@@ -396,6 +401,11 @@ window.LEARNED = {
     [["Какво учи","What it teaches"],["Съкращаване на дълъг резултат от инструмент.","Cutting a long tool result."]],
     [["Как работи","How it works"],["Твърде дългият резултат се реже до определен размер и накрая се казва колко липсва. Така моделът знае, че не вижда всичко, и може да поиска по-точна част.","A result that is too long is cut to a set size, and at the end it says how much is missing. So the model knows it doesn't see everything and can ask for a more exact part."]],
     [["Защо е важно","Why it matters"],["Един голям файл може да запълни целия контекст и да се плаща отново на всяка следваща стъпка. Тихото рязане е по-лошо: моделът прави изводи от половината данни.","One big file can fill the whole context and is paid for again at every next step. Silent cutting is worse: the model draws conclusions from half the data."]],
+  ],
+  "AGENT-007": [
+    [["Какво учи","What it teaches"],["Главен агент, който дава работа на помощници с чист контекст (subagents).","A main agent that gives work to helpers with a clean context (subagents)."]],
+    [["Как работи","How it works"],["Всеки помощник получава само своята задача и връща кратък доклад. Главният вижда само докладите и от тях прави отговора. Провален помощник не спира другите.","Every helper gets only its own task and returns a short report. The main agent sees only the reports and makes the answer from them. A failed helper doesn't stop the others."]],
+    [["Защо е важно","Why it matters"],["Така работят големите агенти, например Claude Code, когато търси в много файлове. Контекстът на главния остава малък, затова той не губи целта.","This is how big agents work, for example Claude Code when it searches many files. The main agent's context stays small, so it doesn't lose the goal."]],
   ],
   "BACKEND-019": [
     [["Какво учи","What it teaches"],["Опашка за бавна работа извън заявката.","A queue for slow work outside the request."]],

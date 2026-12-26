@@ -703,6 +703,19 @@ LIMIT 5`,
 думи / words      → точно страницата за E-4012 / exactly the E-4012 page`,
       },
       {
+        h: ["Подреди намереното отново (reranking)","Order the found chunks again (reranking)"],
+        tasks: ["RAG-007"],
+        p: [
+          "Търсенето по вектори е бързо, но грубо: то сравнява готови числа и не чете въпроса и парчето заедно. Затова най-доброто парче може да е на 5-о място, а ти пращаш на модела само първите 3.\n\nРешението е на две стъпки. Първо търсиш бързо и взимаш повече, например 50 парчета. После втори модел, **reranker**, чете въпроса **заедно** с всяко парче и дава оценка колко си пасват. Подреждаш по нея и пращаш само най-добрите 5.\n\nReranker-ът е по-точен, но по-бавен, защото чете всяко парче отново. Затова го пускаш само върху намереното, а не върху цялата база.",
+          "Vector search is fast but rough: it compares ready numbers and doesn't read the question and the chunk together. So the best chunk can be in 5th place, while you send the model only the first 3.\n\nThe solution has two steps. First you search fast and take more, for example 50 chunks. Then a second model, a **reranker**, reads the question **together** with every chunk and gives a score for how well they match. You order by it and send only the best 5.\n\nThe reranker is more exact but slower, because it reads every chunk again. So you run it only on what was found, not on the whole database.",
+        ],
+        code: `въпрос / question: "Can I bring my dog?"
+             търсене / search         reranker
+1 място      "Dog food for sale"      0.10
+2 място      "Our dog show in May"    0.20
+3 място      "Pets are welcome"       0.95   ← отива първо / goes first`,
+      },
+      {
         id: "Only what changed", h: ["Само каквото се е променило (incremental indexing)", "Only what changed (incremental indexing)"],
         tasks: ["RAG-002"],
         p: [
@@ -714,6 +727,7 @@ LIMIT 5`,
     videos: [
       {"id":"T-D1OfcDW1M","title":"What is Retrieval-Augmented Generation (RAG)?","by":"IBM Technology","minutes":7},
       {"id":"dN0lsF2cvm4","title":"Vector Databases simply explained! (Embeddings & Indexes)","by":"AssemblyAI","minutes":4},
+      {"id":"jtd1U2gokus","title":"Why RAG Retrieves the Wrong Documents | Reranking Explained","by":"CodeCraft Academy","minutes":3,"note":["За „Подреди намереното отново (reranking)“: защо близкото по смисъл не винаги е отговорът и къде стои reranker-ът. Без код. Задача RAG-007.","For “Order the found chunks again (reranking)”: why close in meaning is not always the answer, and where the reranker sits. No code. Task RAG-007."]},
     ],
     traps: [
       ["Лош отговор и веднага сменяш prompt-а. Първо виж намерило ли е търсенето правилното парче.", "A bad answer, and you change the prompt right away. First check whether the search found the right chunk."],
@@ -800,6 +814,18 @@ billing агент / agent:  има свой prompt и инструменти з
                         has its own prompt and invoice tools`,
       },
       {
+        h: ["Помощници с чист контекст (subagents, orchestrator)","Helpers with a clean context (subagents, orchestrator)"],
+        tasks: ["AGENT-007"],
+        p: [
+          "Един агент, който прави всичко, пълни контекста си с подробности: 50 полета, 40 хотела. После трудно намира важното. Затова главният агент, **orchestrator**, дели работата и дава всяка част на помощник, **subagent**.\n\nSubagent-ът започва с **празен контекст**: вижда само своята задача. Той може да прочете 50 полета, но връща само едно изречение. Главният агент вижда само тези кратки отговори и от тях прави общия.\n\nРазликата с рутера: рутерът избира **един** агент, който отговаря на човека. Orchestrator-ът пуска **няколко** и сам сглобява отговора. Ако един помощник се провали, другите продължават, а главният казва какво липсва. Цената е повече извиквания на модела, затова за малка задача един агент е по-добър.",
+          "One agent that does everything fills its context with details: 50 flights, 40 hotels. Then it has a hard time finding what matters. So the main agent, the **orchestrator**, splits the work and gives each part to a helper, a **subagent**.\n\nA subagent starts with an **empty context**: it sees only its own task. It may read 50 flights, but it returns only one sentence. The main agent sees only these short answers and makes the final one from them.\n\nThe difference from the router: the router chooses **one** agent, which answers the person. The orchestrator runs **several** and puts the answer together itself. If one helper fails, the others go on, and the main agent says what is missing. The price is more model calls, so for a small task one agent is better.",
+        ],
+        code: `главен / main:   "Напиши доклад за Рим" / "Write a report about Rome"
+  ├─ subagent 1: история / history     чете 30 страници / reads 30 pages → 1 изречение / sentence
+  └─ subagent 2: храна / food          чете 20 страници / reads 20 pages → 1 изречение / sentence
+главен / main:   вижда 2 изречения, не 50 страници / sees 2 sentences, not 50 pages`,
+      },
+      {
         id: "Slow work goes to a queue", h: ["Бавната работа отива в опашка (job queue, worker)", "Slow work goes to a queue (job queue, worker)"],
         tasks: ["BACKEND-019"],
         p: [
@@ -843,6 +869,7 @@ maxChars 18 → "Order A1: shipped.\\n[cut: 35 more characters]"`,
     videos: [
       {"id":"FwOTs4UxQS4","title":"AI Agents, Clearly Explained","by":"Jeff Su","minutes":10},
       {"id":"D7_ipDqhtwk","title":"How We Build Effective Agents: Barry Zhang, Anthropic","by":"AI Engineer","minutes":15},
+      {"id":"1kMZIu-pcLo","title":"Claude Code Agents: How to Create Subagents (Beginner Tutorial)","by":"Dude Lemon","minutes":5,"note":["За „Помощници с чист контекст (subagents, orchestrator)“: помощникът има своя памет и връща само кратък отговор. Показва го в Claude Code, без програмиране. Задача AGENT-007.","For “Helpers with a clean context (subagents, orchestrator)”: the helper has its own memory and returns only a short answer. Shown in Claude Code, no programming. Task AGENT-007."]},
     ],
     traps: [
       ["Няма лимит на стъпките: агентът се върти в кръг и харчи пари.", "No step limit: the agent goes in circles and spends money."],

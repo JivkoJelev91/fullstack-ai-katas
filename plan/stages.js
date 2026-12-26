@@ -83,6 +83,7 @@ window.STAGES = [
     {"id":"RAG-004","title":"Filter for a Vector Database","level":"1","file":"src/rag/task4/task4.md","test":"npm run test:rag:4"},
     {"id":"RAG-005","title":"Check the Quotes","level":"1","file":"src/rag/task5/task5.md","test":"npm run test:rag:5"},
     {"id":"RAG-003","title":"Join Two Searches","level":"2","file":"src/rag/task3/task3.md","test":"npm run test:rag:3"},
+    {"id":"RAG-007","title":"Order the Chunks Again","level":"1","file":"src/rag/task7/task7.md","test":"npm run test:rag:7","extra":true},
   ] },
   { id: "agents", name: ["Агенти (tool calling)","AI agents (tool calling)"], goal: ["Моделът ползва инструменти, а ти държиш контрола","The model uses tools, and you keep control"], due: ["1 февруари","1 February"], tasks: [
     {"id":"BASIC-012","title":"Run a Tool","level":"1","file":"src/ai-basics/task12/task12.md","test":"npm run test:basics:12"},
@@ -92,6 +93,7 @@ window.STAGES = [
     {"id":"AGENT-001","title":"Describe a Tool","level":"1","file":"src/agents/task1/task1.md","test":"npm run test:agents:1"},
     {"id":"AGENT-002","title":"May It Run","level":"1","file":"src/agents/task2/task2.md","test":"npm run test:agents:2"},
     {"id":"AGENT-004","title":"Route to the Right Agent","level":"1","file":"src/agents/task4/task4.md","test":"npm run test:agents:4"},
+    {"id":"AGENT-007","title":"Give Work to Subagents","level":"2","file":"src/agents/task7/task7.md","test":"npm run test:agents:7","extra":true},
     {"id":"AGENT-005","title":"The Same Call Again","level":"1","file":"src/agents/task5/task5.md","test":"npm run test:agents:5","extra":true},
     {"id":"AGENT-006","title":"Cut a Long Tool Result","level":"1","file":"src/agents/task6/task6.md","test":"npm run test:agents:6"},
     {"id":"BACKEND-019","title":"Background Job Queue","level":"2","file":"src/backend/task19/task19.md","test":"npm run test:backend:19","extra":true},

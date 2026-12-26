@@ -73,6 +73,17 @@ h1 { font-size: clamp(30px, 4.4vw, 46px); font-weight: 700 }
 .tabs .btn[aria-pressed=true], .lang .btn[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
 .title { display: flex; align-items: center; gap: 16px; flex-wrap: wrap }
 .lang { display: flex; gap: 4px }
+#words { color: var(--ink) }
+#words[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+.words { display: grid; gap: 28px; max-width: 760px; margin-top: 24px }
+.words input { width: 100%; min-height: 44px; padding: 8px 14px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--soft); border-radius: 8px }
+.words section { display: grid; gap: 14px }
+.words dl { margin: 0; display: grid }
+.words dl > div { padding-block: 14px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 4px 20px }
+.words dt { font-weight: 700; overflow-wrap: anywhere }
+.words dd { margin: 0; display: grid; gap: 4px; justify-items: start }
+.words .ex { color: var(--soft) }
+.words .see { padding: 6px 0; border: 0; background: none; color: var(--link); font-weight: 500; font-size: 14px; text-decoration: underline; text-underline-offset: 3px }
 .lang .btn { padding-inline: 12px }
 
 .theory { display: grid; gap: 32px; max-width: 760px }
@@ -221,6 +232,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   .tabs { gap: 6px }
   .tabs .btn { padding-inline: 9px; font-size: 14px }
   .q { padding: 16px 14px }
+  .words dl > div { grid-template-columns: minmax(0, 1fr) }
   .task { grid-template-columns: 28px minmax(0, 1fr) }
   .task > .go { grid-column: 2; grid-row: auto; justify-self: start; justify-content: flex-start }
   .run { grid-column: 1 / -1 }
@@ -236,7 +248,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <div><div class="title"><h1 id="title">Път до AI engineer</h1><div class="lang" id="lang" role="group" aria-label="Език / Language"><button class="btn" data-lang="0" aria-label="Български">BG</button><button class="btn" data-lang="1" aria-label="English">EN</button></div></div><p class="count" id="count"></p></div>
+  <div><div class="title"><h1 id="title">Път до AI engineer</h1><div class="lang" id="lang" role="group" aria-label="Език / Language"><button class="btn" data-lang="0" aria-label="Български">BG</button><button class="btn" data-lang="1" aria-label="English">EN</button></div><button class="btn" id="words">Речник</button></div><p class="count" id="count"></p></div>
   <div class="next" id="next"></div>
 </div></header>
 <div class="wrap">
@@ -244,7 +256,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     <nav class="route" id="route" aria-label="Етапи"></nav>
     <main>
       <div class="head"><h2 id="name"></h2><p class="goal" id="goal"></p></div>
-      <div class="tabs">
+      <div class="tabs" id="tabs">
         <button class="btn" id="tab-theory">Теория</button>
         <button class="btn" id="tab-tasks">Задачи</button>
         <button class="btn" id="tab-quiz">Въпроси</button>
@@ -262,6 +274,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
 <script src="learned.js"></script>
 <script src="hints.js"></script>
 <script src="questions.js"></script>
+<script src="glossary.js"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -326,6 +339,9 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   const fromHash = () => STAGES.find((stage) => `#${stage.id}` === location.hash);
   let current = fromHash() ?? nextStep()?.stage ?? STAGES[0];
   if (!fromHash() && nextStep()?.task) tab = "tasks";
+  // The "Речник" section is for the whole plan, not for a stage: tab "words", address #words.
+  if (location.hash === "#words") tab = "words";
+  let wordQuery = "";
 
   // How many tests passed in the last run. Kept in this browser.
   const scores = local.get("ai-path-scores", {});
@@ -468,7 +484,30 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     $("tab-tasks").textContent = must.length ? `${T("Задачи", "Tasks")} ${must.filter((task) => done[task.id]).length}/${must.length}` : T("Задачи", "Tasks");
   }
 
+  function renderWords() {
+    const all = window.GLOSSARY.flatMap((group) => group.words);
+    $("name").textContent = T("Речник", "Glossary");
+    $("goal").textContent = T(`${all.length} думи от AI engineering, всяка с едно изречение и пример`, `${all.length} AI engineering words, each with one sentence and an example`);
+    $("body").innerHTML = `<div class="words"><input type="search" id="word-search" value="${esc(wordQuery)}" placeholder="${T("Търси дума", "Search for a word")}" aria-label="${T("Търси дума", "Search for a word")}">${window.GLOSSARY.map((group) => `<section><h3>${esc(L(group.h))}</h3><dl>${group.words.map((word) =>
+      `<div data-text="${esc([word.term, ...word.say, ...word.ex].join(" ").toLowerCase())}"><dt>${esc(word.term)}</dt><dd><span>${rich(L(word.say))}</span><span class="ex">${T("Пример", "Example")}: ${rich(L(word.ex))}</span>${word.see ? `<button class="see" data-see="${word.see[0]}" data-see-part="${partId({ id: word.see[0] }, { id: word.see[1] })}" aria-label="${T("Виж в теорията", "See the theory")}: ${esc(word.term)}">${T("Виж в теорията", "See the theory")}</button>` : ""}</dd></div>`).join("")}</dl></section>`).join("")}<p id="no-words" role="status"></p></div>`;
+    filterWords();
+  }
+  function filterWords() {
+    const query = wordQuery.trim().toLowerCase();
+    let shown = 0;
+    for (const section of $("body").querySelectorAll("section")) {
+      let inside = 0;
+      for (const row of section.querySelectorAll("[data-text]")) if (!(row.hidden = !row.dataset.text.includes(query))) inside++;
+      section.hidden = !inside;
+      shown += inside;
+    }
+    $("no-words").textContent = shown ? "" : T("Няма такава дума в речника.", "This word is not in the glossary.");
+  }
   function renderStage() {
+    $("words").textContent = T("Речник", "Glossary");
+    $("words").setAttribute("aria-pressed", tab === "words");
+    $("tabs").hidden = tab === "words";
+    if (tab === "words") return renderWords();
     $("name").textContent = L(current.name);
     $("goal").textContent = L(current.goal) + (current.due ? ` · ${T("Срок", "Due")}: ${L(current.due)}` : "");
     renderTabs();
@@ -510,6 +549,8 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
       button.textContent = open ? T("Скрий", "Hide") : T("Покажи още", "Show more");
       return;
     }
+    if (button.id === "words") { tab = "words"; history.replaceState(null, "", "#words"); renderStage(); return document.querySelector("main").scrollIntoView(); }
+    if (button.dataset.see) { go(button.dataset.see, "theory"); return $(button.dataset.seePart).closest("section").scrollIntoView(); }
     if (button.dataset.answer) return answer(button);
     if (button.id === "quiz-reset") return resetQuiz();
     if (button.dataset.part) { tab = "theory"; renderStage(); $(button.dataset.part).closest("section").scrollIntoView(); return; }
@@ -536,7 +577,8 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     showStop();
     save();
   });
-  window.addEventListener("hashchange", () => { const stage = fromHash(); if (stage && stage !== current) go(stage.id); });
+  document.addEventListener("input", (event) => { if (event.target.id === "word-search") { wordQuery = event.target.value; filterWords(); } });
+  window.addEventListener("hashchange", () => { if (location.hash === "#words" && tab !== "words") { tab = "words"; return renderStage(); } const stage = fromHash(); if (stage && stage !== current) go(stage.id); });
 
   // Saved online (document progress/main) when the page is open in claude.ai, otherwise only in this browser.
   let doc = null, saving = false, dirty = false, timer = 0, syncText = ["", ""];
@@ -673,7 +715,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
         if (JSON.stringify(saved) !== JSON.stringify(done)) {
           done = saved;
           local.set("ai-path-done", done);
-          if (first && !fromHash() && nextStep()) { current = nextStep().stage; tab = nextStep().task ? "tasks" : "theory"; }
+          if (first && tab !== "words" && !fromHash() && nextStep()) { current = nextStep().stage; tab = nextStep().task ? "tasks" : "theory"; }
           render();
           showStop();
         }

@@ -8,7 +8,7 @@
 - „Оправи го“ = минимална промяна на моя код, със същите имена.
 
 ## Онлайн план
-- Страница: https://claude.ai/artifact/6QnWdowjkYYDi498k362Ry (файлове: `plan/index.html`, `plan/stages.js`, `plan/theory.js`, `plan/pictures.js` = картинките в теорията, `plan/examples.js` = „Пример с код“ в теорията, `plan/highlight.js` = цветовете на кода, `plan/learned.js` = „На какво те учи“, `plan/hints.js` = бутоните „Подсказка 1, 2“ под всяка задача, `plan/questions.js` = разделът „Въпроси“).
+- Страница: https://claude.ai/artifact/6QnWdowjkYYDi498k362Ry (файлове: `plan/index.html`, `plan/stages.js`, `plan/theory.js`, `plan/pictures.js` = картинките в теорията, `plan/examples.js` = „Пример с код“ в теорията, `plan/highlight.js` = цветовете на кода, `plan/glossary.js` = разделът „Речник“, `plan/learned.js` = „На какво те учи“, `plan/hints.js` = бутоните „Подсказка 1, 2“ под всяка задача, `plan/questions.js` = разделът „Въпроси“).
 - Промяна в `plan/` се публикува веднага на същия адрес.
 - Бутонът Run пуска тестовете само в инсталираното приложение на страницата (capability `desktop`); след нова публикация приложението пита пак за разрешение.
 - Всички задачи имат обяснение „На какво те учи“ в `plan/learned.js` (вижда се след решаване); за нова задача го напиши заедно с нея (`learned-explanations.md`).
@@ -25,6 +25,6 @@
 - Всяка задача има `try.ts` и `try:<категория>:N`: пуска функцията с примера от .md, показва само логовете и OUTPUT, без тестове (`task-has-try-script.md`). **Никога не махай командата за лог** от .md: заглавният ред `**Try:** F5 or \`npm run try:<категория>:N\`` и разделът „See your logs“ остават винаги, и при съкращаване.
 - Всеки тест показва INPUT и OUTPUT (автоматично чрез `tests/support/log-calls.ts`) (`tests-show-input-output.md`).
 - Express задача: `server.ts`, `requests.http`, `dev:express:N`, „Try it by hand“ с всеки URL и OUTPUT (`express-task-has-server.md`).
-- Теорията на етапа покрива точно задачите му; по едно кратко практично видео на част, точно по темата ѝ (годината няма значение), с TypeScript (не Python), от известен канал с много гледания (`theory-matches-stage-tasks.md`).
+- Теорията на етапа покрива точно задачите му; по едно кратко практично видео на част, точно по темата ѝ (годината няма значение), с TypeScript (не Python), от известен канал с много гледания; ако за важна тема няма такова, и с малко гледания, но с ясен английски (`theory-matches-stage-tasks.md`).
 - Планът се отваря в инсталираното приложение: след публикуване не пращай линка (`uses-installed-plan-app.md`).
 - Обява за работа → ред в `JOB-MARKET.md`, без дубликати (`job-market-tracking.md`).
