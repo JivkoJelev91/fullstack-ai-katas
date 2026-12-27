@@ -1654,4 +1654,87 @@ const seats = new Map([["first", "Ana"], ["second", "Boris"]]);
 console.log([...seats.keys()]); // → [ 'first', 'second' ], в реда на добавяне / in the order of adding`,
     },
   },
+  cicd: {
+    "Tests on every push": {
+      say: [
+        "Файл `.github/workflows/lint.yml`: при всеки push проверява стила на кода. `uses` взима готова стъпка, `run` пуска команда.",
+        "A file `.github/workflows/lint.yml`: on every push it checks the code style. `uses` takes a ready step, `run` runs a command.",
+      ],
+      lang: "sh",
+      code: `name: Lint
+on: push
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7      # сваля кода / gets the code
+      - uses: actions/setup-node@v7    # слага Node / sets up Node
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run lint`,
+    },
+    "Red stops the merge": {
+      say: [
+        "Exit code-ът решава цвета. Всяка твоя програма може да направи проверката червена.",
+        "The exit code decides the colour. Any program of yours can make the check red.",
+      ],
+      code: `const missing = ["README.md"];
+
+console.log(\`Missing files: \${missing.length}\`); // → Missing files: 1
+process.exitCode = missing.length > 0 ? 1 : 0; // 0 → ✓ зелено / green, 1 → ✗ червено / red`,
+    },
+    "Release after green": {
+      say: [
+        "Сайт с документация: `publish` чака `lint` и върви само за `main`. Ключът идва от GitHub Secrets.",
+        "A documentation site: `publish` waits for `lint` and runs only for `main`. The key comes from GitHub Secrets.",
+      ],
+      lang: "sh",
+      code: `  publish:
+    needs: lint                             # чака зелено / waits for green
+    if: github.ref == 'refs/heads/main'     # само main / only main
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm run publish-docs
+        env:
+          DOCS_TOKEN: \${{ secrets.DOCS_TOKEN }}`,
+    },
+  },
+  langfuse: {
+    "Traces on a screen": {
+      say: [
+        "Свързването става веднъж, най-отгоре. Извикването на модела е същото като преди.",
+        "You connect it once, at the very top. The model call is the same as before.",
+      ],
+      code: `import { generateText, registerTelemetry } from "ai";
+import { LangfuseSpanProcessor } from "@langfuse/otel";
+import { LangfuseVercelAiSdkIntegration } from "@langfuse/vercel-ai-sdk";
+import { NodeSDK } from "@opentelemetry/sdk-node";
+
+// ключовете са в .env / the keys are in .env: LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY, LANGFUSE_BASE_URL
+const sdk = new NodeSDK({ spanProcessors: [new LangfuseSpanProcessor()] });
+sdk.start();
+registerTelemetry(new LangfuseVercelAiSdkIntegration());
+
+const { text } = await generateText({ model, prompt: "Capital of Norway?" });
+console.log(text); // → Oslo
+
+await sdk.shutdown(); // праща останалите записи / sends the remaining records`,
+    },
+    "One chat together": {
+      say: [
+        "Всичко, което се случи вътре в `propagateAttributes`, получава същия номер на разговор.",
+        "Everything that happens inside `propagateAttributes` gets the same chat number.",
+      ],
+      code: `import { propagateAttributes } from "@langfuse/tracing";
+import { generateText } from "ai";
+
+const { text } = await propagateAttributes({ sessionId: "trip-42", userId: "u7" }, () =>
+  generateText({ model, prompt: "Capital of Norway?" }),
+);
+console.log(text); // → Oslo, а в Langfuse е в session trip-42 / and in Langfuse it is in session trip-42`,
+    },
+  },
 };

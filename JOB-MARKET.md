@@ -31,7 +31,7 @@
 | Structured output + валидация (Zod) | 7/12 | BASIC-004, SDK-002, AI-006 |
 | MCP | 7/12 (задължителен в 2) | етап „MCP“ |
 | Evals | 6/12 | етап „Evals“, WORK-004 |
-| Tracing / observability | 6/12 | BACKEND-021, AIOPS-002, AIOPS-006 |
+| Tracing / observability | 6/12 | BACKEND-021, AIOPS-002, AIOPS-006; Langfuse е в „Допълнително“ |
 | Облак: AWS, GCP, Azure OpenAI, Bedrock | 6/12, винаги „желано“ | JOB-004 |
 | Fallback, повторен опит, timeout | 5/12 | AI-005, BASIC-019, AI-002, WORK-005 |
 | RAG, embeddings, векторна база | 5/12 | етап „RAG“, WORK-001 |
@@ -45,7 +45,7 @@
 | Чатбот / асистент | 2/12 | BACKEND-012, Capstone 1 |
 | Документ → структурирани данни | 2/12 | SDK-002, AI-006 |
 | LangChain | 2/12 | етап „LangGraph“ |
-| Тестове, CI/CD | 1/12 изрично (всички го очакват) | всяка задача има тестове, CI няма |
+| Тестове, CI/CD | 1/12 изрично (всички го очакват) | всяка задача има тестове; CI/CD е в „Допълнително“ (CICD-001…003), след курса |
 | Auth: OAuth, JWT | 1/12 | BACKEND-008 (JWT) |
 | Опашки, idempotency, дълга работа | 1/12, „желано“ | BACKEND-019, AIOPS-003, етап „LangGraph“ |
 | Hybrid search, reranking | 1/12, „желано“ | RAG-003 (hybrid search), RAG-007 (reranking) |

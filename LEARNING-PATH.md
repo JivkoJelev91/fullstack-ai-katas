@@ -20,4 +20,13 @@
 | 14 | **Нова роля: интервю** | 15 март | Показваш какво можеш и минаваш интервю за AI engineer. Кандидатстваш още от 15 февруари | [INT-007](src/interview/task7/task7.md), [INT-009](src/interview/task9/task9.md) и стъпките в плана | [INT-001](src/interview/task1/task1.md), [INT-002](src/interview/task2/task2.md), [INT-003](src/interview/task3/task3.md), [INT-004](src/interview/task4/task4.md), [INT-005](src/interview/task5/task5.md), [INT-006](src/interview/task6/task6.md), [INT-008](src/interview/task8/task8.md) |
 | 15 | **LangGraph (по желание)** | по желание | Дълга работа, която спира, чака човек и продължава | — | [LC-001](src/langchain/task1/task1.md), [LC-002](src/langchain/task2/task2.md), [LC-005](src/langchain/task5/task5.md), [LC-008](src/langchain/task8/task8.md), [LC-009](src/langchain/task9/task9.md), [LC-006](src/langchain/task6/task6.md), [LC-007](src/langchain/task7/task7.md), [LC-003](src/langchain/task3/task3.md), [LC-004](src/langchain/task4/task4.md) |
 
+## Допълнително (след курса)
+
+Полезни неща извън основния път. Не влизат в напредъка и нямат срок: прави ги, след като минеш основната част. Стъпките са в плана, върху големия проект.
+
+| Тема | Какво ще можеш | Стъпки |
+| --- | --- | --- |
+| **CI/CD** | GitHub сам пуска тестовете при всеки push и пуска онлайн само код, който минава | CICD-001, CICD-002, CICD-003 |
+| **Langfuse** | Виждаш на екран какво е направил моделът, колко е отнело и колко е струвало | LANGFUSE-001, LANGFUSE-002, LANGFUSE-003 |
+
 Теорията и отметките са в онлайн плана: https://claude.ai/artifact/6QnWdowjkYYDi498k362Ry

@@ -812,4 +812,34 @@ window.LEARNED = {
     [["Как работи","How it works"],["След всяка стъпка състоянието се записва под номера на разговора. При ново съобщение графът зарежда точно този разговор и добавя към него.","After every step the state is saved under the conversation's number. On a new message the graph loads exactly this conversation and adds to it."]],
     [["Защо е важно","Why it matters"],["Без отделни номера хората биха виждали чужди разговори. Паметта в самата програма изчезва при рестарт, затова в реален продукт се пази в база.","Without separate numbers people would see each other's conversations. Memory inside the program disappears on a restart, so a real product keeps it in a database."]],
   ],
+  "CICD-001": [
+    [["Какво учи","What it teaches"],["Автоматична проверка на всяка промяна.","An automatic check of every change."]],
+    [["Как работи","How it works"],["При всеки push нова, празна машина сваля кода, инсталира точните версии на библиотеките и пуска проверките.","On every push a new, empty machine gets the code, installs the exact versions of the libraries and runs the checks."]],
+    [["Защо е важно","Why it matters"],["Грешката се вижда след минути, а не от клиент. Празната машина хваща и това, което работи само на твоя компютър.","The error is seen in minutes, not by a customer. The empty machine also catches what works only on your computer."]],
+  ],
+  "CICD-002": [
+    [["Какво учи","What it teaches"],["Проверка, която не може да се прескочи.","A check that can't be skipped."]],
+    [["Как работи","How it works"],["Всяка програма казва с число дали е свършила добре. Щом една стъпка се провали, промяната не може да влезе в главния клон.","Every program says with a number whether it ended well. When one step fails, the change can't enter the main branch."]],
+    [["Защо е важно","Why it matters"],["Предупреждение, което може да се подмине, рано или късно се подминава. Правилото пази целия екип, и когато се бърза.","A warning that can be ignored is sooner or later ignored. The rule protects the whole team, also when people are in a hurry."]],
+  ],
+  "CICD-003": [
+    [["Какво учи","What it teaches"],["Автоматично пускане само на проверен код.","Automatic release of checked code only."]],
+    [["Как работи","How it works"],["Пускането чака проверките. Ако те не минат, онлайн остава старата версия. Тайните стоят отделно от кода.","The release waits for the checks. If they fail, the old version stays online. The secrets are kept apart from the code."]],
+    [["Защо е важно","Why it matters"],["Пускането става малко, често и без ръчни стъпки, които се забравят. Така и връщането назад е лесно.","Releases become small, frequent and without manual steps that get forgotten. This also makes going back easy."]],
+  ],
+  "LANGFUSE-001": [
+    [["Какво учи","What it teaches"],["Наблюдение на AI приложение отвътре.","Watching an AI app from the inside."]],
+    [["Как работи","How it works"],["Библиотеката за модела съобщава за всяка стъпка в общ формат, а отделен инструмент събира съобщенията и ги показва на екран.","The model library reports every step in a common format, and a separate tool collects the reports and shows them on a screen."]],
+    [["Защо е важно","Why it matters"],["Лош отговор не изглежда като грешка в обикновен лог. Без записан вход и изход можеш само да гадаеш какво е станало.","A bad answer doesn't look like an error in a normal log. Without the saved input and output you can only guess what happened."]],
+  ],
+  "LANGFUSE-002": [
+    [["Какво учи","What it teaches"],["Подобряване по измерване, а не по усещане.","Improving by measuring, not by feeling."]],
+    [["Как работи","How it works"],["Гледаш най-бавните и най-скъпите случаи, намираш стъпката, която тежи, сменяш едно нещо и мериш пак.","You look at the slowest and the most expensive cases, find the step that weighs the most, change one thing and measure again."]],
+    [["Защо е важно","Why it matters"],["Обикновено една стъпка носи почти цялото време или цена. Без числа лесно се оправя грешното място.","Usually one step brings almost all of the time or cost. Without numbers it is easy to fix the wrong place."]],
+  ],
+  "LANGFUSE-003": [
+    [["Какво учи","What it teaches"],["Проследяване на цял разговор и пазене на личните данни.","Following a whole chat and protecting personal data."]],
+    [["Как работи","How it works"],["Всички въпроси от един разговор носят един и същ номер и се виждат подред. Личните данни се махат, преди записът да тръгне.","All the questions of one chat carry the same number and are shown in order. Personal data is removed before the record leaves."]],
+    [["Защо е важно","Why it matters"],["Проблемът често е започнал няколко съобщения по-рано. А записите са копие на това, което хората пишат, и се пазят на чужд сървър.","The problem often started a few messages earlier. And the records are a copy of what people write, kept on someone else's server."]],
+  ],
 };

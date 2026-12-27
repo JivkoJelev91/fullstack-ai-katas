@@ -1850,4 +1850,87 @@ I'm looking for a role where I build AI features for real users.`,
       ["Имаш ли въпроси към нас?","Do you have questions for us?","Винаги имай. Например: Как мерите качеството на AI функциите? Какво се обърка последния път? Какво ще правя първите 3 месеца?","Always have some. For example: How do you measure the quality of the AI features? What went wrong last time? What will I do in the first 3 months?"],
     ],
   },
+  cicd: {
+    idea: [
+      "Човек забравя да пусне тестовете, а машината не. **CI/CD** значи, че след всеки push една чужда, чиста машина проверява кода и пуска онлайн само това, което минава.",
+      "A person forgets to run the tests, a machine doesn't. **CI/CD** means that after every push another, clean machine checks the code and releases only what passes.",
+    ],
+    parts: [
+      {
+        id: "Tests on every push", h: ["Тестове при всеки push (CI, GitHub Actions)", "Tests on every push (CI, GitHub Actions)"],
+        tasks: ["CICD-001"],
+        p: [
+          "**CI** (continuous integration) значи: всяка промяна се проверява автоматично. В GitHub това прави **GitHub Actions**. Описваш работата в **workflow**: файл в папката `.github/workflows`, написан на YAML (прост текст, в който отстъпите показват кое в кое е).\n\nWorkflow казва **кога** (`on: push`) и **какво** да се прави. Работата се нарича **job** и има стъпки (steps), една след друга. Върви на **runner**: нова, празна машина на GitHub. На нея няма нищо твое, затова първите стъпки са да свали кода, да сложи Node и да инсталира библиотеките.\n\nИнсталира се с `npm ci`, а не с `npm install`: взима точно версиите от `package-lock.json` и спира с грешка, ако не съвпадат с `package.json`. Празната машина хваща и „при мен работи“: файл, който си забравил да качиш, липсва там.",
+          "**CI** (continuous integration) means: every change is checked automatically. On GitHub this is done by **GitHub Actions**. You describe the work in a **workflow**: a file in the folder `.github/workflows`, written in YAML (plain text where the indents show what is inside what).\n\nA workflow says **when** (`on: push`) and **what** to do. The work is called a **job** and has steps, one after another. It runs on a **runner**: a new, empty machine at GitHub. Nothing of yours is on it, so the first steps get the code, set up Node and install the libraries.\n\nYou install with `npm ci`, not with `npm install`: it takes exactly the versions from `package-lock.json` and stops with an error if they don't match `package.json`. The empty machine also catches “it works on my computer”: a file you forgot to push is missing there.",
+        ],
+        code: `push
+→ runner: код / code → Node → npm ci → проверки / checks
+   ├ всички минават / all pass  → ✓
+   └ една не минава / one fails → ✗`,
+      },
+      {
+        id: "Red stops the merge", h: ["Червеното спира merge (required status check)", "Red stops the merge (required status check)"],
+        tasks: ["CICD-002"],
+        p: [
+          "Как GitHub знае, че тестовете не минават? По **exit code**: число, което всяка програма връща, когато свърши. 0 значи „добре“, всяко друго значи „грешка“. При грешка стъпката става червена и следващите не тръгват.\n\nСамо по себе си червеното е предупреждение: човек пак може да натисне merge. Затова в настройките на repo-то правиш проверката **задължителна** (required status check) за `main`. Тогава GitHub не дава merge, докато не стане зелена. Така в `main` влиза само проверен код.",
+          "How does GitHub know that the tests fail? By the **exit code**: a number every program returns when it ends. 0 means “fine”, any other means “error”. On an error the step turns red and the next ones don't start.\n\nOn its own red is only a warning: a person can still press merge. So in the repo settings you make the check **required** (a required status check) for `main`. Then GitHub doesn't allow the merge until it is green. This way only checked code gets into `main`.",
+        ],
+      },
+      {
+        id: "Release after green", h: ["Онлайн само след зелено (CD, secrets)", "Online only after green (CD, secrets)"],
+        tasks: ["CICD-003"],
+        p: [
+          "**CD** (continuous deployment) е следващата крачка: щом проверките минат, новата версия отива онлайн сама. Това е втори job. По подразбиране job-овете вървят **едновременно**, затова с `needs` казваш, че този чака тестовете. Ако те не минат, той не тръгва и хората остават на старата, работеща версия.\n\nЗа пускането трябва ключ към сървъра. Файлът е в git и всички с достъп го виждат, затова ключът стои в **GitHub Secrets** (тайни в настройките на repo-то), а във файла е само името му. В лога GitHub го показва като `***`.",
+          "**CD** (continuous deployment) is the next step: once the checks pass, the new version goes online by itself. This is a second job. By default jobs run **at the same time**, so with `needs` you say that this one waits for the tests. If they fail, it doesn't start and people stay on the old, working version.\n\nThe release needs a key to the server. The file is in git and everyone with access sees it, so the key is kept in **GitHub Secrets** (secrets in the repo settings), and the file has only its name. In the log GitHub shows it as `***`.",
+        ],
+      },
+    ],
+    videos: [
+      {"id":"9KVCxMrshIk","title":"Running NodeJS Tests/CI with GitHub Actions/Workflow","by":"Kris Foster","minutes":10,"note":["За „Тестове при всеки push“ (CICD-001). Клипчето е по-старо: версиите на готовите стъпки вземи от примера в теорията.","For “Tests on every push” (CICD-001). The video is older: take the versions of the ready steps from the example in the theory."]},
+      {"id":"eB0nUzAI7M8","title":"5 Ways to DevOps-ify your App - Github Actions Tutorial","by":"Fireship","minutes":12,"note":["За „Онлайн само след зелено“ (CICD-003).","For “Online only after green” (CICD-003)."]},
+    ],
+    traps: [
+      ["Истински модел в тестовете на CI: всеки push струва пари и понякога пада без причина. Там моделът е фалшив.", "A real model in the CI tests: every push costs money and sometimes fails for no reason. There the model is fake."],
+      ["Ключ, записан направо във файла на workflow-а. Остава в историята на git дори след като го изтриеш.", "A key written directly in the workflow file. It stays in the git history even after you delete it."],
+    ],
+  },
+  langfuse: {
+    idea: [
+      "Вече знаеш какво е trace. **Langfuse** е готов екран за него, направен за AI приложения: показва въпроса, отговора, tokens, цената и времето на всяка стъпка.",
+      "You already know what a trace is. **Langfuse** is a ready screen for it, made for AI apps: it shows the question, the answer, the tokens, the cost and the time of every step.",
+    ],
+    parts: [
+      {
+        id: "Traces on a screen", h: ["Trace-овете на екран (LLM observability)", "Traces on a screen (LLM observability)"],
+        tasks: ["LANGFUSE-001", "LANGFUSE-002"],
+        p: [
+          "Обикновеният лог казва „статус 200, 6 секунди“. За AI приложение това не стига: отговорът може да е бавен, скъп или грешен, а статусът пак да е 200. Langfuse пази **какво е влязло в модела и какво е излязло**, и колко е струвало.\n\nСвързва се веднъж, при старта. Vercel AI SDK сам съобщава за всяко извикване на модела и всеки инструмент, във формата OpenTelemetry. Частта на Langfuse (`LangfuseSpanProcessor`) събира тези записи и ги праща. Кодът, който вика модела, не се сменя.\n\nЗаписите се пращат на групи, малко по-късно, за да не чака човекът. Затова кратък скрипт трябва да извика `sdk.shutdown()` накрая: то праща останалото. Иначе програмата свършва преди тях и екранът е празен.\n\nLangfuse е с отворен код: ползваш го готов в облака или на свой сървър.",
+          "A normal log says “status 200, 6 seconds”. For an AI app this isn't enough: the answer may be slow, expensive or wrong, and the status is still 200. Langfuse keeps **what went into the model and what came out**, and what it cost.\n\nYou connect it once, at startup. The Vercel AI SDK itself reports every model call and every tool, in the OpenTelemetry format. The Langfuse part (`LangfuseSpanProcessor`) collects these records and sends them. The code that calls the model doesn't change.\n\nThe records are sent in groups, a little later, so that the person doesn't wait. So a short script must call `sdk.shutdown()` at the end: it sends the rest. Otherwise the program ends before them and the screen is empty.\n\nLangfuse is open source: you use it ready in the cloud or on your own server.",
+        ],
+        code: `приложение / app → AI SDK → LangfuseSpanProcessor → Langfuse
+
+trace "capital"
+└ стъпка 1 / step 1
+  └ модел / model   0.6 s   12 + 3 tokens   "Oslo"`,
+      },
+      {
+        id: "One chat together", h: ["Един разговор заедно (sessions)", "One chat together (sessions)"],
+        tasks: ["LANGFUSE-003"],
+        p: [
+          "Един trace е **един** въпрос. Но човек пише „А за догодина?“ и само от този въпрос не се разбира нищо. **Session** събира всички trace-ове на един разговор подред. За това на всеки trace слагаш един и същ `sessionId`: номера на разговора.\n\nПо същия начин можеш да сложиш `userId` и да видиш кой потребител колко харчи.\n\nВнимавай с личните данни. В Langfuse отива целият текст на въпроса, а облакът е чужд сървър. Имейли и телефони се заменят с етикети, преди да тръгнат, както правиш и преди да викаш модела. За `userId` ползвай вътрешен номер, не имейл.",
+          "One trace is **one** question. But a person writes “And next year?” and that question alone tells you nothing. A **session** collects all the traces of one chat in order. For this you put the same `sessionId` on every trace: the number of the chat.\n\nIn the same way you can add a `userId` and see which user spends how much.\n\nBe careful with personal data. The whole text of the question goes to Langfuse, and the cloud is someone else's server. Emails and phone numbers are replaced with labels before they leave, as you also do before calling the model. For `userId` use an internal number, not an email.",
+        ],
+        code: `session chat-7
+├ trace 1   "Колко дни отпуск имам?" / "How many days off do I have?"
+└ trace 2   "А за догодина?" / "And next year?"`,
+      },
+    ],
+    videos: [
+      {"id":"fIDmoE1Ywcs","title":"Stop Flying Blind: Add Observability to Your Vercel AI SDK App","by":"Langfuse","minutes":5,"note":["За „Trace-овете на екран“ (LANGFUSE-001, LANGFUSE-002). От самите автори на Langfuse, с Vercel AI SDK.","For “Traces on a screen” (LANGFUSE-001, LANGFUSE-002). By the authors of Langfuse, with the Vercel AI SDK."]},
+    ],
+    traps: [
+      ["Langfuse се пуска след първото извикване на модела: това извикване липсва на екрана. Свързва се първо.", "Langfuse starts after the first model call: that call is missing on the screen. Connect it first."],
+      ["Събираш trace-ове, но никой не ги гледа. Избери едно число, например цена на въпрос, и го следи.", "You collect traces, but nobody looks at them. Pick one number, for example the cost per question, and follow it."],
+    ],
+  },
 };

@@ -51,6 +51,10 @@ h1 { font-size: clamp(30px, 4.4vw, 46px); font-weight: 700 }
 .stop { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 12px; align-items: start; padding: 8px 12px 8px 8px; border: 0; background: none; text-align: left; border-radius: 12px; position: relative; color: var(--soft) }
 .stop:not(:last-child)::after { content: ""; position: absolute; left: 21px; top: 38px; bottom: -6px; width: 2px; background: var(--line) }
 .stop.full:not(:last-child)::after { background: var(--green) }
+/* "Допълнително": its own group under the route, for after the course. No line connects it to the route. */
+.stop:has(+ .more)::after, .more ~ .stop::after { display: none }
+.more { margin: 14px 8px 4px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.4; color: var(--soft) }
+.more b { display: block; font-size: 16px; color: var(--ink) }
 .dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; background: conic-gradient(var(--green) calc(var(--p) * 1%), var(--line) 0) }
 .dot i { width: 23px; height: 23px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-style: normal }
 .stop.full .dot i { background: var(--green); color: #04140c }
@@ -225,6 +229,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   .stop { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border: 1px solid var(--line); border-radius: 24px; scroll-snap-align: center; white-space: nowrap }
   .stop:not(:last-child)::after, .stop .stats, .stop .tip { display: none }
   .stop[aria-current] { padding-bottom: 6px }
+  .more { flex: none; align-self: center; margin: 0 2px 0 8px; padding: 0 0 0 14px; border-top: 0; border-left: 1px solid var(--line); white-space: nowrap }
 }
 @media (max-width: 620px) {
   .band .wrap { grid-template-columns: minmax(0, 1fr) }
@@ -313,7 +318,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
       [T("Задачи", "Tasks"), must.filter((task) => done[task.id]).length, must.length],
       [T("Въпроси", "Questions"), quizRight(stage), quizOf(stage).length],
     ].filter(([, , total]) => total);
-    if (stage !== current) return `<span class="tip">${rows.map(([label, ok, total]) => `${label} ${ok}/${total}`).join(" · ") || T("По желание", "Optional")}</span>`;
+    if (stage !== current) return `<span class="tip">${rows.map(([label, ok, total]) => `${label} ${ok}/${total}`).join(" · ") || (stage.more ? T("След курса", "After the course") : T("По желание", "Optional"))}</span>`;
     return rows.length ? `<span class="stats">${rows.map(([label, ok, total]) => `<span class="stat"><span>${label}</span><b>${ok}/${total}</b><u style="--p:${(ok / total) * 100}"></u></span>`).join("")}</span>` : "";
   };
   // The "Въпроси" tab: questions.js has a few questions for each theory part. A right answer is saved in `done` as q-<stage>-<hash of the question>.
@@ -370,8 +375,9 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     $("route").innerHTML = STAGES.map((stage, i) => {
       const total = needed(stage).length, ok = doneCount(stage);
       const full = total > 0 && ok === total;
-      return `<button class="stop${full ? " full" : ""}" data-go="${stage.id}"${stage === current ? ' aria-current="true"' : ""}>
-        <span class="dot" style="--p:${total ? (ok / total) * 100 : 0}"><i>${full ? "✓" : i + 1}</i></span><span class="name">${esc(L(stage.name))}</span>${progressHtml(stage)}</button>`;
+      const more = stage.more && !STAGES[i - 1].more ? `<p class="more"><b>${T("Допълнително", "Extras")}</b>${T("Полезни неща за след курса", "Useful things for after the course")}</p>` : "";
+      return `${more}<button class="stop${full ? " full" : ""}" data-go="${stage.id}"${stage === current ? ' aria-current="true"' : ""}>
+        <span class="dot" style="--p:${total ? (ok / total) * 100 : 0}"><i>${full ? "✓" : stage.more ? "+" : i + 1}</i></span><span class="name">${esc(L(stage.name))}</span>${progressHtml(stage)}</button>`;
     }).join("");
   }
 
@@ -514,7 +520,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     const core = current.tasks.filter((task) => !task.extra && !task.how), extra = current.tasks.filter((task) => task.extra);
     const groups = Map.groupBy ? Map.groupBy(current.tasks.filter((task) => task.how && !task.extra), (task) => L(task.group)) : new Map();
     $("body").innerHTML = tab === "theory" ? theoryHtml(current) : tab === "quiz" ? quizHtml(current)
-      : `<div class="tasks"><h3>${groups.size ? T("Код като на интервю", "Code like in an interview") : T("Задължителни, по ред", "Required, in order")}</h3>${core.map(taskHtml).join("")}${[...groups].map(([name, list]) => `<h3>${esc(name)}</h3>${list.map(taskHtml).join("")}`).join("")}${extra.length ? `<h3>${T("По желание", "Optional")}</h3>${extra.map(taskHtml).join("")}` : ""}</div>`;
+      : `<div class="tasks">${core.length ? `<h3>${groups.size ? T("Код като на интервю", "Code like in an interview") : T("Задължителни, по ред", "Required, in order")}</h3>` : ""}${core.map(taskHtml).join("")}${[...groups].map(([name, list]) => `<h3>${esc(name)}</h3>${list.map(taskHtml).join("")}`).join("")}${extra.length ? `<h3>${T("По желание", "Optional")}</h3>${extra.map(taskHtml).join("")}` : ""}</div>`;
   }
   const render = () => { renderTop(); renderStage(); };
 
