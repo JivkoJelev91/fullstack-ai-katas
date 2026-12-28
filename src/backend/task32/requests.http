@@ -16,7 +16,7 @@ Content-Type: application/json
 
 {"email":"ana@example.com","password":"blue-river-3"}
 
-### No password (expect 400, ready in the starter)
+### No password (expect 400)
 POST {{host}}/users
 Content-Type: application/json
 

@@ -11,10 +11,11 @@ Write the end of the `GET /conversations/:id/messages` route:
 - Return at most 3 messages (`PAGE_SIZE` in the starter), from the oldest to the newest. The older message has the smaller `id`.
 - `?after=5` in the address means: only messages with an `id` bigger than 5. Without it the page starts from the first message.
 - The response is `{ messages, next }`. Every message is `{ id, text }`. `next` is the `id` of the last message in this page, or `null` when the conversation has no more messages after it. With `null` the app hides the "Load more" button.
+- `after` is not a whole number, or it is smaller than 0 → status `400` and `{ "error": "<any message>" }`.
 
 The ids are shared by all conversations, so one conversation can start from `id` 3.
 
-Ready in the starter: the check that the conversation belongs to the user (`404`), and `after` as a number (`0` when it is missing).
+Ready in the starter: the check that the conversation belongs to the user (`404`), and `after` turned into a number: `0` when it is missing, `NaN` when it is not a number.
 
 ## What you get
 
@@ -64,6 +65,20 @@ OUTPUT: 200 { "messages": [ { "id": 1, "text": "Pizza?" }, { "id": 2, "text": "Y
 
 **Explanation:** the page is full, but the conversation has exactly 3 messages. Message 4 is from another conversation.
 
+## Example 5
+
+```text
+INPUT:  db = same as Example 4
+        GET /conversations/1/messages?after=abc   x-user-id: u1
+        GET /conversations/1/messages?after=1.5   x-user-id: u1
+        GET /conversations/1/messages?after=-1    x-user-id: u1
+OUTPUT: 400 { "error": "Invalid after" }
+        400 { "error": "Invalid after" }
+        400 { "error": "Invalid after" }
+```
+
+**Explanation:** three requests, one after the other. None of the three can be the `id` of a message.
+
 ## See your logs
 
 Put `console.log` anywhere in `task34.ts` and press F5, or run `npm run try:backend:34`. It sends the requests of Example 1 and shows only your logs. For Example 2: `npm run try:backend:34 2`. Log what Prisma returned, before you make the response. `npm run test:backend:34 2` runs only test 2 (= Example 2).
@@ -78,3 +93,4 @@ This is not a second INPUT/OUTPUT: it is the same app on a real port. Run `npm r
 | `GET /conversations/2/messages?after=5`, `x-user-id: u1` | `200`, messages 6, 7, 8 and `"next": 8` |
 | `GET /conversations/2/messages?after=8`, `x-user-id: u1` | `200`, message 9 and `"next": null` |
 | `GET /conversations/1/messages`, `x-user-id: u1` | `404 { "error": "Conversation not found" }` (ready in the starter) |
+| `GET /conversations/2/messages?after=abc`, `x-user-id: u1` | `400 { "error": "..." }` |

@@ -17,4 +17,8 @@ await tryExample(1, {
       sendAll(app, [["POST", "/users", { body: { email: "maria@example.com", password: "red-window-9" } }]]),
     ]);
   },
+  4: async () => sendAll(await newApp(), [
+    ["POST", "/users", { body: { email: "petar@example.com" } }],
+    ["POST", "/users", { body: { email: "", password: "tall-tree-2" } }],
+  ]),
 });

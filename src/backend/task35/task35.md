@@ -10,6 +10,7 @@ Write the `DELETE /conversations/:id` route:
 
 - The conversation belongs to the user who asks → delete it, status `204` (No Content) and an empty body.
 - It doesn't exist, or it belongs to another user → status `404` and `{ "error": "<any message>" }`, and nothing is deleted.
+- The `id` in the address is not a whole number → status `400` and `{ "error": "<any message>" }`.
 
 You don't delete the messages yourself. In `prisma/schema.prisma` the message points to its conversation with `onDelete: Cascade`: when the conversation is deleted, the database deletes its messages.
 
@@ -58,6 +59,20 @@ OUTPUT: 204
 
 **Explanation:** the second time the conversation is already gone.
 
+## Example 4
+
+```text
+INPUT:  db = conversations: 1 "Chess" of u1, 1 message
+        DELETE /conversations/abc   x-user-id: u1
+        DELETE /conversations/1.5   x-user-id: u1
+        GET    /conversations       x-user-id: u1
+OUTPUT: 400 { "error": "Invalid id" }
+        400 { "error": "Invalid id" }
+        200 [ { "id": 1, "title": "Chess" } ]
+```
+
+**Explanation:** `abc` is not a number and `1.5` is not a whole number. Prisma throws an error for such an `id`, so check it before the database.
+
 ## See your logs
 
 Put `console.log` anywhere in `task35.ts` and press F5, or run `npm run try:backend:35`. It sends the requests of Example 1 and shows only your logs. For Example 2: `npm run try:backend:35 2`. Log what Prisma gives back after the delete. `npm run test:backend:35 2` runs only test 2 (= Example 2).
@@ -72,3 +87,4 @@ This is not a second INPUT/OUTPUT: it is the same app on a real port. Run `npm r
 | the same request again | `404 { "error": "..." }` |
 | `DELETE /conversations/3`, `x-user-id: u1` | `404 { "error": "..." }` (it belongs to u2) |
 | `GET /conversations`, `x-user-id: u1` | `200 [{ "id": 2, "title": "Travel" }]` |
+| `DELETE /conversations/abc`, `x-user-id: u1` | `400 { "error": "..." }` |

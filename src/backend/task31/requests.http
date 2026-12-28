@@ -4,13 +4,25 @@
 
 @host = http://localhost:3000
 
-### Example 1: u1 (expect 200, Homework and Recipes)
+### Example 1 (expect 200, Homework and Recipes)
 GET {{host}}/conversations
 x-user-id: u1
 
-### u2 (expect 200, only Party)
+### u3 has no conversations (expect 200, [])
 GET {{host}}/conversations
-x-user-id: u2
+x-user-id: u3
+
+### There is no user u9 (expect 404)
+GET {{host}}/conversations
+x-user-id: u9
+
+### Wrong address (expect 404 as JSON)
+GET {{host}}/conversation
+x-user-id: u1
+
+### Wrong method (expect 404 as JSON)
+POST {{host}}/conversations
+x-user-id: u1
 
 ### Nobody logged in (expect 401, ready in the starter)
 GET {{host}}/conversations

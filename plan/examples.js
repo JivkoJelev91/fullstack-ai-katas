@@ -127,17 +127,38 @@ console.log(canDelete("boris", summer)); // → false`,
   prisma: {
     "An ORM: tables as objects": {
       say: [
-        "Книгите след 1890 г. с името на автора. Името е в друга таблица и Prisma я свързва сама.",
-        "The books after 1890 with the author's name. The name is in another table, and Prisma connects it by itself.",
+        "Само таблицата `Book`: първо една книга по id, после книгите на автор 1.",
+        "Only the table `Book`: first one book by id, then the books of author 1.",
       ],
-      code: `const books = await db.book.findMany({
-  where: { publishedYear: { gt: 1890 } }, // gt = greater than
-  orderBy: { publishedYear: "asc" },
-  select: { title: true, author: { select: { name: true } } },
+      code: `// един ред по id / one row by id
+const book = await db.book.findUnique({ where: { id: 3 } });
+console.log(book?.title); // → Bay Ganyo
+
+// всички книги на автор 1, от А до Я / all books of author 1, A to Z
+const books = await db.book.findMany({
+  where: { authorId: 1 },
+  orderBy: { title: "asc" },
+  select: { title: true },
 });
 console.log(books);
-// → [ { title: 'Under the Yoke', author: { name: 'Vazov' } },
-// →   { title: 'Bay Ganyo', author: { name: 'Aleko' } } ]`,
+// → [ { title: 'Epic of the Forgotten' }, { title: 'Under the Yoke' } ]`,
+    },
+    "Two connected tables": {
+      say: [
+        "Същите книги, но и с името на автора от таблицата `Author`. Нов е само редът `author`.",
+        "The same books, but also with the author's name from the table `Author`. Only the `author` line is new.",
+      ],
+      code: `const books = await db.book.findMany({
+  where: { authorId: 1 },
+  orderBy: { title: "asc" },
+  select: {
+    title: true,
+    author: { select: { name: true } }, // от втората таблица / from the second table
+  },
+});
+console.log(books);
+// → [ { title: 'Epic of the Forgotten', author: { name: 'Vazov' } },
+// →   { title: 'Under the Yoke', author: { name: 'Vazov' } } ]`,
     },
     "The database keeps the rules": {
       say: [

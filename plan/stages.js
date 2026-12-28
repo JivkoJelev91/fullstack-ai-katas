@@ -24,6 +24,7 @@ window.STAGES = [
   ] },
   { id: "prisma", name: ["Express с Prisma","Express with Prisma"], goal: ["Пазиш данните на приложението в база, с истински endpoint-и","You keep the app's data in a database, with real endpoints"], due: ["4 януари","4 January"], tasks: [
     {"id":"BACKEND-031","title":"My Conversations","level":"1","file":"src/backend/task31/task31.md","test":"npm run test:backend:31"},
+    {"id":"BACKEND-036","title":"Count the Messages","level":"1","file":"src/backend/task36/task36.md","test":"npm run test:backend:36"},
     {"id":"BACKEND-032","title":"Sign Up","level":"1","file":"src/backend/task32/task32.md","test":"npm run test:backend:32"},
     {"id":"BACKEND-033","title":"Save the Question and the Answer","level":"1","file":"src/backend/task33/task33.md","test":"npm run test:backend:33"},
     {"id":"BACKEND-034","title":"Load a Long Conversation","level":"1","file":"src/backend/task34/task34.md","test":"npm run test:backend:34"},

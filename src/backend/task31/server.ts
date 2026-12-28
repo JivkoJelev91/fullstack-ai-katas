@@ -9,12 +9,12 @@ import { createApp } from "./task31";
 
 const PORT = Number(process.env.PORT ?? 3000);
 
-// The conversations of Example 1.
+// The conversations of Example 1. The user u3 has none.
 const db = await createPrismaChatDb([
-  { title: "Recipes", userId: "u1", messages: 3 },
-  { title: "Party", userId: "u2", messages: 2 },
-  { title: "Homework", userId: "u1", messages: 1 },
-]);
+  { title: "Recipes", userId: "u1" },
+  { title: "Party", userId: "u2" },
+  { title: "Homework", userId: "u1" },
+], [], ["u1", "u2", "u3"]);
 const app = createApp(db);
 
 // Runs only for errors your code does not handle itself: prints the full error
@@ -26,6 +26,6 @@ app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`BACKEND-031 running on http://localhost:${PORT} with the conversations of Example 1. Send x-user-id: u1 or u2`);
+  console.log(`BACKEND-031 running on http://localhost:${PORT} with the conversations of Example 1. Send x-user-id: u1, u2 or u3`);
   console.log("Send requests from src/backend/task31/requests.http");
 });

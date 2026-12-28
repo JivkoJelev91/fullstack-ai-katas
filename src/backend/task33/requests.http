@@ -35,3 +35,10 @@ x-user-id: u1
 Content-Type: application/json
 
 {"text":"Do you sell bread?"}
+
+### Example 5: an empty question (expect 400)
+POST {{host}}/conversations/1/messages
+x-user-id: u1
+Content-Type: application/json
+
+{"text":""}

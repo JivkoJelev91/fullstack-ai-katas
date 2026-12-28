@@ -1,43 +1,62 @@
 import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/backend/task31/task31";
 import { chatDbOfTest } from "../support/prisma-chat-db";
-import { send } from "../support/send";
+import { sendAll } from "../support/send";
 
-// Tests 1-3 are the examples in task31.md, with the same data. Every test checks only the response.
+// Tests 1-4 are the examples in task31.md, with the same data. Every test checks only the responses.
 // npm run test:backend:31 1 runs only test 1; npm run try:backend:31 1 sends the same request without the tests.
 
 describe("BACKEND-031", () => {
-  it("1. Example 1: Recipes and Homework of u1, Party of u2; u1 asks", async () => {
+  it("1. Example 1: the list of u1, the newest first", async () => {
     const db = await chatDbOfTest([
-      { title: "Recipes", userId: "u1", messages: 3 },
-      { title: "Party", userId: "u2", messages: 2 },
-      { title: "Homework", userId: "u1", messages: 1 },
+      { title: "Recipes", userId: "u1" },
+      { title: "Party", userId: "u2" },
+      { title: "Homework", userId: "u1" },
+    ], [], ["u1", "u2"]);
+    const responses = await sendAll(createApp(db), [
+      ["GET", "/conversations", { user: "u1" }],
     ]);
-    const response = await send(createApp(db), ["GET", "/conversations", { user: "u1" }]);
-    expect(response).toEqual({ status: 200, body: [
-      { id: 3, title: "Homework", messages: 1 },
-      { id: 1, title: "Recipes", messages: 3 },
-    ] });
+    expect(responses).toEqual([
+      { status: 200, body: [{ id: 3, title: "Homework" }, { id: 1, title: "Recipes" }] },
+    ]);
   }, 20_000);
 
-  it("2. Example 2: Books has no messages, Music is of u2; u1 asks", async () => {
+  it("2. Example 2: u3 exists, but has no conversations → 200 []", async () => {
     const db = await chatDbOfTest([
-      { title: "Travel", userId: "u1", messages: 2 },
-      { title: "Books", userId: "u1", messages: 0 },
-      { title: "Music", userId: "u2", messages: 4 },
+      { title: "Garden", userId: "u1" },
+    ], [], ["u1", "u3"]);
+    const responses = await sendAll(createApp(db), [
+      ["GET", "/conversations", { user: "u3" }],
     ]);
-    const response = await send(createApp(db), ["GET", "/conversations", { user: "u1" }]);
-    expect(response).toEqual({ status: 200, body: [
-      { id: 2, title: "Books", messages: 0 },
-      { id: 1, title: "Travel", messages: 2 },
-    ] });
+    expect(responses).toEqual([
+      { status: 200, body: [] },
+    ]);
   }, 20_000);
 
-  it("3. Example 3: u3 has no conversations → []", async () => {
+  it("3. Example 3: there is no user u9 → 404", async () => {
     const db = await chatDbOfTest([
-      { title: "Garden", userId: "u1", messages: 1 },
+      { title: "Travel", userId: "u1" },
+      { title: "Books", userId: "u2" },
+    ], [], ["u1", "u2"]);
+    const responses = await sendAll(createApp(db), [
+      ["GET", "/conversations", { user: "u9" }],
     ]);
-    const response = await send(createApp(db), ["GET", "/conversations", { user: "u3" }]);
-    expect(response).toEqual({ status: 200, body: [] });
+    expect(responses).toEqual([
+      { status: 404, body: { error: expect.any(String) } },
+    ]);
+  }, 20_000);
+
+  it("4. Example 4: wrong address and wrong method → 404 as JSON", async () => {
+    const db = await chatDbOfTest([
+      { title: "Music", userId: "u1" },
+    ], [], ["u1"]);
+    const responses = await sendAll(createApp(db), [
+      ["GET", "/conversation", { user: "u1" }],
+      ["POST", "/conversations", { user: "u1" }],
+    ]);
+    expect(responses).toEqual([
+      { status: 404, body: { error: expect.any(String) } },
+      { status: 404, body: { error: expect.any(String) } },
+    ]);
   }, 20_000);
 });

@@ -1,0 +1,54 @@
+/**
+ * BACKEND-036: Count the Messages
+ * Specification: ./task36.md (in this folder)
+ * Run the tests: npm run test:backend:36
+ *
+ * Keep the exported names and signatures unchanged; the tests depend on them.
+ */
+import express, { type Express } from "express";
+import type { PrismaClient } from "../../generated/prisma/client";
+
+// ============================================================================
+// EXAMPLE with other tables: every author and how many books they have.
+// The books are in another table, Book. Each book has an authorId: the id of its author.
+//
+//   const authors = await db.author.findMany({
+//     select: { name: true, _count: { select: { books: true } } },
+//     orderBy: { id: "asc" },
+//   });
+//   console.log(authors); // → [ { name: "Vazov", _count: { books: 2 } }, { name: "Aleko", _count: { books: 1 } } ]
+//
+// _count is a name from Prisma: "count the connected rows". You don't choose this name.
+// books is the name of the list in the model Author (prisma/schema.prisma).
+// ============================================================================
+
+// db comes from the caller: ./server.ts (npm run dev:backend:36) or the tests in tests/backend/task36.test.ts.
+export function createApp(db: PrismaClient): Express {
+  const app = express();
+  app.use(express.json());
+
+  // Ready: the caller's user id comes from the x-user-id header (a stand-in for a real login).
+  app.use((req, res, next) => {
+    const userId = req.header("x-user-id");
+    if (!userId) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+    res.locals.userId = userId;
+    next();
+  });
+
+  // YOUR CODE: only inside this route.
+  app.get("/conversations", async (_req, res) => {
+    // Ready: the conversations of the user, the newest first. It reads one table. Add the number of messages to it.
+    const conversations = await db.conversation.findMany({
+      where: { userId: res.locals.userId },
+      orderBy: { id: "desc" },
+      select: { id: true, title: true },
+    });
+
+    throw new Error("Not implemented: GET /conversations");
+  });
+
+  return app;
+}

@@ -40,6 +40,10 @@ export function createApp(db: PrismaClient): Express {
 
   app.get("/conversations/:id/messages", async (req, res) => {
     const conversationId = Number(req.params.id);
+    if (!Number.isInteger(conversationId)) {
+      res.status(400).json({ error: "Invalid id" });
+      return;
+    }
     const after = Number(req.query.after ?? 0);
 
     const conversation = await db.conversation.findFirst({ where: { id: conversationId, userId: res.locals.userId } });
@@ -48,7 +52,7 @@ export function createApp(db: PrismaClient): Express {
       return;
     }
 
-    // YOUR CODE: only here. Read one page and answer with { messages, next }.
+    // YOUR CODE: only here. Check `after`, read one page and answer with { messages, next }.
     throw new Error("Not implemented: GET /conversations/:id/messages");
   });
 

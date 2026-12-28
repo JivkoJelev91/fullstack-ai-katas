@@ -37,4 +37,14 @@ await tryExample(1, {
       ["GET", "/conversations", { user: "u1" }],
     ]);
   },
+  4: async () => {
+    const db = await createPrismaChatDb([
+      { title: "Chess", userId: "u1", messages: 1 },
+    ]);
+    return sendAll(createApp(db), [
+      ["DELETE", "/conversations/abc", { user: "u1" }],
+      ["DELETE", "/conversations/1.5", { user: "u1" }],
+      ["GET", "/conversations", { user: "u1" }],
+    ]);
+  },
 });

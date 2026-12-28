@@ -117,15 +117,30 @@ token: "Bearer abc" → userId = "ana"        ✓ проверено / checked`,
     ],
     parts: [
       {
-        id: "An ORM: tables as objects", h: ["ORM: таблиците като обекти (Prisma)","An ORM: tables as objects (Prisma)"],
+        id: "An ORM: tables as objects", h: ["Четеш от една таблица (ORM, Prisma)","Reading from one table (ORM, Prisma)"],
         tasks: ["BACKEND-031"],
         p: [
-          "Данните на едно приложение са в таблици: потребители, разговори, съобщения. Всяка таблица е като масив от обекти с еднаква форма, но стои в базата и остава след рестарт.\n\nВ TypeScript проект обикновено не пишеш SQL за нея. Ползваш **ORM** (object-relational mapping): библиотека, при която викаш функция с обект, а тя праща SQL и ти връща обекти. Най-познатите са **Prisma** и **Drizzle**.\n\nТаблиците се описват веднъж в `prisma/schema.prisma`. От този файл Prisma прави типове, затова сгрешено име на колона се подчертава още в редактора. `findMany` връща много редове, `findFirst` един ред или `null`, `create` записва, `update` сменя, `delete` трие. `where` казва кои редове, `orderBy` в какъв ред, `select` кои колони.\n\nВ Express Prisma клиентът се създава веднъж и се подава на приложението. Всеки route го ползва с `await`.",
-          "The data of an app is in tables: users, conversations, messages. Every table is like an array of objects with the same shape, but it lives in the database and stays after a restart.\n\nIn a TypeScript project you usually don't write SQL for it. You use an **ORM** (object-relational mapping): a library where you call a function with an object, and it sends the SQL and gives you objects back. The best known are **Prisma** and **Drizzle**.\n\nThe tables are described once in `prisma/schema.prisma`. From this file Prisma makes types, so a wrong column name is underlined already in the editor. `findMany` gives many rows, `findFirst` one row or `null`, `create` saves, `update` changes, `delete` deletes. `where` says which rows, `orderBy` in what order, `select` which columns.\n\nIn Express the Prisma client is created once and given to the app. Every route uses it with `await`.",
+          "Таблицата е като масив от обекти, но стои в базата и остава след рестарт. Отдолу е таблицата `Book` с три книги.\n\nЧетеш я с **Prisma**: викаш функция с обект, а тя пише SQL-а вместо теб. Такава библиотека се нарича **ORM** (object-relational mapping).\n\n`db.book` е таблицата. `findMany` връща масив с редове, `findUnique` връща един ред или `null`. В обекта казваш какво искаш: `where` = кои редове, `orderBy` = в какъв ред, `select` = кои колони.\n\n**Когато няма нищо:** търсиш един ред и го няма (`null`) → **404 Not Found**. Искаш списък и той е празен → `200` и `[]`, това не е грешка. Ако празното може да значи и „няма такъв автор“, първо провери автора.\n\n**Когато адресът е грешен:** Express връща HTML страница, а frontend-ът чака JSON. Затова след всички route-ове стои един `app.use((req, res) => ...)` без адрес. До него стига само заявка, на която никой route не е отговорил.\n\nТаблиците и колоните им се описват веднъж, в `schema.prisma`.",
+          "A table is like an array of objects, but it lives in the database and stays after a restart. Below is the table `Book` with three books.\n\nYou read it with **Prisma**: you call a function with an object, and it writes the SQL for you. Such a library is called an **ORM** (object-relational mapping).\n\n`db.book` is the table. `findMany` returns an array of rows, `findUnique` returns one row or `null`. In the object you say what you want: `where` = which rows, `orderBy` = in what order, `select` = which columns.\n\n**When there is nothing:** you look for one row and it isn't there (`null`) → **404 Not Found**. You ask for a list and it is empty → `200` and `[]`, that is not an error. If the empty list can also mean \"there is no such author\", check the author first.\n\n**When the address is wrong:** Express returns an HTML page, and the frontend expects JSON. So after all the routes there is one `app.use((req, res) => ...)` without an address. Only a request that no route has answered gets there.\n\nThe tables and their columns are described once, in `schema.prisma`.",
         ],
-        code: `where:   { city: "Oslo" }    →  WHERE city = 'Oslo'
-orderBy: { name: "asc" }     →  ORDER BY name ASC
-select:  { name: true }      →  SELECT name`,
+        code: `Book
+id  title                   authorId
+1   Epic of the Forgotten   1
+2   Under the Yoke          1
+3   Bay Ganyo               2`,
+      },
+      {
+        id: "Two connected tables", h: ["Четеш от две свързани таблици (relation, foreign key)","Reading from two connected tables (relation, foreign key)"],
+        tasks: ["BACKEND-036"],
+        p: [
+          "Името на автора не е в `Book`. То е във втора таблица, `Author`. Книгата пази само id-то на автора си, в колоната `authorId`: 1 значи Вазов. Такава колона се нарича **foreign key** (външен ключ).\n\nНе правиш втора заявка. Искаш името в същата, в `select`, и Prisma намира автора по `authorId`. Връзката между двете таблици се нарича **relation** и е описана в `schema.prisma`.\n\nМоже и обратно: от автора към книгите му. Ако ти трябва само броят им, искаш `_count` и базата ги преброява.",
+          "The author's name is not in `Book`. It is in a second table, `Author`. The book keeps only the id of its author, in the column `authorId`: 1 means Vazov. Such a column is called a **foreign key**.\n\nYou don't make a second query. You ask for the name in the same one, in `select`, and Prisma finds the author by `authorId`. The connection between the two tables is called a **relation** and is described in `schema.prisma`.\n\nIt works the other way too: from the author to their books. If you need only how many there are, you ask for `_count`, and the database counts them.",
+        ],
+        code: `Book                                       Author
+id  title                   authorId       id  name
+1   Epic of the Forgotten   1         →    1   Vazov
+2   Under the Yoke          1         →    1   Vazov
+3   Bay Ganyo               2         →    2   Aleko`,
       },
       {
         id: "The database keeps the rules", h: ["Базата пази правилата (constraints)","The database keeps the rules (constraints)"],
@@ -200,7 +215,7 @@ Restrict:  delete Order 7 → грешка / error`,
       },
     ],
     videos: [
-      {"id":"rLRIB6AF2Dg","title":"Prisma in 100 Seconds","by":"Fireship","minutes":3,"note":["За „ORM: таблиците като обекти“ (BACKEND-031).","For “An ORM: tables as objects” (BACKEND-031)."]},
+      {"id":"rLRIB6AF2Dg","title":"Prisma in 100 Seconds","by":"Fireship","minutes":3,"note":["За „Четеш от една таблица“ (BACKEND-031).","For “Reading from one table” (BACKEND-031)."]},
       {"id":"Oy2NpxfV9ok","title":"Understand SQL Transactions in 5 Minutes","by":"Unwired","minutes":5,"note":["За „Транзакция: и двете или нищо“ (BACKEND-033).","For “A transaction: both or nothing” (BACKEND-033)."]},
       {"id":"9yeOJ0ZMUYw","title":"SQL Joins Explained","by":"Socratica","minutes":10,"note":["За „JOIN и LEFT JOIN“.","For “JOIN and LEFT JOIN”."]},
       {"id":"fsG1XaZEa78","title":"SQL Index | Indexes in SQL | Database Index","by":"Socratica","minutes":10,"note":["За „Индекс“.","For “An index”."]},

@@ -4,7 +4,7 @@ import { chatDbOfTest } from "../support/prisma-chat-db";
 import { askFrom } from "../../src/backend/task33/model";
 import { sendAll } from "../support/send";
 
-// Tests 1-4 are the examples in task33.md, with the same data. Every test checks only the responses.
+// Tests 1-5 are the examples in task33.md, with the same data. Every test checks only the responses.
 // npm run test:backend:33 1 runs only test 1; npm run try:backend:33 1 sends the same requests without the tests.
 
 describe("BACKEND-033", () => {
@@ -109,6 +109,22 @@ describe("BACKEND-033", () => {
           { role: "assistant", text: "Yes, fresh milk." },
         ],
       },
+    ]);
+  }, 20_000);
+
+  it("5. Example 5: an empty text, then no text → 400 both times, nothing is saved", async () => {
+    const db = await chatDbOfTest([
+      { title: "Shop", userId: "u1", messages: ["Hi", "Hello!"] },
+    ]);
+    const responses = await sendAll(createApp(db, askFrom({})), [
+      ["POST", "/conversations/1/messages", { user: "u1", body: { text: "" } }],
+      ["POST", "/conversations/1/messages", { user: "u1", body: {} }],
+      ["GET", "/conversations/1/messages", { user: "u1" }],
+    ]);
+    expect(responses).toEqual([
+      { status: 400, body: { error: expect.any(String) } },
+      { status: 400, body: { error: expect.any(String) } },
+      { status: 200, body: [{ role: "user", text: "Hi" }, { role: "assistant", text: "Hello!" }] },
     ]);
   }, 20_000);
 });

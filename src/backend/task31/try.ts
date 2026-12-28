@@ -8,24 +8,38 @@ import { createApp } from "./task31";
 await tryExample(1, {
   1: async () => {
     const db = await createPrismaChatDb([
-      { title: "Recipes", userId: "u1", messages: 3 },
-      { title: "Party", userId: "u2", messages: 2 },
-      { title: "Homework", userId: "u1", messages: 1 },
+      { title: "Recipes", userId: "u1" },
+      { title: "Party", userId: "u2" },
+      { title: "Homework", userId: "u1" },
+    ], [], ["u1", "u2"]);
+    return sendAll(createApp(db), [
+      ["GET", "/conversations", { user: "u1" }],
     ]);
-    return sendAll(createApp(db), [["GET", "/conversations", { user: "u1" }]]);
   },
   2: async () => {
     const db = await createPrismaChatDb([
-      { title: "Travel", userId: "u1", messages: 2 },
-      { title: "Books", userId: "u1", messages: 0 },
-      { title: "Music", userId: "u2", messages: 4 },
+      { title: "Garden", userId: "u1" },
+    ], [], ["u1", "u3"]);
+    return sendAll(createApp(db), [
+      ["GET", "/conversations", { user: "u3" }],
     ]);
-    return sendAll(createApp(db), [["GET", "/conversations", { user: "u1" }]]);
   },
   3: async () => {
     const db = await createPrismaChatDb([
-      { title: "Garden", userId: "u1", messages: 1 },
+      { title: "Travel", userId: "u1" },
+      { title: "Books", userId: "u2" },
+    ], [], ["u1", "u2"]);
+    return sendAll(createApp(db), [
+      ["GET", "/conversations", { user: "u9" }],
     ]);
-    return sendAll(createApp(db), [["GET", "/conversations", { user: "u3" }]]);
+  },
+  4: async () => {
+    const db = await createPrismaChatDb([
+      { title: "Music", userId: "u1" },
+    ], [], ["u1"]);
+    return sendAll(createApp(db), [
+      ["GET", "/conversation", { user: "u1" }],
+      ["POST", "/conversations", { user: "u1" }],
+    ]);
   },
 });

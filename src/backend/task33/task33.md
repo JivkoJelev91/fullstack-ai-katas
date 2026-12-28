@@ -9,6 +9,7 @@ A user writes in a conversation and the model answers. Both messages go to the d
 Write the `POST /conversations/:id/messages` route:
 
 - The conversation doesn't exist, or it belongs to another user → status `404` and `{ "error": "<any message>" }`. Check this first, because every call of the model costs money.
+- The `text` is missing or empty → status `400` and `{ "error": "<any message>" }`, also before the model.
 - Otherwise ask the model, save the question (`role` is `"user"`) and the answer (`role` is `"assistant"`) in this order → status `201` and `{ "answer": "<the model's answer>" }`.
 - If the model or the database throws an error, neither of the two messages stays in the database. You don't catch the error: the starter turns it into status `500`.
 
@@ -21,7 +22,7 @@ Message        id, role, text (at most 50 characters), conversationId
 
 A text longer than 50 characters is refused by the database. The limit is this small only so the examples are short.
 
-Ready in the starter: `GET /conversations/:id/messages`, which returns the saved messages. The examples use it to show what is in the database.
+Ready in the starter: `GET /conversations/:id/messages`, which returns the saved messages. The examples use it to show what is in the database. Also ready: an `id` that is not a number gets `400`.
 
 ## What you get
 
@@ -98,6 +99,22 @@ OUTPUT: 500 { "error": "Something went wrong" }
 
 **Explanation:** the first time the model throws, the second time its answer is too long. Only the third question and its answer are saved.
 
+## Example 5
+
+```text
+INPUT:  db  = conversation 1 "Shop" of u1: "Hi", "Hello!"
+        ask = (no answers)
+        POST /conversations/1/messages  { "text": "" }   x-user-id: u1
+        POST /conversations/1/messages  { }              x-user-id: u1
+        GET  /conversations/1/messages                   x-user-id: u1
+OUTPUT: 400 { "error": "text is required" }
+        400 { "error": "text is required" }
+        200 [ { "role": "user",      "text": "Hi" },
+              { "role": "assistant", "text": "Hello!" } ]
+```
+
+**Explanation:** the first text is empty, the second is missing. There is nothing to ask the model, so nothing is saved.
+
 ## See your logs
 
 Put `console.log` anywhere in `task33.ts` and press F5, or run `npm run try:backend:33`. It sends the requests of Example 1 and shows only your logs. For Example 2: `npm run try:backend:33 2`. The starter also logs every error that became a `500`, so in Example 3 you see one from the database. `npm run test:backend:33 2` runs only test 2 (= Example 2).
@@ -112,3 +129,4 @@ This is not a second INPUT/OUTPUT: it is the same app on a real port. Run `npm r
 | `POST /conversations/1/messages`, `x-user-id: u1`, `{ "text": "When are you open?" }` | `500 { "error": "Something went wrong" }` (the answer is too long) |
 | `GET /conversations/1/messages`, `x-user-id: u1` | `200`, without "When are you open?" |
 | `POST /conversations/2/messages`, `x-user-id: u1` | `404 { "error": "..." }` |
+| `POST /conversations/1/messages`, `x-user-id: u1`, `{ "text": "" }` | `400 { "error": "..." }` |

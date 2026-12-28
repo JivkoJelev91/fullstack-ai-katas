@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/backend/task34/task34";
 import { chatDbOfTest } from "../support/prisma-chat-db";
-import { send } from "../support/send";
+import { send, sendAll } from "../support/send";
 
-// Tests 1-4 are the examples in task34.md, with the same data. Every test checks only the response.
+// Tests 1-5 are the examples in task34.md, with the same data. Every test checks only the response.
 // npm run test:backend:34 1 runs only test 1; npm run try:backend:34 1 sends the same request without the tests.
 const trip = [
   { title: "Bank", userId: "u2", messages: ["Hi", "Hello!"] },
@@ -75,5 +75,19 @@ describe("BACKEND-034", () => {
         next: null,
       },
     });
+  }, 20_000);
+
+  it("5. Example 5: after is abc, 1.5 and -1 → 400 every time", async () => {
+    const app = createApp(await chatDbOfTest(lunch));
+    const responses = await sendAll(app, [
+      ["GET", "/conversations/1/messages?after=abc", { user: "u1" }],
+      ["GET", "/conversations/1/messages?after=1.5", { user: "u1" }],
+      ["GET", "/conversations/1/messages?after=-1", { user: "u1" }],
+    ]);
+    expect(responses).toEqual([
+      { status: 400, body: { error: expect.any(String) } },
+      { status: 400, body: { error: expect.any(String) } },
+      { status: 400, body: { error: expect.any(String) } },
+    ]);
   }, 20_000);
 });

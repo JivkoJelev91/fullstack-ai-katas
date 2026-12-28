@@ -19,3 +19,7 @@ x-user-id: u1
 ### What is left for u2
 GET {{host}}/conversations
 x-user-id: u2
+
+### Not a number (expect 400)
+DELETE {{host}}/conversations/abc
+x-user-id: u1

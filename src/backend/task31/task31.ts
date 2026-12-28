@@ -9,17 +9,22 @@ import express, { type Express } from "express";
 import type { PrismaClient } from "../../generated/prisma/client";
 
 // ============================================================================
-// EXAMPLE with other tables: the authors with a Bulgarian email and how many books each one has.
+// EXAMPLE with another table: the books of one author, A to Z.
 //
-//   const authors = await db.author.findMany({
-//     where: { email: { endsWith: ".bg" } },
-//     orderBy: { name: "asc" },                                // "asc" = A to Z, "desc" = Z to A
-//     select: { name: true, _count: { select: { books: true } } },
+//   const authorId = 1;
+//   const books = await db.book.findMany({
+//     where: { authorId: authorId },           // only the rows where the column authorId is 1
+//     orderBy: { title: "asc" },               // "asc" = A to Z or 1, 2, 3; "desc" = the other way round
+//     select: { title: true, isbn: true },     // only these columns
 //   });
-//   console.log(authors); // → [ { name: "Aleko", _count: { books: 1 } }, { name: "Vazov", _count: { books: 4 } } ]
+//   console.log(books); // → [ { title: "Epic of the Forgotten", isbn: "11" }, { title: "Under the Yoke", isbn: "12" } ]
 //
-// findMany gives an array of rows. select says which columns you want.
-// _count is a name from Prisma: it counts the connected rows. `books` is the name of the list in the model Author.
+// One author by id:
+//
+//   const author = await db.author.findUnique({ where: { id: authorId } });
+//   console.log(author); // → { id: 1, name: "Vazov" }
+//
+// findMany gives an array of rows, [] when no row fits. findUnique gives one row, null when there is no such row.
 // ============================================================================
 
 // db comes from the caller: ./server.ts (npm run dev:backend:31) or the tests in tests/backend/task31.test.ts.
@@ -38,9 +43,26 @@ export function createApp(db: PrismaClient): Express {
     next();
   });
 
-  // YOUR CODE: only inside this route. The user who asks: res.locals.userId
+  // YOUR CODE: from here to `return app`. The user who asks: res.locals.userId
   app.get("/conversations", async (_req, res) => {
-    throw new Error("Not implemented: GET /conversations");
+    const userId = res.locals.userId;
+
+    const user = await db.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    const users = await db.conversation.findMany({
+      where: { userId },
+      orderBy: { id: "desc" },
+      select: { id: true, title: true },
+    });
+    return res.send(users);
+  });
+
+  // After all the routes: only a request that no route has answered gets here.
+  app.use((_req, res) => {
+    res.status(404).json({ error: "Route not found" });
   });
 
   return app;

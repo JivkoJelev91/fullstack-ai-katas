@@ -19,3 +19,7 @@ x-user-id: u1
 ### The conversation of u2 (expect 404, ready in the starter)
 GET {{host}}/conversations/1/messages
 x-user-id: u1
+
+### Not a number (expect 400)
+GET {{host}}/conversations/2/messages?after=abc
+x-user-id: u1

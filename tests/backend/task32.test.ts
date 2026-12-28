@@ -3,7 +3,7 @@ import { createApp } from "../../src/backend/task32/task32";
 import { chatDbOfTest } from "../support/prisma-chat-db";
 import { send } from "../support/send";
 
-// Tests 1-3 are the examples in task32.md, with the same data. Every test checks only the responses.
+// Tests 1-4 are the examples in task32.md, with the same data. Every test checks only the responses.
 // npm run test:backend:32 1 runs only test 1; npm run try:backend:32 1 sends the same request without the tests.
 const ANY_ERROR = { error: expect.any(String) };
 
@@ -30,6 +30,16 @@ describe("BACKEND-032", () => {
     expect(responses.sort((a, b) => a.status - b.status)).toEqual([
       { status: 201, body: { email: "maria@example.com" } },
       { status: 409, body: ANY_ERROR },
+    ]);
+  }, 20_000);
+
+  it("4. Example 4: no password, then an empty email → 400 both times", async () => {
+    const app = createApp(await chatDbOfTest([], ["ana@example.com"]));
+    const noPassword = await send(app, ["POST", "/users", { body: { email: "petar@example.com" } }]);
+    const emptyEmail = await send(app, ["POST", "/users", { body: { email: "", password: "tall-tree-2" } }]);
+    expect([noPassword, emptyEmail]).toEqual([
+      { status: 400, body: ANY_ERROR },
+      { status: 400, body: ANY_ERROR },
     ]);
   }, 20_000);
 });

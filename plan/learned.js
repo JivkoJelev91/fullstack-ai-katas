@@ -788,9 +788,14 @@ window.LEARNED = {
     [["Защо е важно","Why it matters"],["Нова версия означава ново копие. Ако данните са вътре в него, всяко обновяване ги изтрива.","A new version means a new copy. If the data is inside it, every update deletes it."]],
   ],
   "BACKEND-031": [
-    [["Какво учи","What it teaches"],["Да четеш свързани данни от базата през ORM в истински endpoint.","Reading connected data from the database through an ORM in a real endpoint."]],
-    [["Как работи","How it works"],["Описваш какво искаш като обект, а библиотеката прави заявката. Броенето става в базата, без да се теглят самите съобщения.","You describe what you want as an object, and the library makes the query. The counting happens in the database, without loading the messages themselves."]],
+    [["Какво учи","What it teaches"],["Да четеш таблица от базата през ORM в истински endpoint.","Reading a table from the database through an ORM in a real endpoint."]],
+    [["Как работи","How it works"],["Описваш какво искаш като обект: чии редове, в какъв ред, кои колони. Библиотеката прави заявката, а базата връща само това. Празен списък и липсващ потребител са различни отговори, а непознат адрес също получава ясна грешка.","You describe what you want as an object: whose rows, in what order, which columns. The library makes the query, and the database returns only that. An empty list and a missing user are different answers, and an unknown address gets a clear error too."]],
     [["Защо е важно","Why it matters"],["Списък „само моите, най-новите отгоре“ има почти във всяко приложение. Забравен собственик в условието показва чужди данни.","A list of “only mine, the newest on top” is in almost every app. A forgotten owner in the condition shows other people's data."]],
+  ],
+  "BACKEND-036": [
+    [["Какво учи","What it teaches"],["Да четеш данни от две свързани таблици с една заявка.","Reading data from two connected tables with one query."]],
+    [["Как работи","How it works"],["Всеки ред от втората таблица пази id-то на реда, към който принадлежи. По него базата намира и брои свързаните редове, без да ги праща на сървъра.","Every row of the second table keeps the id of the row it belongs to. By it the database finds and counts the connected rows, without sending them to the server."]],
+    [["Защо е важно","Why it matters"],["Брой коментари, поръчки или непрочетени съобщения стои до почти всеки списък. Ако теглиш всичко само за да го преброиш, екранът става бавен.","A number of comments, orders or unread messages stands next to almost every list. If you load everything only to count it, the screen gets slow."]],
   ],
   "BACKEND-032": [
     [["Какво учи","What it teaches"],["Правило, което пази базата, а не само кодът.","A rule kept by the database, not only by the code."]],

@@ -46,7 +46,11 @@ export function createApp(db: PrismaClient, ask: Ask): Express {
   // YOUR CODE: only inside this route. The user who asks: res.locals.userId
   app.post("/conversations/:id/messages", async (req, res) => {
     const conversationId = Number(req.params.id);
-    const text: string = req.body.text;
+    if (!Number.isInteger(conversationId)) {
+      res.status(400).json({ error: "Invalid id" });
+      return;
+    }
+    const text: unknown = req.body?.text; // whatever the client sent, maybe not a string
 
     throw new Error("Not implemented: POST /conversations/:id/messages");
   });

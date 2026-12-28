@@ -550,15 +550,19 @@ window.HINTS = {
     ["Подреди останалите по цена, а при равна цена по точност, от по-точния. Помисли какво се връща, когато не е останал нито един.", "Sort the rest by price, and with the same price by accuracy, the more accurate first. Think what is returned when none is left."],
   ],
   "BACKEND-031": [
-    ["Заявката има четири неща: чии редове, в какъв ред, кои колони и колко са свързаните. Първо напиши нея и виж в лога какво връща.","The query has four things: whose rows, in what order, which columns and how many connected ones. Write it first and look in the log at what it returns."],
-    ["Броят стои вътре в друг обект. Преди да отговориш, направи от всеки ред нов обект с формата от OUTPUT.","The number is inside another object. Before you answer, make a new object from every row, with the shape of OUTPUT."],
+    ["Празният списък идва в два случая: потребителят няма разговори или изобщо няма такъв потребител. От списъка не можеш да ги различиш. Коя друга таблица знае отговора?","The empty list comes in two cases: the user has no conversations, or there is no such user at all. You can't tell them apart from the list. Which other table knows the answer?"],
+    ["Express минава през кода отгоре надолу. Каквото стои след всички route-ове, се изпълнява само когато никой от тях не е отговорил.","Express goes through the code from top to bottom. What stands after all the routes runs only when none of them has answered."],
+  ],
+  "BACKEND-036": [
+    ["Първо поискай броя в готовата заявка, както е в примера с авторите, и виж в лога къде стои числото. От него правиш нов обект с формата от OUTPUT.","First ask for the number in the ready query, as in the example with the authors, and look in the log where the number is. From it you make a new object with the shape of OUTPUT."],
+    ["Разговор без съобщения и потребител без разговори не са грешки. Грешка е само когато изобщо няма такъв потребител.","A conversation without messages and a user without conversations are not errors. The only error is when there is no such user at all."],
   ],
   "BACKEND-032": [
     ["Не питай базата дали имейлът е свободен. Опитай да запишеш и виж какво става, когато тя откаже.","Don't ask the database if the email is free. Try to save, and see what happens when it refuses."],
     ["Има два вида грешки: тази за заетия имейл и всички останали. Само за първата отговаряш ти.","There are two kinds of errors: the one for the taken email and all the others. You answer only for the first."],
   ],
   "BACKEND-033": [
-    ["Подреди си ги: чий е разговорът, какво казва моделът, запис, отговор. Записът е едва когато вече имаш и двата текста.","Put them in order: whose conversation is it, what does the model say, save, answer. You save only when you already have both texts."],
+    ["Подреди си ги: чий е разговорът, има ли въпрос, какво казва моделът, запис, отговор. Записът е едва когато вече имаш и двата текста.","Put them in order: whose conversation is it, is there a question, what does the model say, save, answer. You save only when you already have both texts."],
     ["Двата записа трябва да са една операция за базата. Ако ги чакаш един по един, първият остава, когато вторият се провали.","The two saves must be one operation for the database. If you wait for them one by one, the first stays when the second fails."],
   ],
   "BACKEND-034": [

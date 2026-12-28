@@ -37,13 +37,8 @@ export function createApp(db: PrismaClient): Express {
 
   app.post("/users", async (req, res) => {
     const { email, password } = req.body ?? {};
-    if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
-      res.status(400).json({ error: "email and password are required" });
-      return;
-    }
-    const passwordHash = hashPassword(password);
 
-    // YOUR CODE: only here. Save the user and answer.
+    // YOUR CODE: only here. Check the two values, save the user and answer. hashPassword(password) gives the passwordHash.
     throw new Error("Not implemented: POST /users");
   });
 

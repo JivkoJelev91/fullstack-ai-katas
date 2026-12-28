@@ -19,4 +19,9 @@ await tryExample(1, {
   2: async () => sendAll(createApp(await createPrismaChatDb(trip)), [["GET", "/conversations/2/messages?after=5", { user: "u1" }]]),
   3: async () => sendAll(createApp(await createPrismaChatDb(trip)), [["GET", "/conversations/2/messages?after=8", { user: "u1" }]]),
   4: async () => sendAll(createApp(await createPrismaChatDb(lunch)), [["GET", "/conversations/1/messages", { user: "u1" }]]),
+  5: async () => sendAll(createApp(await createPrismaChatDb(lunch)), [
+    ["GET", "/conversations/1/messages?after=abc", { user: "u1" }],
+    ["GET", "/conversations/1/messages?after=1.5", { user: "u1" }],
+    ["GET", "/conversations/1/messages?after=-1", { user: "u1" }],
+  ]),
 });

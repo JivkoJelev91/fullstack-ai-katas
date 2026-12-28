@@ -3,7 +3,7 @@ import { createApp } from "../../src/backend/task35/task35";
 import { chatDbOfTest } from "../support/prisma-chat-db";
 import { sendAll } from "../support/send";
 
-// Tests 1-3 are the examples in task35.md, with the same data. Every test checks only the responses.
+// Tests 1-4 are the examples in task35.md, with the same data. Every test checks only the responses.
 // npm run test:backend:35 1 runs only test 1; npm run try:backend:35 1 sends the same requests without the tests.
 
 describe("BACKEND-035", () => {
@@ -51,6 +51,22 @@ describe("BACKEND-035", () => {
       { status: 204, body: {} },
       { status: 404, body: { error: expect.any(String) } },
       { status: 200, body: [{ id: 1, title: "Garden" }] },
+    ]);
+  }, 20_000);
+
+  it("4. Example 4: the id is abc and 1.5 → 400, nothing is deleted", async () => {
+    const db = await chatDbOfTest([
+      { title: "Chess", userId: "u1", messages: 1 },
+    ]);
+    const responses = await sendAll(createApp(db), [
+      ["DELETE", "/conversations/abc", { user: "u1" }],
+      ["DELETE", "/conversations/1.5", { user: "u1" }],
+      ["GET", "/conversations", { user: "u1" }],
+    ]);
+    expect(responses).toEqual([
+      { status: 400, body: { error: expect.any(String) } },
+      { status: 400, body: { error: expect.any(String) } },
+      { status: 200, body: [{ id: 1, title: "Chess" }] },
     ]);
   }, 20_000);
 });

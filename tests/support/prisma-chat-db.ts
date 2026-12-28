@@ -12,18 +12,19 @@ const TABLES = `
     "conversationId" INTEGER NOT NULL REFERENCES "Conversation"("id") ON DELETE CASCADE ON UPDATE CASCADE);
 `;
 
-/** `messages` is how many there are, or their texts: the first is from the user, the second from the assistant, and so on. */
+/** `messages` is how many there are, or their texts: the first is from the user, the second from the assistant, and so on. Without it there are none. */
 export interface SampleConversation {
   title: string;
   userId: string;
-  messages: number | string[];
+  messages?: number | string[];
 }
 
 /**
  * A Prisma client on a fresh in-memory PostgreSQL with these conversations. No database to install or start.
  * The ids start from 1, in the given order. The user u1 has the email u1@example.com; `emails` are more users.
+ * `users` are the ids of all the users, when some of them have no conversations.
  */
-export async function createPrismaChatDb(conversations: SampleConversation[], emails: string[] = []): Promise<PrismaClient> {
+export async function createPrismaChatDb(conversations: SampleConversation[], emails: string[] = [], users: string[] = []): Promise<PrismaClient> {
   const pglite = await PGlite.create();
   await pglite.exec(TABLES);
   // Looking for a user takes 50 ms, like with a database on another computer. So two requests at the same moment really overlap.
@@ -38,11 +39,11 @@ export async function createPrismaChatDb(conversations: SampleConversation[], em
       },
     },
   }) as unknown as PrismaClient;
-  for (const id of new Set(conversations.map((conversation) => conversation.userId))) {
+  for (const id of new Set([...users, ...conversations.map((conversation) => conversation.userId)])) {
     await db.user.create({ data: { id, email: `${id}@example.com`, passwordHash: "-" } });
   }
   for (const email of emails) await db.user.create({ data: { email, passwordHash: "-" } });
-  for (const { title, userId, messages } of conversations) {
+  for (const { title, userId, messages = 0 } of conversations) {
     const texts = Array.isArray(messages) ? messages : Array.from({ length: messages }, (_, i) => `Message ${i + 1}`);
     const { id } = await db.conversation.create({ data: { title, userId } });
     for (const [i, text] of texts.entries()) {
@@ -50,13 +51,13 @@ export async function createPrismaChatDb(conversations: SampleConversation[], em
     }
   }
   // The test results show the data of the example as INPUT, not the inside of the client.
-  const data = { ...(conversations.length ? { conversations } : {}), ...(emails.length ? { emails } : {}) };
+  const data = { ...(users.length ? { users } : {}), ...(conversations.length ? { conversations } : {}), ...(emails.length ? { emails } : {}) };
   return new Proxy(db, { get: (target, key) => (key === "toJSON" ? () => data : Reflect.get(target, key, target)) });
 }
 
 /** The same, for a test that sends requests: the data is the first INPUT line of the test. */
-export async function chatDbOfTest(conversations: SampleConversation[], emails: string[] = []): Promise<PrismaClient> {
-  const db = await createPrismaChatDb(conversations, emails);
+export async function chatDbOfTest(conversations: SampleConversation[], emails: string[] = [], users: string[] = []): Promise<PrismaClient> {
+  const db = await createPrismaChatDb(conversations, emails, users);
   (globalThis as { testLog?: string[] }).testLog?.push(`INPUT:  db = ${JSON.stringify(db)}`);
   return db;
 }

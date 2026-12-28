@@ -1,0 +1,20 @@
+# BACKEND-036 manual requests.
+# 1. Start the server: npm run dev:backend:36
+# 2. Click "Send Request" above a request (VS Code extension "REST Client").
+
+@host = http://localhost:3000
+
+### Example 1 (expect 200, Chess and Guitar)
+GET {{host}}/conversations
+x-user-id: u1
+
+### u2 (expect 200, only Cooking)
+GET {{host}}/conversations
+x-user-id: u2
+
+### There is no user u9 (expect 404)
+GET {{host}}/conversations
+x-user-id: u9
+
+### Nobody logged in (expect 401, ready in the starter)
+GET {{host}}/conversations
