@@ -4,28 +4,12 @@
 
 ## REQUIREMENT
 
-The list of conversations now also shows how many messages each conversation has.
+Finish `GET /conversations`: add to every conversation the number of its messages.
+The messages are in a second table, `Message`. Its `conversationId` says which conversation a message belongs to.
 
-The messages are not in the table `Conversation`. They are in a second table, `Message`, and every message has a `conversationId`: the id of the conversation it belongs to.
-
-```text
-Conversation                  Message
-id  title   userId            id  text         conversationId
-1   Guitar  u1                1   Message 1    1
-3   Chess   u1                2   Message 2    1
-                              3   Message 3    1
-                              6   Message 1    3
-```
-
-Three messages point to conversation 1, so "Guitar" has 3 messages.
-
-Finish the `GET /conversations` route:
-
-- The query for the list is ready in the starter: the conversations of the user, the newest first. Add the number of messages to it: Prisma counts them, so you don't load the messages.
-- Return every item as `{ id, title, messages }`, where `messages` is that number. Prisma puts the number inside another object, called `_count`.
-- A conversation with no messages stays in the list with `0`.
-- The user exists, but has no conversations → status `200` and `[]`.
-- There is no such user in the table `User` → status `404` and `{ "error": "<any message>" }`.
+- Return `{ id, title, messages }` for every conversation, the newest first. `messages` is the number, `0` when there are none.
+- The user has no conversations → `200` and `[]`.
+- There is no such user → `404` and `{ "error": "<any message>" }`.
 
 ## What you get
 

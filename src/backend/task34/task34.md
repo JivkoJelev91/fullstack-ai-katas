@@ -4,18 +4,11 @@
 
 ## REQUIREMENT
 
-A conversation can have thousands of messages, so the app loads them in pages. It remembers the `id` of the last message on the screen and asks for the ones after it. This `id` is called a **cursor**.
+Finish `GET /conversations/:id/messages`: return a long conversation in pages of 3 messages (`PAGE_SIZE`), the smallest `id` first.
 
-Write the end of the `GET /conversations/:id/messages` route:
-
-- Return at most 3 messages (`PAGE_SIZE` in the starter), from the oldest to the newest. The older message has the smaller `id`.
-- `?after=5` in the address means: only messages with an `id` bigger than 5. Without it the page starts from the first message.
-- The response is `{ messages, next }`. Every message is `{ id, text }`. `next` is the `id` of the last message in this page, or `null` when the conversation has no more messages after it. With `null` the app hides the "Load more" button.
-- `after` is not a whole number, or it is smaller than 0 → status `400` and `{ "error": "<any message>" }`.
-
-The ids are shared by all conversations, so one conversation can start from `id` 3.
-
-Ready in the starter: the check that the conversation belongs to the user (`404`), and `after` turned into a number: `0` when it is missing, `NaN` when it is not a number.
+- `?after=5` → only messages with an `id` bigger than 5. Without it → from the first message.
+- Return `{ messages, next }`. Every message is `{ id, text }`. `next` is the `id` of the last message in the page, or `null` when no more messages come after it.
+- `after` is not a whole number, or is smaller than 0 → `400` and `{ "error": "<any message>" }`.
 
 ## What you get
 

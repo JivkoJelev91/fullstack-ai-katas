@@ -4,23 +4,13 @@
 
 ## REQUIREMENT
 
-Two people must not have an account with the same email. If your code first looks for the email and then saves, two requests at the same moment can both see "free" and both save. So the rule is in the database: the column `email` is `@unique`, and the database refuses the second row.
+Write `POST /users`: save a new user with `email` and `passwordHash`. `hashPassword(password)` in the starter gives the hash.
 
-Write the `POST /users` route:
+- Saved → `201` and `{ "email": "<the email>" }`.
+- `email` or `password` is missing or empty → `400` and `{ "error": "<any message>" }`.
+- The email is taken → `409` and `{ "error": "<any message>" }`, also when two requests come at the same moment.
 
-- Save a new user with the `email` and the `passwordHash` → status `201` and `{ "email": "<the email>" }`. The hash never goes to the client.
-- The `email` or the `password` is missing or empty → status `400` and `{ "error": "<any message>" }`.
-- The email is already taken → status `409` (Conflict) and `{ "error": "<any message>" }`.
-
-When the database refuses a row, Prisma throws an error with a code. For a broken `@unique` rule the code is `"P2002"`. Any other error is not about the email, so it must go on (`throw` it again).
-
-The table, from `prisma/schema.prisma`:
-
-```text
-User   id (made by Prisma), email @unique, passwordHash
-```
-
-Ready in the starter: `hashPassword(password)`. It gives the `passwordHash`: the password turned into text that can't be turned back.
+The database refuses a taken email by itself: the column `email` is `@unique`.
 
 ## What you get
 

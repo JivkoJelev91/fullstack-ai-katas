@@ -4,25 +4,14 @@
 
 ## REQUIREMENT
 
-A user writes in a conversation and the model answers. Both messages go to the database. If the question is saved but the answer is not, the user sees a question with no answer forever. So they are saved together or not at all: this is a **transaction**.
+Write `POST /conversations/:id/messages`: ask the model, then save the question (`role` is `"user"`) and the answer (`role` is `"assistant"`), both or neither.
 
-Write the `POST /conversations/:id/messages` route:
+- Saved → `201` and `{ "answer": "<the model's answer>" }`.
+- The conversation doesn't exist or belongs to another user → `404` and `{ "error": "<any message>" }`.
+- `text` is missing or empty → `400` and `{ "error": "<any message>" }`.
+- The model or the database throws → nothing is saved. Don't catch the error: the starter returns `500`.
 
-- The conversation doesn't exist, or it belongs to another user → status `404` and `{ "error": "<any message>" }`. Check this first, because every call of the model costs money.
-- The `text` is missing or empty → status `400` and `{ "error": "<any message>" }`, also before the model.
-- Otherwise ask the model, save the question (`role` is `"user"`) and the answer (`role` is `"assistant"`) in this order → status `201` and `{ "answer": "<the model's answer>" }`.
-- If the model or the database throws an error, neither of the two messages stays in the database. You don't catch the error: the starter turns it into status `500`.
-
-The tables, from `prisma/schema.prisma`:
-
-```text
-Conversation   id, title, userId
-Message        id, role, text (at most 50 characters), conversationId
-```
-
-A text longer than 50 characters is refused by the database. The limit is this small only so the examples are short.
-
-Ready in the starter: `GET /conversations/:id/messages`, which returns the saved messages. The examples use it to show what is in the database. Also ready: an `id` that is not a number gets `400`.
+Ask the model only after the `404` and `400` checks: every call costs money. The database refuses a `text` longer than 50 characters.
 
 ## What you get
 

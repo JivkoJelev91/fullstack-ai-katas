@@ -4,17 +4,11 @@
 
 ## REQUIREMENT
 
-A user deletes a conversation from their list. Its messages must go too, or they stay in the database with no conversation. And nobody may delete the conversation of another user by typing its `id` in the address.
+Write `DELETE /conversations/:id`: delete a conversation. The database deletes its messages by itself (`onDelete: Cascade`).
 
-Write the `DELETE /conversations/:id` route:
-
-- The conversation belongs to the user who asks → delete it, status `204` (No Content) and an empty body.
-- It doesn't exist, or it belongs to another user → status `404` and `{ "error": "<any message>" }`, and nothing is deleted.
-- The `id` in the address is not a whole number → status `400` and `{ "error": "<any message>" }`.
-
-You don't delete the messages yourself. In `prisma/schema.prisma` the message points to its conversation with `onDelete: Cascade`: when the conversation is deleted, the database deletes its messages.
-
-Ready in the starter: `GET /conversations`, the list of the user's conversations. The examples use it to show what is left.
+- It belongs to the user who asks → delete it, `204` and an empty body.
+- It doesn't exist or belongs to another user → `404` and `{ "error": "<any message>" }`, and nothing is deleted.
+- The `id` is not a whole number → `400` and `{ "error": "<any message>" }`.
 
 ## What you get
 
