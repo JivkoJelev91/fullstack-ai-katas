@@ -78,6 +78,7 @@ Workflow for every task: read the spec → open the starter file → implement �
 | BACKEND-006 | Both or Nothing | 1 | [task6.md](src/backend/task6/task6.md) | [src/backend/task6/task6.ts](src/backend/task6/task6.ts) | `npm run test:backend:6` |
 | BACKEND-026 | Save or Update | 1 | [task26.md](src/backend/task26/task26.md) | [src/backend/task26/task26.ts](src/backend/task26/task26.ts) | `npm run test:backend:26` |
 | BACKEND-027 | Who Never Wrote | 2 | [task27.md](src/backend/task27/task27.md) | [src/backend/task27/task27.ts](src/backend/task27/task27.ts) | `npm run test:backend:27` |
+| BACKEND-030 | The Same List with Prisma | 1 | [task30.md](src/backend/task30/task30.md) | [src/backend/task30/task30.ts](src/backend/task30/task30.ts) | `npm run test:backend:30` |
 
 ## RAG
 

@@ -86,3 +86,21 @@ model OrderItem {
   @@unique([orderId, productId])
   @@index([productId])
 }
+
+// ---------------------------------------------------------------------------
+// BACKEND-030: The Same List with Prisma
+// ---------------------------------------------------------------------------
+
+model Conversation {
+  id       Int       @id @default(autoincrement())
+  userId   String
+  title    String
+  messages Message[]
+}
+
+model Message {
+  id             Int          @id @default(autoincrement())
+  content        String
+  conversationId Int
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+}

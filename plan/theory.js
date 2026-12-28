@@ -593,13 +593,26 @@ work  09:05 Yes, see you      ← последното / the last
 home  12:00 Buy bread
 home  12:00 And milk (id 5)   ← по-голямо id / bigger id`,
       },
+      {
+        id: "An ORM: SQL through objects", h: ["ORM: SQL през обекти (Prisma)", "An ORM: SQL through objects (Prisma)"],
+        tasks: ["BACKEND-030"],
+        p: [
+          "В повечето TypeScript проекти обикновените заявки не се пишат като текст. Пише ги **ORM** (object-relational mapping): библиотека, при която викаш функция с обект, а тя прави SQL-а и връща обекти. Най-познатите за TypeScript са **Prisma** и **Drizzle**.\n\nТаблиците се описват веднъж във файл (**schema**). От него Prisma прави типове, затова сгрешено име на колона се подчертава още в редактора. В чист SQL същата грешка идва чак когато заявката тръгне. Стойностите се подават отделно от SQL-а, така че обикновените заявки са защитени от SQL injection.\n\nORM не заменя SQL. Когато заявката е бавна, гледаш какъв SQL е направил. А някои неща не може да изрази, например търсене по смисъл с pgvector. Тогава пишеш SQL на ръка през същия клиент, с `$queryRaw`. Честата практика е и двете: ORM за простото, SQL за сложното.",
+          "In most TypeScript projects the simple queries aren't written as text. An **ORM** (object-relational mapping) writes them: a library where you call a function with an object, and it makes the SQL and returns objects. The best known for TypeScript are **Prisma** and **Drizzle**.\n\nThe tables are described once in a file (a **schema**). From it Prisma makes types, so a wrong column name is underlined already in the editor. In plain SQL the same mistake shows up only when the query runs. The values are sent apart from the SQL, so the normal queries are protected from SQL injection.\n\nAn ORM doesn't replace SQL. When a query is slow, you look at the SQL it made. And some things it can't express, for example search by meaning with pgvector. Then you write SQL by hand through the same client, with `$queryRaw`. The common practice is both: an ORM for the simple, SQL for the complex.",
+        ],
+        code: `where:   { city: "Oslo" }    →  WHERE city = 'Oslo'
+orderBy: { name: "asc" }     →  ORDER BY name ASC
+select:  { name: true }      →  SELECT name`,
+      },
     ],
     videos: [
       {"id":"9yeOJ0ZMUYw","title":"SQL Joins Explained","by":"Socratica","minutes":10},
       {"id":"p3qvj9hO_Bo","title":"Learn SQL In 60 Minutes","by":"Web Dev Simplified","minutes":56},
+      {"id":"rLRIB6AF2Dg","title":"Prisma in 100 Seconds","by":"Fireship","minutes":3,"note":["За „ORM: SQL през обекти“ (BACKEND-030).","For “An ORM: SQL through objects” (BACKEND-030)."]},
     ],
     traps: [
       ["Текст от потребителя, залепен в SQL. Ползвай параметри: `WHERE id = $1`.", "User text glued into SQL. Use parameters: `WHERE id = $1`."],
+      ["`findMany` в цикъл е същият N+1, само че скрит. Искай свързаните редове в една заявка.", "`findMany` inside a loop is the same N+1, only hidden. Ask for the connected rows in one query."],
       ["Заявка в цикъл (N+1): 100 разговора стават 101 заявки. Вземи ги с един `JOIN`.", "A query inside a loop (N+1): 100 chats become 101 queries. Get them with one `JOIN`."],
     ],
     qa: [
@@ -611,6 +624,7 @@ home  12:00 And milk (id 5)   ← по-голямо id / bigger id`,
       ["Какво е SQL injection и как се пазиш?","What is SQL injection and how do you prevent it?","Потребителят пише SQL в полето, а кодът го залепя в заявката и базата го изпълнява. Така може да прочете или изтрие чужди данни. Затова никога не залепям текст, а го подавам отделно като параметър: `WHERE id = $1`.","A user types SQL into a field, the code glues it into the query and the database runs it. So they can read or delete other people's data. That is why I never glue text in, I pass it separately as a parameter: `WHERE id = $1`."],
       ["Как зареждаш дълъг чат на части?","How do you load a long chat in parts?","Помня id-то на последното съобщение на екрана и искам следващите 20 след него. Това се нарича cursor. По-добро е от „прескочи първите 1000“ (`OFFSET`), защото остава бързо и не се обърква, когато дойдат нови съобщения.","I remember the id of the last message on the screen and ask for the next 20 after it. This is called a cursor. It is better than “skip the first 1000” (`OFFSET`), because it stays fast and doesn't get confused when new messages come."],
       ["Две заявки записват една и съща настройка едновременно. Какво правиш?","Two requests save the same setting at the same time. What do you do?","Не питам първо „има ли я?“, защото и двете ще видят „няма“ и ще запишат два реда. Слагам правило, че ключът е уникален, и ползвам една заявка, която добавя или обновява: `INSERT ... ON CONFLICT DO UPDATE` (upsert).","I don't ask “is it there?” first, because both will see “no” and save two rows. I set a rule that the key is unique and use one query that adds or updates: `INSERT ... ON CONFLICT DO UPDATE` (an upsert)."],
+      ["ORM или чист SQL?","An ORM or plain SQL?","И двете. За обикновено четене и писане ползвам ORM като Prisma: по-малко код и типове за таблиците. За отчети, търсене по вектори и бавни заявки пиша SQL. И винаги мога да видя какъв SQL е направил ORM-ът.","Both. For normal reading and writing I use an ORM like Prisma: less code and types for the tables. For reports, vector search and slow queries I write SQL. And I can always look at the SQL the ORM made."],
       ["Не си сигурен какво иска задачата. Какво правиш?","You are not sure what the task wants. What do you do?","Пиша малък пример с вход и изход и питам: „Така ли трябва да изглежда резултатът?“ Чак после пиша заявката.","I write a small example with input and output and ask: “Is this what the result should look like?” Only then I write the query."],
     ],
   },

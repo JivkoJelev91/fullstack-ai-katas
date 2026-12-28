@@ -39,7 +39,7 @@
 | Frontend: React / Vue / Angular / Next | 6/13 | JOB-001 (React) |
 | Fallback, повторен опит, timeout | 5/13 | AI-005, BASIC-019, AI-002, WORK-005 |
 | Сигурност: prompt injection, изтичане на данни, опасни tools | 5/13 | AIOPS-001, BACKEND-009, BASIC-010, WORK-006 |
-| PostgreSQL (и NoSQL) | 5/13 | етап „База данни“ |
+| PostgreSQL (и NoSQL) | 5/13 (Prisma е в 10) | етап „База данни“; Prisma: BACKEND-030, по желание |
 | Тестове, CI/CD | 5/13 изрично (7, 8, 9, 12, 13) | всяка задача има тестове; CI/CD е в „Допълнително“ (CICD-001…003), след курса |
 | Human-in-the-loop | 4/13 | BACKEND-020, LC-007, AI-006, WORK-002 |
 | Маршрутизиране между модели, цена | 4/13 | BASIC-002, AIOPS-005, SDK-007, WORK-003, WORK-007 |

@@ -581,6 +581,10 @@ window.HINTS = {
     ["Две стъпки: първо махни моделите, които не покриват двете нужди, после избери от останалите.", "Two steps: first drop the models that don't meet both needs, then choose from the rest."],
     ["Подреди останалите по цена, а при равна цена по точност, от по-точния. Помисли какво се връща, когато не е останал нито един.", "Sort the rest by price, and with the same price by accuracy, the more accurate first. Think what is returned when none is left."],
   ],
+  "BACKEND-030": [
+    ["Искаш много редове, не един, затова тръгни от findMany. Кажи му три неща: чии разговори, в какъв ред и какво да върне за всеки.","You want many rows, not one, so start from findMany. Tell it three things: whose conversations, in what order and what to return for each."],
+    ["Виж в лога какво връща Prisma: броят стои вътре в друг обект. Направи от всеки ред нов обект с формата от OUTPUT.","Look in the log at what Prisma returns: the number is inside another object. Make a new object from every row, with the shape of OUTPUT."],
+  ],
   "PRISMA-001": [
     ["Напиши първо малки функции за проверка (име, имейл, ISBN, година, страница) и ги викай преди всяка заявка.", "First write small check functions (name, email, ISBN, year, page) and call them before every query."],
     ["Грешките на Prisma имат `code`: `P2002` е дублиран уникален ключ (→ ConflictError), `P2025` е липсващ запис (→ NotFoundError).", "Prisma errors have a `code`: `P2002` is a duplicate unique key (→ ConflictError), `P2025` is a missing record (→ NotFoundError)."],

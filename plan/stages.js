@@ -67,6 +67,7 @@ window.STAGES = [
     {"id":"BACKEND-028","title":"Messages per Day","level":"1","file":"src/backend/task28/task28.md","test":"npm run test:backend:28","extra":true},
     {"id":"BACKEND-029","title":"Last Message of Every Chat","level":"2","file":"src/backend/task29/task29.md","test":"npm run test:backend:29","extra":true},
     {"id":"BACKEND-027","title":"Who Never Wrote","level":"2","file":"src/backend/task27/task27.md","test":"npm run test:backend:27","extra":true},
+    {"id":"BACKEND-030","title":"The Same List with Prisma","level":"1","file":"src/backend/task30/task30.md","test":"npm run test:backend:30","extra":true},
   ] },
   { id: "rag", name: ["RAG","RAG (Retrieval-Augmented Generation)"], goal: ["Моделът отговаря от твоите документи, с цитати","The model answers from your documents, with citations"], due: ["18 януари","18 January"], tasks: [
     {"id":"BASIC-007","title":"Cosine Similarity","level":"1","file":"src/ai-basics/task7/task7.md","test":"npm run test:basics:7"},

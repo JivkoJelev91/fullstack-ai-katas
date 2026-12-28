@@ -578,6 +578,23 @@ console.log(rows);
 // → [ { city: 'Oslo', hour: 9, degrees: -3 },
 // →   { city: 'Rome', hour: 14, degrees: 18 } ]`,
     },
+    "An ORM: SQL through objects": {
+      say: [
+        "Книгите след 1890 г. с името на автора: Prisma свързва двете таблици сама. Отдолу е същият клиент с SQL на ръка.",
+        "The books after 1890 with the author's name: Prisma connects the two tables by itself. Below is the same client with SQL by hand.",
+      ],
+      code: `const books = await db.book.findMany({
+  where: { publishedYear: { gt: 1890 } }, // gt = greater than, по-голямо от
+  orderBy: { publishedYear: "asc" },
+  select: { title: true, author: { select: { name: true } } },
+});
+console.log(books);
+// → [ { title: 'Under the Yoke', author: { name: 'Vazov' } },
+// →   { title: 'Bay Ganyo', author: { name: 'Aleko' } } ]
+
+const old = await db.$queryRaw\`SELECT title FROM "Book" WHERE "publishedYear" < \${1890}\`;
+console.log(old); // → [ { title: 'Epic of the Forgotten' } ]`,
+    },
   },
   rag: {
     "Order the found chunks again (reranking)": {

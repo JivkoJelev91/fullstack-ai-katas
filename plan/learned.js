@@ -827,6 +827,11 @@ window.LEARNED = {
     [["Как работи","How it works"],["Работещото копие може да се махне и смени по всяко време, а данните стоят на отделно място и се закачат за новото.","The running copy can be removed and replaced at any time, while the data stays in a separate place and is attached to the new one."]],
     [["Защо е важно","Why it matters"],["Нова версия означава ново копие. Ако данните са вътре в него, всяко обновяване ги изтрива.","A new version means a new copy. If the data is inside it, every update deletes it."]],
   ],
+  "BACKEND-030": [
+    [["Какво учи","What it teaches"],["Работа с базата през ORM вместо с ръчен SQL.","Working with the database through an ORM instead of hand-written SQL."]],
+    [["Как работи","How it works"],["Описваш какво искаш като обект, а библиотеката прави заявката. Таблиците са описани на едно място и оттам идват типовете.","You describe what you want as an object, and the library makes the query. The tables are described in one place, and the types come from there."]],
+    [["Защо е важно","Why it matters"],["Така изглежда повечето код с база в TypeScript фирмите. Който знае и SQL-а отдолу, може да оправи бавната заявка, а не само да я напише.","This is what most database code in TypeScript companies looks like. Whoever also knows the SQL below can fix the slow query, not only write it."]],
+  ],
   "CICD-001": [
     [["Какво учи","What it teaches"],["Автоматична проверка на всяка промяна.","An automatic check of every change."]],
     [["Как работи","How it works"],["При всеки push нова, празна машина сваля кода, инсталира точните версии на библиотеките и пуска проверките.","On every push a new, empty machine gets the code, installs the exact versions of the libraries and runs the checks."]],
