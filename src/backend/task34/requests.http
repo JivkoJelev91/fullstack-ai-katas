@@ -1,0 +1,21 @@
+# BACKEND-034 manual requests.
+# 1. Start the server: npm run dev:backend:34
+# 2. Click "Send Request" above a request (VS Code extension "REST Client").
+
+@host = http://localhost:3000
+
+### Example 1: the first page (expect 3, 4, 5 and next 5)
+GET {{host}}/conversations/2/messages
+x-user-id: u1
+
+### Example 2: the second page (expect 6, 7, 8 and next 8)
+GET {{host}}/conversations/2/messages?after=5
+x-user-id: u1
+
+### Example 3: the last page (expect 9 and next null)
+GET {{host}}/conversations/2/messages?after=8
+x-user-id: u1
+
+### The conversation of u2 (expect 404, ready in the starter)
+GET {{host}}/conversations/1/messages
+x-user-id: u1

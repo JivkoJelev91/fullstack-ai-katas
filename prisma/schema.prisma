@@ -88,19 +88,28 @@ model OrderItem {
 }
 
 // ---------------------------------------------------------------------------
-// BACKEND-030: The Same List with Prisma
+// BACKEND-030 to BACKEND-034: a small chat app
 // ---------------------------------------------------------------------------
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  passwordHash  String
+  conversations Conversation[]
+}
 
 model Conversation {
   id       Int       @id @default(autoincrement())
-  userId   String
   title    String
+  userId   String
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   messages Message[]
 }
 
 model Message {
   id             Int          @id @default(autoincrement())
-  content        String
+  role           String // "user" or "assistant"
+  text           String       @db.VarChar(50) // at most 50 characters, small on purpose for BACKEND-033
   conversationId Int
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 }

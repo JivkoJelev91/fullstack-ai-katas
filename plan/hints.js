@@ -133,22 +133,6 @@ window.HINTS = {
     ["Обработчикът на грешки има 4 параметъра: `(err, req, res, next)`.", "The error handler has 4 parameters: `(err, req, res, next)`."],
     ["`err instanceof AppError` хваща и наследниците му. Всичко друго е 500 с общия текст.", "`err instanceof AppError` also catches its children. Everything else is 500 with the general text."],
   ],
-  "BACKEND-003": [
-    ["Пиши `CREATE TABLE messages (...)` с четирите колони, разделени със запетаи.", "Write `CREATE TABLE messages (...)` with the four columns, separated by commas."],
-    ["Правилата се пишат след типа на колоната, в реда от таблицата.", "The rules go after the column's type, in the order of the table."],
-  ],
-  "BACKEND-004": [
-    ["Започни от таблицата с разговорите и остави само тези на потребителя. После закачи съобщенията към тях.", "Start from the table of conversations and keep only the user's ones. Then attach the messages to them."],
-    ["Обикновеният JOIN губи разговор без съобщения, а LEFT JOIN го пази. Броиш колоната на съобщението, не целия ред: в празния разговор тя е NULL, а NULL не се брои.", "A plain JOIN loses a conversation without messages; LEFT JOIN keeps it. Count the message's column, not the whole row: in the empty conversation it is NULL, and NULL is not counted."],
-  ],
-  "BACKEND-005": [
-    ["Две условия в `WHERE`: разговорът и `seq > after`.", "Two conditions in `WHERE`: the conversation and `seq > after`."],
-    ["Сортирай по `seq` и сложи `LIMIT`. Стойностите са параметри `$1`, `$2`, `$3`.", "Sort by `seq` and add `LIMIT`. The values are parameters `$1`, `$2`, `$3`."],
-  ],
-  "BACKEND-006": [
-    ["И двете заявки са вътре във функцията, която подаваш на `db.transaction`.", "Both queries are inside the function you pass to `db.transaction`."],
-    ["Ползвай `tx.query`, не `db.query`: само заявките през `tx` се отменят заедно.", "Use `tx.query`, not `db.query`: only queries through `tx` are undone together."],
-  ],
   "BACKEND-007": [
     ["Провери, че хедърът започва с `\"Bearer \"` и че след това остава нещо. Иначе 401 и `return`.", "Check that the header starts with `\"Bearer \"` and that something is left after it. Otherwise 401 and `return`."],
     ["`await verify(token)`: потребител → `res.locals.user` и `next()`; `null` → 401.", "`await verify(token)`: a user → `res.locals.user` and `next()`; `null` → 401."],
@@ -220,22 +204,6 @@ window.HINTS = {
   "BACKEND-025": [
     ["Започни от кода си за BACKEND-024: токенът, `/health` и грешките са същите. После качването и чак накрая `/ask`.", "Start from your code for BACKEND-024: the token, `/health` and the errors are the same. Then the upload, and `/ask` last."],
     ["Пази при всяко парче чий е документът и неговото id. Така търсиш само в парчетата на потребителя, а изворът вече знае от кой документ е.", "Keep with every chunk whose document it is and the document's id. Then you search only the user's chunks, and a source already knows which document it is from."],
-  ],
-  "BACKEND-026": [
-    ["Започни с обикновен INSERT на двете стойности. Пусни Example 2: ще видиш грешката, когато ключът вече го има.", "Start with a plain INSERT of the two values. Run Example 2: you will see the error when the key is already there."],
-    ["Добави след VALUES частта, която казва какво да стане при конфликт по key: смени value с новата стойност.", "After VALUES, add the part that says what happens on a conflict on key: set value to the new value."],
-  ],
-  "BACKEND-027": [
-    ["Започни от users, за да остане всеки потребител, и закачи разговорите му по user_id.", "Start from users, so every user stays, and attach their conversations by user_id."],
-    ["Потребител без разговор има един ред, в който колоните на разговора са NULL. Остави само тези редове, подреди ги и върни само id-тата като масив от текстове.", "A user without a conversation has one row where the conversation's columns are NULL. Keep only those rows, sort them and return just the ids as an array of strings."],
-  ],
-  "BACKEND-028": [
-    ["Първо остави само съобщенията на чата. После превърни времето в ден и групирай по него.", "First keep only the chat's messages. Then turn the time into a day and group by it."],
-    ["Денят е текст YYYY-MM-DD: годината е първа, затова подреждането като текст е и подреждане по време.", "The day is a YYYY-MM-DD text: the year comes first, so sorting it as text is also sorting by time."],
-  ],
-  "BACKEND-029": [
-    ["Вътрешната заявка избира по един ред на чат. Подреди така, че в рамките на чата най-новото съобщение да е първо, а при еднакво време по-голямото id.", "The inner query picks one row per chat. Sort so that within a chat the newest message is first, and with the same time the bigger id."],
-    ["Външната заявка подрежда чатовете по времето на тези редове. Затова вътрешната трябва да върне и времето (и id), не само chatId и content.", "The outer query sorts the chats by the time of those rows. So the inner one must return the time (and id) too, not only chatId and content."],
   ],
   "EXPRESS-001": [
     ["Провери тялото първо (zod или ръчно). При грешка `return res.status(400).json({ error })`.", "Check the body first (zod or by hand). On error `return res.status(400).json({ error })`."],
@@ -581,9 +549,25 @@ window.HINTS = {
     ["Две стъпки: първо махни моделите, които не покриват двете нужди, после избери от останалите.", "Two steps: first drop the models that don't meet both needs, then choose from the rest."],
     ["Подреди останалите по цена, а при равна цена по точност, от по-точния. Помисли какво се връща, когато не е останал нито един.", "Sort the rest by price, and with the same price by accuracy, the more accurate first. Think what is returned when none is left."],
   ],
-  "BACKEND-030": [
-    ["Искаш много редове, не един, затова тръгни от findMany. Кажи му три неща: чии разговори, в какъв ред и какво да върне за всеки.","You want many rows, not one, so start from findMany. Tell it three things: whose conversations, in what order and what to return for each."],
-    ["Виж в лога какво връща Prisma: броят стои вътре в друг обект. Направи от всеки ред нов обект с формата от OUTPUT.","Look in the log at what Prisma returns: the number is inside another object. Make a new object from every row, with the shape of OUTPUT."],
+  "BACKEND-031": [
+    ["Заявката има четири неща: чии редове, в какъв ред, кои колони и колко са свързаните. Първо напиши нея и виж в лога какво връща.","The query has four things: whose rows, in what order, which columns and how many connected ones. Write it first and look in the log at what it returns."],
+    ["Броят стои вътре в друг обект. Преди да отговориш, направи от всеки ред нов обект с формата от OUTPUT.","The number is inside another object. Before you answer, make a new object from every row, with the shape of OUTPUT."],
+  ],
+  "BACKEND-032": [
+    ["Не питай базата дали имейлът е свободен. Опитай да запишеш и виж какво става, когато тя откаже.","Don't ask the database if the email is free. Try to save, and see what happens when it refuses."],
+    ["Има два вида грешки: тази за заетия имейл и всички останали. Само за първата отговаряш ти.","There are two kinds of errors: the one for the taken email and all the others. You answer only for the first."],
+  ],
+  "BACKEND-033": [
+    ["Подреди си ги: чий е разговорът, какво казва моделът, запис, отговор. Записът е едва когато вече имаш и двата текста.","Put them in order: whose conversation is it, what does the model say, save, answer. You save only when you already have both texts."],
+    ["Двата записа трябва да са една операция за базата. Ако ги чакаш един по един, първият остава, когато вторият се провали.","The two saves must be one operation for the database. If you wait for them one by one, the first stays when the second fails."],
+  ],
+  "BACKEND-034": [
+    ["Условието има две части: кой разговор и след кое id. Редът и броят решават коя е страницата.","The condition has two parts: which conversation and after which id. The order and the number decide which page it is."],
+    ["Пълна страница не значи, че има още. Помисли как с една заявка да разбереш дали след тази страница идва поне едно съобщение.","A full page doesn't mean there is more. Think how one query can tell you if at least one message comes after this page."],
+  ],
+  "BACKEND-035": [
+    ["Собственикът може да е част от условието за триене, вместо отделна проверка преди него.","The owner can be part of the condition of the delete, instead of a separate check before it."],
+    ["Виж в лога какво връща Prisma, когато е изтрила нещо и когато не е намерила нищо. По това избираш статуса.","Look in the log at what Prisma returns when it deleted something and when it found nothing. That is how you choose the status."],
   ],
   "PRISMA-001": [
     ["Напиши първо малки функции за проверка (име, имейл, ISBN, година, страница) и ги викай преди всяка заявка.", "First write small check functions (name, email, ISBN, year, page) and call them before every query."],

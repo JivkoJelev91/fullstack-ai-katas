@@ -4,63 +4,74 @@
 
 ## REQUIREMENT
 
-In `createMessages`, write the SQL that creates the table `messages`. Its rules refuse bad rows, so bad data can't be saved even when the code has a bug:
+A chat app saves its messages in a database. When the code has a bug, it can try to save a bad message, for example one without text. A table can have rules, and then the database itself refuses the bad row.
 
-| Column | Type | Rule | SQL for the rule |
-| --- | --- | --- | --- |
-| `id` | `TEXT` | every row has its own id | `PRIMARY KEY` |
-| `user_id` | `TEXT` | required, an `id` in `users` | `NOT NULL REFERENCES users(id)` |
-| `role` | `TEXT` | required, only `'user'` or `'assistant'` | `NOT NULL CHECK (role IN ('user', 'assistant'))` |
-| `content` | `TEXT` | required | `NOT NULL` |
+The function `saveMessages(db, rows)` creates the table `messages`, saves every row of `rows` in it and returns the whole table. Saving and returning are ready in the starter. **You write only the SQL that creates the table**, in `createTable`.
 
-The table `users` is in the starter with one user, `u1`. Each example runs your SQL, inserts the row `{ id: "m1", user_id: "u1", role: "user", content: "Hi" }`, then inserts `row`. OUTPUT is the whole table after that. When a rule refuses `row`, the INSERT throws; the text of the error comes from the database, you don't write it.
+The table `messages` has four columns, all of type `TEXT`:
+
+| Column | Rule |
+| --- | --- |
+| `id` | the primary key: two messages can't have the same `id` |
+| `user_id` | required, and must be an `id` in the table `users` |
+| `role` | required, and only `'user'` or `'assistant'` |
+| `content` | required |
+
+The starter has a whole example with another table, `books`, with every rule you need. When a row breaks a rule, the database throws the error and `saveMessages` throws it too: you don't write an `if` or the text of the error.
 
 ## Example 1
 
 ```text
-INPUT:  row = { id: "m2", user_id: "u1", role: "assistant", content: "Hello" }
-OUTPUT: messages = [ { id: "m1", user_id: "u1", role: "user", content: "Hi" },
-                   { id: "m2", user_id: "u1", role: "assistant", content: "Hello" } ]
+INPUT:  db   = users: [ { id: "u1" } ]
+        rows = [ { id: "m1", user_id: "u1", role: "user", content: "Hi" },
+                 { id: "m2", user_id: "u1", role: "assistant", content: "Hello" } ]
+OUTPUT: [ { id: "m1", user_id: "u1", role: "user", content: "Hi" },
+          { id: "m2", user_id: "u1", role: "assistant", content: "Hello" } ]
 ```
 
-**Explanation:** new id, `u1` exists, `assistant` is allowed, there is content.
+**Explanation:** both rows keep all the rules, so both are saved.
 
 ## Example 2
 
 ```text
-INPUT:  row = { id: "m2", user_id: "nobody", role: "user", content: "Hi" }
+INPUT:  db   = users: [ { id: "u1" } ]
+        rows = [ { id: "m1", user_id: "nobody", role: "user", content: "Where is my order?" } ]
 OUTPUT: throws Error('insert or update on table "messages" violates foreign key constraint "messages_user_id_fkey"')
 ```
 
-**Explanation:** there is no user `nobody`, so `REFERENCES` refuses it.
+**Explanation:** there is no user with the id `nobody`.
 
 ## Example 3
 
 ```text
-INPUT:  row = { id: "m2", user_id: "u1", role: "system", content: "Hi" }
+INPUT:  db   = users: [ { id: "u1" } ]
+        rows = [ { id: "m1", user_id: "u1", role: "system", content: "Be short" } ]
 OUTPUT: throws Error('new row for relation "messages" violates check constraint "messages_role_check"')
 ```
 
-**Explanation:** `system` is not allowed by the `CHECK`.
+**Explanation:** `system` is not `user` or `assistant`.
 
 ## Example 4
 
 ```text
-INPUT:  row = { id: "m1", user_id: "u1", role: "user", content: "Hi" }
+INPUT:  db   = users: [ { id: "u1" } ]
+        rows = [ { id: "m1", user_id: "u1", role: "user", content: "Good morning" },
+                 { id: "m1", user_id: "u1", role: "user", content: "Good night" } ]
 OUTPUT: throws Error('duplicate key value violates unique constraint "messages_pkey"')
 ```
 
-**Explanation:** `m1` already exists, and `PRIMARY KEY` allows every id only once.
+**Explanation:** the second row has the same `id` as the first one.
 
 ## Example 5
 
 ```text
-INPUT:  row = { id: "m2", user_id: "u1", role: "user", content: null }
+INPUT:  db   = users: [ { id: "u1" } ]
+        rows = [ { id: "m1", user_id: "u1", role: "assistant", content: null } ]
 OUTPUT: throws Error('null value in column "content" of relation "messages" violates not-null constraint')
 ```
 
-**Explanation:** `content` is required, and `NOT NULL` refuses `null`.
+**Explanation:** `content` is required, and `null` means there is no value.
 
 ## See your logs
 
-Put `console.log` anywhere in `task3.ts`, then run `npm run try:backend:3` (or open `task3.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:backend:3 2`.
+Put `console.log` anywhere in `saveMessages`, for example `console.log(result.rows)` before the `return`, then run `npm run try:backend:3` (or open `task3.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:backend:3 2`.

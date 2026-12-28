@@ -123,6 +123,131 @@ const summer = { owner: "ana", guests: ["boris"] };
 console.log(canOpen("boris", summer)); // → true
 console.log(canDelete("boris", summer)); // → false`,
     },
+    "An ORM: tables as objects": {
+      say: [
+        "Книгите след 1890 г. с името на автора. Името е в друга таблица и Prisma я свързва сама.",
+        "The books after 1890 with the author's name. The name is in another table, and Prisma connects it by itself.",
+      ],
+      code: `const books = await db.book.findMany({
+  where: { publishedYear: { gt: 1890 } }, // gt = greater than
+  orderBy: { publishedYear: "asc" },
+  select: { title: true, author: { select: { name: true } } },
+});
+console.log(books);
+// → [ { title: 'Under the Yoke', author: { name: 'Vazov' } },
+// →   { title: 'Bay Ganyo', author: { name: 'Aleko' } } ]`,
+    },
+    "The database keeps the rules": {
+      say: [
+        "Имейлът на автор е `@unique`. Вече има автор с този имейл, затова базата отказва и авторите остават 3.",
+        "An author's email is `@unique`. There is already an author with this email, so the database refuses and there are still 3 authors.",
+      ],
+      code: `// schema.prisma:  email String @unique
+try {
+  await db.author.create({ data: { name: "Ivan", email: "v@x.bg" } });
+} catch (error) {
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    console.log(error.code); // → P2002
+  }
+}
+console.log(await db.author.count()); // → 3`,
+    },
+    "A transaction: both or nothing": {
+      say: [
+        "Наличността намалява с 1, но поръчката е за клиент, който не съществува. Поръчката се проваля и наличността пак е 10.",
+        "The stock goes down by 1, but the order is for a customer who doesn't exist. The order fails and the stock is 10 again.",
+      ],
+      code: `try {
+  await db.$transaction([
+    db.product.update({ where: { sku: "PEN" }, data: { stock: { decrement: 1 } } }),
+    db.order.create({ data: { customerId: 99, totalCents: 150 } }), // няма клиент 99 / no customer 99
+  ]);
+} catch {
+  console.log("order failed"); // → order failed
+}
+const pen = await db.product.findUnique({ where: { sku: "PEN" } });
+console.log(pen?.stock); // → 10`,
+    },
+    "Load more: pages with a cursor": {
+      say: [
+        "Как екранът ползва курсора: id-то на последния ред от едната страница е началото на следващата.",
+        "How the screen uses the cursor: the id of the last row of one page is the start of the next.",
+      ],
+      code: `// getBooks(after) връща 2 книги с id > after / returns 2 books with id > after
+const page1 = await getBooks(0);
+console.log(page1);
+// → [ { id: 1, title: 'Epic of the Forgotten' }, { id: 2, title: 'Under the Yoke' } ]
+
+const cursor = page1.at(-1)!.id; // 2
+console.log(await getBooks(cursor)); // → [ { id: 3, title: 'Bay Ganyo' } ]`,
+    },
+    "Deleting with everything inside": {
+      say: [
+        "Поръчката има един ред с продукт. Изтрива се само поръчката, а редът ѝ изчезва с нея.",
+        "The order has one row with a product. Only the order is deleted, and its row goes with it.",
+      ],
+      code: `// schema.prisma, в OrderItem / in OrderItem:
+// order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+console.log(await db.orderItem.count()); // → 1
+await db.order.delete({ where: { id: order.id } });
+console.log(await db.orderItem.count()); // → 0`,
+    },
+    "JOIN: connecting tables by id": {
+      say: [
+        "По колко книги има всеки автор. Йовков няма книги и остава с 0 заради `LEFT JOIN`. С обикновен `JOIN` би изчезнал.",
+        "How many books each author has. Yovkov has no books and stays with 0 because of `LEFT JOIN`. With a plain `JOIN` he would disappear.",
+      ],
+      lang: "sql",
+      code: `SELECT authors.name, COUNT(books.id) AS books
+FROM authors
+LEFT JOIN books ON books.author_id = authors.id
+GROUP BY authors.id
+ORDER BY authors.name;
+-- → Aleko 1, Vazov 2, Yovkov 0`,
+    },
+    "An index: finding without reading everything": {
+      say: [
+        "100 000 съобщения, търсим тези на разговор 7. Времената са от истинско пускане; при теб ще са други, но разликата остава голяма.",
+        "100,000 messages, we look for the ones of conversation 7. The times are from a real run; yours will differ, but the gap stays big.",
+      ],
+      lang: "sql",
+      code: `EXPLAIN ANALYZE SELECT * FROM messages WHERE chat_id = 7;
+-- → Seq Scan on messages, Rows Removed by Filter: 99980
+-- → Execution Time: 14.816 ms
+
+CREATE INDEX messages_chat_id ON messages (chat_id);
+
+EXPLAIN ANALYZE SELECT * FROM messages WHERE chat_id = 7;
+-- → Bitmap Index Scan on messages_chat_id
+-- → Execution Time: 0.149 ms`,
+    },
+    "N+1: a query inside a loop": {
+      say: [
+        "Трима автори с книгите им: в цикъл са 4 заявки, а с `include` са 2, колкото и да са авторите.",
+        "Three authors with their books: in a loop it is 4 queries, and with `include` it is 2, no matter how many authors.",
+      ],
+      code: `// бавно / slow: 1 + 3 = 4 заявки / queries
+const authors = await db.author.findMany();
+for (const author of authors) {
+  const books = await db.book.findMany({ where: { authorId: author.id } });
+}
+
+// бързо / fast: 2 заявки / queries
+const withBooks = await db.author.findMany({ include: { books: true } });`,
+    },
+    "SQL injection: text that becomes a command": {
+      say: [
+        "Един и същ текст: залепен в SQL връща всички автори, а подаден на Prisma не намира никого.",
+        "The same text: glued into SQL it returns all the authors, and given to Prisma it finds nobody.",
+      ],
+      code: `const typed = "nobody' OR '1'='1"; // от потребителя / from the user
+
+const glued = await db.$queryRawUnsafe(\`SELECT name FROM "Author" WHERE name = '\${typed}'\`);
+console.log(glued); // → [ { name: 'Vazov' }, { name: 'Yovkov' }, { name: 'Aleko' } ]
+
+const safe = await db.author.findMany({ where: { name: typed }, select: { name: true } });
+console.log(safe); // → []`,
+    },
   },
   llm: {
     "Messages and three roles": {
@@ -472,128 +597,6 @@ for (const step of result.steps) {
 
 console.log(pickModel({ text: "What is this?", image: "cat.png" })); // → vision-model
 console.log(pickModel({ text: "Hello" })); // → text-model`,
-    },
-  },
-  sql: {
-    "The table keeps the rules": {
-      say: [
-        "Кодът се опитва да запише 9 звезди. Базата отказва и `db.query` хвърля грешка.",
-        "The code tries to save 9 stars. The database refuses and `db.query` throws an error.",
-      ],
-      code: `await db.query("CREATE TABLE reviews (stars INT NOT NULL CHECK (stars BETWEEN 1 AND 5))");
-
-try {
-  await db.query("INSERT INTO reviews (stars) VALUES ($1)", [9]);
-} catch (error) {
-  console.log((error as Error).message);
-}
-// → new row for relation "reviews" violates check constraint "reviews_stars_check"`,
-    },
-    "JOIN: connecting tables by id": {
-      say: [
-        "Заявката от TypeScript: резултатът е масив от обекти в `rows`. Книга без автор остава само с `LEFT JOIN`.",
-        "The query from TypeScript: the result is an array of objects in `rows`. A book with no author stays only with `LEFT JOIN`.",
-      ],
-      code: `const { rows } = await db.query(\`
-  SELECT books.title, authors.name
-  FROM books
-  LEFT JOIN authors ON authors.id = books.author_id
-\`);
-console.log(rows);
-// → [ { title: 'Under the Yoke', name: 'Vazov' },
-// →   { title: 'Old Songs', name: null } ]`,
-    },
-    "Load more: pages with a cursor": {
-      say: [
-        "Как екранът ползва курсора: id-то на последния ред от едната страница е началото на следващата.",
-        "How the screen uses the cursor: the id of the last row of one page is the start of the next.",
-      ],
-      code: `// getPhotos(after) връща 2 снимки с id > after / returns 2 photos with id > after
-const page1 = await getPhotos(0);
-console.log(page1); // → [ { id: 1 }, { id: 2 } ]
-
-const cursor = page1.at(-1)!.id; // 2
-const page2 = await getPhotos(cursor);
-console.log(page2); // → [ { id: 3 }, { id: 4 } ]`,
-    },
-    "A transaction: both or nothing": {
-      say: [
-        "Парите излизат от сметката, но после нещо се чупи. След `ROLLBACK` те пак са там.",
-        "The money leaves the account, but then something breaks. After the `ROLLBACK` it is there again.",
-      ],
-      code: `try {
-  await db.query("BEGIN");
-  await db.query("UPDATE accounts SET money = money - 30 WHERE name = 'ana'");
-  throw new Error("The other bank doesn't answer");
-} catch {
-  await db.query("ROLLBACK");
-}
-
-const { rows } = await db.query("SELECT money FROM accounts WHERE name = 'ana'");
-console.log(rows); // → [ { money: 100 } ]`,
-    },
-    "Save or update": {
-      say: [
-        "Брояч на посещения: първият път добавя ред, вторият път увеличава същия ред.",
-        "A visit counter: the first time it adds a row, the second time it increases the same row.",
-      ],
-      code: `const visit = () => db.query(\`
-  INSERT INTO visits (page, count) VALUES ('/home', 1)
-  ON CONFLICT (page) DO UPDATE SET count = visits.count + 1
-\`);
-await visit();
-await visit();
-
-const { rows } = await db.query("SELECT * FROM visits");
-console.log(rows); // → [ { page: '/home', count: 2 } ]`,
-    },
-    "Grouping by day": {
-      say: [
-        "Първо как едно време става ден, после групиране с друга колона: продажби по град.",
-        "First how one time becomes a day, then grouping by another column: sales by city.",
-      ],
-      code: `const day = await db.query("SELECT to_char(TIMESTAMP '2026-12-01 23:59', 'YYYY-MM-DD') AS day");
-console.log(day.rows); // → [ { day: '2026-12-01' } ]
-
-const sales = await db.query(\`
-  SELECT city, COUNT(*)::int AS sold
-  FROM sales
-  GROUP BY city
-  ORDER BY city
-\`);
-console.log(sales.rows); // → [ { city: 'Oslo', sold: 1 }, { city: 'Rome', sold: 2 } ]`,
-    },
-    "The last row of every group": {
-      say: [
-        "Последната измерена температура за всеки град, с целия ред, а не само с най-голямото време.",
-        "The last measured temperature for every city, with the whole row, not only the latest time.",
-      ],
-      code: `// Rome 9 ч. 12°, Rome 14 ч. 18°, Oslo 9 ч. -3°
-const { rows } = await db.query(\`
-  SELECT DISTINCT ON (city) city, hour, degrees
-  FROM weather
-  ORDER BY city, hour DESC
-\`);
-console.log(rows);
-// → [ { city: 'Oslo', hour: 9, degrees: -3 },
-// →   { city: 'Rome', hour: 14, degrees: 18 } ]`,
-    },
-    "An ORM: SQL through objects": {
-      say: [
-        "Книгите след 1890 г. с името на автора: Prisma свързва двете таблици сама. Отдолу е същият клиент с SQL на ръка.",
-        "The books after 1890 with the author's name: Prisma connects the two tables by itself. Below is the same client with SQL by hand.",
-      ],
-      code: `const books = await db.book.findMany({
-  where: { publishedYear: { gt: 1890 } }, // gt = greater than, по-голямо от
-  orderBy: { publishedYear: "asc" },
-  select: { title: true, author: { select: { name: true } } },
-});
-console.log(books);
-// → [ { title: 'Under the Yoke', author: { name: 'Vazov' } },
-// →   { title: 'Bay Ganyo', author: { name: 'Aleko' } } ]
-
-const old = await db.$queryRaw\`SELECT title FROM "Book" WHERE "publishedYear" < \${1890}\`;
-console.log(old); // → [ { title: 'Epic of the Forgotten' } ]`,
     },
   },
   rag: {

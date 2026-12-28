@@ -29,18 +29,11 @@ Workflow for every task: read the spec → open the starter file → implement �
 | BACKEND-002 | Centralized Error Handling | 1 | [task2.md](src/backend/task2/task2.md) | [src/backend/task2/task2.ts](src/backend/task2/task2.ts) | `npm run test:backend:2` |
 | BACKEND-007 | Authentication Middleware | 1 | [task7.md](src/backend/task7/task7.md) | [src/backend/task7/task7.ts](src/backend/task7/task7.ts) | `npm run test:backend:7` |
 | BACKEND-009 | User Isolation | 1 | [task9.md](src/backend/task9/task9.md) | [src/backend/task9/task9.ts](src/backend/task9/task9.ts) | `npm run test:backend:9` |
-
-## База данни (SQL)
-
-| Task ID | Title | Level | Spec | Starter file (edit this) | Test command |
-| --- | --- | --- | --- | --- | --- |
-| BACKEND-003 | Create a Table | 1 | [task3.md](src/backend/task3/task3.md) | [src/backend/task3/task3.ts](src/backend/task3/task3.ts) | `npm run test:backend:3` |
-| BACKEND-004 | Count the Messages | 1 | [task4.md](src/backend/task4/task4.md) | [src/backend/task4/task4.ts](src/backend/task4/task4.ts) | `npm run test:backend:4` |
-| BACKEND-005 | Load More Messages | 1 | [task5.md](src/backend/task5/task5.md) | [src/backend/task5/task5.ts](src/backend/task5/task5.ts) | `npm run test:backend:5` |
-| BACKEND-006 | Both or Nothing | 1 | [task6.md](src/backend/task6/task6.md) | [src/backend/task6/task6.ts](src/backend/task6/task6.ts) | `npm run test:backend:6` |
-| BACKEND-026 | Save or Update | 1 | [task26.md](src/backend/task26/task26.md) | [src/backend/task26/task26.ts](src/backend/task26/task26.ts) | `npm run test:backend:26` |
-| BACKEND-027 | Who Never Wrote | 2 | [task27.md](src/backend/task27/task27.md) | [src/backend/task27/task27.ts](src/backend/task27/task27.ts) | `npm run test:backend:27` |
-| BACKEND-030 | The Same List with Prisma | 1 | [task30.md](src/backend/task30/task30.md) | [src/backend/task30/task30.ts](src/backend/task30/task30.ts) | `npm run test:backend:30` |
+| BACKEND-031 | My Conversations | 1 | [task31.md](src/backend/task31/task31.md) | [src/backend/task31/task31.ts](src/backend/task31/task31.ts) | `npm run test:backend:31` |
+| BACKEND-032 | Sign Up | 1 | [task32.md](src/backend/task32/task32.md) | [src/backend/task32/task32.ts](src/backend/task32/task32.ts) | `npm run test:backend:32` |
+| BACKEND-033 | Save the Question and the Answer | 1 | [task33.md](src/backend/task33/task33.md) | [src/backend/task33/task33.ts](src/backend/task33/task33.ts) | `npm run test:backend:33` |
+| BACKEND-034 | Load a Long Conversation | 1 | [task34.md](src/backend/task34/task34.md) | [src/backend/task34/task34.ts](src/backend/task34/task34.ts) | `npm run test:backend:34` |
+| BACKEND-035 | Delete a Conversation | 1 | [task35.md](src/backend/task35/task35.md) | [src/backend/task35/task35.ts](src/backend/task35/task35.ts) | `npm run test:backend:35` |
 
 ## Разговор с модел (LLM API)
 
@@ -227,3 +220,15 @@ Workflow for every task: read the spec → open the starter file → implement �
 | INT-007 | The Plan of an Agent | 2 | [task7.md](src/interview/task7/task7.md) | [src/interview/task7/task7.ts](src/interview/task7/task7.ts) | `npm run test:interview:7` |
 | INT-008 | Fix the Search | 1 | [task8.md](src/interview/task8/task8.md) | [src/interview/task8/task8.ts](src/interview/task8/task8.ts) | `npm run test:interview:8` |
 | INT-009 | Mock Interview: The Model Bill | 2 | [task9.md](src/interview/task9/task9.md) | [src/interview/task9/task9.ts](src/interview/task9/task9.ts) | `npm run test:interview:9` |
+
+## Извън плана: стари SQL упражнения
+
+| Task ID | Title | Level | Spec | Starter file (edit this) | Test command |
+| --- | --- | --- | --- | --- | --- |
+| BACKEND-003 | Create a Table | 1 | [task3.md](src/backend/task3/task3.md) | [src/backend/task3/task3.ts](src/backend/task3/task3.ts) | `npm run test:backend:3` |
+| BACKEND-004 | Count the Messages | 1 | [task4.md](src/backend/task4/task4.md) | [src/backend/task4/task4.ts](src/backend/task4/task4.ts) | `npm run test:backend:4` |
+| BACKEND-005 | Load More Messages | 1 | [task5.md](src/backend/task5/task5.md) | [src/backend/task5/task5.ts](src/backend/task5/task5.ts) | `npm run test:backend:5` |
+| BACKEND-006 | Both or Nothing | 1 | [task6.md](src/backend/task6/task6.md) | [src/backend/task6/task6.ts](src/backend/task6/task6.ts) | `npm run test:backend:6` |
+| BACKEND-026 | Save or Update | 1 | [task26.md](src/backend/task26/task26.md) | [src/backend/task26/task26.ts](src/backend/task26/task26.ts) | `npm run test:backend:26` |
+| BACKEND-027 | Who Never Wrote | 2 | [task27.md](src/backend/task27/task27.md) | [src/backend/task27/task27.ts](src/backend/task27/task27.ts) | `npm run test:backend:27` |
+| BACKEND-030 | The Same List with Prisma | 1 | [task30.md](src/backend/task30/task30.md) | [src/backend/task30/task30.ts](src/backend/task30/task30.ts) | `npm run test:backend:30` |

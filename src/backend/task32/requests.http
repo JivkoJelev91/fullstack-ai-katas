@@ -1,0 +1,23 @@
+# BACKEND-032 manual requests.
+# 1. Start the server: npm run dev:backend:32
+# 2. Click "Send Request" above a request (VS Code extension "REST Client").
+
+@host = http://localhost:3000
+
+### Example 1: a new email (expect 201; send it again and expect 409)
+POST {{host}}/users
+Content-Type: application/json
+
+{"email":"ivan@example.com","password":"green-apple-7"}
+
+### Example 2: Ana's email is taken (expect 409)
+POST {{host}}/users
+Content-Type: application/json
+
+{"email":"ana@example.com","password":"blue-river-3"}
+
+### No password (expect 400, ready in the starter)
+POST {{host}}/users
+Content-Type: application/json
+
+{"email":"ivan@example.com"}

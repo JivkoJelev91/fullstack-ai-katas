@@ -20,7 +20,7 @@ model Conversation {
 
 model Message {
   id             Int          @id @default(autoincrement())
-  content        String
+  text           String
   conversationId Int
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 }

@@ -89,11 +89,98 @@ token: "Bearer abc" → userId = "ana"        ✓ проверено / checked`,
   boris → вижда, не променя / sees, can't change → 403
   admin → вижда, променя / sees, changes        → 200`,
       },
+      {
+        id: "An ORM: tables as objects", h: ["ORM: таблиците като обекти (Prisma)","An ORM: tables as objects (Prisma)"], group: ["Express с Prisma","Express with Prisma"], extra: true,
+        tasks: ["BACKEND-031"],
+        p: [
+          "Данните на едно приложение са в таблици: потребители, разговори, съобщения. Всяка таблица е като масив от обекти с еднаква форма, но стои в базата и остава след рестарт.\n\nВ TypeScript проект обикновено не пишеш SQL за нея. Ползваш **ORM** (object-relational mapping): библиотека, при която викаш функция с обект, а тя праща SQL и ти връща обекти. Най-познатите са **Prisma** и **Drizzle**.\n\nТаблиците се описват веднъж в `prisma/schema.prisma`. От този файл Prisma прави типове, затова сгрешено име на колона се подчертава още в редактора. `findMany` връща много редове, `findFirst` един ред или `null`, `create` записва, `update` сменя, `delete` трие. `where` казва кои редове, `orderBy` в какъв ред, `select` кои колони.\n\nВ Express Prisma клиентът се създава веднъж и се подава на приложението. Всеки route го ползва с `await`.",
+          "The data of an app is in tables: users, conversations, messages. Every table is like an array of objects with the same shape, but it lives in the database and stays after a restart.\n\nIn a TypeScript project you usually don't write SQL for it. You use an **ORM** (object-relational mapping): a library where you call a function with an object, and it sends the SQL and gives you objects back. The best known are **Prisma** and **Drizzle**.\n\nThe tables are described once in `prisma/schema.prisma`. From this file Prisma makes types, so a wrong column name is underlined already in the editor. `findMany` gives many rows, `findFirst` one row or `null`, `create` saves, `update` changes, `delete` deletes. `where` says which rows, `orderBy` in what order, `select` which columns.\n\nIn Express the Prisma client is created once and given to the app. Every route uses it with `await`.",
+        ],
+        code: `where:   { city: "Oslo" }    →  WHERE city = 'Oslo'
+orderBy: { name: "asc" }     →  ORDER BY name ASC
+select:  { name: true }      →  SELECT name`,
+      },
+      {
+        id: "The database keeps the rules", h: ["Базата пази правилата (constraints)","The database keeps the rules (constraints)"], group: ["Express с Prisma","Express with Prisma"], extra: true,
+        tasks: ["BACKEND-032"],
+        p: [
+          "Базата може да **отказва лоши данни**, дори когато в кода ти има бъг. Правилата за това се наричат **constraints** и в Prisma се пишат до колоната: `@id` (главният ключ на реда), `@unique` (две еднакви стойности не може), `@relation` (сочи към ред от друга таблица, който трябва да съществува). Колона без `?` не може да е празна.\n\nЗащо не стига да провериш в кода „има ли го вече“? Две заявки в един и същи момент питат, и двете виждат „няма го“ и двете записват. Това се нарича **race condition**. С `@unique` базата приема едната и отказва другата.\n\nКогато базата откаже, Prisma хвърля грешка с код. `P2002` значи „такава стойност вече има“. Това не е счупен сървър, затова route-ът връща **409 Conflict** (сблъсък с това, което вече е записано), а не 500.",
+          "The database can **refuse bad data**, even when your code has a bug. The rules for this are called **constraints**, and in Prisma you write them next to the column: `@id` (the main key of the row), `@unique` (no two equal values), `@relation` (points to a row of another table, which must exist). A column without `?` can't be empty.\n\nWhy isn't it enough to check in code \"is it there already\"? Two requests at the same moment ask, both see \"not there\" and both save. This is called a **race condition**. With `@unique` the database accepts one and refuses the other.\n\nWhen the database refuses, Prisma throws an error with a code. `P2002` means \"there is such a value already\". This is not a broken server, so the route returns **409 Conflict** (it clashes with what is already saved), not 500.",
+        ],
+        code: `1:  има ли го? / is it there?  → не / no  → запис / save  ✓
+2:  има ли го? / is it there?  → не / no  → запис / save  ✗
+                                            P2002 → 409`,
+      },
+      {
+        id: "A transaction: both or nothing", h: ["Транзакция: и двете или нищо (atomicity, ACID)","A transaction: both or nothing (atomicity, ACID)"], group: ["Express с Prisma","Express with Prisma"], extra: true,
+        tasks: ["BACKEND-033"],
+        pic: "transaction",
+        p: [
+          "Понякога две записвания имат смисъл само заедно: парите излизат от една сметка и влизат в друга. Ако първото мине, а второто се провали, остават счупени данни.\n\n**Транзакцията** ги групира. В Prisma това е `db.$transaction([ ... ])` с няколко заявки в масив. Ако една се провали, всички се отменят, като че ли нищо не е станало, и `$transaction` хвърля грешката. Това „всичко или нищо“ се нарича **atomicity**, буквата A в **ACID**.\n\nОтдолу Prisma праща три SQL команди, за които питат на интервю: `BEGIN` започва, `COMMIT` записва всичко наведнъж, `ROLLBACK` отменя всичко.\n\nВ транзакцията влизат само записите в базата. Бавна работа, като заявка към друг сървър, се прави преди нея. Иначе транзакцията стои отворена и другите заявки я чакат.",
+          "Sometimes two saves make sense only together: money leaves one account and enters another. If the first works and the second fails, broken data stays.\n\nA **transaction** groups them. In Prisma this is `db.$transaction([ ... ])` with several queries in an array. If one fails, all are undone, as if nothing happened, and `$transaction` throws the error. This \"all or nothing\" is called **atomicity**, the letter A in **ACID**.\n\nUnderneath Prisma sends three SQL commands that interviews ask about: `BEGIN` starts, `COMMIT` saves everything at once, `ROLLBACK` undoes everything.\n\nOnly the saves in the database go into the transaction. Slow work, like a request to another server, is done before it. Otherwise the transaction stays open and other queries wait for it.",
+        ],
+      },
+      {
+        id: "Load more: pages with a cursor", h: ["Зареди още: страници с курсор (cursor pagination)","Load more: pages with a cursor (cursor pagination)"], group: ["Express с Prisma","Express with Prisma"], extra: true,
+        tasks: ["BACKEND-034"],
+        p: [
+          "Дълъг разговор не се зарежда наведнъж. Екранът казва „имам до номер 20, дай ми следващите“. Това число е **курсорът**: id-то на последния ред, който вече имаш.\n\nВ Prisma взимаш редовете с id по-голямо от курсора (`gt`), подредени по id, и спираш след N (`take`). Другият начин е `skip` (прескочи първите N, в SQL `OFFSET`). Той се бърка, когато междувременно се добавят или изтрият редове, и става бавен при много редове, защото базата минава през всички прескочени.\n\nОтговорът казва и дали има още, за да знае екранът да покаже ли бутона „Зареди още“.",
+          "A long conversation isn't loaded all at once. The screen says \"I have up to number 20, give me the next ones\". That number is the **cursor**: the id of the last row you already have.\n\nIn Prisma you take the rows with an id greater than the cursor (`gt`), ordered by id, and stop after N (`take`). The other way is `skip` (skip the first N, in SQL `OFFSET`). It gets confused when rows are added or deleted meanwhile, and it gets slow with many rows, because the database goes through all the skipped ones.\n\nThe response also says if there is more, so the screen knows whether to show the \"Load more\" button.",
+        ],
+        code: `екран / screen: 1 2     ред 1 е изтрит / row 1 is deleted
+skip 2   →  4 5   ✗ 3 липсва / 3 is missed
+id > 2   →  3 4   ✓`,
+      },
+      {
+        id: "Deleting with everything inside", h: ["Триене заедно със свързаното (cascade)","Deleting with everything inside (cascade)"], group: ["Express с Prisma","Express with Prisma"], extra: true,
+        tasks: ["BACKEND-035"],
+        p: [
+          "Поръчка има редове с продукти. Ако изтриеш само поръчката, редовете ѝ сочат към нещо, което го няма. Затова в `schema.prisma` казваш какво да стане с тях: `onDelete: Cascade` ги трие заедно с поръчката, а `onDelete: Restrict` не позволява да я изтриеш, докато има такива.\n\nИзбираш според данните. Съобщенията нямат смисъл без разговора си → `Cascade`. Клиент с поръчки не бива да изчезне случайно → `Restrict`.\n\nКой може да трие? Слагаш собственика направо в условието на заявката: „изтрий ред 5, **който е на Ана**“. Ако редът е чужд, условието не намира нищо и нищо не се трие. Така няма как да забравиш проверката между търсенето и триенето. За клиента чуждото и липсващото изглеждат еднакво: 404.",
+          "An order has rows with products. If you delete only the order, its rows point to something that isn't there. So in `schema.prisma` you say what happens to them: `onDelete: Cascade` deletes them together with the order, and `onDelete: Restrict` doesn't let you delete it while there are any.\n\nYou choose by the data. Messages make no sense without their conversation → `Cascade`. A customer with orders must not disappear by accident → `Restrict`.\n\nWho may delete? You put the owner right into the condition of the query: \"delete row 5 **that belongs to Ana**\". If the row is someone else's, the condition finds nothing and nothing is deleted. So you can't forget the check between the search and the delete. For the client someone else's and missing look the same: 404.",
+        ],
+        code: `Order 7 ── OrderItem 1, 2, 3
+Cascade:   delete Order 7 → и / also 1, 2, 3
+Restrict:  delete Order 7 → грешка / error`,
+      },
+      {
+        id: "JOIN: connecting tables by id", h: ["JOIN и LEFT JOIN: свързваш таблици по id","JOIN and LEFT JOIN: connecting tables by id"], group: ["Express с Prisma: SQL за интервю","Express with Prisma: SQL for interviews"], extra: true,
+        pic: "join",
+        p: [
+          "Когато в Prisma напишеш `include` или `select` с друга таблица, редовете се свързват по id. В SQL това е `JOIN` и е един от честите SQL въпроси на интервю.\n\n`JOIN` пази само редовете, които имат двойка. `LEFT JOIN` пази **всички** редове от лявата таблица; където няма двойка, колоните отдясно са `NULL` (няма стойност). Затова автор без книги остава само с `LEFT JOIN`.\n\n`GROUP BY` събира редовете с еднаква стойност в един, а `COUNT` казва колко са. Заедно отговарят на „по колко книги има всеки автор“. В Prisma това е `_count`.",
+          "When you write `include` or `select` with another table in Prisma, the rows are connected by id. In SQL this is a `JOIN`, and it is one of the common SQL questions in interviews.\n\n`JOIN` keeps only the rows that have a pair. `LEFT JOIN` keeps **all** rows of the left table; where there is no pair, the columns on the right are `NULL` (no value). So an author without books stays only with `LEFT JOIN`.\n\n`GROUP BY` puts the rows with the same value into one, and `COUNT` says how many there are. Together they answer \"how many books does each author have\". In Prisma this is `_count`.",
+        ],
+      },
+      {
+        id: "An index: finding without reading everything", h: ["Индекс: намираш, без да четеш всичко","An index: finding without reading everything"], group: ["Express с Prisma: SQL за интервю","Express with Prisma: SQL for interviews"], extra: true,
+        p: [
+          "Без индекс базата чете цялата таблица, за да намери съобщенията на един разговор. **Индексът** е като азбучния указател в края на книга: подреден списък, който казва къде е редът.\n\nВ Prisma го слагаш в модела: `@@index([conversationId])`. `@id` и `@unique` имат индекс и без да пишеш нищо. Колоната, която сочи към друга таблица, няма, а по нея се търси най-често.\n\nЦената: всеки запис обновява и индекса, затова не слагаш индекс на всяка колона, а само на тези, по които търсиш или подреждаш.\n\nНа въпроса „заявката е бавна, какво правиш“ отговорът започва с `EXPLAIN ANALYZE`: показва как базата я изпълнява. `Seq Scan` значи, че чете цялата таблица, `Index Scan` значи, че ползва индекс.",
+          "Without an index the database reads the whole table to find the messages of one conversation. An **index** is like the one at the back of a book: a sorted list that says where the row is.\n\nIn Prisma you put it in the model: `@@index([conversationId])`. `@id` and `@unique` have an index without writing anything. The column that points to another table doesn't, and it is the one you search by most often.\n\nThe price: every save updates the index too, so you don't put an index on every column, only on the ones you search or sort by.\n\nTo \"the query is slow, what do you do\" the answer starts with `EXPLAIN ANALYZE`: it shows how the database runs it. `Seq Scan` means it reads the whole table, `Index Scan` means it uses an index.",
+        ],
+      },
+      {
+        id: "N+1: a query inside a loop", h: ["N+1: заявка в цикъл","N+1: a query inside a loop"], group: ["Express с Prisma: SQL за интервю","Express with Prisma: SQL for interviews"], extra: true,
+        p: [
+          "Взимаш 100 автора с една заявка. После в цикъл правиш по още една за книгите на всеки. Стават 101 заявки вместо една-две. На твоя компютър с 3 автора нищо не личи, а с истински данни страницата става бавна. Това е **проблемът N+1**.\n\nС ORM се прави лесно, без да се усетиш, защото заявката изглежда като обикновена функция. Познаваш го по `await db...` вътре в цикъл.\n\nПоправката е да поискаш свързаните редове наведнъж: в Prisma с `include` или `select`, в SQL с `JOIN`.",
+          "You get 100 authors with one query. Then in a loop you make one more for the books of each. That makes 101 queries instead of one or two. On your computer with 3 authors nothing shows, but with real data the page gets slow. This is the **N+1 problem**.\n\nWith an ORM it is easy to do without noticing, because the query looks like a normal function. You recognise it by `await db...` inside a loop.\n\nThe fix is to ask for the connected rows at once: in Prisma with `include` or `select`, in SQL with a `JOIN`.",
+        ],
+      },
+      {
+        id: "SQL injection: text that becomes a command", h: ["SQL injection: текст, който става команда","SQL injection: text that becomes a command"], group: ["Express с Prisma: SQL за интервю","Express with Prisma: SQL for interviews"], extra: true,
+        p: [
+          "Ако залепиш текста на потребителя в SQL, той вече не е само текст. Някой пише `nobody' OR '1'='1` в полето за име. Кавичката затваря стойността, а остатъкът става част от командата: „или 1 е равно на 1“, което е вярно за всеки ред. Базата връща всички. Това е **SQL injection**.\n\nПазиш се, като подаваш стойностите **отделно** от SQL-а, като параметри. Тогава базата ги гледа само като текст. Prisma го прави вместо теб в `findMany`, `create` и другите функции.\n\nОпасното място при Prisma е `$queryRawUnsafe` със залепен текст. Когато ти трябва суров SQL, например за търсене по вектори в RAG, ползвай `$queryRaw`: той праща стойностите като параметри.",
+          "If you glue the user's text into the SQL, it isn't only text any more. Someone types `nobody' OR '1'='1` in the name field. The quote closes the value, and the rest becomes part of the command: \"or 1 equals 1\", which is true for every row. The database returns all of them. This is **SQL injection**.\n\nYou protect yourself by sending the values **apart** from the SQL, as parameters. Then the database sees them only as text. Prisma does it for you in `findMany`, `create` and the other functions.\n\nThe dangerous place with Prisma is `$queryRawUnsafe` with glued text. When you need raw SQL, for example for vector search in RAG, use `$queryRaw`: it sends the values as parameters.",
+        ],
+      },
     ],
     videos: [
       {"id":"XBu54nfzxAQ","title":"Backend web development - a complete overview","by":"SuperSimpleDev","minutes":13},
       {"id":"lY6icfhap2o","title":"Learn Express Middleware In 14 Minutes","by":"Web Dev Simplified","minutes":15},
       {"id":"SccSCuHhOw0","title":"Learn Express JS In 35 Minutes","by":"Web Dev Simplified","minutes":36},
+      {"id":"rLRIB6AF2Dg","title":"Prisma in 100 Seconds","by":"Fireship","minutes":3,"note":["За „ORM: таблиците като обекти“ (BACKEND-031).","For “An ORM: tables as objects” (BACKEND-031)."]},
+      {"id":"Oy2NpxfV9ok","title":"Understand SQL Transactions in 5 Minutes","by":"Unwired","minutes":5,"note":["За „Транзакция: и двете или нищо“ (BACKEND-033).","For “A transaction: both or nothing” (BACKEND-033)."]},
+      {"id":"9yeOJ0ZMUYw","title":"SQL Joins Explained","by":"Socratica","minutes":10,"note":["За „JOIN и LEFT JOIN“.","For “JOIN and LEFT JOIN”."]},
+      {"id":"fsG1XaZEa78","title":"SQL Index | Indexes in SQL | Database Index","by":"Socratica","minutes":10,"note":["За „Индекс“.","For “An index”."]},
+      {"id":"QNgmrDKEPtE","title":"100 Orders, 101 Queries: The N+1 Problem","by":"Amigoscode","minutes":1,"note":["За „N+1: заявка в цикъл“.","For “N+1: a query inside a loop”."]},
     ],
     traps: [
       ["Забравено `return` след `res.json(...)`: кодът продължава и праща втори отговор.", "A missing `return` after `res.json(...)`: the code continues and sends a second response."],
@@ -107,6 +194,13 @@ token: "Bearer abc" → userId = "ana"        ✓ проверено / checked`,
       ["Къде обработваш грешките в Express?","Where do you handle errors in Express?","На едно място: в error middleware, функция с четири параметъра `(err, req, res, next)`. Кодът само хвърля грешката, а тя избира статуса. Подробностите отиват в лога, а клиентът вижда кратко съобщение.","In one place: in an error middleware, a function with four parameters `(err, req, res, next)`. The code just throws the error, and this function picks the status. The details go to the log, and the client sees a short message."],
       ["Идва заявка с грешни данни. Какво правиш?","A request comes with wrong data. What do you do?","Проверявам данните в самото начало, преди базата и модела. Ползвам Zod схема: описание кои полета трябва да има и какъв тип са. Ако нещо не пасва, връщам 400 (грешна заявка) и казвам кое поле е сбъркано.","I check the data at the very start, before the database and the model. I use a Zod schema: a description of which fields there must be and their types. If something doesn't fit, I return 400 (bad request) and say which field is wrong."],
       ["Списъкът има 10 000 записа. Как го връщаш?","The list has 10,000 records. How do you return it?","На страници, например по 20, и казвам колко са общо. Слагам и горна граница, за да не може някой да поиска всичко наведнъж. Филтрите и подредбата идват от адреса, например `?category=books&page=2`.","In pages, for example 20 at a time, and I say how many there are in total. I also set an upper limit, so nobody can ask for everything at once. The filters and the order come from the address, for example `?category=books&page=2`."],
+      ["Каква е разликата между `JOIN` и `LEFT JOIN`?","What is the difference between `JOIN` and `LEFT JOIN`?","`JOIN` връща само редовете, които имат двойка в другата таблица. `LEFT JOIN` връща всички редове от лявата, а където няма двойка, стойностите са `NULL` (празно). Така намирам например чатове без съобщения.","`JOIN` returns only the rows that have a pair in the other table. `LEFT JOIN` returns all rows of the left one, and where there is no pair the values are `NULL` (empty). This is how I find, for example, chats without messages."],
+      ["Какво е транзакция и кога я ползваш?","What is a transaction and when do you use it?","Няколко записа, които стават всички или нито един. Например запазвам поръчка и намалявам наличността. Ако едното се провали, и другото се отменя. В Prisma ползвам `$transaction`.","Several saves that all happen or none does. For example I save an order and lower the stock. If one fails, the other is undone too. In Prisma I use `$transaction`."],
+      ["Заявката е бавна. Какво проверяваш?","A query is slow. What do you check?","Гледам какъв SQL праща ORM-ът и пускам `EXPLAIN ANALYZE`, което показва къде отива времето. Често чете цялата таблица, защото няма индекс на колоната, по която търся. Проверявам и дали не е заявка в цикъл (N+1).","I look at the SQL the ORM sends and run `EXPLAIN ANALYZE`, which shows where the time goes. Often it reads the whole table, because there is no index on the column I search by. I also check if it is a query inside a loop (N+1)."],
+      ["Какво е проблемът N+1?","What is the N+1 problem?","Взимам 100 чата с една заявка, а после в цикъл правя по още една за съобщенията на всеки. Стават 101 заявки. Вместо това ги искам наведнъж: в Prisma с `include`, в SQL с `JOIN`.","I get 100 chats with one query, and then in a loop I make one more for the messages of each. That makes 101 queries. Instead I ask for them at once: in Prisma with `include`, in SQL with a `JOIN`."],
+      ["Какво е SQL injection и как се пазиш?","What is SQL injection and how do you prevent it?","Потребителят пише SQL в полето, а кодът го залепя в заявката и базата го изпълнява. Така може да прочете или изтрие чужди данни. Затова подавам стойностите отделно, като параметри. Prisma го прави сама, стига да не лепя текст в `$queryRawUnsafe`.","A user types SQL into a field, the code glues it into the query and the database runs it. So they can read or delete other people's data. That is why I send the values apart, as parameters. Prisma does it by itself, as long as I don't glue text into `$queryRawUnsafe`."],
+      ["Двама се регистрират с един и същ имейл едновременно. Какво правиш?","Two people sign up with the same email at the same time. What do you do?","Не разчитам само на проверка „има ли го?“, защото и двете заявки ще видят „няма“. Слагам правило в базата, че имейлът е уникален. Тя отказва втория, а аз връщам 409.","I don't rely only on the check “is it there?”, because both requests will see “no”. I put a rule in the database that the email is unique. It refuses the second one, and I return 409."],
+      ["ORM или чист SQL?","An ORM or plain SQL?","За обикновено четене и писане ползвам ORM като Prisma: по-малко код и типове за таблиците. Чист SQL пиша, когато ORM не може да го изрази, например търсене по вектори или сложен отчет. И винаги мога да видя какъв SQL праща ORM-ът.","For normal reading and writing I use an ORM like Prisma: less code and types for the tables. I write plain SQL when the ORM can't express it, for example vector search or a complex report. And I can always look at the SQL the ORM sends."],
     ],
   },
 
@@ -492,140 +586,6 @@ a question of 101 characters  → smart   claude-opus-5-5    скъп / expensiv
       ["Инструментът се изпълни, но няма отговор за потребителя. Защо?","The tool ran, but there is no answer for the user. Why?","Най-вероятно работата е спряла след първата стъпка. Моделът трябва да бъде извикан още веднъж, за да види резултата и да напише отговора. Това се позволява с `stopWhen`, например до 5 стъпки.","Most likely the work stopped after the first step. The model must be called once more to see the result and write the answer. You allow this with `stopWhen`, for example up to 5 steps."],
       ["Как разбираш колко е струвал един агент?","How do you find out what an agent cost?","Събирам токените от всички извиквания на модела, не само от последното. В AI SDK сборът е в `result.usage`, а `steps` показва какво е станало на всяка стъпка. После умножавам по цената на модела.","I add up the tokens of all the calls to the model, not only the last one. In the AI SDK the sum is in `result.usage`, and `steps` shows what happened at every step. Then I multiply by the model's price."],
       ["Как намаляваш цената, без да влошиш отговорите?","How do you lower the cost without making the answers worse?","Пращам лесните въпроси към малък, евтин модел, а трудните към голям. В кода моделите имат мои имена, например `\"fast\"` и `\"smart\"`, и се сменят на едно място. Преди да го пусна, проверявам с примери, че малкият се справя.","I send the easy questions to a small, cheap model and the hard ones to a big one. In the code the models have my own names, for example `\"fast\"` and `\"smart\"`, and are changed in one place. Before I release it, I check with examples that the small one does well."],
-    ],
-  },
-
-  sql: {
-    idea: [
-      "Разговори, съобщения, документи и права се пазят в база. Най-важното умение е да свържеш таблици по id, и точно това се пада и на интервюта.",
-      "Chats, messages, documents and permissions live in a database. The key skill is connecting tables by id, and interviews ask for exactly that.",
-    ],
-parts: [
-      {
-        id: "The table keeps the rules", h: ["Таблицата пази правилата (constraints)", "The table keeps the rules (constraints)"],
-        tasks: ["BACKEND-003"],
-        p: [
-          "Таблицата е като масив от обекти с еднаква форма: всяка колона има име и тип. Но базата може да прави и повече: да **отказва лоши данни**, дори когато кодът ти има бъг. Правилата за това се наричат **constraints**.\n\n`PRIMARY KEY` прави id-то уникално. `NOT NULL` забранява празна стойност. `CHECK` пази правило, например ролята да е само `user` или `assistant`. `REFERENCES` (foreign key) казва, че колоната сочи ред от друга таблица: не можеш да запишеш съобщение към разговор, който не съществува.",
-          "A table is like an array of objects with the same shape: every column has a name and a type. But the database can do more: it can **refuse bad data**, even when your code has a bug. The rules for this are called **constraints**.\n\n`PRIMARY KEY` makes the id unique. `NOT NULL` forbids an empty value. `CHECK` keeps a rule, for example that the role is only `user` or `assistant`. `REFERENCES` (a foreign key) says the column points to a row in another table: you can't save a message for a conversation that doesn't exist.",
-        ],
-        lang: "sql", code: `CREATE TABLE messages (
-  id      SERIAL PRIMARY KEY,
-  chat_id INT  NOT NULL REFERENCES chats(id),
-  role    TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
-  text    TEXT NOT NULL
-);`,
-      },
-      {
-        h: ["JOIN: свързваш таблици по id", "JOIN: connecting tables by id"],
-        tasks: ["BACKEND-004", "BACKEND-027"],
-        pic: "join",
-        p: [
-          "Данните са в няколко таблици, за да не се повтарят: разговорът е един ред, а съобщенията му са в друга таблица и всяко пази `chat_id`. `JOIN` ги чете заедно: за всеки ред от едната таблица намира реда с това id в другата.\n\nЧети го ред по ред, не всичко наведнъж. На картинката свързващата таблица казва кой студент в кой курс е, а `JOIN` заменя всяко id с името.\n\n`JOIN` пази само редовете, които имат двойка. `LEFT JOIN` пази **всички** редове от лявата таблица; ако няма двойка, колоните отдясно са `NULL` (няма стойност). Затова с `LEFT JOIN` и `WHERE ... IS NULL` намираш „кой няма нито един“. С `GROUP BY` и `COUNT` броиш по колко има всеки.",
-          "The data is in several tables so it isn't repeated: a conversation is one row, and its messages are in another table, each with a `chat_id`. `JOIN` reads them together: for every row in one table it finds the row with that id in the other.\n\nRead it row by row, not everything at once. In the picture the connecting table says which student is in which course, and `JOIN` replaces each id with the name.\n\n`JOIN` keeps only the rows that have a pair. `LEFT JOIN` keeps **all** rows from the left table; with no pair, the columns on the right are `NULL` (no value). That's why `LEFT JOIN` with `WHERE ... IS NULL` finds \"who has none\". With `GROUP BY` and `COUNT` you count how many each one has.",
-        ],
-        lang: "sql", code: `SELECT chats.title, COUNT(messages.id) AS messages
-FROM chats
-LEFT JOIN messages ON messages.chat_id = chats.id
-GROUP BY chats.id
-
-"Рецепти" / "Recipes"  3
-"Празен" / "Empty"     0   ← остава заради LEFT JOIN / stays because of LEFT JOIN`,
-      },
-      {
-        id: "Load more: pages with a cursor", h: ["Зареди още: страници с курсор (cursor pagination)", "Load more: pages with a cursor (cursor pagination)"],
-        tasks: ["BACKEND-005"],
-        p: [
-          "Дълъг разговор не се зарежда наведнъж. Екранът казва „имам до номер 2, дай ми следващите“. Това число е **курсорът**: id-то на последния ред, който вече имаш.\n\nЗаявката взима редовете с id по-голямо от курсора, подредени по id, и спира след N. Това е по-добре от `OFFSET` (прескочи първите N), защото не се бърка, когато междувременно се добавят нови редове, и остава бързо при много редове. Бързо е, защото базата има **индекс** по колоната: подреден указател, както азбучният указател в книга.",
-          "A long conversation isn't loaded all at once. The screen says \"I have up to number 2, give me the next ones\". That number is the **cursor**: the id of the last row you already have.\n\nThe query takes the rows with an id greater than the cursor, ordered by id, and stops after N. This is better than `OFFSET` (skip the first N), because it doesn't get confused when new rows are added meanwhile, and it stays fast with many rows. It is fast because the database has an **index** on the column: a sorted pointer list, like the index at the back of a book.",
-        ],
-        lang: "sql", code: `SELECT * FROM messages
-WHERE chat_id = $1 AND id > $2   -- $2 = курсорът / the cursor
-ORDER BY id
-LIMIT 20`,
-      },
-      {
-        id: "A transaction: both or nothing", h: ["Транзакция: и двете или нищо (atomicity, ACID)", "A transaction: both or nothing (atomicity, ACID)"],
-        tasks: ["BACKEND-006"],
-        pic: "transaction",
-        p: [
-          "Понякога две записвания имат смисъл само заедно: въпросът и отговорът, или парите от една сметка към друга. Ако първото мине, а второто се провали, остават счупени данни: въпрос без отговор.\n\n**Транзакцията** групира записванията. `BEGIN` я започва, `COMMIT` записва всичко наведнъж. Ако нещо се провали по средата, `ROLLBACK` отменя всичко, като че ли нищо не е станало. Това „или всичко, или нищо“ се нарича **atomicity**. В кода това е `try`: в него `BEGIN` ... `COMMIT`, а в `catch` → `ROLLBACK` и грешката продължава нагоре.",
-          "Sometimes two saves make sense only together: the question and the answer, or money from one account to another. If the first works and the second fails, broken data stays: a question with no answer.\n\nA **transaction** groups the saves. `BEGIN` starts it, `COMMIT` saves everything at once. If something fails in the middle, `ROLLBACK` undoes everything, as if nothing happened. This \"all or nothing\" is called **atomicity**. In code this is a `try`: inside it `BEGIN` ... `COMMIT`, and in the `catch` → `ROLLBACK`, and the error goes on up.",
-        ],
-        lang: "sql", code: `BEGIN;
-INSERT INTO messages (role, text) VALUES ('user', 'Hi');
-INSERT INTO messages (role, text) VALUES ('assistant', 'Hello!');
-COMMIT;   -- двете заедно / both together`,
-      },
-      {
-        id: "Save or update", h: ["Запиши или обнови (upsert)", "Save or update (upsert)"],
-        tasks: ["BACKEND-026"],
-        p: [
-          "Потребител запазва настройка. Ако я има, я сменяш, ако я няма, я добавяш. С две заявки („има ли я?“, после INSERT или UPDATE) две едновременни заявки могат и двете да видят „няма я“ и да запишат два реда.\n\nSQL го прави в **една** заявка: `INSERT ... ON CONFLICT ... DO UPDATE`. Това се нарича upsert. Опитваш да вмъкнеш; ако вече има ред със същия уникален ключ, вместо грешка се обновява съществуващият. `EXCLUDED` е редът, който си опитал да вмъкнеш.",
-          "A user saves a setting. If it exists, you change it; if not, you add it. With two queries (\"is it there?\", then INSERT or UPDATE) two requests at the same time can both see \"not there\" and save two rows.\n\nSQL does it in **one** query: `INSERT ... ON CONFLICT ... DO UPDATE`. This is called an upsert. You try to insert; if a row with the same unique key already exists, the existing one is updated instead of an error. `EXCLUDED` is the row you tried to insert.",
-        ],
-        lang: "sql", code: `INSERT INTO settings (user_id, key, value)
-VALUES ($1, 'theme', 'dark')
-ON CONFLICT (user_id, key)
-DO UPDATE SET value = EXCLUDED.value`,
-      },
-      {
-        id: "Grouping by day", h: ["Групиране по ден (GROUP BY, aggregation)","Grouping by day (GROUP BY, aggregation)"],
-        tasks: ["BACKEND-028"],
-        p: [
-          "За табло с използването на чата ти трябва по една стойност за всеки ден. В базата обаче има точния **час** на всяко съобщение, а два часа от един ден са различни стойности. Затова първо превръщаш часа в ден, а после групираш по деня.\n\n`to_char(sent_at, 'YYYY-MM-DD')` дава текста на деня. `GROUP BY` събира редовете с един и същ ден в един, а `COUNT(*)` казва колко са. Ден без съобщения няма редове, затова и в резултата го няма. Ако таблото трябва да показва и празните дни, ги добавяш с нула в кода.",
-          "For a dashboard of chat use you need one value for every day. The database, though, has the exact **time** of every message, and two times of one day are different values. So first you turn the time into a day, then you group by the day.\n\n`to_char(sent_at, 'YYYY-MM-DD')` gives the text of the day. `GROUP BY` puts the rows with the same day into one, and `COUNT(*)` says how many there are. A day without messages has no rows, so it isn't in the result either. If the dashboard must show empty days too, you add them with zero in code.",
-        ],
-        code: `2026-12-01 09:15  ┐
-2026-12-01 23:59  ┘→ 2026-12-01  2
-2026-12-03 08:00  ┐
-2026-12-03 08:01  │→ 2026-12-03  3
-2026-12-03 20:00  ┘`,
-      },
-      {
-        id: "The last row of every group", h: ["Последният ред на всяка група (DISTINCT ON, greatest-n-per-group)","The last row of every group (DISTINCT ON, greatest-n-per-group)"],
-        tasks: ["BACKEND-029"],
-        p: [
-          "Списъкът с чатове показва под всеки чат **последното** му съобщение, а най-новият чат е най-отгоре. Трябва ти по един ред на чат, не всичките му съобщения. С `GROUP BY` получаваш бройки и максимуми, но не и целия ред на последното съобщение.\n\nВ PostgreSQL за това има `DISTINCT ON (chat_id)`. Той пази само първия ред на всеки чат, а кой е първи решава `ORDER BY`. Подреждаш по време отзад напред, така че най-новото е първо. Когато две съобщения имат едно и също време, трябва ти втори ключ (`id`), иначе резултатът може да се сменя между две изпълнения.",
-          "The chat list shows the **last** message under every chat, and the newest chat is at the top. You need one row per chat, not all its messages. `GROUP BY` gives you counts and maximums, but not the whole row of the last message.\n\nIn PostgreSQL there is `DISTINCT ON (chat_id)` for this. It keeps only the first row of every chat, and `ORDER BY` decides which one is first. You sort by time from newest to oldest, so the newest comes first. When two messages have the same time you need a second key (`id`), or the result can change between two runs.",
-        ],
-        code: `work  09:00 Meeting at 10?
-work  09:05 Yes, see you      ← последното / the last
-home  12:00 Buy bread
-home  12:00 And milk (id 5)   ← по-голямо id / bigger id`,
-      },
-      {
-        id: "An ORM: SQL through objects", h: ["ORM: SQL през обекти (Prisma)", "An ORM: SQL through objects (Prisma)"],
-        tasks: ["BACKEND-030"],
-        p: [
-          "В повечето TypeScript проекти обикновените заявки не се пишат като текст. Пише ги **ORM** (object-relational mapping): библиотека, при която викаш функция с обект, а тя прави SQL-а и връща обекти. Най-познатите за TypeScript са **Prisma** и **Drizzle**.\n\nТаблиците се описват веднъж във файл (**schema**). От него Prisma прави типове, затова сгрешено име на колона се подчертава още в редактора. В чист SQL същата грешка идва чак когато заявката тръгне. Стойностите се подават отделно от SQL-а, така че обикновените заявки са защитени от SQL injection.\n\nORM не заменя SQL. Когато заявката е бавна, гледаш какъв SQL е направил. А някои неща не може да изрази, например търсене по смисъл с pgvector (добавка за PostgreSQL, ползва се в RAG). Тогава пишеш SQL на ръка през същия клиент, с `$queryRaw`. Честата практика е и двете: ORM за простото, SQL за сложното.",
-          "In most TypeScript projects the simple queries aren't written as text. An **ORM** (object-relational mapping) writes them: a library where you call a function with an object, and it makes the SQL and returns objects. The best known for TypeScript are **Prisma** and **Drizzle**.\n\nThe tables are described once in a file (a **schema**). From it Prisma makes types, so a wrong column name is underlined already in the editor. In plain SQL the same mistake shows up only when the query runs. The values are sent apart from the SQL, so the normal queries are protected from SQL injection.\n\nAn ORM doesn't replace SQL. When a query is slow, you look at the SQL it made. And some things it can't express, for example search by meaning with pgvector (an add-on for PostgreSQL, used in RAG). Then you write SQL by hand through the same client, with `$queryRaw`. The common practice is both: an ORM for the simple, SQL for the complex.",
-        ],
-        code: `where:   { city: "Oslo" }    →  WHERE city = 'Oslo'
-orderBy: { name: "asc" }     →  ORDER BY name ASC
-select:  { name: true }      →  SELECT name`,
-      },
-    ],
-    videos: [
-      {"id":"9yeOJ0ZMUYw","title":"SQL Joins Explained","by":"Socratica","minutes":10},
-      {"id":"Oy2NpxfV9ok","title":"Understand SQL Transactions in 5 Minutes","by":"Unwired","minutes":5,"note":["За „Транзакция: и двете или нищо“ (BACKEND-006), с PostgreSQL.","For “A transaction: both or nothing” (BACKEND-006), with PostgreSQL."]},
-      {"id":"rLRIB6AF2Dg","title":"Prisma in 100 Seconds","by":"Fireship","minutes":3,"note":["За „ORM: SQL през обекти“ (BACKEND-030).","For “An ORM: SQL through objects” (BACKEND-030)."]},
-    ],
-    traps: [
-      ["Текст от потребителя, залепен в SQL. Ползвай параметри: `WHERE id = $1`.", "User text glued into SQL. Use parameters: `WHERE id = $1`."],
-      ["`findMany` в цикъл е същият N+1, само че скрит. Искай свързаните редове в една заявка.", "`findMany` inside a loop is the same N+1, only hidden. Ask for the connected rows in one query."],
-      ["Заявка в цикъл (N+1): 100 разговора стават 101 заявки. Вземи ги с един `JOIN`.", "A query inside a loop (N+1): 100 chats become 101 queries. Get them with one `JOIN`."],
-    ],
-    qa: [
-      ["Кога ти трябва свързваща таблица?","When do you need a join table?","Когато и от двете страни може да има много. Например един потребител чете много документи, а един документ се чете от много потребители. Всеки ред в свързващата таблица казва „този потребител, този документ“.","When there can be many on both sides. For example one user reads many documents, and one document is read by many users. Every row in the join table says “this user, this document”."],
-      ["Каква е разликата между `JOIN` и `LEFT JOIN`?","What is the difference between `JOIN` and `LEFT JOIN`?","`JOIN` връща само редовете, които имат двойка в другата таблица. `LEFT JOIN` връща всички редове от лявата, а където няма двойка, стойностите са `NULL` (празно). Така намирам например чатове без съобщения.","`JOIN` returns only the rows that have a pair in the other table. `LEFT JOIN` returns all rows of the left one, and where there is no pair the values are `NULL` (empty). This is how I find, for example, chats without messages."],
-      ["Какво е транзакция и кога я ползваш?","What is a transaction and when do you use it?","Няколко записа, които стават всички или нито един. Например пари излизат от една сметка и влизат в друга. Ако второто се провали, `ROLLBACK` отменя и първото.","Several saves that all happen or none does. For example money leaves one account and enters another. If the second fails, `ROLLBACK` undoes the first too."],
-      ["Заявката е бавна. Какво проверяваш?","A query is slow. What do you check?","Пускам `EXPLAIN ANALYZE`, което показва как базата изпълнява заявката и къде отива времето. Често чете цялата таблица, защото няма индекс на колоната, по която търся. Индексът е като указател в края на книга: базата намира реда, без да чете всичко.","I run `EXPLAIN ANALYZE`, which shows how the database runs the query and where the time goes. Often it reads the whole table, because there is no index on the column I search by. An index is like the one at the back of a book: the database finds the row without reading everything."],
-      ["Какво е проблемът N+1?","What is the N+1 problem?","Взимам 100 чата с една заявка, а после в цикъл правя по още една за съобщенията на всеки. Стават 101 заявки и е бавно. Вместо това взимам всичко с един `JOIN`.","I get 100 chats with one query, and then in a loop I make one more for the messages of each. That makes 101 queries, and it is slow. Instead I get everything with one `JOIN`."],
-      ["Какво е SQL injection и как се пазиш?","What is SQL injection and how do you prevent it?","Потребителят пише SQL в полето, а кодът го залепя в заявката и базата го изпълнява. Така може да прочете или изтрие чужди данни. Затова никога не залепям текст, а го подавам отделно като параметър: `WHERE id = $1`.","A user types SQL into a field, the code glues it into the query and the database runs it. So they can read or delete other people's data. That is why I never glue text in, I pass it separately as a parameter: `WHERE id = $1`."],
-      ["Как зареждаш дълъг чат на части?","How do you load a long chat in parts?","Помня id-то на последното съобщение на екрана и искам следващите 20 след него. Това се нарича cursor. По-добро е от „прескочи първите 1000“ (`OFFSET`), защото остава бързо и не се обърква, когато дойдат нови съобщения.","I remember the id of the last message on the screen and ask for the next 20 after it. This is called a cursor. It is better than “skip the first 1000” (`OFFSET`), because it stays fast and doesn't get confused when new messages come."],
-      ["Две заявки записват една и съща настройка едновременно. Какво правиш?","Two requests save the same setting at the same time. What do you do?","Не питам първо „има ли я?“, защото и двете ще видят „няма“ и ще запишат два реда. Слагам правило, че ключът е уникален, и ползвам една заявка, която добавя или обновява: `INSERT ... ON CONFLICT DO UPDATE` (upsert).","I don't ask “is it there?” first, because both will see “no” and save two rows. I set a rule that the key is unique and use one query that adds or updates: `INSERT ... ON CONFLICT DO UPDATE` (an upsert)."],
-      ["ORM или чист SQL?","An ORM or plain SQL?","И двете. За обикновено четене и писане ползвам ORM като Prisma: по-малко код и типове за таблиците. За отчети, търсене по вектори и бавни заявки пиша SQL. И винаги мога да видя какъв SQL е направил ORM-ът.","Both. For normal reading and writing I use an ORM like Prisma: less code and types for the tables. For reports, vector search and slow queries I write SQL. And I can always look at the SQL the ORM made."],
-      ["Не си сигурен какво иска задачата. Какво правиш?","You are not sure what the task wants. What do you do?","Пиша малък пример с вход и изход и питам: „Така ли трябва да изглежда резултатът?“ Чак после пиша заявката.","I write a small example with input and output and ask: “Is this what the result should look like?” Only then I write the query."],
     ],
   },
 
@@ -1788,8 +1748,8 @@ parts: [
         tasks: ["INT-001", "INT-002"],
         pic: "join",
         p: [
-          "Много задачи на интервю са `JOIN` от етап „База данни“, но с масиви в JavaScript: три списъка, а третият свързва другите два (студенти, курсове и кой къде учи).\n\nНе гледай трите наведнъж. Първо направи `Map` от id към това, което ти трябва (например име), за да го намираш веднага. После мини по свързващия списък ред по ред и за всеки ред намери нужното по id.",
-          "Many interview tasks are the `JOIN` from the \"Database\" stage, but with JavaScript arrays: three lists, and the third connects the other two (students, courses and who takes what).\n\nDon't look at all three at once. First make a `Map` from id to what you need (for example a name), so you find it right away. Then go through the connecting list row by row and for every row find what you need by id.",
+          "Много задачи на интервю са `JOIN` (от „Express с Prisma“ в Backend), но с масиви в JavaScript: три списъка, а третият свързва другите два (студенти, курсове и кой къде учи).\n\nНе гледай трите наведнъж. Първо направи `Map` от id към това, което ти трябва (например име), за да го намираш веднага. После мини по свързващия списък ред по ред и за всеки ред намери нужното по id.",
+          "Many interview tasks are the `JOIN` (from \"Express with Prisma\" in Backend), but with JavaScript arrays: three lists, and the third connects the other two (students, courses and who takes what).\n\nDon't look at all three at once. First make a `Map` from id to what you need (for example a name), so you find it right away. Then go through the connecting list row by row and for every row find what you need by id.",
         ],
         lang: "ts", code: `const titles = new Map([["c1", "Math"], ["c2", "Art"]]);
 ["s1", "c1"] → titles.get("c1") → "Math" → s1: ["Math"]

@@ -242,46 +242,6 @@ window.LEARNED = {
     [["Как работи","How it works"],["Моделите имат твои собствени имена и останалата част от приложението не знае кой точно стои зад тях. Просто правило избира кой да отговори.","The models have your own names, and the rest of the app doesn't know which one is behind them. A simple rule chooses who answers."]],
     [["Защо е важно","Why it matters"],["Повечето въпроси са лесни, така че сметката пада много без видима загуба на качество. Дължината е само груб знак за трудност, затова правилото се проверява с примери.","Most questions are easy, so the bill drops a lot with no visible loss of quality. Length is only a rough sign of difficulty, so the rule is tested with examples."]],
   ],
-  "BACKEND-003": [
-    [["Какво учи","What it teaches"],["Правила в самата база: лошите данни се отказват, дори кодът да има бъг.","Rules in the database itself: bad data is refused even when the code has a bug."]],
-    [["Как работи","How it works"],["Таблицата казва кое е задължително, кое е уникално, кои стойности са позволени и към какво трябва да сочи един ред. Базата проверява това при всеки запис.","The table says what is required, what is unique, which values are allowed and what a row must point to. The database checks this on every write."]],
-    [["Защо е важно","Why it matters"],["Кодът се променя често и пишат в базата много места. Правилото в таблицата важи за всички, а повредени данни се поправят много по-трудно, отколкото се спират.","Code changes often, and many places write to the database. A rule in the table applies to all of them, and broken data is much harder to repair than to stop."]],
-  ],
-  "BACKEND-004": [
-    [["Какво учи","What it teaches"],["Свързване и броене на редове от две таблици с една заявка.","Joining and counting rows from two tables with one query."]],
-    [["Как работи","How it works"],["Едната таблица се взима цяла, а от другата се добавя каквото съвпада. Така нещата без нито едно съвпадение остават в списъка с нула.","One table is taken whole, and whatever matches is added from the other. So things without a single match stay in the list with zero."]],
-    [["Защо е важно","Why it matters"],["Списък с разговори и брой съобщения има във всеки чат. Отделна заявка за всеки разговор работи с 10 реда и става много бавна с 10 000.","Every chat has a list of conversations with message counts. A separate query for each conversation works with 10 rows and becomes very slow with 10,000."]],
-  ],
-  "BACKEND-005": [
-    [["Какво учи","What it teaches"],["Зареждане на части по последния видян ред (cursor pagination).","Loading in parts from the last row you saw (cursor pagination)."]],
-    [["Как работи","How it works"],["Клиентът казва докъде е стигнал и получава следващите няколко реда. Базата отива направо на това място, вместо да брои всички редове отначало.","The client says how far it has got and receives the next few rows. The database goes straight to that place instead of counting all the rows from the start."]],
-    [["Защо е важно","Why it matters"],["Дългите чатове не се зареждат наведнъж. При номерирани страници ново съобщение размества всичко и редове се повтарят или изчезват, а тук не.","Long chats are not loaded all at once. With numbered pages a new message shifts everything and rows repeat or disappear; here they don't."]],
-  ],
-  "BACKEND-006": [
-    [["Какво учи","What it teaches"],["Транзакция: няколко записа стават всички заедно или нито един.","A transaction: several writes happen all together or not at all."]],
-    [["Как работи","How it works"],["Базата държи промените настрана, докато всички минат успешно. При грешка връща всичко, сякаш нищо не е започвало.","The database keeps the changes aside until all of them succeed. On an error it undoes everything, as if nothing had started."]],
-    [["Защо е важно","Why it matters"],["Въпрос без отговор или плащане без поръчка са повредени данни, които после никой не знае как да оправи. Транзакцията не позволява да се появят.","A question without an answer or a payment without an order is broken data that nobody knows how to fix later. A transaction doesn't let it appear."]],
-  ],
-  "BACKEND-026": [
-    [["Какво учи","What it teaches"],["Запис или обновяване с една стъпка (upsert).","Save or update in one step (upsert)."]],
-    [["Как работи","How it works"],["Базата сама проверява дали записът вече съществува и или го добавя, или променя стойността му. Няма момент между проверката и записа.","The database itself checks if the record already exists and either adds it or changes its value. There is no gap between the check and the write."]],
-    [["Защо е важно","Why it matters"],["Когато първо провериш и после записваш, две заявки в един миг могат и двете да решат, че записът липсва. Така се ражда грешка, която излиза само при много потребители.","When you check first and write after, two requests at the same moment can both decide the record is missing. That creates an error that shows up only with many users."]],
-  ],
-  "BACKEND-028": [
-    [["Какво учи","What it teaches"],["Групиране по време: много редове стават по едно число за ден.","Grouping by time: many rows become one number per day."]],
-    [["Как работи","How it works"],["Точният час се съкращава до деня, редовете с еднакъв ден се събират в група и се броят. Дните без данни изобщо не се появяват и екранът трябва сам да ги покаже като нула.","The exact time is cut down to the day, rows with the same day form a group and are counted. Days without data don't appear at all, and the screen has to show them as zero itself."]],
-    [["Защо е важно","Why it matters"],["Така се прави всяка графика за употреба, цена или активност. Базата смята бързо и праща няколко реда вместо милион.","Every chart of usage, cost or activity is made this way. The database counts fast and sends a few rows instead of a million."]],
-  ],
-  "BACKEND-029": [
-    [["Какво учи","What it teaches"],["Най-новият ред от всяка група.","The newest row of every group."]],
-    [["Как работи","How it works"],["Редовете се подреждат във всяка група от най-нов към най-стар и се взима само първият. После самите групи се подреждат по време. При еднакъв час има второ правило, за да е ясен резултатът.","The rows in every group are ordered from newest to oldest, and only the first is taken. Then the groups themselves are ordered by time. For equal times there is a second rule, so the result is clear."]],
-    [["Защо е важно","Why it matters"],["Това е началният екран на всеки чат: списък с последното съобщение. Без тази техника приложението тегли всички съобщения, за да покаже по едно.","This is the home screen of every chat: a list with the last message. Without this technique the app loads all the messages to show one of each."]],
-  ],
-  "BACKEND-027": [
-    [["Какво учи","What it teaches"],["Търсене на липсващото: кой няма нито един свързан запис.","Searching for what is missing: who has no related record at all."]],
-    [["Как работи","How it works"],["Взимаш всички потребители и до всеки слагаш разговорите му. Където няма нищо, базата оставя празна стойност и точно по нея ги намираш. Празното значи „неизвестно“ и не се сравнява като обикновена стойност.","You take all users and put their conversations next to them. Where there is nothing, the database leaves an empty value, and that is how you find them. Empty means “unknown” and is not compared like an ordinary value."]],
-    [["Защо е важно","Why it matters"],["Така намираш хора, които са се регистрирали, но не са ползвали продукта, или документи без обработка. Това е и чест въпрос на интервю.","This is how you find people who signed up but never used the product, or documents that were not processed. It is also a common interview question."]],
-  ],
   "BASIC-007": [
     [["Какво учи","What it teaches"],["Близост по смисъл: колко си приличат два текста, измерено с число.","Closeness in meaning: how similar two texts are, measured with a number."]],
     [["Как работи","How it works"],["Модел превръща всеки текст в списък от числа, тоест посока в пространство. Текстове с близък смисъл сочат в близка посока и мярката сравнява само посоките, не дължините.","A model turns every text into a list of numbers, that is, a direction in space. Texts with a close meaning point in a close direction, and the measure compares only the directions, not the lengths."]],
@@ -827,10 +787,30 @@ window.LEARNED = {
     [["Как работи","How it works"],["Работещото копие може да се махне и смени по всяко време, а данните стоят на отделно място и се закачат за новото.","The running copy can be removed and replaced at any time, while the data stays in a separate place and is attached to the new one."]],
     [["Защо е важно","Why it matters"],["Нова версия означава ново копие. Ако данните са вътре в него, всяко обновяване ги изтрива.","A new version means a new copy. If the data is inside it, every update deletes it."]],
   ],
-  "BACKEND-030": [
-    [["Какво учи","What it teaches"],["Работа с базата през ORM вместо с ръчен SQL.","Working with the database through an ORM instead of hand-written SQL."]],
-    [["Как работи","How it works"],["Описваш какво искаш като обект, а библиотеката прави заявката. Таблиците са описани на едно място и оттам идват типовете.","You describe what you want as an object, and the library makes the query. The tables are described in one place, and the types come from there."]],
-    [["Защо е важно","Why it matters"],["Така изглежда повечето код с база в TypeScript фирмите. Който знае и SQL-а отдолу, може да оправи бавната заявка, а не само да я напише.","This is what most database code in TypeScript companies looks like. Whoever also knows the SQL below can fix the slow query, not only write it."]],
+  "BACKEND-031": [
+    [["Какво учи","What it teaches"],["Да четеш свързани данни от базата през ORM в истински endpoint.","Reading connected data from the database through an ORM in a real endpoint."]],
+    [["Как работи","How it works"],["Описваш какво искаш като обект, а библиотеката прави заявката. Броенето става в базата, без да се теглят самите съобщения.","You describe what you want as an object, and the library makes the query. The counting happens in the database, without loading the messages themselves."]],
+    [["Защо е важно","Why it matters"],["Списък „само моите, най-новите отгоре“ има почти във всяко приложение. Забравен собственик в условието показва чужди данни.","A list of “only mine, the newest on top” is in almost every app. A forgotten owner in the condition shows other people's data."]],
+  ],
+  "BACKEND-032": [
+    [["Какво учи","What it teaches"],["Правило, което пази базата, а не само кодът.","A rule kept by the database, not only by the code."]],
+    [["Как работи","How it works"],["Две заявки в един момент могат и двете да видят, че нещо е свободно. Базата обаче записва само едната и отказва другата, а сървърът превежда отказа в ясен отговор.","Two requests at one moment can both see that something is free. The database, though, saves only one and refuses the other, and the server turns the refusal into a clear answer."]],
+    [["Защо е важно","Why it matters"],["Двойни профили, двойни поръчки и двойни плащания идват точно оттук и се появяват чак при много потребители.","Double accounts, double orders and double payments come from exactly this, and show up only with many users."]],
+  ],
+  "BACKEND-033": [
+    [["Какво учи","What it teaches"],["Няколко записа, които стават заедно или никак.","Several saves that happen together or not at all."]],
+    [["Как работи","How it works"],["Бавната работа с модела е преди записа. После двата записа са една операция: при грешка базата се връща както е била.","The slow work with the model is before the save. Then the two saves are one operation: on an error the database goes back to what it was."]],
+    [["Защо е важно","Why it matters"],["Половин записани данни са най-трудните за поправяне: въпрос без отговор, платена поръчка без стока. Това е и чест въпрос на интервю.","Half-saved data is the hardest to repair: a question without an answer, a paid order without goods. It is also a common interview question."]],
+  ],
+  "BACKEND-034": [
+    [["Какво учи","What it teaches"],["Да зареждаш дълъг списък на части.","Loading a long list in parts."]],
+    [["Как работи","How it works"],["Клиентът помни последното, което е видял, и иска следващите след него. Сървърът казва и дали има още.","The client remembers the last thing it saw and asks for the next ones after it. The server also says if there is more."]],
+    [["Защо е важно","Why it matters"],["Така работят чатовете и безкрайният скрол. Остава бързо при милиони редове и нищо не се губи, когато данните се менят.","This is how chats and infinite scroll work. It stays fast with millions of rows, and nothing gets lost when the data changes."]],
+  ],
+  "BACKEND-035": [
+    [["Какво учи","What it teaches"],["Да триеш безопасно: само своето и заедно със свързаното.","Deleting safely: only your own, and together with what is connected."]],
+    [["Как работи","How it works"],["Собственикът е част от самото условие, затова чуждото просто не се намира. Свързаните редове ги чисти базата по правило, описано веднъж.","The owner is part of the condition itself, so someone else's record is simply not found. The database cleans the connected rows by a rule described once."]],
+    [["Защо е важно","Why it matters"],["Триене по чуждо id е една от най-честите дупки в сигурността, а забравените редове остават в базата с години.","Deleting by someone else's id is one of the most common security holes, and forgotten rows stay in the database for years."]],
   ],
   "CICD-001": [
     [["Какво учи","What it teaches"],["Автоматична проверка на всяка промяна.","An automatic check of every change."]],
