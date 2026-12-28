@@ -1850,6 +1850,53 @@ I'm looking for a role where I build AI features for real users.`,
       ["Имаш ли въпроси към нас?","Do you have questions for us?","Винаги имай. Например: Как мерите качеството на AI функциите? Какво се обърка последния път? Какво ще правя първите 3 месеца?","Always have some. For example: How do you measure the quality of the AI features? What went wrong last time? What will I do in the first 3 months?"],
     ],
   },
+  docker: {
+    idea: [
+      "Написал си `Dockerfile` в BACKEND-023. Сега го ползваш наистина: приложението и базата тръгват с **една команда**, еднакво при теб, при колега и на сървъра.",
+      "You wrote a `Dockerfile` in BACKEND-023. Now you really use it: the app and the database start with **one command**, the same on your computer, a colleague's and the server.",
+    ],
+    parts: [
+      {
+        id: "Image and container", h: ["Image и контейнер (build, run)", "Image and container (build, run)"],
+        tasks: ["DOCKER-001"],
+        p: [
+          "**Image** е готовият пакет: кодът, Node и библиотеките. Той не се променя. **Container** (контейнер) е пуснат image: работещата програма. От един image можеш да пуснеш много контейнери, както от една рецепта правиш много торти.\n\n`docker build` прави image по `Dockerfile`, а `docker run` пуска контейнер от него. Контейнерът е отделен от компютъра ти, затова портът му не се вижда сам. С `-p 8080:3000` казваш: порт 8080 на компютъра води към порт 3000 в контейнера.\n\nТайните се подават **при пускането**, например с `--env-file .env`. Ако влязат в image-а, всеки, който го свали, може да ги прочете.",
+          "An **image** is the ready package: the code, Node and the libraries. It doesn't change. A **container** is an image that is running: the working program. From one image you can start many containers, as you bake many cakes from one recipe.\n\n`docker build` makes an image from a `Dockerfile`, and `docker run` starts a container from it. The container is separate from your computer, so its port isn't visible by itself. With `-p 8080:3000` you say: port 8080 on the computer leads to port 3000 in the container.\n\nSecrets are given **when you run it**, for example with `--env-file .env`. If they get into the image, everyone who downloads it can read them.",
+        ],
+        code: `Dockerfile ──build──→ image ──run──→ container 1
+                               └──run──→ container 2`,
+      },
+      {
+        id: "Several containers together", h: ["Няколко контейнера заедно (Docker Compose)", "Several containers together (Docker Compose)"],
+        tasks: ["DOCKER-002"],
+        p: [
+          "Проектът ти не е една програма: има сървър и база. **Docker Compose** ги описва в един файл, `compose.yaml`. Всяка програма вътре се нарича **service**. `docker compose up` пуска всички, `docker compose down` ги спира и маха контейнерите.\n\nCompose ги свързва в обща мрежа и **името на service-а е адресът му**. Ако базата се казва `db`, сървърът я намира на `db:5432`. `localhost` няма да работи: вътре в контейнера това е самият контейнер.\n\nБазата има нужда от няколко секунди, за да тръгне. Само `depends_on` чака контейнерът да е **пуснат**, не да е **готов**. Затова базата получава **healthcheck**: малка команда, която пита „готова ли си?“. С `condition: service_healthy` сървърът чака добрия отговор.",
+          "Your project isn't one program: it has a server and a database. **Docker Compose** describes them in one file, `compose.yaml`. Every program in it is called a **service**. `docker compose up` starts them all, `docker compose down` stops them and removes the containers.\n\nCompose connects them in a common network, and **the name of the service is its address**. If the database is called `db`, the server finds it at `db:5432`. `localhost` won't work: inside a container this is the container itself.\n\nA database needs a few seconds to start. `depends_on` alone waits for the container to be **started**, not **ready**. So the database gets a **healthcheck**: a small command that asks “are you ready?”. With `condition: service_healthy` the server waits for the good answer.",
+        ],
+        code: `браузър / browser → localhost:3000 → [ api ]
+[ api ] → db:5432 → [ db ]   (db = името / the name)`,
+      },
+      {
+        id: "Data that stays", h: ["Данни, които остават (volumes)", "Data that stays (volumes)"],
+        tasks: ["DOCKER-003"],
+        p: [
+          "Каквото контейнерът запише, живее в него. Махнеш ли контейнера, изчезва и то. За сървъра това е добре: винаги тръгва чист. За базата е беда.\n\n**Volume** е място за данни **извън** контейнера, за което Docker се грижи. Казваш коя папка вътре да води към него. Новият контейнер получава същия volume и намира старите данни.\n\n`docker compose down` пази volume-ите. `docker compose down -v` ги **изтрива** завинаги, заедно с базата. Това `-v` е полезно, когато искаш да започнеш на чисто, и опасно, ако го напишеш по навик.",
+          "Whatever a container writes lives inside it. When you remove the container, it is gone too. For the server this is fine: it always starts clean. For the database it is a disaster.\n\nA **volume** is a place for data **outside** the container that Docker looks after. You say which folder inside leads to it. The new container gets the same volume and finds the old data.\n\n`docker compose down` keeps the volumes. `docker compose down -v` **deletes** them forever, together with the database. This `-v` is useful when you want a clean start, and dangerous if you type it by habit.",
+        ],
+        code: `контейнер / container 1 ──┐
+      (махнат / removed)  ├──→ volume (данните / the data)
+контейнер / container 2 ──┘`,
+      },
+    ],
+    videos: [
+      {"id":"gAkwW2tuIqE","title":"Learn Docker in 7 Easy Steps - Full Beginner's Tutorial","by":"Fireship","minutes":11,"note":["За „Image и контейнер“ (DOCKER-001), с Node.js проект.","For “Image and container” (DOCKER-001), with a Node.js project."]},
+      {"id":"A9bA5HpOk30","title":"Docker Compose Tutorial with PostgreSQL and Node.js","by":"Ben Awad","minutes":12,"note":["За „Няколко контейнера заедно“ (DOCKER-002). Клипчето е старо: файлът вече се казва `compose.yaml`, а командата е `docker compose`, без тире.","For “Several containers together” (DOCKER-002). The video is old: the file is now called `compose.yaml` and the command is `docker compose`, without a dash."]},
+    ],
+    traps: [
+      ["`localhost` за адрес на базата вътре в контейнер. Там адресът е името на service-а.", "`localhost` as the address of the database inside a container. There the address is the name of the service."],
+      ["Промениш кода, а контейнерът върви със стария. Image-ът не се сменя сам: пусни `docker compose up --build`.", "You change the code, but the container runs the old one. The image doesn't change by itself: run `docker compose up --build`."],
+    ],
+  },
   cicd: {
     idea: [
       "Човек забравя да пусне тестовете, а машината не. **CI/CD** значи, че след всеки push една чужда, чиста машина проверява кода и пуска онлайн само това, което минава.",

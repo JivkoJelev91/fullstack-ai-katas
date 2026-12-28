@@ -1654,6 +1654,55 @@ const seats = new Map([["first", "Ana"], ["second", "Boris"]]);
 console.log([...seats.keys()]); // → [ 'first', 'second' ], в реда на добавяне / in the order of adding`,
     },
   },
+  docker: {
+    "Image and container": {
+      say: [
+        "Готов image от интернет: два контейнера с две версии на Node, без да инсталираш нищо. `--rm` маха контейнера, щом свърши.",
+        "A ready image from the internet: two containers with two versions of Node, without installing anything. `--rm` removes the container when it ends.",
+      ],
+      lang: "sh",
+      code: `docker run --rm node:22-alpine node -p "process.version.split('.')[0]"
+# → v22
+docker run --rm node:24-alpine node -p "process.version.split('.')[0]"
+# → v24`,
+    },
+    "Several containers together": {
+      say: [
+        "Файл `compose.yaml` с Redis (бърза база в паметта) и програма, която го пита „там ли си?“. Адресът е името `cache`.",
+        "A file `compose.yaml` with Redis (a fast in-memory database) and a program that asks it “are you there?”. The address is the name `cache`.",
+      ],
+      lang: "sh",
+      code: `services:
+  cache:
+    image: redis:8-alpine
+    healthcheck:
+      # готов ли си? / are you ready?
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+
+  hello:
+    image: redis:8-alpine
+    # cache = името на service-а / the service name
+    command: redis-cli -h cache ping
+    depends_on:
+      cache:
+        condition: service_healthy
+
+# docker compose run --rm hello   → PONG`,
+    },
+    "Data that stays": {
+      say: [
+        "Първият контейнер пише в volume `notes` и изчезва. Вторият е нов, но намира файла.",
+        "The first container writes in the volume `notes` and is gone. The second one is new, but it finds the file.",
+      ],
+      lang: "sh",
+      code: `docker run --rm -v notes:/data alpine sh -c "echo milk > /data/list.txt"
+docker run --rm -v notes:/data alpine cat /data/list.txt   # → milk
+
+# изтрива данните завинаги / deletes the data forever
+docker volume rm notes`,
+    },
+  },
   cicd: {
     "Tests on every push": {
       say: [

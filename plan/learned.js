@@ -812,6 +812,21 @@ window.LEARNED = {
     [["Как работи","How it works"],["След всяка стъпка състоянието се записва под номера на разговора. При ново съобщение графът зарежда точно този разговор и добавя към него.","After every step the state is saved under the conversation's number. On a new message the graph loads exactly this conversation and adds to it."]],
     [["Защо е важно","Why it matters"],["Без отделни номера хората биха виждали чужди разговори. Паметта в самата програма изчезва при рестарт, затова в реален продукт се пази в база.","Without separate numbers people would see each other's conversations. Memory inside the program disappears on a restart, so a real product keeps it in a database."]],
   ],
+  "DOCKER-001": [
+    [["Какво учи","What it teaches"],["Приложението върви от готов пакет, а не от твоя компютър.","The app runs from a ready package, not from your computer."]],
+    [["Как работи","How it works"],["Пакетът се прави веднъж и не се променя. От него се пускат колкото трябва работещи копия, а настройките и тайните идват отвън.","The package is made once and doesn't change. As many running copies as needed start from it, and the settings and secrets come from outside."]],
+    [["Защо е важно","Why it matters"],["Един и същ пакет минава през тестовете и отива при хората. Така няма „при мен работи“.","The same package goes through the tests and to the people. So there is no “it works on my computer”."]],
+  ],
+  "DOCKER-002": [
+    [["Какво учи","What it teaches"],["Няколко програми, описани и пуснати като едно цяло.","Several programs, described and started as one."]],
+    [["Как работи","How it works"],["Един файл казва кои програми трябват, как се намират една друга по име и коя коя чака.","One file says which programs are needed, how they find each other by name and which one waits for which."]],
+    [["Защо е важно","Why it matters"],["Нов човек в екипа пуска проекта за минути, вместо цял ден да инсталира бази и версии. И това е първото, което някой ще пробва от твоето портфолио.","A new person on the team starts the project in minutes instead of installing databases and versions all day. It is also the first thing someone will try from your portfolio."]],
+  ],
+  "DOCKER-003": [
+    [["Какво учи","What it teaches"],["Разделяне на програмата от данните ѝ.","Keeping the program apart from its data."]],
+    [["Как работи","How it works"],["Работещото копие може да се махне и смени по всяко време, а данните стоят на отделно място и се закачат за новото.","The running copy can be removed and replaced at any time, while the data stays in a separate place and is attached to the new one."]],
+    [["Защо е важно","Why it matters"],["Нова версия означава ново копие. Ако данните са вътре в него, всяко обновяване ги изтрива.","A new version means a new copy. If the data is inside it, every update deletes it."]],
+  ],
   "CICD-001": [
     [["Какво учи","What it teaches"],["Автоматична проверка на всяка промяна.","An automatic check of every change."]],
     [["Как работи","How it works"],["При всеки push нова, празна машина сваля кода, инсталира точните версии на библиотеките и пуска проверките.","On every push a new, empty machine gets the code, installs the exact versions of the libraries and runs the checks."]],
