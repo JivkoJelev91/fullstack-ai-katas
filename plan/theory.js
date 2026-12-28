@@ -597,8 +597,8 @@ home  12:00 And milk (id 5)   ← по-голямо id / bigger id`,
         id: "An ORM: SQL through objects", h: ["ORM: SQL през обекти (Prisma)", "An ORM: SQL through objects (Prisma)"],
         tasks: ["BACKEND-030"],
         p: [
-          "В повечето TypeScript проекти обикновените заявки не се пишат като текст. Пише ги **ORM** (object-relational mapping): библиотека, при която викаш функция с обект, а тя прави SQL-а и връща обекти. Най-познатите за TypeScript са **Prisma** и **Drizzle**.\n\nТаблиците се описват веднъж във файл (**schema**). От него Prisma прави типове, затова сгрешено име на колона се подчертава още в редактора. В чист SQL същата грешка идва чак когато заявката тръгне. Стойностите се подават отделно от SQL-а, така че обикновените заявки са защитени от SQL injection.\n\nORM не заменя SQL. Когато заявката е бавна, гледаш какъв SQL е направил. А някои неща не може да изрази, например търсене по смисъл с pgvector. Тогава пишеш SQL на ръка през същия клиент, с `$queryRaw`. Честата практика е и двете: ORM за простото, SQL за сложното.",
-          "In most TypeScript projects the simple queries aren't written as text. An **ORM** (object-relational mapping) writes them: a library where you call a function with an object, and it makes the SQL and returns objects. The best known for TypeScript are **Prisma** and **Drizzle**.\n\nThe tables are described once in a file (a **schema**). From it Prisma makes types, so a wrong column name is underlined already in the editor. In plain SQL the same mistake shows up only when the query runs. The values are sent apart from the SQL, so the normal queries are protected from SQL injection.\n\nAn ORM doesn't replace SQL. When a query is slow, you look at the SQL it made. And some things it can't express, for example search by meaning with pgvector. Then you write SQL by hand through the same client, with `$queryRaw`. The common practice is both: an ORM for the simple, SQL for the complex.",
+          "В повечето TypeScript проекти обикновените заявки не се пишат като текст. Пише ги **ORM** (object-relational mapping): библиотека, при която викаш функция с обект, а тя прави SQL-а и връща обекти. Най-познатите за TypeScript са **Prisma** и **Drizzle**.\n\nТаблиците се описват веднъж във файл (**schema**). От него Prisma прави типове, затова сгрешено име на колона се подчертава още в редактора. В чист SQL същата грешка идва чак когато заявката тръгне. Стойностите се подават отделно от SQL-а, така че обикновените заявки са защитени от SQL injection.\n\nORM не заменя SQL. Когато заявката е бавна, гледаш какъв SQL е направил. А някои неща не може да изрази, например търсене по смисъл с pgvector (добавка за PostgreSQL, ползва се в RAG). Тогава пишеш SQL на ръка през същия клиент, с `$queryRaw`. Честата практика е и двете: ORM за простото, SQL за сложното.",
+          "In most TypeScript projects the simple queries aren't written as text. An **ORM** (object-relational mapping) writes them: a library where you call a function with an object, and it makes the SQL and returns objects. The best known for TypeScript are **Prisma** and **Drizzle**.\n\nThe tables are described once in a file (a **schema**). From it Prisma makes types, so a wrong column name is underlined already in the editor. In plain SQL the same mistake shows up only when the query runs. The values are sent apart from the SQL, so the normal queries are protected from SQL injection.\n\nAn ORM doesn't replace SQL. When a query is slow, you look at the SQL it made. And some things it can't express, for example search by meaning with pgvector (an add-on for PostgreSQL, used in RAG). Then you write SQL by hand through the same client, with `$queryRaw`. The common practice is both: an ORM for the simple, SQL for the complex.",
         ],
         code: `where:   { city: "Oslo" }    →  WHERE city = 'Oslo'
 orderBy: { name: "asc" }     →  ORDER BY name ASC
@@ -607,7 +607,7 @@ select:  { name: true }      →  SELECT name`,
     ],
     videos: [
       {"id":"9yeOJ0ZMUYw","title":"SQL Joins Explained","by":"Socratica","minutes":10},
-      {"id":"p3qvj9hO_Bo","title":"Learn SQL In 60 Minutes","by":"Web Dev Simplified","minutes":56},
+      {"id":"Oy2NpxfV9ok","title":"Understand SQL Transactions in 5 Minutes","by":"Unwired","minutes":5,"note":["За „Транзакция: и двете или нищо“ (BACKEND-006), с PostgreSQL.","For “A transaction: both or nothing” (BACKEND-006), with PostgreSQL."]},
       {"id":"rLRIB6AF2Dg","title":"Prisma in 100 Seconds","by":"Fireship","minutes":3,"note":["За „ORM: SQL през обекти“ (BACKEND-030).","For “An ORM: SQL through objects” (BACKEND-030)."]},
     ],
     traps: [
@@ -1632,7 +1632,6 @@ DATABASE_URL is missing  → приложението не тръгва / the ap
       },
     ],
     videos: [
-      {"id":"d-VKYF4Zow0","title":"Build and Deploy a RAG Chatbot with JavaScript, LangChain.js, Next.js, Vercel, OpenAI","by":"freeCodeCamp.org","minutes":111,"note":["Кодът е за по-стара версия. Гледай идеите, имената вземи от задачите.","The code is for an older version. Watch for the ideas and take the names from the tasks."]},
       {"id":"mwN75EiGfCE","title":"Agentic AI System Design Explained in 27 Minutes","by":"Aishwarya Srinivasan","minutes":27},
     ],
     traps: [
@@ -1845,8 +1844,8 @@ I'm looking for a role where I build AI features for real users.`,
     ],
     videos: [
       {"id":"ld0cvWnrVsU","title":"Cracking the Behavioral Interview for Software Developers","by":"Keep On Coding","minutes":8},
-      {"id":"yju4zwKSriI","title":"Senior Software Engineer Mock Technical Interview (Coding/Algorithms in JavaScript)","by":"DonTheDeveloper","minutes":64},
-      {"id":"icd5KdbtwxM","title":"WHAT DO THEY ASK in an AI System Design Interview?","by":"Think in Models","minutes":62},
+      {"id":"Q4C3ZRJLnac","title":"How to Solve ANY Coding Interview Question in 6 Steps","by":"Anthony D. Mays","minutes":13,"note":["За „Код на живо: 45 минути“.","For “Live coding: 45 minutes”."]},
+      {"id":"w5NsOSa-iQY","title":"RAG Interview Questions & Answers (Explained With Diagrams, Not Definitions)","by":"DataCamp","minutes":8,"note":["За „AI system design с пример“: 15 въпроса за RAG с картинки.","For “AI system design with an example”: 15 questions about RAG with diagrams."]},
     ],
     traps: [
       ["Мълчиш, докато мислиш. Интервюиращият не вижда подхода ти. Кажи го, дори да не е готов.", "Staying silent while you think. The interviewer can't see your approach. Say it, even if it is not ready."],

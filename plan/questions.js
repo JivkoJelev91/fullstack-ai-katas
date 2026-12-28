@@ -310,7 +310,7 @@ window.QUESTIONS = {
       why: ["Викаш функция с обект, например `findMany({ where: { city: \"Oslo\" } })`, а библиотеката праща SQL и връща обекти.","You call a function with an object, for example `findMany({ where: { city: \"Oslo\" } })`, and the library sends SQL and returns objects."] },
     { part: "An ORM: SQL through objects",
       q: ["Кога пишеш SQL на ръка, въпреки че имаш ORM?","When do you write SQL by hand even with an ORM?"],
-      a: [["При сложна заявка, например с вектори","For a complex query, for example with vectors"],["При всяко четене","On every read"],["Никога","Never"]],
+      a: [["При сложна заявка, например отчет по дни","For a complex query, for example a report by day"],["При всяко четене","On every read"],["Никога","Never"]],
       why: ["ORM не може да изрази всичко. В Prisma за това има `$queryRaw`: същият клиент, но с твой SQL.","An ORM can't express everything. Prisma has `$queryRaw` for this: the same client, but with your SQL."] },
   ],
   rag: [

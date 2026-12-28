@@ -22,6 +22,17 @@ window.STAGES = [
     {"id":"BACKEND-007","title":"Authentication Middleware","level":"1","file":"src/backend/task7/task7.md","test":"npm run test:backend:7"},
     {"id":"BACKEND-009","title":"User Isolation","level":"1","file":"src/backend/task9/task9.md","test":"npm run test:backend:9"}
   ] },
+  { id: "sql", name: ["База данни (SQL)","SQL databases (PostgreSQL)"], goal: ["Свързваш таблици и пазиш разговорите","You join tables and keep the conversations"], due: ["18 януари","18 January"], tasks: [
+    {"id":"BACKEND-003","title":"Create a Table","level":"1","file":"src/backend/task3/task3.md","test":"npm run test:backend:3"},
+    {"id":"BACKEND-004","title":"Count the Messages","level":"1","file":"src/backend/task4/task4.md","test":"npm run test:backend:4"},
+    {"id":"BACKEND-005","title":"Load More Messages","level":"1","file":"src/backend/task5/task5.md","test":"npm run test:backend:5","extra":true},
+    {"id":"BACKEND-006","title":"Both or Nothing","level":"1","file":"src/backend/task6/task6.md","test":"npm run test:backend:6"},
+    {"id":"BACKEND-026","title":"Save or Update","level":"1","file":"src/backend/task26/task26.md","test":"npm run test:backend:26","extra":true},
+    {"id":"BACKEND-028","title":"Messages per Day","level":"1","file":"src/backend/task28/task28.md","test":"npm run test:backend:28","extra":true},
+    {"id":"BACKEND-029","title":"Last Message of Every Chat","level":"2","file":"src/backend/task29/task29.md","test":"npm run test:backend:29","extra":true},
+    {"id":"BACKEND-027","title":"Who Never Wrote","level":"2","file":"src/backend/task27/task27.md","test":"npm run test:backend:27","extra":true},
+    {"id":"BACKEND-030","title":"The Same List with Prisma","level":"1","file":"src/backend/task30/task30.md","test":"npm run test:backend:30","extra":true},
+  ] },
   { id: "llm", name: ["Разговор с модел (LLM API)","LLM API basics"], goal: ["Пращаш съобщения, смяташ цената и получаваш чист JSON","You send messages, work out the cost and get clean JSON"], due: ["4 януари","4 January"], tasks: [
     {"id":"BASIC-001","title":"Build the Messages","level":"1","file":"src/ai-basics/task1/task1.md","test":"npm run test:basics:1"},
     {"id":"BASIC-002","title":"Cost by Model","level":"1","file":"src/ai-basics/task2/task2.md","test":"npm run test:basics:2"},
@@ -57,17 +68,6 @@ window.STAGES = [
     {"id":"SDK-006","title":"What the Agent Did","level":"1","file":"src/ai-sdk/task6/task6.md","test":"npm run test:sdk:6"},
     {"id":"SDK-004","title":"Stream to the Browser","level":"1","file":"src/ai-sdk/task4/task4.md","test":"npm run test:sdk:4"},
     {"id":"SDK-007","title":"A Cheap Model for Short Questions","level":"1","file":"src/ai-sdk/task7/task7.md","test":"npm run test:sdk:7"},
-  ] },
-  { id: "sql", name: ["База данни (SQL)","SQL databases (PostgreSQL)"], goal: ["Свързваш таблици и пазиш разговорите","You join tables and keep the conversations"], due: ["18 януари","18 January"], tasks: [
-    {"id":"BACKEND-003","title":"Create a Table","level":"1","file":"src/backend/task3/task3.md","test":"npm run test:backend:3"},
-    {"id":"BACKEND-004","title":"Count the Messages","level":"1","file":"src/backend/task4/task4.md","test":"npm run test:backend:4"},
-    {"id":"BACKEND-005","title":"Load More Messages","level":"1","file":"src/backend/task5/task5.md","test":"npm run test:backend:5","extra":true},
-    {"id":"BACKEND-006","title":"Both or Nothing","level":"1","file":"src/backend/task6/task6.md","test":"npm run test:backend:6"},
-    {"id":"BACKEND-026","title":"Save or Update","level":"1","file":"src/backend/task26/task26.md","test":"npm run test:backend:26","extra":true},
-    {"id":"BACKEND-028","title":"Messages per Day","level":"1","file":"src/backend/task28/task28.md","test":"npm run test:backend:28","extra":true},
-    {"id":"BACKEND-029","title":"Last Message of Every Chat","level":"2","file":"src/backend/task29/task29.md","test":"npm run test:backend:29","extra":true},
-    {"id":"BACKEND-027","title":"Who Never Wrote","level":"2","file":"src/backend/task27/task27.md","test":"npm run test:backend:27","extra":true},
-    {"id":"BACKEND-030","title":"The Same List with Prisma","level":"1","file":"src/backend/task30/task30.md","test":"npm run test:backend:30","extra":true},
   ] },
   { id: "rag", name: ["RAG","RAG (Retrieval-Augmented Generation)"], goal: ["Моделът отговаря от твоите документи, с цитати","The model answers from your documents, with citations"], due: ["18 януари","18 January"], tasks: [
     {"id":"BASIC-007","title":"Cosine Similarity","level":"1","file":"src/ai-basics/task7/task7.md","test":"npm run test:basics:7"},
