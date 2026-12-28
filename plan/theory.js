@@ -89,98 +89,11 @@ token: "Bearer abc" → userId = "ana"        ✓ проверено / checked`,
   boris → вижда, не променя / sees, can't change → 403
   admin → вижда, променя / sees, changes        → 200`,
       },
-      {
-        id: "An ORM: tables as objects", h: ["ORM: таблиците като обекти (Prisma)","An ORM: tables as objects (Prisma)"], group: ["Express с Prisma","Express with Prisma"], extra: true,
-        tasks: ["BACKEND-031"],
-        p: [
-          "Данните на едно приложение са в таблици: потребители, разговори, съобщения. Всяка таблица е като масив от обекти с еднаква форма, но стои в базата и остава след рестарт.\n\nВ TypeScript проект обикновено не пишеш SQL за нея. Ползваш **ORM** (object-relational mapping): библиотека, при която викаш функция с обект, а тя праща SQL и ти връща обекти. Най-познатите са **Prisma** и **Drizzle**.\n\nТаблиците се описват веднъж в `prisma/schema.prisma`. От този файл Prisma прави типове, затова сгрешено име на колона се подчертава още в редактора. `findMany` връща много редове, `findFirst` един ред или `null`, `create` записва, `update` сменя, `delete` трие. `where` казва кои редове, `orderBy` в какъв ред, `select` кои колони.\n\nВ Express Prisma клиентът се създава веднъж и се подава на приложението. Всеки route го ползва с `await`.",
-          "The data of an app is in tables: users, conversations, messages. Every table is like an array of objects with the same shape, but it lives in the database and stays after a restart.\n\nIn a TypeScript project you usually don't write SQL for it. You use an **ORM** (object-relational mapping): a library where you call a function with an object, and it sends the SQL and gives you objects back. The best known are **Prisma** and **Drizzle**.\n\nThe tables are described once in `prisma/schema.prisma`. From this file Prisma makes types, so a wrong column name is underlined already in the editor. `findMany` gives many rows, `findFirst` one row or `null`, `create` saves, `update` changes, `delete` deletes. `where` says which rows, `orderBy` in what order, `select` which columns.\n\nIn Express the Prisma client is created once and given to the app. Every route uses it with `await`.",
-        ],
-        code: `where:   { city: "Oslo" }    →  WHERE city = 'Oslo'
-orderBy: { name: "asc" }     →  ORDER BY name ASC
-select:  { name: true }      →  SELECT name`,
-      },
-      {
-        id: "The database keeps the rules", h: ["Базата пази правилата (constraints)","The database keeps the rules (constraints)"], group: ["Express с Prisma","Express with Prisma"], extra: true,
-        tasks: ["BACKEND-032"],
-        p: [
-          "Базата може да **отказва лоши данни**, дори когато в кода ти има бъг. Правилата за това се наричат **constraints** и в Prisma се пишат до колоната: `@id` (главният ключ на реда), `@unique` (две еднакви стойности не може), `@relation` (сочи към ред от друга таблица, който трябва да съществува). Колона без `?` не може да е празна.\n\nЗащо не стига да провериш в кода „има ли го вече“? Две заявки в един и същи момент питат, и двете виждат „няма го“ и двете записват. Това се нарича **race condition**. С `@unique` базата приема едната и отказва другата.\n\nКогато базата откаже, Prisma хвърля грешка с код. `P2002` значи „такава стойност вече има“. Това не е счупен сървър, затова route-ът връща **409 Conflict** (сблъсък с това, което вече е записано), а не 500.",
-          "The database can **refuse bad data**, even when your code has a bug. The rules for this are called **constraints**, and in Prisma you write them next to the column: `@id` (the main key of the row), `@unique` (no two equal values), `@relation` (points to a row of another table, which must exist). A column without `?` can't be empty.\n\nWhy isn't it enough to check in code \"is it there already\"? Two requests at the same moment ask, both see \"not there\" and both save. This is called a **race condition**. With `@unique` the database accepts one and refuses the other.\n\nWhen the database refuses, Prisma throws an error with a code. `P2002` means \"there is such a value already\". This is not a broken server, so the route returns **409 Conflict** (it clashes with what is already saved), not 500.",
-        ],
-        code: `1:  има ли го? / is it there?  → не / no  → запис / save  ✓
-2:  има ли го? / is it there?  → не / no  → запис / save  ✗
-                                            P2002 → 409`,
-      },
-      {
-        id: "A transaction: both or nothing", h: ["Транзакция: и двете или нищо (atomicity, ACID)","A transaction: both or nothing (atomicity, ACID)"], group: ["Express с Prisma","Express with Prisma"], extra: true,
-        tasks: ["BACKEND-033"],
-        pic: "transaction",
-        p: [
-          "Понякога две записвания имат смисъл само заедно: парите излизат от една сметка и влизат в друга. Ако първото мине, а второто се провали, остават счупени данни.\n\n**Транзакцията** ги групира. В Prisma това е `db.$transaction([ ... ])` с няколко заявки в масив. Ако една се провали, всички се отменят, като че ли нищо не е станало, и `$transaction` хвърля грешката. Това „всичко или нищо“ се нарича **atomicity**, буквата A в **ACID**.\n\nОтдолу Prisma праща три SQL команди, за които питат на интервю: `BEGIN` започва, `COMMIT` записва всичко наведнъж, `ROLLBACK` отменя всичко.\n\nВ транзакцията влизат само записите в базата. Бавна работа, като заявка към друг сървър, се прави преди нея. Иначе транзакцията стои отворена и другите заявки я чакат.",
-          "Sometimes two saves make sense only together: money leaves one account and enters another. If the first works and the second fails, broken data stays.\n\nA **transaction** groups them. In Prisma this is `db.$transaction([ ... ])` with several queries in an array. If one fails, all are undone, as if nothing happened, and `$transaction` throws the error. This \"all or nothing\" is called **atomicity**, the letter A in **ACID**.\n\nUnderneath Prisma sends three SQL commands that interviews ask about: `BEGIN` starts, `COMMIT` saves everything at once, `ROLLBACK` undoes everything.\n\nOnly the saves in the database go into the transaction. Slow work, like a request to another server, is done before it. Otherwise the transaction stays open and other queries wait for it.",
-        ],
-      },
-      {
-        id: "Load more: pages with a cursor", h: ["Зареди още: страници с курсор (cursor pagination)","Load more: pages with a cursor (cursor pagination)"], group: ["Express с Prisma","Express with Prisma"], extra: true,
-        tasks: ["BACKEND-034"],
-        p: [
-          "Дълъг разговор не се зарежда наведнъж. Екранът казва „имам до номер 20, дай ми следващите“. Това число е **курсорът**: id-то на последния ред, който вече имаш.\n\nВ Prisma взимаш редовете с id по-голямо от курсора (`gt`), подредени по id, и спираш след N (`take`). Другият начин е `skip` (прескочи първите N, в SQL `OFFSET`). Той се бърка, когато междувременно се добавят или изтрият редове, и става бавен при много редове, защото базата минава през всички прескочени.\n\nОтговорът казва и дали има още, за да знае екранът да покаже ли бутона „Зареди още“.",
-          "A long conversation isn't loaded all at once. The screen says \"I have up to number 20, give me the next ones\". That number is the **cursor**: the id of the last row you already have.\n\nIn Prisma you take the rows with an id greater than the cursor (`gt`), ordered by id, and stop after N (`take`). The other way is `skip` (skip the first N, in SQL `OFFSET`). It gets confused when rows are added or deleted meanwhile, and it gets slow with many rows, because the database goes through all the skipped ones.\n\nThe response also says if there is more, so the screen knows whether to show the \"Load more\" button.",
-        ],
-        code: `екран / screen: 1 2     ред 1 е изтрит / row 1 is deleted
-skip 2   →  4 5   ✗ 3 липсва / 3 is missed
-id > 2   →  3 4   ✓`,
-      },
-      {
-        id: "Deleting with everything inside", h: ["Триене заедно със свързаното (cascade)","Deleting with everything inside (cascade)"], group: ["Express с Prisma","Express with Prisma"], extra: true,
-        tasks: ["BACKEND-035"],
-        p: [
-          "Поръчка има редове с продукти. Ако изтриеш само поръчката, редовете ѝ сочат към нещо, което го няма. Затова в `schema.prisma` казваш какво да стане с тях: `onDelete: Cascade` ги трие заедно с поръчката, а `onDelete: Restrict` не позволява да я изтриеш, докато има такива.\n\nИзбираш според данните. Съобщенията нямат смисъл без разговора си → `Cascade`. Клиент с поръчки не бива да изчезне случайно → `Restrict`.\n\nКой може да трие? Слагаш собственика направо в условието на заявката: „изтрий ред 5, **който е на Ана**“. Ако редът е чужд, условието не намира нищо и нищо не се трие. Така няма как да забравиш проверката между търсенето и триенето. За клиента чуждото и липсващото изглеждат еднакво: 404.",
-          "An order has rows with products. If you delete only the order, its rows point to something that isn't there. So in `schema.prisma` you say what happens to them: `onDelete: Cascade` deletes them together with the order, and `onDelete: Restrict` doesn't let you delete it while there are any.\n\nYou choose by the data. Messages make no sense without their conversation → `Cascade`. A customer with orders must not disappear by accident → `Restrict`.\n\nWho may delete? You put the owner right into the condition of the query: \"delete row 5 **that belongs to Ana**\". If the row is someone else's, the condition finds nothing and nothing is deleted. So you can't forget the check between the search and the delete. For the client someone else's and missing look the same: 404.",
-        ],
-        code: `Order 7 ── OrderItem 1, 2, 3
-Cascade:   delete Order 7 → и / also 1, 2, 3
-Restrict:  delete Order 7 → грешка / error`,
-      },
-      {
-        id: "JOIN: connecting tables by id", h: ["JOIN и LEFT JOIN: свързваш таблици по id","JOIN and LEFT JOIN: connecting tables by id"], group: ["Express с Prisma: SQL за интервю","Express with Prisma: SQL for interviews"], extra: true,
-        pic: "join",
-        p: [
-          "Когато в Prisma напишеш `include` или `select` с друга таблица, редовете се свързват по id. В SQL това е `JOIN` и е един от честите SQL въпроси на интервю.\n\n`JOIN` пази само редовете, които имат двойка. `LEFT JOIN` пази **всички** редове от лявата таблица; където няма двойка, колоните отдясно са `NULL` (няма стойност). Затова автор без книги остава само с `LEFT JOIN`.\n\n`GROUP BY` събира редовете с еднаква стойност в един, а `COUNT` казва колко са. Заедно отговарят на „по колко книги има всеки автор“. В Prisma това е `_count`.",
-          "When you write `include` or `select` with another table in Prisma, the rows are connected by id. In SQL this is a `JOIN`, and it is one of the common SQL questions in interviews.\n\n`JOIN` keeps only the rows that have a pair. `LEFT JOIN` keeps **all** rows of the left table; where there is no pair, the columns on the right are `NULL` (no value). So an author without books stays only with `LEFT JOIN`.\n\n`GROUP BY` puts the rows with the same value into one, and `COUNT` says how many there are. Together they answer \"how many books does each author have\". In Prisma this is `_count`.",
-        ],
-      },
-      {
-        id: "An index: finding without reading everything", h: ["Индекс: намираш, без да четеш всичко","An index: finding without reading everything"], group: ["Express с Prisma: SQL за интервю","Express with Prisma: SQL for interviews"], extra: true,
-        p: [
-          "Без индекс базата чете цялата таблица, за да намери съобщенията на един разговор. **Индексът** е като азбучния указател в края на книга: подреден списък, който казва къде е редът.\n\nВ Prisma го слагаш в модела: `@@index([conversationId])`. `@id` и `@unique` имат индекс и без да пишеш нищо. Колоната, която сочи към друга таблица, няма, а по нея се търси най-често.\n\nЦената: всеки запис обновява и индекса, затова не слагаш индекс на всяка колона, а само на тези, по които търсиш или подреждаш.\n\nНа въпроса „заявката е бавна, какво правиш“ отговорът започва с `EXPLAIN ANALYZE`: показва как базата я изпълнява. `Seq Scan` значи, че чете цялата таблица, `Index Scan` значи, че ползва индекс.",
-          "Without an index the database reads the whole table to find the messages of one conversation. An **index** is like the one at the back of a book: a sorted list that says where the row is.\n\nIn Prisma you put it in the model: `@@index([conversationId])`. `@id` and `@unique` have an index without writing anything. The column that points to another table doesn't, and it is the one you search by most often.\n\nThe price: every save updates the index too, so you don't put an index on every column, only on the ones you search or sort by.\n\nTo \"the query is slow, what do you do\" the answer starts with `EXPLAIN ANALYZE`: it shows how the database runs it. `Seq Scan` means it reads the whole table, `Index Scan` means it uses an index.",
-        ],
-      },
-      {
-        id: "N+1: a query inside a loop", h: ["N+1: заявка в цикъл","N+1: a query inside a loop"], group: ["Express с Prisma: SQL за интервю","Express with Prisma: SQL for interviews"], extra: true,
-        p: [
-          "Взимаш 100 автора с една заявка. После в цикъл правиш по още една за книгите на всеки. Стават 101 заявки вместо една-две. На твоя компютър с 3 автора нищо не личи, а с истински данни страницата става бавна. Това е **проблемът N+1**.\n\nС ORM се прави лесно, без да се усетиш, защото заявката изглежда като обикновена функция. Познаваш го по `await db...` вътре в цикъл.\n\nПоправката е да поискаш свързаните редове наведнъж: в Prisma с `include` или `select`, в SQL с `JOIN`.",
-          "You get 100 authors with one query. Then in a loop you make one more for the books of each. That makes 101 queries instead of one or two. On your computer with 3 authors nothing shows, but with real data the page gets slow. This is the **N+1 problem**.\n\nWith an ORM it is easy to do without noticing, because the query looks like a normal function. You recognise it by `await db...` inside a loop.\n\nThe fix is to ask for the connected rows at once: in Prisma with `include` or `select`, in SQL with a `JOIN`.",
-        ],
-      },
-      {
-        id: "SQL injection: text that becomes a command", h: ["SQL injection: текст, който става команда","SQL injection: text that becomes a command"], group: ["Express с Prisma: SQL за интервю","Express with Prisma: SQL for interviews"], extra: true,
-        p: [
-          "Ако залепиш текста на потребителя в SQL, той вече не е само текст. Някой пише `nobody' OR '1'='1` в полето за име. Кавичката затваря стойността, а остатъкът става част от командата: „или 1 е равно на 1“, което е вярно за всеки ред. Базата връща всички. Това е **SQL injection**.\n\nПазиш се, като подаваш стойностите **отделно** от SQL-а, като параметри. Тогава базата ги гледа само като текст. Prisma го прави вместо теб в `findMany`, `create` и другите функции.\n\nОпасното място при Prisma е `$queryRawUnsafe` със залепен текст. Когато ти трябва суров SQL, например за търсене по вектори в RAG, ползвай `$queryRaw`: той праща стойностите като параметри.",
-          "If you glue the user's text into the SQL, it isn't only text any more. Someone types `nobody' OR '1'='1` in the name field. The quote closes the value, and the rest becomes part of the command: \"or 1 equals 1\", which is true for every row. The database returns all of them. This is **SQL injection**.\n\nYou protect yourself by sending the values **apart** from the SQL, as parameters. Then the database sees them only as text. Prisma does it for you in `findMany`, `create` and the other functions.\n\nThe dangerous place with Prisma is `$queryRawUnsafe` with glued text. When you need raw SQL, for example for vector search in RAG, use `$queryRaw`: it sends the values as parameters.",
-        ],
-      },
     ],
     videos: [
       {"id":"XBu54nfzxAQ","title":"Backend web development - a complete overview","by":"SuperSimpleDev","minutes":13},
       {"id":"lY6icfhap2o","title":"Learn Express Middleware In 14 Minutes","by":"Web Dev Simplified","minutes":15},
       {"id":"SccSCuHhOw0","title":"Learn Express JS In 35 Minutes","by":"Web Dev Simplified","minutes":36},
-      {"id":"rLRIB6AF2Dg","title":"Prisma in 100 Seconds","by":"Fireship","minutes":3,"note":["За „ORM: таблиците като обекти“ (BACKEND-031).","For “An ORM: tables as objects” (BACKEND-031)."]},
-      {"id":"Oy2NpxfV9ok","title":"Understand SQL Transactions in 5 Minutes","by":"Unwired","minutes":5,"note":["За „Транзакция: и двете или нищо“ (BACKEND-033).","For “A transaction: both or nothing” (BACKEND-033)."]},
-      {"id":"9yeOJ0ZMUYw","title":"SQL Joins Explained","by":"Socratica","minutes":10,"note":["За „JOIN и LEFT JOIN“.","For “JOIN and LEFT JOIN”."]},
-      {"id":"fsG1XaZEa78","title":"SQL Index | Indexes in SQL | Database Index","by":"Socratica","minutes":10,"note":["За „Индекс“.","For “An index”."]},
-      {"id":"QNgmrDKEPtE","title":"100 Orders, 101 Queries: The N+1 Problem","by":"Amigoscode","minutes":1,"note":["За „N+1: заявка в цикъл“.","For “N+1: a query inside a loop”."]},
     ],
     traps: [
       ["Забравено `return` след `res.json(...)`: кодът продължава и праща втори отговор.", "A missing `return` after `res.json(...)`: the code continues and sends a second response."],
@@ -194,6 +107,111 @@ Restrict:  delete Order 7 → грешка / error`,
       ["Къде обработваш грешките в Express?","Where do you handle errors in Express?","На едно място: в error middleware, функция с четири параметъра `(err, req, res, next)`. Кодът само хвърля грешката, а тя избира статуса. Подробностите отиват в лога, а клиентът вижда кратко съобщение.","In one place: in an error middleware, a function with four parameters `(err, req, res, next)`. The code just throws the error, and this function picks the status. The details go to the log, and the client sees a short message."],
       ["Идва заявка с грешни данни. Какво правиш?","A request comes with wrong data. What do you do?","Проверявам данните в самото начало, преди базата и модела. Ползвам Zod схема: описание кои полета трябва да има и какъв тип са. Ако нещо не пасва, връщам 400 (грешна заявка) и казвам кое поле е сбъркано.","I check the data at the very start, before the database and the model. I use a Zod schema: a description of which fields there must be and their types. If something doesn't fit, I return 400 (bad request) and say which field is wrong."],
       ["Списъкът има 10 000 записа. Как го връщаш?","The list has 10,000 records. How do you return it?","На страници, например по 20, и казвам колко са общо. Слагам и горна граница, за да не може някой да поиска всичко наведнъж. Филтрите и подредбата идват от адреса, например `?category=books&page=2`.","In pages, for example 20 at a time, and I say how many there are in total. I also set an upper limit, so nobody can ask for everything at once. The filters and the order come from the address, for example `?category=books&page=2`."],
+    ],
+  },
+
+  prisma: {
+    idea: [
+      "Досега данните бяха в масив и изчезваха при рестарт. Тук същите endpoint-и ги пазят в база, а Prisma праща SQL-а вместо теб. Накрая са и нещата за базите, за които питат на интервю.",
+      "Until now the data was in an array and disappeared on a restart. Here the same endpoints keep it in a database, and Prisma sends the SQL for you. At the end are the database topics that interviews ask about.",
+    ],
+    parts: [
+      {
+        id: "An ORM: tables as objects", h: ["ORM: таблиците като обекти (Prisma)","An ORM: tables as objects (Prisma)"],
+        tasks: ["BACKEND-031"],
+        p: [
+          "Данните на едно приложение са в таблици: потребители, разговори, съобщения. Всяка таблица е като масив от обекти с еднаква форма, но стои в базата и остава след рестарт.\n\nВ TypeScript проект обикновено не пишеш SQL за нея. Ползваш **ORM** (object-relational mapping): библиотека, при която викаш функция с обект, а тя праща SQL и ти връща обекти. Най-познатите са **Prisma** и **Drizzle**.\n\nТаблиците се описват веднъж в `prisma/schema.prisma`. От този файл Prisma прави типове, затова сгрешено име на колона се подчертава още в редактора. `findMany` връща много редове, `findFirst` един ред или `null`, `create` записва, `update` сменя, `delete` трие. `where` казва кои редове, `orderBy` в какъв ред, `select` кои колони.\n\nВ Express Prisma клиентът се създава веднъж и се подава на приложението. Всеки route го ползва с `await`.",
+          "The data of an app is in tables: users, conversations, messages. Every table is like an array of objects with the same shape, but it lives in the database and stays after a restart.\n\nIn a TypeScript project you usually don't write SQL for it. You use an **ORM** (object-relational mapping): a library where you call a function with an object, and it sends the SQL and gives you objects back. The best known are **Prisma** and **Drizzle**.\n\nThe tables are described once in `prisma/schema.prisma`. From this file Prisma makes types, so a wrong column name is underlined already in the editor. `findMany` gives many rows, `findFirst` one row or `null`, `create` saves, `update` changes, `delete` deletes. `where` says which rows, `orderBy` in what order, `select` which columns.\n\nIn Express the Prisma client is created once and given to the app. Every route uses it with `await`.",
+        ],
+        code: `where:   { city: "Oslo" }    →  WHERE city = 'Oslo'
+orderBy: { name: "asc" }     →  ORDER BY name ASC
+select:  { name: true }      →  SELECT name`,
+      },
+      {
+        id: "The database keeps the rules", h: ["Базата пази правилата (constraints)","The database keeps the rules (constraints)"],
+        tasks: ["BACKEND-032"],
+        p: [
+          "Базата може да **отказва лоши данни**, дори когато в кода ти има бъг. Правилата за това се наричат **constraints** и в Prisma се пишат до колоната: `@id` (главният ключ на реда), `@unique` (две еднакви стойности не може), `@relation` (сочи към ред от друга таблица, който трябва да съществува). Колона без `?` не може да е празна.\n\nЗащо не стига да провериш в кода „има ли го вече“? Две заявки в един и същи момент питат, и двете виждат „няма го“ и двете записват. Това се нарича **race condition**. С `@unique` базата приема едната и отказва другата.\n\nКогато базата откаже, Prisma хвърля грешка с код. `P2002` значи „такава стойност вече има“. Това не е счупен сървър, затова route-ът връща **409 Conflict** (сблъсък с това, което вече е записано), а не 500.",
+          "The database can **refuse bad data**, even when your code has a bug. The rules for this are called **constraints**, and in Prisma you write them next to the column: `@id` (the main key of the row), `@unique` (no two equal values), `@relation` (points to a row of another table, which must exist). A column without `?` can't be empty.\n\nWhy isn't it enough to check in code \"is it there already\"? Two requests at the same moment ask, both see \"not there\" and both save. This is called a **race condition**. With `@unique` the database accepts one and refuses the other.\n\nWhen the database refuses, Prisma throws an error with a code. `P2002` means \"there is such a value already\". This is not a broken server, so the route returns **409 Conflict** (it clashes with what is already saved), not 500.",
+        ],
+        code: `1:  има ли го? / is it there?  → не / no  → запис / save  ✓
+2:  има ли го? / is it there?  → не / no  → запис / save  ✗
+                                            P2002 → 409`,
+      },
+      {
+        id: "A transaction: both or nothing", h: ["Транзакция: и двете или нищо (atomicity, ACID)","A transaction: both or nothing (atomicity, ACID)"],
+        tasks: ["BACKEND-033"],
+        pic: "transaction",
+        p: [
+          "Понякога две записвания имат смисъл само заедно: парите излизат от една сметка и влизат в друга. Ако първото мине, а второто се провали, остават счупени данни.\n\n**Транзакцията** ги групира. В Prisma това е `db.$transaction([ ... ])` с няколко заявки в масив. Ако една се провали, всички се отменят, като че ли нищо не е станало, и `$transaction` хвърля грешката. Това „всичко или нищо“ се нарича **atomicity**, буквата A в **ACID**.\n\nОтдолу Prisma праща три SQL команди, за които питат на интервю: `BEGIN` започва, `COMMIT` записва всичко наведнъж, `ROLLBACK` отменя всичко.\n\nВ транзакцията влизат само записите в базата. Бавна работа, като заявка към друг сървър, се прави преди нея. Иначе транзакцията стои отворена и другите заявки я чакат.",
+          "Sometimes two saves make sense only together: money leaves one account and enters another. If the first works and the second fails, broken data stays.\n\nA **transaction** groups them. In Prisma this is `db.$transaction([ ... ])` with several queries in an array. If one fails, all are undone, as if nothing happened, and `$transaction` throws the error. This \"all or nothing\" is called **atomicity**, the letter A in **ACID**.\n\nUnderneath Prisma sends three SQL commands that interviews ask about: `BEGIN` starts, `COMMIT` saves everything at once, `ROLLBACK` undoes everything.\n\nOnly the saves in the database go into the transaction. Slow work, like a request to another server, is done before it. Otherwise the transaction stays open and other queries wait for it.",
+        ],
+      },
+      {
+        id: "Load more: pages with a cursor", h: ["Зареди още: страници с курсор (cursor pagination)","Load more: pages with a cursor (cursor pagination)"],
+        tasks: ["BACKEND-034"],
+        p: [
+          "Дълъг разговор не се зарежда наведнъж. Екранът казва „имам до номер 20, дай ми следващите“. Това число е **курсорът**: id-то на последния ред, който вече имаш.\n\nВ Prisma взимаш редовете с id по-голямо от курсора (`gt`), подредени по id, и спираш след N (`take`). Другият начин е `skip` (прескочи първите N, в SQL `OFFSET`). Той се бърка, когато междувременно се добавят или изтрият редове, и става бавен при много редове, защото базата минава през всички прескочени.\n\nОтговорът казва и дали има още, за да знае екранът да покаже ли бутона „Зареди още“.",
+          "A long conversation isn't loaded all at once. The screen says \"I have up to number 20, give me the next ones\". That number is the **cursor**: the id of the last row you already have.\n\nIn Prisma you take the rows with an id greater than the cursor (`gt`), ordered by id, and stop after N (`take`). The other way is `skip` (skip the first N, in SQL `OFFSET`). It gets confused when rows are added or deleted meanwhile, and it gets slow with many rows, because the database goes through all the skipped ones.\n\nThe response also says if there is more, so the screen knows whether to show the \"Load more\" button.",
+        ],
+        code: `екран / screen: 1 2     ред 1 е изтрит / row 1 is deleted
+skip 2   →  4 5   ✗ 3 липсва / 3 is missed
+id > 2   →  3 4   ✓`,
+      },
+      {
+        id: "Deleting with everything inside", h: ["Триене заедно със свързаното (cascade)","Deleting with everything inside (cascade)"],
+        tasks: ["BACKEND-035"],
+        p: [
+          "Поръчка има редове с продукти. Ако изтриеш само поръчката, редовете ѝ сочат към нещо, което го няма. Затова в `schema.prisma` казваш какво да стане с тях: `onDelete: Cascade` ги трие заедно с поръчката, а `onDelete: Restrict` не позволява да я изтриеш, докато има такива.\n\nИзбираш според данните. Съобщенията нямат смисъл без разговора си → `Cascade`. Клиент с поръчки не бива да изчезне случайно → `Restrict`.\n\nКой може да трие? Слагаш собственика направо в условието на заявката: „изтрий ред 5, **който е на Ана**“. Ако редът е чужд, условието не намира нищо и нищо не се трие. Така няма как да забравиш проверката между търсенето и триенето. За клиента чуждото и липсващото изглеждат еднакво: 404.",
+          "An order has rows with products. If you delete only the order, its rows point to something that isn't there. So in `schema.prisma` you say what happens to them: `onDelete: Cascade` deletes them together with the order, and `onDelete: Restrict` doesn't let you delete it while there are any.\n\nYou choose by the data. Messages make no sense without their conversation → `Cascade`. A customer with orders must not disappear by accident → `Restrict`.\n\nWho may delete? You put the owner right into the condition of the query: \"delete row 5 **that belongs to Ana**\". If the row is someone else's, the condition finds nothing and nothing is deleted. So you can't forget the check between the search and the delete. For the client someone else's and missing look the same: 404.",
+        ],
+        code: `Order 7 ── OrderItem 1, 2, 3
+Cascade:   delete Order 7 → и / also 1, 2, 3
+Restrict:  delete Order 7 → грешка / error`,
+      },
+      {
+        id: "JOIN: connecting tables by id", h: ["JOIN и LEFT JOIN: свързваш таблици по id","JOIN and LEFT JOIN: connecting tables by id"],
+        pic: "join",
+        p: [
+          "Когато в Prisma напишеш `include` или `select` с друга таблица, редовете се свързват по id. В SQL това е `JOIN` и е един от честите SQL въпроси на интервю.\n\n`JOIN` пази само редовете, които имат двойка. `LEFT JOIN` пази **всички** редове от лявата таблица; където няма двойка, колоните отдясно са `NULL` (няма стойност). Затова автор без книги остава само с `LEFT JOIN`.\n\n`GROUP BY` събира редовете с еднаква стойност в един, а `COUNT` казва колко са. Заедно отговарят на „по колко книги има всеки автор“. В Prisma това е `_count`.",
+          "When you write `include` or `select` with another table in Prisma, the rows are connected by id. In SQL this is a `JOIN`, and it is one of the common SQL questions in interviews.\n\n`JOIN` keeps only the rows that have a pair. `LEFT JOIN` keeps **all** rows of the left table; where there is no pair, the columns on the right are `NULL` (no value). So an author without books stays only with `LEFT JOIN`.\n\n`GROUP BY` puts the rows with the same value into one, and `COUNT` says how many there are. Together they answer \"how many books does each author have\". In Prisma this is `_count`.",
+        ],
+      },
+      {
+        id: "An index: finding without reading everything", h: ["Индекс: намираш, без да четеш всичко","An index: finding without reading everything"],
+        p: [
+          "Без индекс базата чете цялата таблица, за да намери съобщенията на един разговор. **Индексът** е като азбучния указател в края на книга: подреден списък, който казва къде е редът.\n\nВ Prisma го слагаш в модела: `@@index([conversationId])`. `@id` и `@unique` имат индекс и без да пишеш нищо. Колоната, която сочи към друга таблица, няма, а по нея се търси най-често.\n\nЦената: всеки запис обновява и индекса, затова не слагаш индекс на всяка колона, а само на тези, по които търсиш или подреждаш.\n\nНа въпроса „заявката е бавна, какво правиш“ отговорът започва с `EXPLAIN ANALYZE`: показва как базата я изпълнява. `Seq Scan` значи, че чете цялата таблица, `Index Scan` значи, че ползва индекс.",
+          "Without an index the database reads the whole table to find the messages of one conversation. An **index** is like the one at the back of a book: a sorted list that says where the row is.\n\nIn Prisma you put it in the model: `@@index([conversationId])`. `@id` and `@unique` have an index without writing anything. The column that points to another table doesn't, and it is the one you search by most often.\n\nThe price: every save updates the index too, so you don't put an index on every column, only on the ones you search or sort by.\n\nTo \"the query is slow, what do you do\" the answer starts with `EXPLAIN ANALYZE`: it shows how the database runs it. `Seq Scan` means it reads the whole table, `Index Scan` means it uses an index.",
+        ],
+      },
+      {
+        id: "N+1: a query inside a loop", h: ["N+1: заявка в цикъл","N+1: a query inside a loop"],
+        p: [
+          "Взимаш 100 автора с една заявка. После в цикъл правиш по още една за книгите на всеки. Стават 101 заявки вместо една-две. На твоя компютър с 3 автора нищо не личи, а с истински данни страницата става бавна. Това е **проблемът N+1**.\n\nС ORM се прави лесно, без да се усетиш, защото заявката изглежда като обикновена функция. Познаваш го по `await db...` вътре в цикъл.\n\nПоправката е да поискаш свързаните редове наведнъж: в Prisma с `include` или `select`, в SQL с `JOIN`.",
+          "You get 100 authors with one query. Then in a loop you make one more for the books of each. That makes 101 queries instead of one or two. On your computer with 3 authors nothing shows, but with real data the page gets slow. This is the **N+1 problem**.\n\nWith an ORM it is easy to do without noticing, because the query looks like a normal function. You recognise it by `await db...` inside a loop.\n\nThe fix is to ask for the connected rows at once: in Prisma with `include` or `select`, in SQL with a `JOIN`.",
+        ],
+      },
+      {
+        id: "SQL injection: text that becomes a command", h: ["SQL injection: текст, който става команда","SQL injection: text that becomes a command"],
+        p: [
+          "Ако залепиш текста на потребителя в SQL, той вече не е само текст. Някой пише `nobody' OR '1'='1` в полето за име. Кавичката затваря стойността, а остатъкът става част от командата: „или 1 е равно на 1“, което е вярно за всеки ред. Базата връща всички. Това е **SQL injection**.\n\nПазиш се, като подаваш стойностите **отделно** от SQL-а, като параметри. Тогава базата ги гледа само като текст. Prisma го прави вместо теб в `findMany`, `create` и другите функции.\n\nОпасното място при Prisma е `$queryRawUnsafe` със залепен текст. Когато ти трябва суров SQL, например за търсене по вектори в RAG, ползвай `$queryRaw`: той праща стойностите като параметри.",
+          "If you glue the user's text into the SQL, it isn't only text any more. Someone types `nobody' OR '1'='1` in the name field. The quote closes the value, and the rest becomes part of the command: \"or 1 equals 1\", which is true for every row. The database returns all of them. This is **SQL injection**.\n\nYou protect yourself by sending the values **apart** from the SQL, as parameters. Then the database sees them only as text. Prisma does it for you in `findMany`, `create` and the other functions.\n\nThe dangerous place with Prisma is `$queryRawUnsafe` with glued text. When you need raw SQL, for example for vector search in RAG, use `$queryRaw`: it sends the values as parameters.",
+        ],
+      },
+    ],
+    videos: [
+      {"id":"rLRIB6AF2Dg","title":"Prisma in 100 Seconds","by":"Fireship","minutes":3,"note":["За „ORM: таблиците като обекти“ (BACKEND-031).","For “An ORM: tables as objects” (BACKEND-031)."]},
+      {"id":"Oy2NpxfV9ok","title":"Understand SQL Transactions in 5 Minutes","by":"Unwired","minutes":5,"note":["За „Транзакция: и двете или нищо“ (BACKEND-033).","For “A transaction: both or nothing” (BACKEND-033)."]},
+      {"id":"9yeOJ0ZMUYw","title":"SQL Joins Explained","by":"Socratica","minutes":10,"note":["За „JOIN и LEFT JOIN“.","For “JOIN and LEFT JOIN”."]},
+      {"id":"fsG1XaZEa78","title":"SQL Index | Indexes in SQL | Database Index","by":"Socratica","minutes":10,"note":["За „Индекс“.","For “An index”."]},
+      {"id":"QNgmrDKEPtE","title":"100 Orders, 101 Queries: The N+1 Problem","by":"Amigoscode","minutes":1,"note":["За „N+1: заявка в цикъл“.","For “N+1: a query inside a loop”."]},
+    ],
+    traps: [
+      ["`where` само с id-то, без собственика: всеки чете и трие чужди записи.", "`where` with only the id, without the owner: anyone reads and deletes other people's records."],
+      ["`await db...` в цикъл. Искай свързаните редове наведнъж.", "`await db...` inside a loop. Ask for the connected rows at once."],
+      ["Връщаш целия ред от базата и с него паролата (hash-а). Избери колоните със `select`.", "You return the whole row from the database, and the password hash with it. Choose the columns with `select`."],
+    ],
+    qa: [
       ["Каква е разликата между `JOIN` и `LEFT JOIN`?","What is the difference between `JOIN` and `LEFT JOIN`?","`JOIN` връща само редовете, които имат двойка в другата таблица. `LEFT JOIN` връща всички редове от лявата, а където няма двойка, стойностите са `NULL` (празно). Така намирам например чатове без съобщения.","`JOIN` returns only the rows that have a pair in the other table. `LEFT JOIN` returns all rows of the left one, and where there is no pair the values are `NULL` (empty). This is how I find, for example, chats without messages."],
       ["Какво е транзакция и кога я ползваш?","What is a transaction and when do you use it?","Няколко записа, които стават всички или нито един. Например запазвам поръчка и намалявам наличността. Ако едното се провали, и другото се отменя. В Prisma ползвам `$transaction`.","Several saves that all happen or none does. For example I save an order and lower the stock. If one fails, the other is undone too. In Prisma I use `$transaction`."],
       ["Заявката е бавна. Какво проверяваш?","A query is slow. What do you check?","Гледам какъв SQL праща ORM-ът и пускам `EXPLAIN ANALYZE`, което показва къде отива времето. Често чете цялата таблица, защото няма индекс на колоната, по която търся. Проверявам и дали не е заявка в цикъл (N+1).","I look at the SQL the ORM sends and run `EXPLAIN ANALYZE`, which shows where the time goes. Often it reads the whole table, because there is no index on the column I search by. I also check if it is a query inside a loop (N+1)."],
@@ -1748,8 +1766,8 @@ parts: [
         tasks: ["INT-001", "INT-002"],
         pic: "join",
         p: [
-          "Много задачи на интервю са `JOIN` (от „Express с Prisma“ в Backend), но с масиви в JavaScript: три списъка, а третият свързва другите два (студенти, курсове и кой къде учи).\n\nНе гледай трите наведнъж. Първо направи `Map` от id към това, което ти трябва (например име), за да го намираш веднага. После мини по свързващия списък ред по ред и за всеки ред намери нужното по id.",
-          "Many interview tasks are the `JOIN` (from \"Express with Prisma\" in Backend), but with JavaScript arrays: three lists, and the third connects the other two (students, courses and who takes what).\n\nDon't look at all three at once. First make a `Map` from id to what you need (for example a name), so you find it right away. Then go through the connecting list row by row and for every row find what you need by id.",
+          "Много задачи на интервю са `JOIN` (от етап „Express с Prisma“), но с масиви в JavaScript: три списъка, а третият свързва другите два (студенти, курсове и кой къде учи).\n\nНе гледай трите наведнъж. Първо направи `Map` от id към това, което ти трябва (например име), за да го намираш веднага. После мини по свързващия списък ред по ред и за всеки ред намери нужното по id.",
+          "Many interview tasks are the `JOIN` (from the \"Express with Prisma\" stage), but with JavaScript arrays: three lists, and the third connects the other two (students, courses and who takes what).\n\nDon't look at all three at once. First make a `Map` from id to what you need (for example a name), so you find it right away. Then go through the connecting list row by row and for every row find what you need by id.",
         ],
         lang: "ts", code: `const titles = new Map([["c1", "Math"], ["c2", "Art"]]);
 ["s1", "c1"] → titles.get("c1") → "Math" → s1: ["Math"]

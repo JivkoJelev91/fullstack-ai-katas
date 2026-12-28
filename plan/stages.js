@@ -21,11 +21,13 @@ window.STAGES = [
     {"id":"BACKEND-002","title":"Centralized Error Handling","level":"1","file":"src/backend/task2/task2.md","test":"npm run test:backend:2"},
     {"id":"BACKEND-007","title":"Authentication Middleware","level":"1","file":"src/backend/task7/task7.md","test":"npm run test:backend:7"},
     {"id":"BACKEND-009","title":"User Isolation","level":"1","file":"src/backend/task9/task9.md","test":"npm run test:backend:9"},
-    {"id":"BACKEND-031","title":"My Conversations","level":"1","file":"src/backend/task31/task31.md","test":"npm run test:backend:31","extra":true},
-    {"id":"BACKEND-032","title":"Sign Up","level":"1","file":"src/backend/task32/task32.md","test":"npm run test:backend:32","extra":true},
-    {"id":"BACKEND-033","title":"Save the Question and the Answer","level":"1","file":"src/backend/task33/task33.md","test":"npm run test:backend:33","extra":true},
-    {"id":"BACKEND-034","title":"Load a Long Conversation","level":"1","file":"src/backend/task34/task34.md","test":"npm run test:backend:34","extra":true},
-    {"id":"BACKEND-035","title":"Delete a Conversation","level":"1","file":"src/backend/task35/task35.md","test":"npm run test:backend:35","extra":true},
+  ] },
+  { id: "prisma", name: ["Express с Prisma","Express with Prisma"], goal: ["Пазиш данните на приложението в база, с истински endpoint-и","You keep the app's data in a database, with real endpoints"], due: ["4 януари","4 January"], tasks: [
+    {"id":"BACKEND-031","title":"My Conversations","level":"1","file":"src/backend/task31/task31.md","test":"npm run test:backend:31"},
+    {"id":"BACKEND-032","title":"Sign Up","level":"1","file":"src/backend/task32/task32.md","test":"npm run test:backend:32"},
+    {"id":"BACKEND-033","title":"Save the Question and the Answer","level":"1","file":"src/backend/task33/task33.md","test":"npm run test:backend:33"},
+    {"id":"BACKEND-034","title":"Load a Long Conversation","level":"1","file":"src/backend/task34/task34.md","test":"npm run test:backend:34"},
+    {"id":"BACKEND-035","title":"Delete a Conversation","level":"1","file":"src/backend/task35/task35.md","test":"npm run test:backend:35"},
   ] },
   { id: "llm", name: ["Разговор с модел (LLM API)","LLM API basics"], goal: ["Пращаш съобщения, смяташ цената и получаваш чист JSON","You send messages, work out the cost and get clean JSON"], due: ["4 януари","4 January"], tasks: [
     {"id":"BASIC-001","title":"Build the Messages","level":"1","file":"src/ai-basics/task1/task1.md","test":"npm run test:basics:1"},

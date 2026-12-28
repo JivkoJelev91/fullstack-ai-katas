@@ -29,6 +29,11 @@ Workflow for every task: read the spec → open the starter file → implement �
 | BACKEND-002 | Centralized Error Handling | 1 | [task2.md](src/backend/task2/task2.md) | [src/backend/task2/task2.ts](src/backend/task2/task2.ts) | `npm run test:backend:2` |
 | BACKEND-007 | Authentication Middleware | 1 | [task7.md](src/backend/task7/task7.md) | [src/backend/task7/task7.ts](src/backend/task7/task7.ts) | `npm run test:backend:7` |
 | BACKEND-009 | User Isolation | 1 | [task9.md](src/backend/task9/task9.md) | [src/backend/task9/task9.ts](src/backend/task9/task9.ts) | `npm run test:backend:9` |
+
+## Express с Prisma
+
+| Task ID | Title | Level | Spec | Starter file (edit this) | Test command |
+| --- | --- | --- | --- | --- | --- |
 | BACKEND-031 | My Conversations | 1 | [task31.md](src/backend/task31/task31.md) | [src/backend/task31/task31.ts](src/backend/task31/task31.ts) | `npm run test:backend:31` |
 | BACKEND-032 | Sign Up | 1 | [task32.md](src/backend/task32/task32.md) | [src/backend/task32/task32.ts](src/backend/task32/task32.ts) | `npm run test:backend:32` |
 | BACKEND-033 | Save the Question and the Answer | 1 | [task33.md](src/backend/task33/task33.md) | [src/backend/task33/task33.ts](src/backend/task33/task33.ts) | `npm run test:backend:33` |

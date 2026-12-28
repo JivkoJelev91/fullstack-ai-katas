@@ -93,9 +93,6 @@ h1 { font-size: clamp(30px, 4.4vw, 46px); font-weight: 700 }
 .theory { display: grid; gap: 32px; max-width: 760px }
 .theory .idea { font-size: 20px; line-height: 1.5; font-weight: 500 }
 .theory section { display: grid; gap: 10px }
-.theory .group { margin: 24px 0 0; padding-top: 28px; border-top: 1px solid var(--line); font-size: 26px; line-height: 1.25 }
-.theory .group small { font-size: 14px; font-weight: 500; color: var(--soft); margin-left: 6px }
-.theory > .btn { justify-self: start }
 .theory .example { display: grid; gap: 8px; min-width: 0; margin-top: 6px }
 .theory .example h4 { margin: 0; font-size: 15px; font-weight: 600 }
 pre { margin: 0; background: var(--code); color: var(--code-ink); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font: 14px/1.6 "JetBrains Mono", Consolas, monospace }
@@ -297,11 +294,9 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   // Every theory part is ticked on its own. All parts ticked = the theory is read.
   // A renamed part keeps its old English title in `id`, so its tick stays.
   const partId = (stage, part) => `part-${stage.id}-${(part.id ?? part.h[1]).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
-  // Parts with `extra` are for reading when you want: they have a `group` heading of their own and don't count for the progress.
-  const partIds = (stage) => THEORY[stage.id].parts.filter((part) => !part.extra).map((part) => partId(stage, part));
-  const extraIds = (stage) => (THEORY[stage.id]?.parts ?? []).filter((part) => part.extra).map((part) => partId(stage, part));
+  const partIds = (stage) => THEORY[stage.id].parts.map((part) => partId(stage, part));
   const oldRead = (stage) => done[theoryId(stage)] && !partIds(stage).some((id) => done[id]);
-  const partRead = (stage, id) => Boolean(done[id] || (oldRead(stage) && partIds(stage).includes(id)));
+  const partRead = (stage, id) => Boolean(done[id] || oldRead(stage));
   // What counts for the progress: the theory and the tasks that are not optional.
   const needed = (stage) => stage.optional ? [] : [theoryId(stage), ...stage.tasks.filter((task) => !task.extra).map((task) => task.id)];
 
@@ -321,7 +316,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     const rows = stage.optional ? [] : [
       [T("Теория", "Theory"), parts.filter((id) => partRead(stage, id)).length, parts.length],
       [T("Задачи", "Tasks"), must.filter((task) => done[task.id]).length, must.length],
-      [T("Въпроси", "Questions"), quizRight(stage), quizCore(stage).length],
+      [T("Въпроси", "Questions"), quizRight(stage), quizOf(stage).length],
     ].filter(([, , total]) => total);
     if (stage !== current) return `<span class="tip">${rows.map(([label, ok, total]) => `${label} ${ok}/${total}`).join(" · ") || (stage.more ? T("След курса", "After the course") : T("По желание", "Optional"))}</span>`;
     return rows.length ? `<span class="stats">${rows.map(([label, ok, total]) => `<span class="stat"><span>${label}</span><b>${ok}/${total}</b><u style="--p:${(ok / total) * 100}"></u></span>`).join("")}</span>` : "";
@@ -334,14 +329,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     const options = item.a.map((_, i) => (i + shift) % item.a.length);
     return { ...item, part, id: `q-${stage.id}-${hash.toString(36)}`, options };
   });
-  const quizCore = (stage) => quizOf(stage).filter((item) => !extraIds(stage).includes(item.part));
-  const quizRight = (stage) => quizCore(stage).filter((item) => done[item.id]).length;
-  const quizCount = (stage) => {
-    const extra = quizOf(stage).filter((item) => extraIds(stage).includes(item.part));
-    return `${quizRight(stage)} / ${quizCore(stage).length}` + (extra.length ? ` · ${T("по желание", "optional")} ${extra.filter((item) => done[item.id]).length} / ${extra.length}` : "");
-  };
-  // The heading of a group, before its first part.
-  const groupHtml = (parts, i) => (parts[i].group && L(parts[i].group) !== L(parts[i - 1]?.group) ? `<h2 class="group" id="group-${i}">${esc(L(parts[i].group))} <small>${T("по желание", "optional")}</small></h2>` : "");
+  const quizRight = (stage) => quizOf(stage).filter((item) => done[item.id]).length;
   const wrong = {}; // the wrong answers picked now: { "q-...": [1, 2] }; not saved
   const nextStep = () => {
     for (const stage of STAGES) {
@@ -405,9 +393,8 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     const read = partIds(stage).filter((id) => partRead(stage, id)).length;
     return `<article class="theory" lang="${lang ? "en" : "bg"}">
       <p class="idea">${say(theory.idea)}</p>
-      <p class="parts-read">${lang ? "Parts read" : "Прочетени части"}: <b>${read} / ${partIds(stage).length}</b>${extraIds(stage).length ? ` · ${T("по желание", "optional")} <b>${extraIds(stage).filter((id) => partRead(stage, id)).length} / ${extraIds(stage).length}</b>` : ""}</p>
-      ${extraIds(stage).length ? `<button class="btn" data-part="${extraIds(stage)[0]}">${esc(L(theory.parts.find((part) => part.extra).group))} ↓</button>` : ""}
-      ${theory.parts.map((part, i) => { const id = partId(stage, part); return `${groupHtml(theory.parts, i)}<section class="part${partRead(stage, id) ? " is-read" : ""}"><h3>${partRead(stage, id) ? '<span class="tick" aria-hidden="true">✓</span>' : ""}${say(part.h)}</h3>${part.tasks ? `<p class="for">${lang ? "Tasks" : "Задачи"}: ${part.tasks.map((id) => `<button class="chip" data-go="${stage.id}" data-tab="tasks">${esc(id)}</button>`).join("")}</p>` : ""}${part.p[lang].split("\n\n").map((text) => `<p>${rich(text).replace(/\n/g, "<br>")}</p>`).join("")}${part.pic ? window.picture(part.pic, lang) : ""}${part.code ? `<pre tabindex="0">${part.lang ? window.highlight(part.code, part.lang) : esc(part.code)}</pre>` : ""}${exampleHtml(stage, part)}<label class="part-read"><input type="checkbox" id="${id}" data-done="${id}"${partRead(stage, id) ? " checked" : ""}>${lang ? "I have read this part" : "Прочетох тази част"}</label></section>`; }).join("")}
+      <p class="parts-read">${lang ? "Parts read" : "Прочетени части"}: <b>${read} / ${theory.parts.length}</b></p>
+      ${theory.parts.map((part) => { const id = partId(stage, part); return `<section class="part${partRead(stage, id) ? " is-read" : ""}"><h3>${partRead(stage, id) ? '<span class="tick" aria-hidden="true">✓</span>' : ""}${say(part.h)}</h3>${part.tasks ? `<p class="for">${lang ? "Tasks" : "Задачи"}: ${part.tasks.map((id) => `<button class="chip" data-go="${stage.id}" data-tab="tasks">${esc(id)}</button>`).join("")}</p>` : ""}${part.p[lang].split("\n\n").map((text) => `<p>${rich(text).replace(/\n/g, "<br>")}</p>`).join("")}${part.pic ? window.picture(part.pic, lang) : ""}${part.code ? `<pre tabindex="0">${part.lang ? window.highlight(part.code, part.lang) : esc(part.code)}</pre>` : ""}${exampleHtml(stage, part)}<label class="part-read"><input type="checkbox" id="${id}" data-done="${id}"${partRead(stage, id) ? " checked" : ""}>${lang ? "I have read this part" : "Прочетох тази част"}</label></section>`; }).join("")}
       <section><h3>${lang ? "Videos" : "Клипчета"}</h3><ul class="videos">${theory.videos.map((video) => `<li${done[`video-${video.id}`] ? ' class="seen"' : ""}><input type="checkbox" id="video-${esc(video.id)}" data-done="video-${esc(video.id)}" aria-label="${lang ? "Watched" : "Изгледано"}: ${esc(video.title)}"${done[`video-${video.id}`] ? " checked" : ""}><a href="https://www.youtube.com/watch?v=${esc(video.id)}" target="_blank" rel="noopener"><b>${esc(video.title)}</b><span>${esc(video.by)}, ${video.minutes} ${lang ? "min" : "мин"}</span></a>${video.note ? `<p>${say(video.note)}</p>` : ""}</li>`).join("")}</ul></section>
       <section><h3>${words[0]}</h3><ul>${theory.traps.map((trap) => `<li>${say(trap)}</li>`).join("")}</ul></section>
       <label class="read"><input type="checkbox" id="${theoryId(stage)}" data-done="${theoryId(stage)}"${done[theoryId(stage)] ? " checked" : ""}>${words[1]}</label>
@@ -428,9 +415,9 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   function quizHtml(stage) {
     const list = quizOf(stage), qa = THEORY[stage.id]?.qa ?? [];
     return `<div class="quiz theory" lang="${lang ? "en" : "bg"}">
-      <div class="top"><span>${T("Верни отговори", "Right answers")}: <b id="quiz-count">${quizCount(stage)}</b></span><button class="btn" id="quiz-reset">${T("Започни отначало", "Start over")}</button></div>
+      <div class="top"><span>${T("Верни отговори", "Right answers")}: <b id="quiz-count">${quizRight(stage)} / ${list.length}</b></span><button class="btn" id="quiz-reset">${T("Започни отначало", "Start over")}</button></div>
       ${(THEORY[stage.id]?.parts ?? []).map((part) => [part, list.filter((item) => item.part === partId(stage, part))]).filter(([, items]) => items.length)
-        .map(([part, items], i, all) => `${groupHtml(all.map(([one]) => one), i)}<section><h3>${rich(L(part.h))}</h3>${items.map(questionHtml).join("")}</section>`).join("")}
+        .map(([part, items]) => `<section><h3>${rich(L(part.h))}</h3>${items.map(questionHtml).join("")}</section>`).join("")}
       ${qa.length ? `<section><h3>${T("Въпроси от интервю", "Interview questions")}</h3><p>${T("Кажи отговора на глас, после отвори.", "Say the answer out loud, then open it.")}</p><div>${qa.map((pair) => `<details><summary>${rich(pair[lang])}</summary><p>${rich(pair[2 + lang])}</p></details>`).join("")}</div></section>` : ""}
     </div>`;
   }
@@ -442,7 +429,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     else wrong[item.id] = [...(wrong[item.id] ?? []), n];
     $(item.id).outerHTML = questionHtml(item);
     $(item.id).querySelector(`[data-answer="${n}"]`).focus({ preventScroll: true });
-    $("quiz-count").textContent = quizCount(current);
+    $("quiz-count").textContent = `${quizRight(current)} / ${quizOf(current).length}`;
     renderTabs();
     renderTop();
     showStop();
@@ -497,7 +484,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     $("tab-theory").setAttribute("aria-pressed", tab === "theory");
     $("tab-tasks").setAttribute("aria-pressed", tab === "tasks");
     $("tab-quiz").setAttribute("aria-pressed", tab === "quiz");
-    const questions = quizCore(current).length;
+    const questions = quizOf(current).length;
     $("tab-quiz").textContent = T("Въпроси", "Questions") + (questions ? ` ${quizRight(current)}/${questions}` : "");
     const must = current.tasks.filter((task) => !task.extra);
     $("tab-tasks").textContent = must.length ? `${T("Задачи", "Tasks")} ${must.filter((task) => done[task.id]).length}/${must.length}` : T("Задачи", "Tasks");
@@ -572,7 +559,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
     if (button.dataset.see) { go(button.dataset.see, "theory"); return $(button.dataset.seePart).closest("section").scrollIntoView(); }
     if (button.dataset.answer) return answer(button);
     if (button.id === "quiz-reset") return resetQuiz();
-    if (button.dataset.part) { tab = "theory"; renderStage(); const part = $(button.dataset.part).closest("section"), title = part.previousElementSibling; (title?.matches(".group") ? title : part).scrollIntoView(); return; }
+    if (button.dataset.part) { tab = "theory"; renderStage(); $(button.dataset.part).closest("section").scrollIntoView(); return; }
     if (button.dataset.go) go(button.dataset.go, button.dataset.tab);
     if (button.id.startsWith("tab-")) { tab = button.id.slice(4); renderStage(); }
     if (button.dataset.lang) { lang = Number(button.dataset.lang); local.set("ai-path-lang", lang); render(); }

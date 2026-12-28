@@ -123,6 +123,8 @@ const summer = { owner: "ana", guests: ["boris"] };
 console.log(canOpen("boris", summer)); // → true
 console.log(canDelete("boris", summer)); // → false`,
     },
+  },
+  prisma: {
     "An ORM: tables as objects": {
       say: [
         "Книгите след 1890 г. с името на автора. Името е в друга таблица и Prisma я свързва сама.",

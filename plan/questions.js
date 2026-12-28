@@ -60,6 +60,8 @@ window.QUESTIONS = {
       q: ["Какво прави `PATCH`?", "What does `PATCH` do?"],
       a: [["Променя само пратените полета", "Changes only the sent fields"], ["Изтрива записа", "Deletes the record"], ["Връща списък със записи", "Returns a list of records"]],
       why: ["Ако пратиш само `{ \"title\": \"Ново\" }`, сменя се само заглавието, а всичко друго остава.", "If you send only `{ \"title\": \"New\" }`, only the title changes and everything else stays."] },
+  ],
+  prisma: [
     { part: "An ORM: tables as objects",
       q: ["Какво прави ORM?","What does an ORM do?"],
       a: [["Пише SQL-а вместо теб","It writes the SQL for you"],["Заменя базата","It replaces the database"],["Пази пароли","It keeps passwords"]],
