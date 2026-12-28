@@ -10,7 +10,11 @@ const fillHiHello = () => db.exec("INSERT INTO messages (role, content) VALUES (
 
 await tryExample(1, {
   1: () => saveExchange(db, "Hi", "Hello!"),
-  2: async () => (await fillHiHello(), saveExchange(db, "Where?", null)),
+  2: async () => {
+    await fillHiHello();
+    // The first call throws, so the example calls again.
+    await saveExchange(db, "Where?", null).catch(() => saveExchange(db, "Where?", "In Sofia"));
+  },
   3: async () => (await fillHiHello(), saveExchange(db, "It's fine?", 'He said "yes"')),
 });
 console.log("messages =", (await db.query("SELECT role, content FROM messages ORDER BY id")).rows);

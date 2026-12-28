@@ -63,10 +63,10 @@ OUTPUT: { id: 1, customerId: 1, status: "PLACED", totalCents: 4900, createdAt: D
 INPUT:  placeOrder(db, input)
         db    = after Example 1 (product 1 stock 3, product 2 stock 0)
         input = { customerId: 1, items: [ { productId: 1, quantity: 1 }, { productId: 2, quantity: 1 } ] }
-OUTPUT: throws InsufficientStockError (productId 2)
+OUTPUT: throws InsufficientStockError
 ```
 
-**Explanation:** the whole transaction is undone: product 1 stays 3 and no order is created.
+**Explanation:** product 2 has 0 left, so the error has `productId` 2. The whole transaction is undone: product 1 stays 3 and no order is created.
 
 ## Example 3
 
@@ -92,32 +92,56 @@ OUTPUT: throws ValidationError
 
 ```text
 INPUT:  getOrder(db, orderId)
-        db = after the examples before it
-        orderId = 1   /   orderId = 999
+        db      = after the examples before it
+        orderId = 1
 OUTPUT: { id: 1, customerId: 1, status: "PLACED", totalCents: 4900, createdAt: Date, cancelledAt: null,
           items: [ { productId: 1, quantity: 2, unitPriceCents: 1200 }, { productId: 2, quantity: 1, unitPriceCents: 2500 } ] }
-        /   throws NotFoundError
 ```
 
 ## Example 6
 
 ```text
-INPUT:  cancelOrder(db, orderId)
+INPUT:  getOrder(db, orderId)
         db      = after the examples before it
-        orderId = 1
-OUTPUT: { id: 1, customerId: 1, status: "CANCELLED", totalCents: 4900, createdAt: Date, cancelledAt: Date, items: [...] }
+        orderId = 999
+OUTPUT: throws NotFoundError
 ```
 
-**Explanation:** stock goes back: product 1 → 5, product 2 → 1.
+**Explanation:** there is no order 999.
 
 ## Example 7
 
 ```text
 INPUT:  cancelOrder(db, orderId)
-        db = after Example 6
-        orderId = 1 again              /   orderId = 999
-OUTPUT: throws InvalidStateError       /   throws NotFoundError
+        db      = after the examples before it
+        orderId = 1
+OUTPUT: { id: 1, customerId: 1, status: "CANCELLED", totalCents: 4900, createdAt: Date, cancelledAt: Date,
+          items: [ { productId: 1, quantity: 2, unitPriceCents: 1200 }, { productId: 2, quantity: 1, unitPriceCents: 2500 } ] }
 ```
+
+**Explanation:** stock goes back: product 1 → 5, product 2 → 1.
+
+## Example 8
+
+```text
+INPUT:  cancelOrder(db, orderId)
+        db      = after the examples before it
+        orderId = 1
+OUTPUT: throws InvalidStateError
+```
+
+**Explanation:** order 1 is already cancelled.
+
+## Example 9
+
+```text
+INPUT:  cancelOrder(db, orderId)
+        db      = after the examples before it
+        orderId = 999
+OUTPUT: throws NotFoundError
+```
+
+**Explanation:** there is no order 999.
 
 ## Rules
 

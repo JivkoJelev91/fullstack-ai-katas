@@ -9,20 +9,18 @@ Many users ask the same question; save the answer so you don't pay twice. Write 
 - The question is in `cache` → return its answer without calling the model.
 - Otherwise call the model once with one user message, the question itself (as in the starter), save `question → its answer` in `cache`, and return the answer.
 
-In the examples (`play.ts`) the questions are asked one after another with the same `cache`, which starts with the given entries. The model answers from a table, but only when it gets exactly one user message with the question. OUTPUT is the answer to every question, every question the model got (`modelGot`), and the cache at the end as `[question, answer]` pairs.
+In the examples (`play.ts`) the questions are asked one after another with the same `cache`. The model answers from a table, but only when it gets exactly one user message with the question, and it adds which call it was: `"5 days (call 1)"`. OUTPUT is what every call of `cachedAsk` returned, in order.
 
 ## Example 1
 
 ```text
-INPUT:  cache     = empty
+INPUT:  cache     = { "Where are you?" → "Sofia" }
         questions = ["How long?", "How long?"]
         model     = { "How long?" → "5 days" }
-OUTPUT: { answers: ["5 days", "5 days"],
-          modelGot: ["How long?"],
-          cacheAtTheEnd: [ ["How long?", "5 days"] ] }
+OUTPUT: ["5 days (call 1)", "5 days (call 1)"]
 ```
 
-**Explanation:** the first time the answer is not in `cache`, so the model is called and the answer is saved. The second time it comes from `cache`.
+**Explanation:** the first time the answer is not in `cache`, so the model is called and the answer is saved. The second time it comes from `cache`, so it is still the answer of call 1.
 
 ## Example 2
 
@@ -30,9 +28,7 @@ OUTPUT: { answers: ["5 days", "5 days"],
 INPUT:  cache     = { "How long?" → "old" }
         questions = ["How long?"]
         model     = { "How long?" → "new" }
-OUTPUT: { answers: ["old"],
-          modelGot: [],
-          cacheAtTheEnd: [ ["How long?", "old"] ] }
+OUTPUT: ["old"]
 ```
 
 **Explanation:** already in `cache`, so the model is not called.
@@ -40,12 +36,10 @@ OUTPUT: { answers: ["old"],
 ## Example 3
 
 ```text
-INPUT:  cache     = empty
-        questions = ["How long?", "How much?"]
+INPUT:  cache     = { "Where are you?" → "Sofia" }
+        questions = ["How long?", "How much?", "How long?"]
         model     = { "How long?" → "5 days", "How much?" → "10 euro" }
-OUTPUT: { answers: ["5 days", "10 euro"],
-          modelGot: ["How long?", "How much?"],
-          cacheAtTheEnd: [ ["How long?", "5 days"], ["How much?", "10 euro"] ] }
+OUTPUT: ["5 days (call 1)", "10 euro (call 2)", "5 days (call 1)"]
 ```
 
 **Explanation:** another question is not in `cache`, so it needs its own call.
@@ -53,13 +47,13 @@ OUTPUT: { answers: ["5 days", "10 euro"],
 ## Example 4
 
 ```text
-INPUT:  cache     = empty
-        questions = ["a?", "b?", "a?", "b?"]
+INPUT:  cache     = { "c?" → "C" }
+        questions = ["a?", "b?", "c?", "a?", "b?"]
         model     = { "a?" → "A", "b?" → "B" }
-OUTPUT: { answers: ["A", "B", "A", "B"],
-          modelGot: ["a?", "b?"],
-          cacheAtTheEnd: [ ["a?", "A"], ["b?", "B"] ] }
+OUTPUT: ["A (call 1)", "B (call 2)", "C", "A (call 1)", "B (call 2)"]
 ```
+
+**Explanation:** `c?` was in `cache` from the start; `a?` and `b?` are saved after their first call.
 
 ## See your logs
 

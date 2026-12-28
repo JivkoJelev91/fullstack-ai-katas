@@ -20,30 +20,29 @@ export interface Ended {
   error: boolean;
 }
 
-/** Returns what traceRun returned (or the message of what it threw), which steps ran, and every ended span in the order they ended. */
+/** Returns every ended span, in the order they ended. Throws when traceRun does not throw the error of a step. */
 export async function spansOf(steps: StepData[]) {
   exporter.reset();
-  const ran: string[] = [];
-  const errors = steps.map(([, , cost]) => cost).filter((cost) => cost instanceof Error);
+  const stepError = steps.map(([, , cost]) => cost).find((cost) => cost instanceof Error);
   const list: Step[] = steps.map(([name, kind, cost, waitMs = 0]) => ({
     name,
     kind,
     async run() {
-      ran.push(name);
       if (waitMs) await new Promise((resolve) => setTimeout(resolve, waitMs));
       if (cost instanceof Error) throw cost;
       return cost;
     },
   }));
-  let outcome: { returned: number } | { threw: string };
+  let thrown: unknown;
   try {
-    outcome = { returned: await traceRun(tracer, list) };
+    await traceRun(tracer, list);
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    outcome = { threw: errors.includes(error as Error) ? message : `another error: ${message}` };
+    if (error !== stepError) throw error;
+    thrown = error;
   }
+  if (stepError && !thrown) throw new Error(`traceRun must throw the error of the step: ${stepError.message}`);
   const spans = exporter.getFinishedSpans();
   const nameOf = (span: ReadableSpan) => spans.find((other) => other.spanContext().spanId === span.parentSpanContext?.spanId)?.name ?? null;
   const ended: Ended[] = spans.map((span) => ({ name: span.name, parent: nameOf(span), attributes: { ...span.attributes }, error: span.status.code === SpanStatusCode.ERROR }));
-  return { ...outcome, ran, spans: ended };
+  return ended;
 }

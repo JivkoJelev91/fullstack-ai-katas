@@ -21,6 +21,6 @@ export interface Step {
 //   span.setStatus({ code: SpanStatusCode.ERROR })             marks the span as failed
 //   span.end()                                                 ends the span (it is recorded only then)
 // ============================================================================
-export async function traceRun(tracer: Tracer, steps: Step[]): Promise<number> {
+export async function traceRun(tracer: Tracer, steps: Step[]): Promise<void> {
   throw new Error("Not implemented: traceRun");
 }

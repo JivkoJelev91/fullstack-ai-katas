@@ -10,7 +10,7 @@ The table `messages(id, role, content)`: `id` is a number the database gives its
 
 A transaction: `await db.transaction(async (tx) => { ... })`. Inside it, send every query with `tx.query(sql, [role, content])`, not with `db`. When something inside throws, the transaction is undone and `db.transaction` throws that error. The values go in as `$1, $2`, never glued into the SQL text, so a text with `'` or `"` is saved as it is.
 
-`saveExchange` returns nothing. OUTPUT is the table after the call, or "throws" and the table after it.
+`saveExchange` returns nothing. OUTPUT is the table at the end.
 
 ## Example 1
 
@@ -27,10 +27,12 @@ OUTPUT: messages = [ { role: "user", content: "Hi" }, { role: "assistant", conte
 ```text
 INPUT:  db = messages: [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" } ]
         question = "Where?", answer = null
-OUTPUT: throws; messages = [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" } ]
+        the call throws, so the example calls again with question = "Where?", answer = "In Sofia"
+OUTPUT: messages = [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" },
+                     { role: "user", content: "Where?" }, { role: "assistant", content: "In Sofia" } ]
 ```
 
-**Explanation:** the second insert fails, because `content` can't be `null`. So "Where?" is undone too, and the table is as before.
+**Explanation:** in the first call the second insert fails, because `content` can't be `null`. So its "Where?" is undone too, and only the "Where?" of the second call is in the table.
 
 ## Example 3
 

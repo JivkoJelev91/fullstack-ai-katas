@@ -167,21 +167,58 @@ OUTPUT: { id: 1, title: "The Dispossessed (2nd ed.)", isbn: "9780060512754", pub
 
 ```text
 INPUT:  updateBook(db, bookId, changes)
-        db = after the examples before it
-        bookId = 1, changes = {}     /   bookId = 999, changes = { title: "x" }
-OUTPUT: throws ValidationError       /   throws NotFoundError
+        db      = after the examples before it
+        bookId  = 1
+        changes = {}
+OUTPUT: throws ValidationError
 ```
+
+**Explanation:** there is nothing to change.
 
 ## Example 11
 
 ```text
+INPUT:  updateBook(db, bookId, changes)
+        db      = after the examples before it
+        bookId  = 999
+        changes = { title: "x" }
+OUTPUT: throws NotFoundError
+```
+
+**Explanation:** there is no book 999.
+
+## Example 12
+
+```text
 INPUT:  deleteAuthor(db, authorId)
-        db = after the examples before it, plus author 2 with no books
-        authorId = 1            /   authorId = 2            /   authorId = 999
-OUTPUT: throws ConflictError    /   undefined (deleted)     /   throws NotFoundError
+        db       = after the examples before it
+        authorId = 1
+OUTPUT: throws ConflictError
 ```
 
 **Explanation:** author 1 still has a book.
+
+## Example 13
+
+```text
+INPUT:  deleteAuthor(db, authorId)
+        db       = after the examples before it, plus author 2 with no books
+        authorId = 2
+OUTPUT: undefined
+```
+
+**Explanation:** author 2 has no books, so the author is deleted. The function returns nothing.
+
+## Example 14
+
+```text
+INPUT:  deleteAuthor(db, authorId)
+        db       = after the examples before it
+        authorId = 999
+OUTPUT: throws NotFoundError
+```
+
+**Explanation:** there is no author 999.
 
 ## Rules
 

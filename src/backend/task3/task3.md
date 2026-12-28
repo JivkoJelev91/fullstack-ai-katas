@@ -13,7 +13,7 @@ In `createMessages`, write the SQL that creates the table `messages`. Its rules 
 | `role` | `TEXT` | required, only `'user'` or `'assistant'` | `NOT NULL CHECK (role IN ('user', 'assistant'))` |
 | `content` | `TEXT` | required | `NOT NULL` |
 
-The table `users` is in the starter with one user, `u1`. Each example runs your SQL, inserts the row `{ id: "m1", user_id: "u1", role: "user", content: "Hi" }`, then inserts `row`. OUTPUT is the whole table after that, or "the INSERT throws" when a rule refuses `row`.
+The table `users` is in the starter with one user, `u1`. Each example runs your SQL, inserts the row `{ id: "m1", user_id: "u1", role: "user", content: "Hi" }`, then inserts `row`. OUTPUT is the whole table after that. When a rule refuses `row`, the INSERT throws; the text of the error comes from the database, you don't write it.
 
 ## Example 1
 
@@ -29,7 +29,7 @@ OUTPUT: messages = [ { id: "m1", user_id: "u1", role: "user", content: "Hi" },
 
 ```text
 INPUT:  row = { id: "m2", user_id: "nobody", role: "user", content: "Hi" }
-OUTPUT: the INSERT throws
+OUTPUT: throws Error('insert or update on table "messages" violates foreign key constraint "messages_user_id_fkey"')
 ```
 
 **Explanation:** there is no user `nobody`, so `REFERENCES` refuses it.
@@ -38,7 +38,7 @@ OUTPUT: the INSERT throws
 
 ```text
 INPUT:  row = { id: "m2", user_id: "u1", role: "system", content: "Hi" }
-OUTPUT: the INSERT throws
+OUTPUT: throws Error('new row for relation "messages" violates check constraint "messages_role_check"')
 ```
 
 **Explanation:** `system` is not allowed by the `CHECK`.
@@ -47,7 +47,7 @@ OUTPUT: the INSERT throws
 
 ```text
 INPUT:  row = { id: "m1", user_id: "u1", role: "user", content: "Hi" }
-OUTPUT: the INSERT throws
+OUTPUT: throws Error('duplicate key value violates unique constraint "messages_pkey"')
 ```
 
 **Explanation:** `m1` already exists, and `PRIMARY KEY` allows every id only once.
@@ -56,7 +56,7 @@ OUTPUT: the INSERT throws
 
 ```text
 INPUT:  row = { id: "m2", user_id: "u1", role: "user", content: null }
-OUTPUT: the INSERT throws
+OUTPUT: throws Error('null value in column "content" of relation "messages" violates not-null constraint')
 ```
 
 **Explanation:** `content` is required, and `NOT NULL` refuses `null`.

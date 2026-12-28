@@ -9,65 +9,57 @@ A hundred users ask the same question in the same second; they can all wait for 
 - `question` is already in `running` → don't call `ask`; wait for that promise and return its answer.
 - Otherwise call `ask(question)` (without `await` first), put its promise in `running` at once, then wait for it. When it is ready, remove the question from `running` and return the answer.
 
-In the examples (`play.ts`), `ask` waits 10 ms and answers `"answer to <question>"`. `running` starts with the given questions, each with a ready answer. A round is a list of questions asked at the same moment; the next round starts when the round before is answered. OUTPUT is the answers of every round, every question `ask` got, and the questions left in `running` at the end.
+In the examples (`play.ts`), `ask` waits 10 ms, answers `"answer to <question>"` and adds which call it was: `"answer to a (call 1)"`. A round is a list of questions asked at the same moment; the next round starts when the round before is answered. OUTPUT is what every call of `askOnce` returned, round by round.
 
 ## Example 1
 
 ```text
-INPUT:  running = empty
+INPUT:  running = { "Where?" → a promise that gives "Sofia" }
         rounds  = [ ["How long?", "How long?"] ]
-OUTPUT: { answers: [ ["answer to How long?", "answer to How long?"] ],
-          asked: ["How long?"],
-          runningAtTheEnd: [] }
+OUTPUT: [ ["answer to How long? (call 1)", "answer to How long? (call 1)"] ]
 ```
 
-**Explanation:** the second call finds "How long?" in `running` and waits for the same promise: one call for two users. When it is ready, the question is removed.
+**Explanation:** the second call finds "How long?" in `running` and waits for the same promise: one call for two users.
 
 ## Example 2
 
 ```text
-INPUT:  running = empty
-        rounds  = [ ["a", "a", "a", "a", "a"] ]
-OUTPUT: { answers: [ ["answer to a", "answer to a", "answer to a", "answer to a", "answer to a"] ],
-          asked: ["a"],
-          runningAtTheEnd: [] }
+INPUT:  running = { "Where?" → a promise that gives "Sofia" }
+        rounds  = [ ["How long?", "How long?"], ["How long?"] ]
+OUTPUT: [ ["answer to How long? (call 1)", "answer to How long? (call 1)"], ["answer to How long? (call 2)"] ]
 ```
+
+**Explanation:** the second round comes after the first answer was ready and removed, so it needs a new call.
 
 ## Example 3
 
 ```text
-INPUT:  running = empty
-        rounds  = [ ["a", "b"] ]
-OUTPUT: { answers: [ ["answer to a", "answer to b"] ],
-          asked: ["a", "b"],
-          runningAtTheEnd: [] }
+INPUT:  running = { "Where?" → a promise that gives "Sofia" }
+        rounds  = [ ["a", "b", "a"], ["b"] ]
+OUTPUT: [ ["answer to a (call 1)", "answer to b (call 2)", "answer to a (call 1)"], ["answer to b (call 3)"] ]
 ```
 
-**Explanation:** different questions need different calls.
+**Explanation:** different questions need different calls. In the second round "b" is not in `running` any more.
 
 ## Example 4
 
 ```text
 INPUT:  running = { "a" → a promise that gives "ready" }
-        rounds  = [ ["a"] ]
-OUTPUT: { answers: [ ["ready"] ],
-          asked: [],
-          runningAtTheEnd: ["a"] }
+        rounds  = [ ["a"], ["a"] ]
+OUTPUT: [ ["ready"], ["ready"] ]
 ```
 
-**Explanation:** someone asked a moment ago, so `ask` is not called; this call waits for that promise. Removing "a" is the job of the call that started it, so it stays.
+**Explanation:** someone asked a moment ago, so `ask` is not called; this call waits for that promise. Removing "a" is the job of the call that started it, so it stays for the second round too.
 
 ## Example 5
 
 ```text
-INPUT:  running = empty
-        rounds  = [ ["How long?", "How long?"], ["How long?"] ]
-OUTPUT: { answers: [ ["answer to How long?", "answer to How long?"], ["answer to How long?"] ],
-          asked: ["How long?", "How long?"],
-          runningAtTheEnd: [] }
+INPUT:  running = { "Where?" → a promise that gives "Sofia" }
+        rounds  = [ ["a", "a", "a", "a", "a"] ]
+OUTPUT: [ ["answer to a (call 1)", "answer to a (call 1)", "answer to a (call 1)", "answer to a (call 1)", "answer to a (call 1)"] ]
 ```
 
-**Explanation:** the second round comes after the first answer was ready and removed, so it needs a new call.
+**Explanation:** five users, one call.
 
 ## See your logs
 

@@ -5,8 +5,8 @@ import { realOr, tryExample } from "../try-helpers";
 import { play } from "./play";
 
 await tryExample(1, {
-  1: () => play([], ["How long?", "How long?"], { "How long?": "5 days" }, realOr),
+  1: () => play([["Where are you?", "Sofia"]], ["How long?", "How long?"], { "How long?": "5 days" }, realOr),
   2: () => play([["How long?", "old"]], ["How long?"], { "How long?": "new" }, realOr),
-  3: () => play([], ["How long?", "How much?"], { "How long?": "5 days", "How much?": "10 euro" }, realOr),
-  4: () => play([], ["a?", "b?", "a?", "b?"], { "a?": "A", "b?": "B" }, realOr),
+  3: () => play([["Where are you?", "Sofia"]], ["How long?", "How much?", "How long?"], { "How long?": "5 days", "How much?": "10 euro" }, realOr),
+  4: () => play([["c?", "C"]], ["a?", "b?", "c?", "a?", "b?"], { "a?": "A", "b?": "B" }, realOr),
 });

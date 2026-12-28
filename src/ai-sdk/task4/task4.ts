@@ -26,14 +26,18 @@ export function createApp(model: LanguageModel): Express {
 
   app.post("/chat", async (req, res) => {
     const { prompt } = req.body;
-
-    // YOUR CODE: a missing or empty prompt
+    if(prompt === '' || prompt === undefined || prompt === null){
+      return res.status(400).send({ "error": "prompt is required" })
+    } 
 
     const result = streamText({ model, prompt });
     res.type("text/plain");
 
-    // YOUR CODE: send the pieces of result.textStream
-    throw new Error("Not implemented: POST /chat");
+    for await(const piece of result.textStream){
+      res.write(piece)
+    }
+
+    res.end()
   });
 
   return app;

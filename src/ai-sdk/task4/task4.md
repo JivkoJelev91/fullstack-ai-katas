@@ -17,7 +17,7 @@ Ready in the starter: the call of `streamText` and the content type `text/plain`
 - `res.write(text)`: sends some text and keeps the response open.
 - `res.end()`: closes the response. Without it the browser waits forever.
 
-A response sent in pieces has the header `Transfer-Encoding: chunked`. Express adds it by itself when you use `res.write`.
+A response sent in pieces has the header `Transfer-Encoding: chunked`. Express adds it by itself when you use `res.write`. The status is `200`; Express sets it by itself too.
 
 - `model` (given to `createApp`): the model; the starter already uses it. In the examples a fake one that streams the given pieces when it gets that prompt; for another prompt it streams `"the model got: ..."`.
 
@@ -26,8 +26,7 @@ A response sent in pieces has the header `Transfer-Encoding: chunked`. Express a
 ```text
 INPUT:  model = streams "Hel", "lo" for the prompt "Say hello"
         POST /chat  { "prompt": "Say hello" }
-OUTPUT: 200, Content-Type: text/plain, Transfer-Encoding: chunked
-        body: Hello
+OUTPUT: "Hello"
 ```
 
 **Explanation:** `"Hel"` is written as soon as it comes, then `"lo"`. The browser sees `Hel` first and `Hello` at the end.
@@ -57,8 +56,7 @@ OUTPUT: 400  { "error": "prompt is required" }
 ```text
 INPUT:  model = streams "one ", "two" for the prompt "Count to two"
         POST /chat  { "prompt": "Count to two" }
-OUTPUT: 200, Content-Type: text/plain, Transfer-Encoding: chunked
-        body: one two
+OUTPUT: "one two"
 ```
 
 ## Try it by hand

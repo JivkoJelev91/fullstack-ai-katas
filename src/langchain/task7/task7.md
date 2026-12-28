@@ -11,14 +11,14 @@ The graph is ready, with one node. Write that node, `approve(state)`:
 - Ask the question `Pay <amount>?`, for example `Pay 120?`.
 - The answer is exactly `"yes"` → return `{ result: "paid" }`. Any other answer → return `{ result: "rejected" }`.
 
-Each example runs the graph once with the ready helper in `person.ts`. OUTPUT is the question the person saw and the state at the end.
+Each example runs the graph once with the ready helper in `person.ts`. The person answers only the question `Pay <amount>?`; for any other question, or none, the helper throws an error that says what it got. OUTPUT is what `approve` returned.
 
 ## Example 1
 
 ```text
 INPUT:  state = { amount: 120 }
         the person answers "yes"
-OUTPUT: { question: "Pay 120?", state: { amount: 120, result: "paid" } }
+OUTPUT: { result: "paid" }
 ```
 
 **Explanation:** the graph stops with the question. The person answers "yes", the node runs again and returns `{ result: "paid" }`.
@@ -28,7 +28,7 @@ OUTPUT: { question: "Pay 120?", state: { amount: 120, result: "paid" } }
 ```text
 INPUT:  state = { amount: 45 }
         the person answers "no"
-OUTPUT: { question: "Pay 45?", state: { amount: 45, result: "rejected" } }
+OUTPUT: { result: "rejected" }
 ```
 
 **Explanation:** the person doesn't want to pay.
@@ -38,7 +38,7 @@ OUTPUT: { question: "Pay 45?", state: { amount: 45, result: "rejected" } }
 ```text
 INPUT:  state = { amount: 300 }
         the person answers "maybe later"
-OUTPUT: { question: "Pay 300?", state: { amount: 300, result: "rejected" } }
+OUTPUT: { result: "rejected" }
 ```
 
 **Explanation:** only "yes" is a yes.
