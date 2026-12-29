@@ -1,74 +1,69 @@
 /**
- * BACKEND-033: Save the Question and the Answer
+ * BACKEND-033: Move Money Between Two Accounts
  * Specification: ./task33.md (in this folder)
  * Run the tests: npm run test:backend:33
  *
  * Keep the exported names and signatures unchanged; the tests depend on them.
  */
-import express, { type Express, type NextFunction, type Request, type Response } from "express";
+import express, { type Express } from "express";
 import type { PrismaClient } from "../../generated/prisma/client";
 
 // ============================================================================
-// EXAMPLE with other tables: a customer buys the pen with the sku "B2". One piece less in the shop and a new order,
-// both or neither.
+// EXAMPLE with other tables: a customer buys a pen. One pen less in the shop and one new order, both or neither.
 //
 //   await db.$transaction([
-//     db.product.update({ where: { sku: "B2" }, data: { stock: { decrement: 1 } } }),
+//     db.product.update({ where: { sku: "PEN" }, data: { stock: { decrement: 1 } } }),
 //     db.order.create({ data: { customerId: 1, totalCents: 150 } }),
 //   ]);
 //
+// update changes a row that is already there (the pen). create adds a new row (the order). A transaction can have any of them.
 // $transaction gets an array of queries, without await in front of each one, and runs them in order.
-// If one of them fails, everything is undone and $transaction throws the error.
-//
-// One row that must fit two things, or null when there is none:
-//   const order = await db.order.findFirst({ where: { id: 1, customerId: 7 } });
+// If the database refuses one of them, all are undone and $transaction throws an error.
+// { decrement: 1 } takes 1 from the number in the column, { increment: 1 } adds 1.
 // ============================================================================
 
-/** The model: gets the user's text and gives the answer, or throws. */
-export type Ask = (text: string) => Promise<string>;
+// ============================================================================
+// SCHEMA of the table for this task (from prisma/schema.prisma). In the code it is db.account.
+//
+//   model Account {
+//     name    String @id   // "card", "savings"...
+//     balance Int          // the database refuses a balance below 0
+//   }
+// ============================================================================
 
-// db and ask come from the caller: ./server.ts (npm run dev:backend:33) or the tests in tests/backend/task33.test.ts.
-export function createApp(db: PrismaClient, ask: Ask): Express {
+// db comes from the caller: ./server.ts (npm run dev:backend:33) or the tests in tests/backend/task33.test.ts.
+export function createApp(db: PrismaClient): Express {
   const app = express();
   app.use(express.json());
 
-  // Ready: the caller's user id comes from the x-user-id header (a stand-in for a real login).
-  app.use((req, res, next) => {
-    const userId = req.header("x-user-id");
-    if (!userId) {
-      res.status(401).json({ error: "Unauthorized" });
+  // HELPER: ready, don't change it. await readAccounts() gives what is in the database now, like { card: 70, savings: 80 }.
+  async function readAccounts(): Promise<Record<string, number>> {
+    const rows = await db.account.findMany({ orderBy: { name: "asc" } });
+    return Object.fromEntries(rows.map((row) => [row.name, row.balance]));
+  }
+
+  app.post("/transfers", async (req, res) => {
+    // Ready: the names of the two accounts and how much to move.
+    const { fromAccount, toAccount, amount } = req.body as { fromAccount: string; toAccount: string; amount: number };
+    if (!Number.isInteger(amount) || amount <= 0) {
+      res.status(400).json({ error: "amount must be a whole number above 0" });
       return;
     }
-    res.locals.userId = userId;
-    next();
-  });
 
-  // YOUR CODE: only inside this route. The user who asks: res.locals.userId
-  app.post("/conversations/:id/messages", async (req, res) => {
-    const conversationId = Number(req.params.id);
-    if (!Number.isInteger(conversationId)) {
-      res.status(400).json({ error: "Invalid id" });
-      return;
+    try {
+      await db.$transaction([
+        db.account.update({ where: { name: fromAccount }, data: { balance: { decrement: amount } } }),
+        db.account.update({ where: { name: toAccount }, data: { balance: { increment: amount } } }),
+      ]);
+      return res.status(201).send({
+        accounts: await readAccounts()
+      })
+    } catch {
+      return res.status(409).send({
+        "error": "Transfer failed",
+        accounts: await readAccounts()
+      })
     }
-    const text: unknown = req.body?.text; // whatever the client sent, maybe not a string
-
-    throw new Error("Not implemented: POST /conversations/:id/messages");
-  });
-
-  // Ready: the saved messages of a conversation.
-  app.get("/conversations/:id/messages", async (req, res) => {
-    const messages = await db.message.findMany({
-      where: { conversationId: Number(req.params.id), conversation: { userId: res.locals.userId } },
-      orderBy: { id: "asc" },
-      select: { role: true, text: true },
-    });
-    res.json(messages);
-  });
-
-  // Ready: every error that your route throws comes here.
-  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-    console.log("500:", err instanceof Error ? err.message.trim() : err);
-    res.status(500).json({ error: "Something went wrong" });
   });
 
   return app;

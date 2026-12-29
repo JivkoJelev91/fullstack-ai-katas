@@ -61,6 +61,8 @@ INPUT:  callTool(servers, name, args)
 OUTPUT: { text: "2 mails with invoice", isError: false }
 ```
 
+**Explanation:** `mail` is the server and `search` is its tool, so the answer comes from the mail server.
+
 ## Example 4
 
 ```text
@@ -94,6 +96,8 @@ INPUT:  callTool(servers, name, args)
         args    = {}
 OUTPUT: throws Error("Unknown server: news")
 ```
+
+**Explanation:** `servers` has only `mail` and `files`, so there is no server `news` to ask.
 
 ## Example 7
 

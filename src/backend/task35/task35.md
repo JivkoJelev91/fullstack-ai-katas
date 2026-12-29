@@ -4,81 +4,62 @@
 
 ## REQUIREMENT
 
-Write `DELETE /conversations/:id`: delete a conversation. The database deletes its messages by itself (`onDelete: Cascade`).
+A user deletes a conversation. Two things can go wrong: they delete someone else's conversation, or its messages stay in the database without a conversation. The database takes care of the messages: with `onDelete: Cascade` it deletes them together with their conversation. You take care of the owner.
 
-- It belongs to the user who asks → delete it, `204` and an empty body.
-- It doesn't exist or belongs to another user → `404` and `{ "error": "<any message>" }`, and nothing is deleted.
-- The `id` is not a whole number → `400` and `{ "error": "<any message>" }`.
+Finish `DELETE /conversations/:id`: delete the conversation with this `id`, only if it belongs to the user who asks.
+
+- Deleted → `200` and `{ "left": <what is left in the database> }`.
+- It doesn't exist or belongs to another user → `404` and `{ "error": "<any message>", "left": <what is left in the database> }`. Nothing is deleted.
 
 ## What you get
 
 - `db`: the Prisma client. `db.conversation` is the table with the conversations: `id`, `title`, `userId`. The starter has an example of deleting, with products.
+- `id`, `userId`: already read from the request.
+- `countRows()`: ready in the starter. `await countRows()` gives `<what is left in the database>`: how many conversations and how many messages, of all users.
 
 ## Example 1
 
 ```text
-INPUT:  db = conversations: 1 "Recipes" of u1, 3 messages
-                            2 "Travel"  of u1, 2 messages
+INPUT:  db = conversation 1 "Recipes" of u1, 3 messages
+             conversation 2 "Travel"  of u1, 2 messages
         DELETE /conversations/1   x-user-id: u1
-        GET    /conversations     x-user-id: u1
-OUTPUT: 204
-        200 [ { "id": 2, "title": "Travel" } ]
+OUTPUT: 200 { "left": { "conversations": 1, "messages": 2 } }
 ```
+
+**Explanation:** "Recipes" is deleted, and its 3 messages went with it. "Travel" and its 2 messages are left.
 
 ## Example 2
 
 ```text
-INPUT:  db = conversations: 1 "Music" of u1, 1 message
-                            2 "Bank"  of u2, 4 messages
+INPUT:  db = conversation 1 "Music" of u1, 1 message
+             conversation 2 "Bank"  of u2, 4 messages
         DELETE /conversations/2   x-user-id: u1
-        GET    /conversations     x-user-id: u2
-OUTPUT: 404 { "error": "Conversation not found" }
-        200 [ { "id": 2, "title": "Bank" } ]
+OUTPUT: 404 { "error": "Conversation not found", "left": { "conversations": 2, "messages": 5 } }
 ```
 
-**Explanation:** conversation 2 belongs to u2, so for u1 it doesn't exist. Any error message is fine.
+**Explanation:** conversation 2 belongs to u2, so for u1 it doesn't exist. Everything is still there: 2 conversations and 1 + 4 messages.
 
 ## Example 3
 
 ```text
-INPUT:  db = conversations: 1 "Garden" of u1, 2 messages
-                            2 "Books"  of u1, 1 message
-        DELETE /conversations/2   x-user-id: u1
-        DELETE /conversations/2   x-user-id: u1
-        GET    /conversations     x-user-id: u1
-OUTPUT: 204
-        404 { "error": "Conversation not found" }
-        200 [ { "id": 1, "title": "Garden" } ]
+INPUT:  db = conversation 1 "Garden" of u1, 2 messages
+        DELETE /conversations/9   x-user-id: u1
+OUTPUT: 404 { "error": "Conversation not found", "left": { "conversations": 1, "messages": 2 } }
 ```
 
-**Explanation:** the second time the conversation is already gone.
-
-## Example 4
-
-```text
-INPUT:  db = conversations: 1 "Chess" of u1, 1 message
-        DELETE /conversations/abc   x-user-id: u1
-        DELETE /conversations/1.5   x-user-id: u1
-        GET    /conversations       x-user-id: u1
-OUTPUT: 400 { "error": "Invalid id" }
-        400 { "error": "Invalid id" }
-        200 [ { "id": 1, "title": "Chess" } ]
-```
-
-**Explanation:** `abc` is not a number and `1.5` is not a whole number. Prisma throws an error for such an `id`, so check it before the database.
+**Explanation:** there is no conversation 9, so nothing is deleted.
 
 ## See your logs
 
-Put `console.log` anywhere in `task35.ts` and press F5, or run `npm run try:backend:35`. It sends the requests of Example 1 and shows only your logs. For Example 2: `npm run try:backend:35 2`. Log what Prisma gives back after the delete. `npm run test:backend:35 2` runs only test 2 (= Example 2).
+Put `console.log` anywhere in `task35.ts` and press F5, or run `npm run try:backend:35`. It sends the request of Example 1 once and shows your logs and `OUTPUT`, the response of your route. For Example 2: `npm run try:backend:35 2`. Log what Prisma gives back after the delete. `npm run test:backend:35 2` runs only test 2 (= Example 2).
 
 ## Try it by hand
 
-This is not a second INPUT/OUTPUT: it is the same app on a real port. Run `npm run dev:backend:35` and send the requests in `requests.http`. The database is in memory: nothing to install, and it starts again from the example on every save.
+This is not a second INPUT/OUTPUT: it is the same app on a real port. Run `npm run dev:backend:35` and send the requests in `requests.http` in this order. It has conversations 1 "Recipes" (3 messages) and 2 "Travel" (2 messages) of u1, and 3 "Bank" (4 messages) of u2. The database is in memory: nothing to install, and it starts again from the example on every save.
 
 | Request you send | Response you get |
 |---|---|
-| `DELETE /conversations/1`, `x-user-id: u1` | `204`, empty |
-| the same request again | `404 { "error": "..." }` |
-| `DELETE /conversations/3`, `x-user-id: u1` | `404 { "error": "..." }` (it belongs to u2) |
-| `GET /conversations`, `x-user-id: u1` | `200 [{ "id": 2, "title": "Travel" }]` |
-| `DELETE /conversations/abc`, `x-user-id: u1` | `400 { "error": "..." }` |
+| `DELETE http://localhost:3000/conversations/1`, `x-user-id: u1` | `200 { "left": { "conversations": 2, "messages": 6 } }` |
+| the same request again | `404 { "error": "...", "left": { "conversations": 2, "messages": 6 } }` (already deleted) |
+| `DELETE http://localhost:3000/conversations/3`, `x-user-id: u1` | `404`, the same `left` (it belongs to u2) |
+| `DELETE http://localhost:3000/conversations/3`, `x-user-id: u2` | `200 { "left": { "conversations": 1, "messages": 2 } }` |

@@ -13,6 +13,8 @@ INPUT:  text = "Write to ann@x.com"
 OUTPUT: "Write to [EMAIL_1]"
 ```
 
+**Explanation:** there is one email, and it gets number 1.
+
 ## Example 2
 
 ```text
@@ -29,6 +31,8 @@ INPUT:  text = "No emails here"
 OUTPUT: "No emails here"
 ```
 
+**Explanation:** there is nothing to hide, so the text stays the same.
+
 ## Example 4
 
 ```text
@@ -44,6 +48,8 @@ OUTPUT: "[EMAIL_1] [EMAIL_2] [EMAIL_3]"
 INPUT:  text = "a@x.com b@x.com b@x.com a@x.com"
 OUTPUT: "[EMAIL_1] [EMAIL_2] [EMAIL_2] [EMAIL_1]"
 ```
+
+**Explanation:** there are two different emails. Each one keeps its number when it appears again.
 
 ## See your logs
 

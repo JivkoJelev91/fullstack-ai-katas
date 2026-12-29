@@ -18,6 +18,8 @@ INPUT:  requests = [ GET /hello ]
 OUTPUT: [ { method: "GET", path: "/hello", status: 200 } ]
 ```
 
+**Explanation:** the route answers 200, so the entry has status 200.
+
 ## Example 2
 
 ```text
@@ -33,6 +35,8 @@ OUTPUT: [ { method: "GET", path: "/nothing", status: 404 } ]
 INPUT:  requests = [ POST /notes ]
 OUTPUT: [ { method: "POST", path: "/notes", status: 201 } ]
 ```
+
+**Explanation:** this route answers 201, and the entry has the same status.
 
 ## Example 4
 

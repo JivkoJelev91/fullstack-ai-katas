@@ -17,6 +17,22 @@ import type { PrismaClient } from "../../generated/prisma/client";
 // deleteMany deletes every row that fits all of `where` and says how many there were. No such row → { count: 0 }, not an error.
 // ============================================================================
 
+// ============================================================================
+// SCHEMA of the tables for this task (from prisma/schema.prisma). You delete from db.conversation.
+//
+//   model Conversation {
+//     id     Int    @id @default(autoincrement())
+//     title  String
+//     userId String                                 // the id of the user who owns it
+//   }
+//
+//   model Message {
+//     id             Int @id @default(autoincrement())
+//     conversationId Int                            // the id of its conversation
+//     conversation   Conversation @relation(..., onDelete: Cascade)   // deleted together with its conversation
+//   }
+// ============================================================================
+
 // db comes from the caller: ./server.ts (npm run dev:backend:35) or the tests in tests/backend/task35.test.ts.
 export function createApp(db: PrismaClient): Express {
   const app = express();
@@ -33,21 +49,22 @@ export function createApp(db: PrismaClient): Express {
     next();
   });
 
-  // YOUR CODE: only inside this route. The user who asks: res.locals.userId
+  // HELPER: ready, don't change it. await countRows() gives how many rows are in the database now, like { conversations: 1, messages: 2 }.
+  async function countRows(): Promise<{ conversations: number; messages: number }> {
+    return { conversations: await db.conversation.count(), messages: await db.message.count() };
+  }
+
   app.delete("/conversations/:id", async (req, res) => {
+    // Ready: the id from the address and the user who asks.
     const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      res.status(400).json({ error: "Invalid id" });
+      return;
+    }
+    const userId: string = res.locals.userId;
 
+    // YOUR CODE: only here. Delete the conversation if it belongs to the user, and answer.
     throw new Error("Not implemented: DELETE /conversations/:id");
-  });
-
-  // Ready: the conversations of the user who asks.
-  app.get("/conversations", async (_req, res) => {
-    const conversations = await db.conversation.findMany({
-      where: { userId: res.locals.userId },
-      orderBy: { id: "asc" },
-      select: { id: true, title: true },
-    });
-    res.json(conversations);
   });
 
   return app;

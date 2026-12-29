@@ -109,7 +109,16 @@ model Conversation {
 model Message {
   id             Int          @id @default(autoincrement())
   role           String // "user" or "assistant"
-  text           String       @db.VarChar(50) // at most 50 characters, small on purpose for BACKEND-033
+  text           String       @db.VarChar(50) // at most 50 characters
   conversationId Int
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+}
+
+// ---------------------------------------------------------------------------
+// BACKEND-033: moving money between two accounts
+// ---------------------------------------------------------------------------
+
+model Account {
+  name    String @id // "card", "savings"...
+  balance Int // the database refuses a balance below 0
 }

@@ -53,6 +53,8 @@ INPUT:  questionVector = [1, 0], documents = same as Example 1, count = 0
 OUTPUT: []
 ```
 
+**Explanation:** `count` is 0, so no document is returned.
+
 ## See your logs
 
 Put `console.log` anywhere in `task8.ts`, then run `npm run try:basics:8` (or open `task8.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:basics:8 2`.

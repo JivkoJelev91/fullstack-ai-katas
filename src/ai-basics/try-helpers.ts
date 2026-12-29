@@ -31,6 +31,20 @@ export async function tryExample(number: number, examples: Record<number, () => 
   await tryIt(run);
 }
 
+/** Like tryExample, for a route: sends the request of one example and prints your logs and the response as OUTPUT. */
+export async function tryRequest(number: number, examples: Record<number, () => Promise<{ status: number; body: unknown }>>): Promise<void> {
+  const show = (run: () => Promise<{ status: number; body: unknown }>) => async () => {
+    let timer: NodeJS.Timeout | undefined;
+    const noAnswer = new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), 5000); });
+    const response = await Promise.race([run(), noAnswer]);
+    clearTimeout(timer);
+    if (response) return console.log(`OUTPUT: ${response.status} ${JSON.stringify(response.body)}`);
+    console.log("OUTPUT: no response. Your route has not answered yet: there is no res.status(...).json(...).");
+    process.exit(); // the request is still waiting, so the program would not end by itself
+  };
+  await tryExample(number, Object.fromEntries(Object.entries(examples).map(([key, run]) => [key, show(run)])));
+}
+
 let checked: Promise<boolean> | undefined;
 
 /** Checks for the local model once and prints which model answers. */

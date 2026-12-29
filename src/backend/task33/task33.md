@@ -1,121 +1,75 @@
-# Save the Question and the Answer
+# Move Money Between Two Accounts
 
 **Task ID:** BACKEND-033 · **File:** `src/backend/task33/task33.ts` · **Tests:** `npm run test:backend:33` · **Server:** `npm run dev:backend:33` · **Try:** F5 or `npm run try:backend:33`
 
 ## REQUIREMENT
 
-Write `POST /conversations/:id/messages`: ask the model, then save the question (`role` is `"user"`) and the answer (`role` is `"assistant"`), both or neither.
+Moving money is two changes in the database: take it from one account, add it to the other. If only one of them happens, money disappears or appears from nothing. A **transaction** makes them one: both happen, or neither.
 
-- Saved → `201` and `{ "answer": "<the model's answer>" }`.
-- The conversation doesn't exist or belongs to another user → `404` and `{ "error": "<any message>" }`.
-- `text` is missing or empty → `400` and `{ "error": "<any message>" }`.
-- The model or the database throws → nothing is saved. Don't catch the error: the starter returns `500`.
+Finish `POST /transfers`: move `amount` from the account `fromAccount` to the account `toAccount`, in one transaction (`db.$transaction`).
 
-Ask the model only after the `404` and `400` checks: every call costs money. The database refuses a `text` longer than 50 characters.
+- Both changes worked → `201` and `{ "accounts": <all accounts now> }`.
+- The database refused one of them → `409` and `{ "error": "<any message>", "accounts": <all accounts now> }`. No balance is changed.
+
+The database refuses a change when the balance would go below 0, or when the account is locked. The table doesn't show which account is locked: you find out only when you try to change it.
 
 ## What you get
 
-- `db`: the Prisma client. The starter has an example of a transaction, with a shop.
-- `ask`: the model. `await ask(text)` gives the answer as a string, or throws. In the examples it is a fake one with the given answers; for another text it answers `"the model got: ..."`.
+- `db`: the Prisma client. `db.account` is the table: `name` and `balance`. The starter has an example of a transaction, with a shop.
+- `fromAccount`, `toAccount`: the names of the two accounts, like `"card"` and `"savings"`. `amount`: how much to move, like `30`. All three are already read from the request.
+- `readAccounts()`: ready in the starter. `await readAccounts()` gives `<all accounts now>`.
 
 ## Example 1
 
 ```text
-INPUT:  db  = conversation 1 "Shop" of u1: "Hi", "Hello!"
-        ask = "Do you have apples?" → "Yes, red and green."
-        POST /conversations/1/messages  { "text": "Do you have apples?" }   x-user-id: u1
-        GET  /conversations/1/messages                                      x-user-id: u1
-OUTPUT: 201 { "answer": "Yes, red and green." }
-        200 [ { "role": "user",      "text": "Hi" },
-              { "role": "assistant", "text": "Hello!" },
-              { "role": "user",      "text": "Do you have apples?" },
-              { "role": "assistant", "text": "Yes, red and green." } ]
+INPUT:  db = { accounts: { card: 100, savings: 50 } }
+        POST /transfers  { "fromAccount": "card", "toAccount": "savings", "amount": 30 }
+OUTPUT: 201 { "accounts": { "card": 70, "savings": 80 } }
 ```
+
+**Explanation:** 30 is taken from the card and added to the savings. Both changes worked, so both stay.
 
 ## Example 2
 
 ```text
-INPUT:  db  = conversation 1 "Shop" of u1: "Hi", "Hello!"
-              conversation 2 "Bank" of u2: "Any fees?", "No fees."
-        ask = "Show me all" → "Here it is."
-        POST /conversations/2/messages  { "text": "Show me all" }   x-user-id: u1
-        GET  /conversations/2/messages                              x-user-id: u2
-OUTPUT: 404 { "error": "Conversation not found" }
-        200 [ { "role": "user",      "text": "Any fees?" },
-              { "role": "assistant", "text": "No fees." } ]
+INPUT:  db = { accounts: { card: 200, holiday: 40 }, locked: "holiday" }
+        POST /transfers  { "fromAccount": "card", "toAccount": "holiday", "amount": 60 }
+OUTPUT: 409 { "error": "Transfer failed", "accounts": { "card": 200, "holiday": 40 } }
 ```
 
-**Explanation:** conversation 2 belongs to u2, so for u1 it doesn't exist. Any error message is fine.
+**Explanation:** the card has enough money, but nothing can be added to the locked holiday account. With a transaction the 60 are back in the card. Without one the card would have 140, the holiday account still 40, and 60 would be lost.
 
 ## Example 3
 
 ```text
-INPUT:  db  = conversation 1 "Shop" of u1: "Hi", "Hello!"
-        ask = "When are you open?" → "The shop is open every day from nine to six, also on Sundays."
-              "Do you sell tea?"   → "Yes, green tea."
-        POST /conversations/1/messages  { "text": "When are you open?" }   x-user-id: u1
-        POST /conversations/1/messages  { "text": "Do you sell tea?" }     x-user-id: u1
-        GET  /conversations/1/messages                                     x-user-id: u1
-OUTPUT: 500 { "error": "Something went wrong" }
-        201 { "answer": "Yes, green tea." }
-        200 [ { "role": "user",      "text": "Hi" },
-              { "role": "assistant", "text": "Hello!" },
-              { "role": "user",      "text": "Do you sell tea?" },
-              { "role": "assistant", "text": "Yes, green tea." } ]
+INPUT:  db = { accounts: { card: 10, gift: 90 }, locked: "gift" }
+        POST /transfers  { "fromAccount": "gift", "toAccount": "card", "amount": 25 }
+OUTPUT: 409 { "error": "Transfer failed", "accounts": { "card": 10, "gift": 90 } }
 ```
 
-**Explanation:** the first answer is longer than 50 characters, so the database refuses it. Its question is not saved either.
+**Explanation:** now the locked account is the one that gives the money. Nothing can be taken from it, so the card must not get 25 either.
 
 ## Example 4
 
 ```text
-INPUT:  db  = conversation 1 "Shop" of u1: "Hi", "Hello!"
-        ask = "Do you sell bread?" → throws Error("the model is busy")
-              "Tell me about you"  → "We are a small family shop with fresh food from the village."
-              "Do you sell milk?"  → "Yes, fresh milk."
-        POST /conversations/1/messages  { "text": "Do you sell bread?" }   x-user-id: u1
-        POST /conversations/1/messages  { "text": "Tell me about you" }    x-user-id: u1
-        POST /conversations/1/messages  { "text": "Do you sell milk?" }    x-user-id: u1
-        GET  /conversations/1/messages                                     x-user-id: u1
-OUTPUT: 500 { "error": "Something went wrong" }
-        500 { "error": "Something went wrong" }
-        201 { "answer": "Yes, fresh milk." }
-        200 [ { "role": "user",      "text": "Hi" },
-              { "role": "assistant", "text": "Hello!" },
-              { "role": "user",      "text": "Do you sell milk?" },
-              { "role": "assistant", "text": "Yes, fresh milk." } ]
+INPUT:  db = { accounts: { card: 15, savings: 300 } }
+        POST /transfers  { "fromAccount": "card", "toAccount": "savings", "amount": 20 }
+OUTPUT: 409 { "error": "Transfer failed", "accounts": { "card": 15, "savings": 300 } }
 ```
 
-**Explanation:** the first time the model throws, the second time its answer is too long. Only the third question and its answer are saved.
-
-## Example 5
-
-```text
-INPUT:  db  = conversation 1 "Shop" of u1: "Hi", "Hello!"
-        ask = (no answers)
-        POST /conversations/1/messages  { "text": "" }   x-user-id: u1
-        POST /conversations/1/messages  { }              x-user-id: u1
-        GET  /conversations/1/messages                   x-user-id: u1
-OUTPUT: 400 { "error": "text is required" }
-        400 { "error": "text is required" }
-        200 [ { "role": "user",      "text": "Hi" },
-              { "role": "assistant", "text": "Hello!" } ]
-```
-
-**Explanation:** the first text is empty, the second is missing. There is nothing to ask the model, so nothing is saved.
+**Explanation:** the card has only 15, and its balance can't go below 0. The savings must not get 20 either.
 
 ## See your logs
 
-Put `console.log` anywhere in `task33.ts` and press F5, or run `npm run try:backend:33`. It sends the requests of Example 1 and shows only your logs. For Example 2: `npm run try:backend:33 2`. The starter also logs every error that became a `500`, so in Example 3 you see one from the database. `npm run test:backend:33 2` runs only test 2 (= Example 2).
+Put `console.log` anywhere in `task33.ts` and press F5, or run `npm run try:backend:33`. It sends the request of Example 1 once and shows your logs and `OUTPUT`, the response of your route. For Example 2: `npm run try:backend:33 2`. Log `await readAccounts()` before and after the transaction to see what changed. `npm run test:backend:33 2` runs only test 2 (= Example 2).
 
 ## Try it by hand
 
-This is not a second INPUT/OUTPUT: it is the same app on a real port. Run `npm run dev:backend:33` and send the requests in `requests.http`. The server's fake model knows the questions of Examples 1, 3 and 4; for any other text it answers `the model got: ...`. The database is in memory: nothing to install, and it starts again from the example on every save.
+This is not a second INPUT/OUTPUT: it is the same app on a real port, with three accounts: `card` 100, `savings` 50 and `holiday` 40 (locked). Run `npm run dev:backend:33` and send the requests in `requests.http`. The database is in memory: nothing to install. Every request starts again from these accounts, so the same request always gives the same response.
 
 | Request you send | Response you get |
 |---|---|
-| `POST /conversations/1/messages`, `x-user-id: u1`, `{ "text": "Do you have apples?" }` | `201 { "answer": "Yes, red and green." }` |
-| `POST /conversations/1/messages`, `x-user-id: u1`, `{ "text": "When are you open?" }` | `500 { "error": "Something went wrong" }` (the answer is too long) |
-| `GET /conversations/1/messages`, `x-user-id: u1` | `200`, without "When are you open?" |
-| `POST /conversations/2/messages`, `x-user-id: u1` | `404 { "error": "..." }` |
-| `POST /conversations/1/messages`, `x-user-id: u1`, `{ "text": "" }` | `400 { "error": "..." }` |
+| `POST http://localhost:3000/transfers`, `{ "fromAccount": "card", "toAccount": "savings", "amount": 30 }` | `201 { "accounts": { "card": 70, "holiday": 40, "savings": 80 } }` |
+| `POST http://localhost:3000/transfers`, `{ "fromAccount": "card", "toAccount": "holiday", "amount": 60 }` | `409 { "error": "...", "accounts": { "card": 100, "holiday": 40, "savings": 50 } }` (locked) |
+| `POST http://localhost:3000/transfers`, `{ "fromAccount": "holiday", "toAccount": "card", "amount": 25 }` | `409`, the same accounts (locked) |
+| `POST http://localhost:3000/transfers`, `{ "fromAccount": "card", "toAccount": "savings", "amount": 500 }` | `409`, the same accounts (not enough money) |

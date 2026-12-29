@@ -45,6 +45,8 @@ OUTPUT: [ { name: "answer",    parent: "agent.run", attributes: { "step.kind": "
           { name: "agent.run", parent: null,        attributes: { "cost.usd": 1 },                    error: false } ]
 ```
 
+**Explanation:** there is one step, so the whole run costs as much as it: 1. `answer` ends first, and `agent.run` ends after it.
+
 ## Example 4
 
 ```text

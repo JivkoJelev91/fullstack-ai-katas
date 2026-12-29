@@ -71,6 +71,8 @@ INPUT:  limit = 3
 OUTPUT: [true, true, true, false]
 ```
 
+**Explanation:** the limit is 3 and all four requests are in the same minute, so only the fourth is refused.
+
 ## See your logs
 
 Put `console.log` anywhere in `task11.ts`, then run `npm run try:backend:11` (or open `task11.ts` and press **F5**). It runs Example 1 once and shows only your `console.log` (and the error, if one is thrown). For another example, add its number: `npm run try:backend:11 2`.

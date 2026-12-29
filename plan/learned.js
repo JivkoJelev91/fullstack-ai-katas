@@ -803,9 +803,9 @@ window.LEARNED = {
     [["Защо е важно","Why it matters"],["Двойни профили, двойни поръчки и двойни плащания идват точно оттук и се появяват чак при много потребители.","Double accounts, double orders and double payments come from exactly this, and show up only with many users."]],
   ],
   "BACKEND-033": [
-    [["Какво учи","What it teaches"],["Няколко записа, които стават заедно или никак.","Several saves that happen together or not at all."]],
-    [["Как работи","How it works"],["Бавната работа с модела е преди записа. После двата записа са една операция: при грешка базата се връща както е била.","The slow work with the model is before the save. Then the two saves are one operation: on an error the database goes back to what it was."]],
-    [["Защо е важно","Why it matters"],["Половин записани данни са най-трудните за поправяне: въпрос без отговор, платена поръчка без стока. Това е и чест въпрос на интервю.","Half-saved data is the hardest to repair: a question without an answer, a paid order without goods. It is also a common interview question."]],
+    [["Какво учи","What it teaches"],["Няколко промени в базата, които стават заедно или никак.","Several changes in the database that happen together or not at all."]],
+    [["Как работи","How it works"],["Базата пази промените като временни, докато мине и последната. Ако някоя се провали, връща всичко както е било.","The database keeps the changes as temporary until the last one works. If one fails, it puts everything back as it was."]],
+    [["Защо е важно","Why it matters"],["Ползваш го винаги, когато половината работа е по-лоша от никаква: превод на пари, поръчка и наличност, въпрос и отговор в чат. Това е и чест въпрос на интервю.","You use it whenever half the work is worse than none: a money transfer, an order and the stock, a question and an answer in a chat. It is also a common interview question."]],
   ],
   "BACKEND-034": [
     [["Какво учи","What it teaches"],["Да зареждаш дълъг списък на части.","Loading a long list in parts."]],

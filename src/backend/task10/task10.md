@@ -25,6 +25,8 @@ INPUT:  findUser(key, users)
 OUTPUT: "ann"
 ```
 
+**Explanation:** the hash of `sk_ann` is ANN, and ANN belongs to `ann`.
+
 ## Example 2
 
 ```text
@@ -33,6 +35,8 @@ INPUT:  findUser(key, users)
         users = Map { ANN → "ann" }
 OUTPUT: null
 ```
+
+**Explanation:** the hash of `sk_wrong` is not in `users`, so nobody has this key.
 
 ## Example 3
 
@@ -64,6 +68,8 @@ INPUT:  findUser(key, users)
         users = Map { ANN → "ann", BOB → "bob" }
 OUTPUT: "bob"
 ```
+
+**Explanation:** there are two users, and the hash of `sk_bob` is BOB.
 
 ## Example 6
 

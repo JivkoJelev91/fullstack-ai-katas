@@ -40,6 +40,8 @@ INPUT:  model = answers "Buonanotte" to { role: "system", content: "Translate to
 OUTPUT: "Buonanotte"
 ```
 
+**Explanation:** `{language}` becomes `Italian` and `{text}` becomes `Good night`. The model answers with a message, and the chain returns only its text.
+
 ## See your logs
 
 Put `console.log` anywhere in `task1.ts`, then run `npm run try:langchain:1` (or open `task1.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:langchain:1 2`.

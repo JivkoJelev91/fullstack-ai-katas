@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/backend/task34/task34";
 import { chatDbOfTest } from "../support/prisma-chat-db";
-import { send, sendAll } from "../support/send";
+import { send } from "../support/send";
 
-// Tests 1-5 are the examples in task34.md, with the same data. Every test checks only the response.
+// Tests 1-7 are the examples in task34.md, with the same data. Every test checks only the response.
 // npm run test:backend:34 1 runs only test 1; npm run try:backend:34 1 sends the same request without the tests.
 const trip = [
   { title: "Bank", userId: "u2", messages: ["Hi", "Hello!"] },
@@ -77,17 +77,21 @@ describe("BACKEND-034", () => {
     });
   }, 20_000);
 
-  it("5. Example 5: after is abc, 1.5 and -1 → 400 every time", async () => {
+  it("5. Example 5: after is abc → 400", async () => {
     const app = createApp(await chatDbOfTest(lunch));
-    const responses = await sendAll(app, [
-      ["GET", "/conversations/1/messages?after=abc", { user: "u1" }],
-      ["GET", "/conversations/1/messages?after=1.5", { user: "u1" }],
-      ["GET", "/conversations/1/messages?after=-1", { user: "u1" }],
-    ]);
-    expect(responses).toEqual([
-      { status: 400, body: { error: expect.any(String) } },
-      { status: 400, body: { error: expect.any(String) } },
-      { status: 400, body: { error: expect.any(String) } },
-    ]);
+    const response = await send(app, ["GET", "/conversations/1/messages?after=abc", { user: "u1" }]);
+    expect(response).toEqual({ status: 400, body: { error: expect.any(String) } });
+  }, 20_000);
+
+  it("6. Example 6: after is 1.5 → 400", async () => {
+    const app = createApp(await chatDbOfTest(lunch));
+    const response = await send(app, ["GET", "/conversations/1/messages?after=1.5", { user: "u1" }]);
+    expect(response).toEqual({ status: 400, body: { error: expect.any(String) } });
+  }, 20_000);
+
+  it("7. Example 7: after is -1 → 400", async () => {
+    const app = createApp(await chatDbOfTest(lunch));
+    const response = await send(app, ["GET", "/conversations/1/messages?after=-1", { user: "u1" }]);
+    expect(response).toEqual({ status: 400, body: { error: expect.any(String) } });
   }, 20_000);
 });

@@ -31,12 +31,16 @@ INPUT:  env = { PORT: "8080" }
 OUTPUT: throws Error("DATABASE_URL is missing")
 ```
 
+**Explanation:** `PORT` is there, but without `DATABASE_URL` the app can't work, so it stops.
+
 ## Example 4
 
 ```text
 INPUT:  env = { PORT: "65535", DATABASE_URL: "postgres://user:pass@host/db" }
 OUTPUT: { port: 65535, databaseUrl: "postgres://user:pass@host/db" }
 ```
+
+**Explanation:** both variables are there. `PORT` is the text `"65535"`, and `port` is the number.
 
 ## Example 5
 

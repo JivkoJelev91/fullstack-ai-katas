@@ -45,6 +45,8 @@ INPUT:  state = { amount: 900 }
 OUTPUT: "askHuman"
 ```
 
+**Explanation:** 900 is more than 50, so a person must look at it.
+
 ## See your logs
 
 Put `console.log` anywhere in `task6.ts`, then run `npm run try:langchain:6` (or open `task6.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:langchain:6 2`.

@@ -38,6 +38,8 @@ INPUT:  state = { question: "Bye", log: ["started", "user: Ann"] }
 OUTPUT: { question: "Bye", log: ["started", "user: Ann", "checked: Bye", "answered: Bye"] }
 ```
 
+**Explanation:** `invoke` already gets two lines in `log`. They stay first, and every step adds its line after them.
+
 ## See your logs
 
 Put `console.log` in your reducer in `task8.ts`, then run `npm run try:langchain:8` (or open `task8.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:langchain:8 2`.

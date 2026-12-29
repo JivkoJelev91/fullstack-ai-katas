@@ -20,8 +20,14 @@ for (const t of tasks) {
   const internals = (test.match(/toHaveBeenCalled|mock\.calls|\.calls\[|calls\.length|state\./g) || []).length;
   const asyncy = /setTimeout|Promise\.race|AbortSignal|for await|retry|timeout|signal/i.test(md + test) ? "async" : "";
   const tryOk = fs.existsSync(path.join(path.dirname(mdPath), "try.ts")) ? "" : "no try";
-  const ok = numbered === its && each === 0 && its === examples && internals === 0;
-  rows.push([t.id, stageOf[t.id], done.has(t.id) ? "done" : "", examples, its + (each ? `+${each}each` : ""), numbered, internals, [ok ? "OK" : "", asyncy, tryOk].filter(Boolean).join(" ")]);
+  // No Explanation, more than one request in one example, a starter longer than 110 lines (BACKEND-033, 2026-12-29).
+  const parts = md.split(/^(?=## )/m).filter(p => /^## Example \d+/.test(p));
+  const noExplanation = parts.filter(p => !p.includes("**Explanation:**")).map(p => /\d+/.exec(p)[0]);
+  const manyRequests = parts.filter(p => (p.match(/^\s*(?:INPUT:.*?)?(?:GET|POST|PUT|PATCH|DELETE)\s+\//gm) || []).length > 1).map(p => /\d+/.exec(p)[0]);
+  const starter = mdPath.replace(/\.md$/, ".ts"); const starterLines = fs.existsSync(starter) ? fs.readFileSync(starter, "utf8").split("\n").length : 0;
+  const clear = [noExplanation.length ? `NO EXPLANATION: ${noExplanation}` : "", manyRequests.length ? `MANY REQUESTS: ${manyRequests}` : "", starterLines > 110 ? `LONG STARTER: ${starterLines}` : ""].filter(Boolean).join(" ");
+  const ok = !clear && numbered === its && each === 0 && its === examples && internals === 0;
+  rows.push([t.id, stageOf[t.id], done.has(t.id) ? "done" : "", examples, its + (each ? `+${each}each` : ""), numbered, internals, [ok ? "OK" : "", clear, asyncy, tryOk].filter(Boolean).join(" ")]);
 }
 console.log("id\tstage\tdone\texamples\ttests\tnumbered\tinternals\tnote");
 for (const r of rows) console.log(r.join("\t"));

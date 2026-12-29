@@ -562,8 +562,8 @@ window.HINTS = {
     ["Има два вида грешки: тази за заетия имейл и всички останали. Само за първата отговаряш ти.","There are two kinds of errors: the one for the taken email and all the others. You answer only for the first."],
   ],
   "BACKEND-033": [
-    ["Подреди си ги: чий е разговорът, има ли въпрос, какво казва моделът, запис, отговор. Записът е едва когато вече имаш и двата текста.","Put them in order: whose conversation is it, is there a question, what does the model say, save, answer. You save only when you already have both texts."],
-    ["Двата записа трябва да са една операция за базата. Ако ги чакаш един по един, първият остава, когато вторият се провали.","The two saves must be one operation for the database. If you wait for them one by one, the first stays when the second fails."],
+    ["Кои са двете промени в базата? Напиши ги с думи: какво става с едната сметка и какво с другата. После ги сложи заедно, както е в примера с магазина.","Which are the two changes in the database? Write them in words: what happens to one account and what to the other. Then put them together, as in the example with the shop."],
+    ["Не проверявай предварително дали преводът ще мине. Опитай го и виж какво прави транзакцията, когато базата откаже. От това зависи кой от двата отговора връщаш.","Don't check beforehand if the transfer will work. Try it, and see what the transaction does when the database refuses. That decides which of the two answers you return."],
   ],
   "BACKEND-034": [
     ["Условието има две части: кой разговор и след кое id. Редът и броят решават коя е страницата.","The condition has two parts: which conversation and after which id. The order and the number decide which page it is."],

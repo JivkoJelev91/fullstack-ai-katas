@@ -22,6 +22,17 @@ const PAGE_SIZE = 3; // messages in one page
 //   console.log(books); // → [ { title: "Under the Yoke", publishedYear: 1894 }, { title: "New Land", publishedYear: 1896 } ]
 // ============================================================================
 
+// ============================================================================
+// SCHEMA of the table for this task (from prisma/schema.prisma). In the code it is db.message.
+//
+//   model Message {
+//     id             Int    @id @default(autoincrement())
+//     role           String                                // "user" or "assistant"
+//     text           String
+//     conversationId Int                                   // the id of its conversation
+//   }
+// ============================================================================
+
 // db comes from the caller: ./server.ts (npm run dev:backend:34) or the tests in tests/backend/task34.test.ts.
 export function createApp(db: PrismaClient): Express {
   const app = express();

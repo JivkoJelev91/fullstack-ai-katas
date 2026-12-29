@@ -29,16 +29,20 @@ OUTPUT: 200 { "messages": [ { "id": 3, "text": "Where to?" }, { "id": 4, "text":
 ## Example 2
 
 ```text
-INPUT:  db = same as Example 1
+INPUT:  db = conversation 1 "Bank" of u2: messages 1 "Hi", 2 "Hello!"
+             conversation 2 "Trip" of u1: messages 3 "Where to?", 4 "Rome", 5 "When?", 6 "In May", 7 "How long?", 8 "A week", 9 "Nice"
         GET /conversations/2/messages?after=5   x-user-id: u1
 OUTPUT: 200 { "messages": [ { "id": 6, "text": "In May" }, { "id": 7, "text": "How long?" }, { "id": 8, "text": "A week" } ],
               "next": 8 }
 ```
 
+**Explanation:** the app already has the messages up to 5, so it gets the next three. Message 9 comes after them, so `next` is 8.
+
 ## Example 3
 
 ```text
-INPUT:  db = same as Example 1
+INPUT:  db = conversation 1 "Bank" of u2: messages 1 "Hi", 2 "Hello!"
+             conversation 2 "Trip" of u1: messages 3 "Where to?", 4 "Rome", 5 "When?", 6 "In May", 7 "How long?", 8 "A week", 9 "Nice"
         GET /conversations/2/messages?after=8   x-user-id: u1
 OUTPUT: 200 { "messages": [ { "id": 9, "text": "Nice" } ],
               "next": null }
@@ -61,20 +65,39 @@ OUTPUT: 200 { "messages": [ { "id": 1, "text": "Pizza?" }, { "id": 2, "text": "Y
 ## Example 5
 
 ```text
-INPUT:  db = same as Example 4
+INPUT:  db = conversation 1 "Lunch" of u1: messages 1 "Pizza?", 2 "Yes", 3 "At one"
+             conversation 2 "Work"  of u1: messages 4 "Ready?", 5 "Almost"
         GET /conversations/1/messages?after=abc   x-user-id: u1
-        GET /conversations/1/messages?after=1.5   x-user-id: u1
-        GET /conversations/1/messages?after=-1    x-user-id: u1
 OUTPUT: 400 { "error": "Invalid after" }
-        400 { "error": "Invalid after" }
-        400 { "error": "Invalid after" }
 ```
 
-**Explanation:** three requests, one after the other. None of the three can be the `id` of a message.
+**Explanation:** `abc` is not a number, so it can't be the `id` of a message. Any error message is fine.
+
+## Example 6
+
+```text
+INPUT:  db = conversation 1 "Lunch" of u1: messages 1 "Pizza?", 2 "Yes", 3 "At one"
+             conversation 2 "Work"  of u1: messages 4 "Ready?", 5 "Almost"
+        GET /conversations/1/messages?after=1.5   x-user-id: u1
+OUTPUT: 400 { "error": "Invalid after" }
+```
+
+**Explanation:** `1.5` is a number, but not a whole one, so it can't be the `id` of a message.
+
+## Example 7
+
+```text
+INPUT:  db = conversation 1 "Lunch" of u1: messages 1 "Pizza?", 2 "Yes", 3 "At one"
+             conversation 2 "Work"  of u1: messages 4 "Ready?", 5 "Almost"
+        GET /conversations/1/messages?after=-1   x-user-id: u1
+OUTPUT: 400 { "error": "Invalid after" }
+```
+
+**Explanation:** no `id` is smaller than 0.
 
 ## See your logs
 
-Put `console.log` anywhere in `task34.ts` and press F5, or run `npm run try:backend:34`. It sends the requests of Example 1 and shows only your logs. For Example 2: `npm run try:backend:34 2`. Log what Prisma returned, before you make the response. `npm run test:backend:34 2` runs only test 2 (= Example 2).
+Put `console.log` anywhere in `task34.ts` and press F5, or run `npm run try:backend:34`. It sends the request of Example 1 once and shows your logs and `OUTPUT`, the response of your route. For Example 2: `npm run try:backend:34 2`. Log what Prisma returned, before you make the response. `npm run test:backend:34 2` runs only test 2 (= Example 2).
 
 ## Try it by hand
 

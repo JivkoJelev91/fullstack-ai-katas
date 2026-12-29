@@ -38,6 +38,8 @@ INPUT:  state = { text: "ok" }
 OUTPUT: { text: "OK!" }
 ```
 
+**Explanation:** there are no spaces to remove, so only the second step changes the text.
+
 ## See your logs
 
 Put `console.log` anywhere in `task5.ts`, then run `npm run try:langchain:5` (or open `task5.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:langchain:5 2`.

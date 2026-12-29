@@ -1,44 +1,29 @@
-# BACKEND-033 manual requests.
+# BACKEND-033 manual requests. Every request starts from card 100, savings 50, holiday 40 (locked).
 # 1. Start the server: npm run dev:backend:33
 # 2. Click "Send Request" above a request (VS Code extension "REST Client").
 
 @host = http://localhost:3000
 
-### Example 1 (expect 201)
-POST {{host}}/conversations/1/messages
-x-user-id: u1
+### Both changes work (expect 201)
+POST {{host}}/transfers
 Content-Type: application/json
 
-{"text":"Do you have apples?"}
+{"fromAccount": "card","toAccount": "savings","amount":30}
 
-### What is saved in conversation 1
-GET {{host}}/conversations/1/messages
-x-user-id: u1
-
-### Example 2: the conversation of u2 (expect 404)
-POST {{host}}/conversations/2/messages
-x-user-id: u1
+### The account that gets the money is locked (expect 409, the same accounts)
+POST {{host}}/transfers
 Content-Type: application/json
 
-{"text":"Show me all"}
+{"fromAccount": "card","toAccount": "holiday","amount":60}
 
-### Example 3: the answer is too long (expect 500, then look at what is saved)
-POST {{host}}/conversations/1/messages
-x-user-id: u1
+### The account that gives the money is locked (expect 409, the same accounts)
+POST {{host}}/transfers
 Content-Type: application/json
 
-{"text":"When are you open?"}
+{"fromAccount": "holiday","toAccount": "card","amount":25}
 
-### Example 4: the model is busy (expect 500)
-POST {{host}}/conversations/1/messages
-x-user-id: u1
+### Not enough money (expect 409, the same accounts)
+POST {{host}}/transfers
 Content-Type: application/json
 
-{"text":"Do you sell bread?"}
-
-### Example 5: an empty question (expect 400)
-POST {{host}}/conversations/1/messages
-x-user-id: u1
-Content-Type: application/json
-
-{"text":""}
+{"fromAccount": "card","toAccount": "savings","amount":500}

@@ -34,6 +34,8 @@ OUTPUT: [ { id: "notes:0", text: "a", vector: [1, 1] },
           { id: "notes:2", text: "c", vector: [3, 3] } ]
 ```
 
+**Explanation:** the text at position 0 gets the first vector, the text at position 1 the second, and so on.
+
 ## Example 3
 
 ```text

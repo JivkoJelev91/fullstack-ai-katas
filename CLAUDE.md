@@ -16,6 +16,7 @@
 
 ## Нова задача
 - Кратка, една идея, във формат LeetCode: `## REQUIREMENT`, после `## Example 1`, `## Example 2`... (INPUT, OUTPUT, кратко **Explanation:**). **Example 1 винаги е нормален, работещ случай**, никога edge case, грешка или празен резултат; те са от Example 2 нататък. Две подсказки без код в `plan/hints.js`. `src/<категория>/taskN/taskN.md` + `taskN.ts`, тестове в `tests/<категория>/taskN.test.ts`, команда в `package.json`, ред в `INDEX.md`, `LEARNING-PATH.md` и `plan/stages.js`.
+- Преди да покажа нова или променена задача: същата идея и подобни данни като в теорията ѝ, всеки пример с Explanation, **една заявка и един отговор**, в стартера само нужното; `node tests/support/audit-tasks.mjs .` казва OK за нея (списъкът: края на `task-quality-bar.md`).
 - Никой тест не минава с празното решение. Тестовете се проверяват с решение извън проекта.
 
 ## Бележки (`docs/notes/`, индекс `docs/notes/README.md`)

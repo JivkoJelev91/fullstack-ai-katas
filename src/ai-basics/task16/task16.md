@@ -44,6 +44,8 @@ INPUT:  findRegressions(before, after)
 OUTPUT: ["a", "b", "c"]
 ```
 
+**Explanation:** all three passed before and none passes now, so all three got worse.
+
 ## Example 4
 
 ```text
