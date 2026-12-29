@@ -6,14 +6,17 @@
 
 A long chat costs more with every message. Instead of throwing old messages away, replace them with a short summary. Write `compact(messages, keep, llm)`: if there are `keep` messages or fewer, return them without calling the model. Otherwise send the older ones to the model in one `user` message, one line each `<role>: <content>` (the lines joined with `\n`), and return `{ role: "user", content: "Summary: <the model's text>" }` followed by the last `keep` messages. `keep` is at least 1.
 
+The model of the examples gives its answer only to the right message; to any other it answers `"the model got: <what it got>"`, so you see the mistake in OUTPUT.
+
 ## Example 1
 
 ```text
+THE MODEL answers: "The user is Ana."
+
 INPUT:  messages = [ { role: "user", content: "I am Ana" },
                      { role: "assistant", content: "Hi Ana" },
                      { role: "user", content: "Who am I?" } ]
         keep     = 1
-        llm      = answers "The user is Ana." to the message below; to any other message it answers "the model got: <what it got>"
 OUTPUT: [ { role: "user", content: "Summary: The user is Ana." },
           { role: "user", content: "Who am I?" } ]
 ```
@@ -23,7 +26,12 @@ OUTPUT: [ { role: "user", content: "Summary: The user is Ana." },
 ## Example 2
 
 ```text
-INPUT:  messages = same as Example 1, keep = 2, llm = answers "Ana said hi." only to the message "user: I am Ana"
+THE MODEL answers: "Ana said hi."
+
+INPUT:  messages = [ { role: "user", content: "I am Ana" },
+                     { role: "assistant", content: "Hi Ana" },
+                     { role: "user", content: "Who am I?" } ]
+        keep     = 2
 OUTPUT: [ { role: "user", content: "Summary: Ana said hi." },
           { role: "assistant", content: "Hi Ana" },
           { role: "user", content: "Who am I?" } ]
@@ -34,7 +42,12 @@ OUTPUT: [ { role: "user", content: "Summary: Ana said hi." },
 ## Example 3
 
 ```text
-INPUT:  messages = same as Example 1, keep = 3, llm = would answer "The user is Ana."
+THE MODEL would answer: "The user is Ana."
+
+INPUT:  messages = [ { role: "user", content: "I am Ana" },
+                     { role: "assistant", content: "Hi Ana" },
+                     { role: "user", content: "Who am I?" } ]
+        keep     = 3
 OUTPUT: [ { role: "user", content: "I am Ana" },
           { role: "assistant", content: "Hi Ana" },
           { role: "user", content: "Who am I?" } ]
@@ -45,12 +58,13 @@ OUTPUT: [ { role: "user", content: "I am Ana" },
 ## Example 4
 
 ```text
+THE MODEL answers: "Table for two."
+
 INPUT:  messages = [ { role: "user", content: "Book a table" },
                      { role: "assistant", content: "For how many?" },
                      { role: "user", content: "Two" },
                      { role: "assistant", content: "Done, 19:00." } ]
         keep     = 2
-        llm      = answers "Table for two." to the message below; to any other message it answers "the model got: <what it got>"
 OUTPUT: [ { role: "user", content: "Summary: Table for two." },
           { role: "user", content: "Two" },
           { role: "assistant", content: "Done, 19:00." } ]

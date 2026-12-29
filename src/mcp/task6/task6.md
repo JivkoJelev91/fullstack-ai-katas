@@ -12,7 +12,7 @@ An agent connected to several MCP servers shows the model all tools in one list,
   - `isError`: `true` if the result has `isError: true`, else `false`.
 - A server that is not in `servers` → throw `Error("Unknown server: <server>")`.
 
-In the examples, `servers = { mail, files }` means `{ mail: <client of mailServer()>, files: <client of filesServer()> }`:
+In the examples `servers` is written as the list of the names: `["mail", "files"]` is `{ mail: <client of the mail server>, files: <client of the files server> }`. Their tools:
 
 ```text
 mail:  search({ word })      → "2 mails with <word>"
@@ -21,11 +21,10 @@ files: read_file({ path })   → "Contents of a.txt" for "a.txt", else "No file 
 db:    get__row({})          → "row 1"
 ```
 
-## Example 1
+## Example 1: `listAllTools`
 
 ```text
-INPUT:  listAllTools(servers)
-        servers = { mail, files }
+INPUT:  servers = ["mail", "files"]
 OUTPUT: [ { name: "mail__search", description: "Search the mail",
             parameters: { type: "object", properties: { word: { type: "string" } }, required: ["word"],
                           $schema: "https://json-schema.org/draft/2020-12/schema" } },
@@ -39,73 +38,55 @@ OUTPUT: [ { name: "mail__search", description: "Search the mail",
 
 **Explanation:** `parameters` is the tool's `inputSchema` as the server sends it.
 
-## Example 2
+## Example 2: `callTool`
 
 ```text
-INPUT:  callTool(servers, name, args)
-        servers = { mail, files }
-        name    = "files__read_file"
-        args    = { path: "a.txt" }
+INPUT:  servers = ["mail", "files"], name = "files__read_file", args = { path: "a.txt" }
 OUTPUT: { text: "Contents of a.txt", isError: false }
 ```
 
 **Explanation:** the `files` server got the call `read_file` with `{ path: "a.txt" }`.
 
-## Example 3
+## Example 3: `callTool`
 
 ```text
-INPUT:  callTool(servers, name, args)
-        servers = { mail, files }
-        name    = "mail__search"
-        args    = { word: "invoice" }
+INPUT:  servers = ["mail", "files"], name = "mail__search", args = { word: "invoice" }
 OUTPUT: { text: "2 mails with invoice", isError: false }
 ```
 
 **Explanation:** `mail` is the server and `search` is its tool, so the answer comes from the mail server.
 
-## Example 4
+## Example 4: `callTool`
 
 ```text
-INPUT:  callTool(servers, name, args)
-        servers = { mail, files }
-        name    = "files__search"
-        args    = { word: "invoice" }
+INPUT:  servers = ["mail", "files"], name = "files__search", args = { word: "invoice" }
 OUTPUT: { text: "report.txt\ninvoice.md", isError: false }
 ```
 
 **Explanation:** both servers have `search`; this one goes to `files`. Its result has two texts, joined with a new line.
 
-## Example 5
+## Example 5: `callTool`
 
 ```text
-INPUT:  callTool(servers, name, args)
-        servers = { mail, files }
-        name    = "files__read_file"
-        args    = { path: "b.txt" }
+INPUT:  servers = ["mail", "files"], name = "files__read_file", args = { path: "b.txt" }
 OUTPUT: { text: "No file b.txt", isError: true }
 ```
 
 **Explanation:** the tool answered with `isError: true`. It is passed on, not thrown.
 
-## Example 6
+## Example 6: `callTool`
 
 ```text
-INPUT:  callTool(servers, name, args)
-        servers = { mail, files }
-        name    = "news__search"
-        args    = {}
+INPUT:  servers = ["mail", "files"], name = "news__search", args = {}
 OUTPUT: throws Error("Unknown server: news")
 ```
 
 **Explanation:** `servers` has only `mail` and `files`, so there is no server `news` to ask.
 
-## Example 7
+## Example 7: `callTool`
 
 ```text
-INPUT:  callTool(servers, name, args)
-        servers = { db }
-        name    = "db__get__row"
-        args    = {}
+INPUT:  servers = ["db"], name = "db__get__row", args = {}
 OUTPUT: { text: "row 1", isError: false }
 ```
 

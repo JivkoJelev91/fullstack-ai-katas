@@ -10,14 +10,16 @@ The table `messages(id, role, content)`: `id` is a number the database gives its
 
 A transaction: `await db.transaction(async (tx) => { ... })`. Inside it, send every query with `tx.query(sql, [role, content])`, not with `db`. When something inside throws, the transaction is undone and `db.transaction` throws that error. The values go in as `$1, $2`, never glued into the SQL text, so a text with `'` or `"` is saved as it is.
 
-`saveExchange` returns nothing. OUTPUT is the table at the end.
+`saveExchange` returns nothing. OUTPUT is the rows of `messages` at the end.
 
 ## Example 1
 
 ```text
-INPUT:  db = messages: []
-        question = "Hi", answer = "Hello!"
-OUTPUT: messages = [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" } ]
+DATABASE before the call:
+  messages = []
+
+INPUT:  question = "Hi", answer = "Hello!"
+OUTPUT: [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" } ]
 ```
 
 **Explanation:** both inserts work, so both rows are saved.
@@ -25,22 +27,25 @@ OUTPUT: messages = [ { role: "user", content: "Hi" }, { role: "assistant", conte
 ## Example 2
 
 ```text
-INPUT:  db = messages: [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" } ]
-        question = "Where?", answer = null
-        the call throws, so the example calls again with question = "Where?", answer = "In Sofia"
-OUTPUT: messages = [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" },
-                     { role: "user", content: "Where?" }, { role: "assistant", content: "In Sofia" } ]
+DATABASE before the call:
+  messages = [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" } ]
+
+INPUT:  calls = [ ["Where?", null], ["Where?", "In Sofia"] ]
+OUTPUT: [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" },
+          { role: "user", content: "Where?" }, { role: "assistant", content: "In Sofia" } ]
 ```
 
-**Explanation:** in the first call the second insert fails, because `content` can't be `null`. So its "Where?" is undone too, and only the "Where?" of the second call is in the table.
+**Explanation:** two calls, one after another; each is `[question, answer]`. In the first call the second insert fails, because `content` can't be `null`. So its "Where?" is undone too, and only the "Where?" of the second call is in the table.
 
 ## Example 3
 
 ```text
-INPUT:  db = messages: [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" } ]
-        question = "It's fine?", answer = 'He said "yes"'
-OUTPUT: messages = [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" },
-                     { role: "user", content: "It's fine?" }, { role: "assistant", content: 'He said "yes"' } ]
+DATABASE before the call:
+  messages = [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" } ]
+
+INPUT:  question = "It's fine?", answer = 'He said "yes"'
+OUTPUT: [ { role: "user", content: "Hi" }, { role: "assistant", content: "Hello!" },
+          { role: "user", content: "It's fine?" }, { role: "assistant", content: 'He said "yes"' } ]
 ```
 
 **Explanation:** the new rows come after the old ones, and the quotes are saved as they are.

@@ -11,13 +11,13 @@ When a step fails, an agent makes a new plan that knows what went wrong. Write `
 - At most 2 new plans, so `makePlan` is called at most 3 times. A step of the third plan throws → throw that error.
 - All steps of a plan work → return all results.
 
-In the examples, `makePlan` is a table: which plan it gives for which `problem`. For a problem that is not in the table, it gives a plan with one step that returns `makePlan got "<problem>"`, so a wrong call shows up in OUTPUT.
+In the examples `plans` are the plans `makePlan` gives: the first for `null`, the second for the message of the first error, and so on. In a plan a text is a step that returns it, and an `Error` is a step that throws it. For a wrong problem `makePlan` gives a plan with one step that returns `makePlan got "<problem>"`, so you see the mistake in OUTPUT.
 
 ## Example 1
 
 ```text
-INPUT:  makePlan = null       → [returns "found Ann", throws Error("no email")]
-                   "no email" → [returns "called Ann"]
+INPUT:  plans = [ ["found Ann", Error("no email")],
+                  ["called Ann"] ]
 OUTPUT: ["found Ann", "called Ann"]
 ```
 
@@ -26,7 +26,9 @@ OUTPUT: ["found Ann", "called Ann"]
 ## Example 2
 
 ```text
-INPUT:  makePlan = every plan has one step that throws Error("no email (plan <N>)"), where N says which call of makePlan it is
+INPUT:  plans = [ [Error("no email (plan 1)")],
+                  [Error("no email (plan 2)")],
+                  [Error("no email (plan 3)")] ]
 OUTPUT: throws Error("no email (plan 3)")
 ```
 
@@ -35,7 +37,7 @@ OUTPUT: throws Error("no email (plan 3)")
 ## Example 3
 
 ```text
-INPUT:  makePlan = null → [returns "a", returns "b", returns "c"]
+INPUT:  plans = [ ["a", "b", "c"] ]
 OUTPUT: ["a", "b", "c"]
 ```
 
@@ -44,9 +46,9 @@ OUTPUT: ["a", "b", "c"]
 ## Example 4
 
 ```text
-INPUT:  makePlan = null → [returns "a", throws Error("x")]
-                   "x"  → [returns "b", throws Error("y")]
-                   "y"  → [returns "c"]
+INPUT:  plans = [ ["a", Error("x")],
+                  ["b", Error("y")],
+                  ["c"] ]
 OUTPUT: ["a", "b", "c"]
 ```
 
@@ -55,8 +57,8 @@ OUTPUT: ["a", "b", "c"]
 ## Example 5
 
 ```text
-INPUT:  makePlan = null       → [throws Error("no email"), returns "later"]
-                   "no email" → [returns "ok"]
+INPUT:  plans = [ [Error("no email"), "later"],
+                  ["ok"] ]
 OUTPUT: ["ok"]
 ```
 

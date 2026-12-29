@@ -11,14 +11,17 @@ A cheap router model reads the question and names one specialist agent; only tha
 3. No agent has this name, or `llm.complete` throws → choose the first agent of `agents` (don't throw).
 4. Call `await agent.answer(question)` of the chosen agent only, once, and return `{ agent: <its name>, answer }`.
 
-The agents of the examples: `general` ("Anything else"), `billing` ("Invoices and payments"), `tech` ("Bugs and errors"); each answers `"<name>: <question>"`. The `llm` answers its text only to the right request (step 1); to any other request it answers `"the model got: <what it got>"`, which is no agent's name, so you get `general`.
+In the examples every agent answers `"<name>: <question>"`. The model answers its text only to the right request (step 1); to any other request it answers `"the model got: <what it got>"`, which is no agent's name, so you get `general`.
 
 ## Example 1
 
 ```text
+THE MODEL answers: "billing"
+
 INPUT:  question = "Where is my invoice?"
-        agents   = [general, billing, tech]
-        llm      = answers "billing"
+        agents   = [ { name: "general", description: "Anything else" },
+                     { name: "billing", description: "Invoices and payments" },
+                     { name: "tech", description: "Bugs and errors" } ]
 OUTPUT: { agent: "billing", answer: "billing: Where is my invoice?" }
 ```
 
@@ -27,7 +30,12 @@ OUTPUT: { agent: "billing", answer: "billing: Where is my invoice?" }
 ## Example 2
 
 ```text
-INPUT:  question = "The app crashes", agents = [general, billing, tech], llm = answers " Tech\n"
+THE MODEL answers: " Tech\n"
+
+INPUT:  question = "The app crashes"
+        agents   = [ { name: "general", description: "Anything else" },
+                     { name: "billing", description: "Invoices and payments" },
+                     { name: "tech", description: "Bugs and errors" } ]
 OUTPUT: { agent: "tech", answer: "tech: The app crashes" }
 ```
 
@@ -36,7 +44,12 @@ OUTPUT: { agent: "tech", answer: "tech: The app crashes" }
 ## Example 3
 
 ```text
-INPUT:  question = "Do you sell gifts?", agents = [general, billing, tech], llm = answers "sales"
+THE MODEL answers: "sales"
+
+INPUT:  question = "Do you sell gifts?"
+        agents   = [ { name: "general", description: "Anything else" },
+                     { name: "billing", description: "Invoices and payments" },
+                     { name: "tech", description: "Bugs and errors" } ]
 OUTPUT: { agent: "general", answer: "general: Do you sell gifts?" }
 ```
 
@@ -45,7 +58,12 @@ OUTPUT: { agent: "general", answer: "general: Do you sell gifts?" }
 ## Example 4
 
 ```text
-INPUT:  question = "Hello", agents = [general, billing, tech], llm = throws Error("down")
+THE MODEL throws: Error("down")
+
+INPUT:  question = "Hello"
+        agents   = [ { name: "general", description: "Anything else" },
+                     { name: "billing", description: "Invoices and payments" },
+                     { name: "tech", description: "Bugs and errors" } ]
 OUTPUT: { agent: "general", answer: "general: Hello" }
 ```
 
@@ -54,7 +72,12 @@ OUTPUT: { agent: "general", answer: "general: Hello" }
 ## Example 5
 
 ```text
-INPUT:  question = "Pay", agents = [general, billing, tech], llm = answers "bill"
+THE MODEL answers: "bill"
+
+INPUT:  question = "Pay"
+        agents   = [ { name: "general", description: "Anything else" },
+                     { name: "billing", description: "Invoices and payments" },
+                     { name: "tech", description: "Bugs and errors" } ]
 OUTPUT: { agent: "general", answer: "general: Pay" }
 ```
 
@@ -63,7 +86,12 @@ OUTPUT: { agent: "general", answer: "general: Pay" }
 ## Example 6
 
 ```text
-INPUT:  question = "?", agents = [tech, billing, general], llm = answers "nobody"
+THE MODEL answers: "nobody"
+
+INPUT:  question = "?"
+        agents   = [ { name: "tech", description: "Bugs and errors" },
+                     { name: "billing", description: "Invoices and payments" },
+                     { name: "general", description: "Anything else" } ]
 OUTPUT: { agent: "tech", answer: "tech: ?" }
 ```
 

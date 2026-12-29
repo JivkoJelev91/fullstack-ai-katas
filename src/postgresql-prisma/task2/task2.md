@@ -43,101 +43,165 @@ When a function throws, nothing may be written to the database.
 - With 3 units in stock and 10 orders of 1 unit at the same time, exactly 3 succeed and 7 throw `InsufficientStockError`. Stock ends at 0, never below.
 - If the same order is cancelled several times at the same time, exactly one call succeeds and the others throw `InvalidStateError`. Stock is restored only once.
 
-Starting data in every example: product 1 (1200 cents, stock 5, active), product 2 (2500, stock 1, active), product 3 (900, stock 10, not active). The examples run one after another.
-
-## Example 1
+## Example 1: `placeOrder`
 
 ```text
-INPUT:  placeOrder(db, input)
-        db    = customer 1; product 1 (1200 cents, stock 5), product 2 (2500 cents, stock 1), product 3 (not active)
-        input = { customerId: 1, items: [ { productId: 1, quantity: 2 }, { productId: 2, quantity: 1 } ] }
+DATABASE before the call:
+  customers = [ { id: 1 } ]
+  products = [ { id: 1, priceCents: 1200, stock: 5, active: true },
+               { id: 2, priceCents: 2500, stock: 1, active: true },
+               { id: 3, priceCents: 900, stock: 10, active: false } ]
+  orders = []
+  orderItems = []
+
+INPUT:  input = { customerId: 1, items: [ { productId: 1, quantity: 2 }, { productId: 2, quantity: 1 } ] }
 OUTPUT: { id: 1, customerId: 1, status: "PLACED", totalCents: 4900, createdAt: Date, cancelledAt: null,
           items: [ { productId: 1, quantity: 2, unitPriceCents: 1200 }, { productId: 2, quantity: 1, unitPriceCents: 2500 } ] }
 ```
 
 **Explanation:** 2 × 1200 + 1 × 2500 = 4900; stock is now product 1 → 3, product 2 → 0.
 
-## Example 2
+## Example 2: `placeOrder`
 
 ```text
-INPUT:  placeOrder(db, input)
-        db    = after Example 1 (product 1 stock 3, product 2 stock 0)
-        input = { customerId: 1, items: [ { productId: 1, quantity: 1 }, { productId: 2, quantity: 1 } ] }
+DATABASE before the call:
+  customers = [ { id: 1 } ]
+  products = [ { id: 1, priceCents: 1200, stock: 3, active: true },
+               { id: 2, priceCents: 2500, stock: 0, active: true },
+               { id: 3, priceCents: 900, stock: 10, active: false } ]
+  orders = [ { id: 1, customerId: 1, status: "PLACED", totalCents: 4900 } ]
+  orderItems = [ { orderId: 1, productId: 1, quantity: 2, unitPriceCents: 1200 },
+                 { orderId: 1, productId: 2, quantity: 1, unitPriceCents: 2500 } ]
+
+INPUT:  input = { customerId: 1, items: [ { productId: 1, quantity: 1 }, { productId: 2, quantity: 1 } ] }
 OUTPUT: throws InsufficientStockError
 ```
 
 **Explanation:** product 2 has 0 left, so the error has `productId` 2. The whole transaction is undone: product 1 stays 3 and no order is created.
 
-## Example 3
+## Example 3: `placeOrder`
 
 ```text
-INPUT:  placeOrder(db, input)
-        db    = after the examples before it
-        input = { customerId: 1, items: [ { productId: 3, quantity: 1 } ] }
+DATABASE before the call:
+  customers = [ { id: 1 } ]
+  products = [ { id: 1, priceCents: 1200, stock: 3, active: true },
+               { id: 2, priceCents: 2500, stock: 0, active: true },
+               { id: 3, priceCents: 900, stock: 10, active: false } ]
+  orders = [ { id: 1, customerId: 1, status: "PLACED", totalCents: 4900 } ]
+  orderItems = [ { orderId: 1, productId: 1, quantity: 2, unitPriceCents: 1200 },
+                 { orderId: 1, productId: 2, quantity: 1, unitPriceCents: 2500 } ]
+
+INPUT:  input = { customerId: 1, items: [ { productId: 3, quantity: 1 } ] }
 OUTPUT: throws NotFoundError
 ```
 
 **Explanation:** product 3 is not active.
 
-## Example 4
+## Example 4: `placeOrder`
 
 ```text
-INPUT:  placeOrder(db, input)
-        db    = after the examples before it
-        input = { customerId: 1, items: [ { productId: 1, quantity: 0 } ] }
+DATABASE before the call:
+  customers = [ { id: 1 } ]
+  products = [ { id: 1, priceCents: 1200, stock: 3, active: true },
+               { id: 2, priceCents: 2500, stock: 0, active: true },
+               { id: 3, priceCents: 900, stock: 10, active: false } ]
+  orders = [ { id: 1, customerId: 1, status: "PLACED", totalCents: 4900 } ]
+  orderItems = [ { orderId: 1, productId: 1, quantity: 2, unitPriceCents: 1200 },
+                 { orderId: 1, productId: 2, quantity: 1, unitPriceCents: 2500 } ]
+
+INPUT:  input = { customerId: 1, items: [ { productId: 1, quantity: 0 } ] }
 OUTPUT: throws ValidationError
 ```
 
-## Example 5
+**Explanation:** `quantity` is at least 1.
+
+## Example 5: `getOrder`
 
 ```text
-INPUT:  getOrder(db, orderId)
-        db      = after the examples before it
-        orderId = 1
+DATABASE before the call:
+  customers = [ { id: 1 } ]
+  products = [ { id: 1, priceCents: 1200, stock: 3, active: true },
+               { id: 2, priceCents: 2500, stock: 0, active: true },
+               { id: 3, priceCents: 900, stock: 10, active: false } ]
+  orders = [ { id: 1, customerId: 1, status: "PLACED", totalCents: 4900 } ]
+  orderItems = [ { orderId: 1, productId: 1, quantity: 2, unitPriceCents: 1200 },
+                 { orderId: 1, productId: 2, quantity: 1, unitPriceCents: 2500 } ]
+
+INPUT:  orderId = 1
 OUTPUT: { id: 1, customerId: 1, status: "PLACED", totalCents: 4900, createdAt: Date, cancelledAt: null,
           items: [ { productId: 1, quantity: 2, unitPriceCents: 1200 }, { productId: 2, quantity: 1, unitPriceCents: 2500 } ] }
 ```
 
-## Example 6
+**Explanation:** `unitPriceCents` is the price at the time of the order.
+
+## Example 6: `getOrder`
 
 ```text
-INPUT:  getOrder(db, orderId)
-        db      = after the examples before it
-        orderId = 999
+DATABASE before the call:
+  customers = [ { id: 1 } ]
+  products = [ { id: 1, priceCents: 1200, stock: 3, active: true },
+               { id: 2, priceCents: 2500, stock: 0, active: true },
+               { id: 3, priceCents: 900, stock: 10, active: false } ]
+  orders = [ { id: 1, customerId: 1, status: "PLACED", totalCents: 4900 } ]
+  orderItems = [ { orderId: 1, productId: 1, quantity: 2, unitPriceCents: 1200 },
+                 { orderId: 1, productId: 2, quantity: 1, unitPriceCents: 2500 } ]
+
+INPUT:  orderId = 999
 OUTPUT: throws NotFoundError
 ```
 
 **Explanation:** there is no order 999.
 
-## Example 7
+## Example 7: `cancelOrder`
 
 ```text
-INPUT:  cancelOrder(db, orderId)
-        db      = after the examples before it
-        orderId = 1
+DATABASE before the call:
+  customers = [ { id: 1 } ]
+  products = [ { id: 1, priceCents: 1200, stock: 3, active: true },
+               { id: 2, priceCents: 2500, stock: 0, active: true },
+               { id: 3, priceCents: 900, stock: 10, active: false } ]
+  orders = [ { id: 1, customerId: 1, status: "PLACED", totalCents: 4900 } ]
+  orderItems = [ { orderId: 1, productId: 1, quantity: 2, unitPriceCents: 1200 },
+                 { orderId: 1, productId: 2, quantity: 1, unitPriceCents: 2500 } ]
+
+INPUT:  orderId = 1
 OUTPUT: { id: 1, customerId: 1, status: "CANCELLED", totalCents: 4900, createdAt: Date, cancelledAt: Date,
           items: [ { productId: 1, quantity: 2, unitPriceCents: 1200 }, { productId: 2, quantity: 1, unitPriceCents: 2500 } ] }
 ```
 
 **Explanation:** stock goes back: product 1 → 5, product 2 → 1.
 
-## Example 8
+## Example 8: `cancelOrder`
 
 ```text
-INPUT:  cancelOrder(db, orderId)
-        db      = after the examples before it
-        orderId = 1
+DATABASE before the call:
+  customers = [ { id: 1 } ]
+  products = [ { id: 1, priceCents: 1200, stock: 5, active: true },
+               { id: 2, priceCents: 2500, stock: 1, active: true },
+               { id: 3, priceCents: 900, stock: 10, active: false } ]
+  orders = [ { id: 1, customerId: 1, status: "CANCELLED", totalCents: 4900 } ]
+  orderItems = [ { orderId: 1, productId: 1, quantity: 2, unitPriceCents: 1200 },
+                 { orderId: 1, productId: 2, quantity: 1, unitPriceCents: 2500 } ]
+
+INPUT:  orderId = 1
 OUTPUT: throws InvalidStateError
 ```
 
 **Explanation:** order 1 is already cancelled.
 
-## Example 9
+## Example 9: `cancelOrder`
 
 ```text
-INPUT:  cancelOrder(db, orderId)
-        db      = after the examples before it
-        orderId = 999
+DATABASE before the call:
+  customers = [ { id: 1 } ]
+  products = [ { id: 1, priceCents: 1200, stock: 5, active: true },
+               { id: 2, priceCents: 2500, stock: 1, active: true },
+               { id: 3, priceCents: 900, stock: 10, active: false } ]
+  orders = [ { id: 1, customerId: 1, status: "CANCELLED", totalCents: 4900 } ]
+  orderItems = [ { orderId: 1, productId: 1, quantity: 2, unitPriceCents: 1200 },
+                 { orderId: 1, productId: 2, quantity: 1, unitPriceCents: 2500 } ]
+
+INPUT:  orderId = 999
 OUTPUT: throws NotFoundError
 ```
 

@@ -9,8 +9,7 @@ An eval report shows how many passed, what it cost and how long it took. Write `
 ## Example 1
 
 ```text
-INPUT:  report(runs, price)
-        runs  = [ { passed: true, inputTokens: 250000, outputTokens: 125000, ms: 800 },
+INPUT:  runs  = [ { passed: true, inputTokens: 250000, outputTokens: 125000, ms: 800 },
                   { passed: false, inputTokens: 500000, outputTokens: 250000, ms: 1300 },
                   { passed: true, inputTokens: 250000, outputTokens: 125000, ms: 950 } ]
         price = { input: 2, output: 8 }
@@ -22,9 +21,7 @@ OUTPUT: { passed: 2, total: 3, cost: 6, averageMs: 1017 }
 ## Example 2
 
 ```text
-INPUT:  report(runs, price)
-        runs  = [{ passed: true, inputTokens: 1000000, outputTokens: 0, ms: 100 }]
-        price = { input: 3, output: 15 }
+INPUT:  runs = [{ passed: true, inputTokens: 1000000, outputTokens: 0, ms: 100 }], price = { input: 3, output: 15 }
 OUTPUT: { passed: 1, total: 1, cost: 3, averageMs: 100 }
 ```
 
@@ -33,8 +30,7 @@ OUTPUT: { passed: 1, total: 1, cost: 3, averageMs: 100 }
 ## Example 3
 
 ```text
-INPUT:  report(runs, price)
-        runs  = [ { passed: false, inputTokens: 0, outputTokens: 0, ms: 100 },
+INPUT:  runs  = [ { passed: false, inputTokens: 0, outputTokens: 0, ms: 100 },
                   { passed: true, inputTokens: 0, outputTokens: 0, ms: 101 },
                   { passed: false, inputTokens: 0, outputTokens: 0, ms: 101 } ]
         price = { input: 2, output: 8 }
@@ -46,8 +42,7 @@ OUTPUT: { passed: 1, total: 3, cost: 0, averageMs: 101 }
 ## Example 4
 
 ```text
-INPUT:  report(runs, price)
-        runs  = [ { passed: true, inputTokens: 0, outputTokens: 0, ms: 10 },
+INPUT:  runs  = [ { passed: true, inputTokens: 0, outputTokens: 0, ms: 10 },
                   { passed: true, inputTokens: 0, outputTokens: 0, ms: 11 } ]
         price = { input: 2, output: 8 }
 OUTPUT: { passed: 2, total: 2, cost: 0, averageMs: 11 }
@@ -58,9 +53,7 @@ OUTPUT: { passed: 2, total: 2, cost: 0, averageMs: 11 }
 ## Example 5
 
 ```text
-INPUT:  report(runs, price)
-        runs  = [{ passed: false, inputTokens: 1, outputTokens: 0, ms: 5 }]
-        price = { input: 2, output: 8 }
+INPUT:  runs = [{ passed: false, inputTokens: 1, outputTokens: 0, ms: 5 }], price = { input: 2, output: 8 }
 OUTPUT: { passed: 0, total: 1, cost: 0.000002, averageMs: 5 }
 ```
 

@@ -21,7 +21,7 @@ A Docker image packs the app with its exact Node version and dependencies. Write
 ## Example 1
 
 ```text
-INPUT:  Dockerfile
+INPUT:  file = "Dockerfile"
 OUTPUT: FROM node:24-alpine
         WORKDIR /app
         COPY package.json package-lock.json ./
@@ -38,7 +38,7 @@ OUTPUT: FROM node:24-alpine
 ## Example 2
 
 ```text
-INPUT:  Dockerfile.dockerignore
+INPUT:  file = "Dockerfile.dockerignore"
 OUTPUT: node_modules
         .env
         .env.*

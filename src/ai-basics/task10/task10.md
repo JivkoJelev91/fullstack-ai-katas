@@ -22,7 +22,8 @@ OUTPUT: { u1: ["Prices", "Salaries"], u2: ["Prices"], u3: [] }
 ## Example 2
 
 ```text
-INPUT:  users = same as Example 1, documents = same as Example 1
+INPUT:  users     = [ { id: "u1" }, { id: "u2" }, { id: "u3" } ]
+        documents = [ { id: "d1", title: "Prices" }, { id: "d2", title: "Salaries" } ]
         access    = [ { userId: "u1", documentId: "d2" },
                       { userId: "u1", documentId: "d1" } ]
 OUTPUT: { u1: ["Salaries", "Prices"], u2: [], u3: [] }
@@ -33,7 +34,9 @@ OUTPUT: { u1: ["Salaries", "Prices"], u2: [], u3: [] }
 ## Example 3
 
 ```text
-INPUT:  users = same as Example 1, documents = same as Example 1, access = []
+INPUT:  users     = [ { id: "u1" }, { id: "u2" }, { id: "u3" } ]
+        documents = [ { id: "d1", title: "Prices" }, { id: "d2", title: "Salaries" } ]
+        access    = []
 OUTPUT: { u1: [], u2: [], u3: [] }
 ```
 
@@ -42,7 +45,7 @@ OUTPUT: { u1: [], u2: [], u3: [] }
 ## Example 4
 
 ```text
-INPUT:  users = [], documents = same as Example 1, access = []
+INPUT:  users = [], documents = [ { id: "d1", title: "Prices" }, { id: "d2", title: "Salaries" } ], access = []
 OUTPUT: {}
 ```
 

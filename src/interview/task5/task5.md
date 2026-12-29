@@ -10,14 +10,14 @@ Asking a model costs money, so you keep the answers and give them again when the
 - `get(question)`: return the saved answer, or `undefined` if there is none.
 - If a new question comes and there are already `limit` answers, remove the one that was not used for the longest time. Both `get` and `set` of a question count as using it.
 
-This is a "design" task, like LRU Cache on LeetCode: each example is a list of calls on one new cache. OUTPUT is what every `get` returned, in order (`set` returns nothing).
+This is a "design" task, like LRU Cache on LeetCode: each example is a list of calls on one new cache: `["set", "a", "1"]` is `set("a", "1")`. OUTPUT is what every `get` returned, in order (`set` returns nothing).
 
 ## Example 1
 
 ```text
 INPUT:  limit = 2
-        calls = set("a", "1"), set("b", "2"), get("a"), set("c", "3"),
-                get("a"), get("b"), get("c")
+        calls = [ ["set", "a", "1"], ["set", "b", "2"], ["get", "a"], ["set", "c", "3"], ["get", "a"],
+                  ["get", "b"], ["get", "c"] ]
 OUTPUT: ["1", "1", undefined, "3"]
 ```
 
@@ -27,8 +27,8 @@ OUTPUT: ["1", "1", undefined, "3"]
 
 ```text
 INPUT:  limit = 2
-        calls = set("a", "1"), set("b", "2"), set("a", "new"), set("c", "3"),
-                get("a"), get("b"), get("c")
+        calls = [ ["set", "a", "1"], ["set", "b", "2"], ["set", "a", "new"], ["set", "c", "3"], ["get", "a"],
+                  ["get", "b"], ["get", "c"] ]
 OUTPUT: ["new", undefined, "3"]
 ```
 
@@ -38,9 +38,8 @@ OUTPUT: ["new", undefined, "3"]
 
 ```text
 INPUT:  limit = 3
-        calls = set("a", "1"), set("b", "2"), set("c", "3"), set("b", "two"),
-                get("a"), set("d", "4"), get("a"), get("b"),
-                get("c"), get("d")
+        calls = [ ["set", "a", "1"], ["set", "b", "2"], ["set", "c", "3"], ["set", "b", "two"], ["get", "a"],
+                  ["set", "d", "4"], ["get", "a"], ["get", "b"], ["get", "c"], ["get", "d"] ]
 OUTPUT: ["1", "1", "two", undefined, "4"]
 ```
 
@@ -49,9 +48,7 @@ OUTPUT: ["1", "1", "two", undefined, "4"]
 ## Example 4
 
 ```text
-INPUT:  limit = 1
-        calls = set("a", "1"), get("a"), set("b", "2"), get("a"),
-                get("b")
+INPUT:  limit = 1, calls = [ ["set", "a", "1"], ["get", "a"], ["set", "b", "2"], ["get", "a"], ["get", "b"] ]
 OUTPUT: ["1", undefined, "2"]
 ```
 

@@ -11,8 +11,7 @@ The `sources` of every example: `["Refunds take 5 days.", "Delivery is free."]`.
 ## Example 1
 
 ```text
-INPUT:  quotes  = [ { source: 1, text: "5 days" } ]
-        sources = ["Refunds take 5 days.", "Delivery is free."]
+INPUT:  quotes = [ { source: 1, text: "5 days" } ], sources = ["Refunds take 5 days.", "Delivery is free."]
 OUTPUT: []
 ```
 
@@ -22,7 +21,7 @@ OUTPUT: []
 
 ```text
 INPUT:  quotes  = [ { source: 1, text: "9 days" }, { source: 2, text: "free" } ]
-        sources = same as Example 1
+        sources = ["Refunds take 5 days.", "Delivery is free."]
 OUTPUT: ["9 days"]
 ```
 
@@ -31,8 +30,7 @@ OUTPUT: ["9 days"]
 ## Example 3
 
 ```text
-INPUT:  quotes  = [ { source: 1, text: "free" } ]
-        sources = same as Example 1
+INPUT:  quotes = [ { source: 1, text: "free" } ], sources = ["Refunds take 5 days.", "Delivery is free."]
 OUTPUT: ["free"]
 ```
 
@@ -41,8 +39,7 @@ OUTPUT: ["free"]
 ## Example 4
 
 ```text
-INPUT:  quotes  = [ { source: 1, text: "refunds" } ]
-        sources = same as Example 1
+INPUT:  quotes = [ { source: 1, text: "refunds" } ], sources = ["Refunds take 5 days.", "Delivery is free."]
 OUTPUT: ["refunds"]
 ```
 
@@ -52,7 +49,7 @@ OUTPUT: ["refunds"]
 
 ```text
 INPUT:  quotes  = [ { source: 1, text: "7 days" }, { source: 2, text: "10 euro" } ]
-        sources = same as Example 1
+        sources = ["Refunds take 5 days.", "Delivery is free."]
 OUTPUT: ["7 days", "10 euro"]
 ```
 

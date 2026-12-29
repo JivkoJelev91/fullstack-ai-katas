@@ -9,16 +9,12 @@ The examples for fine-tuning (training a model more on your own examples) are ke
 - A line that is not valid JSON is skipped.
 - A line with the same `question` as an earlier good line is skipped, also when its `answer` is different. So the first one stays.
 
-Every line that is valid JSON has a `question` and an `answer`. In the examples `file` is shown as `console.log(file)` prints it; between the lines there is `"\n"`.
+Every line that is valid JSON has a `question` and an `answer`. In `file`, `\n` is the new line between two lines.
 
 ## Example 1
 
 ```text
-INPUT:  file =
-        {"question":"Hi","answer":"Hello"}
-        {not json
-        {"question":"Hi","answer":"Hey"}
-        {"question":"Bye","answer":"See you"}
+INPUT:  file = '{"question":"Hi","answer":"Hello"}\n{not json\n{"question":"Hi","answer":"Hey"}\n{"question":"Bye","answer":"See you"}'
 OUTPUT: [ { question: "Hi", answer: "Hello" }, { question: "Bye", answer: "See you" } ]
 ```
 
@@ -27,9 +23,7 @@ OUTPUT: [ { question: "Hi", answer: "Hello" }, { question: "Bye", answer: "See y
 ## Example 2
 
 ```text
-INPUT:  file =
-        {"question":"Open on Sunday?","answer":"No"}
-        {"question":"Do you ship?","answer":"Yes"}
+INPUT:  file = '{"question":"Open on Sunday?","answer":"No"}\n{"question":"Do you ship?","answer":"Yes"}'
 OUTPUT: [ { question: "Open on Sunday?", answer: "No" }, { question: "Do you ship?", answer: "Yes" } ]
 ```
 
@@ -38,10 +32,7 @@ OUTPUT: [ { question: "Open on Sunday?", answer: "No" }, { question: "Do you shi
 ## Example 3
 
 ```text
-INPUT:  file =
-        {
-        hello
-        {"question"
+INPUT:  file = '{\nhello\n{"question"'
 OUTPUT: []
 ```
 
@@ -50,12 +41,7 @@ OUTPUT: []
 ## Example 4
 
 ```text
-INPUT:  file =
-        oops
-        {"question":"Price?","answer":"5 euros"}
-        {"question":"Price?","answer":"6 euros"}
-        {"question":"Price?","answer":"7 euros"}
-        {
+INPUT:  file = 'oops\n{"question":"Price?","answer":"5 euros"}\n{"question":"Price?","answer":"6 euros"}\n{"question":"Price?","answer":"7 euros"}\n{'
 OUTPUT: [ { question: "Price?", answer: "5 euros" } ]
 ```
 

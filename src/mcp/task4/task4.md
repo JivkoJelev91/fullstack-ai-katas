@@ -10,13 +10,14 @@ A tool is something the model *does*; a resource is something the app can *read*
 - `list()` returns `{ resources: [...] }` with `{ uri: "note://<id>", name: <title> }` for every note, in order. The SDK adds the `description` of the config to each one.
 - `read(uri, variables)` is called for one address: `variables.id` is the part in `{id}`. Return `{ contents: [{ uri: uri.href, text: <the note's text> }] }`. No note has this id → throw `Error("Note not found: <id>")`; the client gets this error.
 
-Each example is a new server with these notes and one call of an MCP client. OUTPUT is what the client gets.
+Each example is a new server with these `notes` and one `request` of an MCP client: `"resources/list"` (all resources) or `"resources/read"` (the one at `uri`). OUTPUT is what the client gets.
 
 ## Example 1
 
 ```text
-INPUT:  notes = [ { id: "1", title: "Shopping", text: "Milk, bread" }, { id: "2", title: "Ideas", text: "Learn MCP" } ]
-        listResources()
+INPUT:  notes   = [ { id: "1", title: "Shopping", text: "Milk, bread" },
+                    { id: "2", title: "Ideas", text: "Learn MCP" } ]
+        request = "resources/list"
 OUTPUT: { resources: [ { name: "Shopping", uri: "note://1", description: "A note" },
                        { name: "Ideas", uri: "note://2", description: "A note" } ] }
 ```
@@ -26,8 +27,10 @@ OUTPUT: { resources: [ { name: "Shopping", uri: "note://1", description: "A note
 ## Example 2
 
 ```text
-INPUT:  notes = same as Example 1
-        readResource({ uri: "note://2" })
+INPUT:  notes   = [ { id: "1", title: "Shopping", text: "Milk, bread" },
+                    { id: "2", title: "Ideas", text: "Learn MCP" } ]
+        request = "resources/read"
+        uri     = "note://2"
 OUTPUT: { contents: [ { uri: "note://2", text: "Learn MCP" } ] }
 ```
 
@@ -36,8 +39,10 @@ OUTPUT: { contents: [ { uri: "note://2", text: "Learn MCP" } ] }
 ## Example 3
 
 ```text
-INPUT:  notes = same as Example 1
-        readResource({ uri: "note://9" })
+INPUT:  notes   = [ { id: "1", title: "Shopping", text: "Milk, bread" },
+                    { id: "2", title: "Ideas", text: "Learn MCP" } ]
+        request = "resources/read"
+        uri     = "note://9"
 OUTPUT: throws Error("Note not found: 9")
 ```
 
@@ -46,8 +51,7 @@ OUTPUT: throws Error("Note not found: 9")
 ## Example 4
 
 ```text
-INPUT:  notes = [ { id: "abc", title: "Trip", text: "Pack the tent" } ]
-        readResource({ uri: "note://abc" })
+INPUT:  notes = [ { id: "abc", title: "Trip", text: "Pack the tent" } ], request = "resources/read", uri = "note://abc"
 OUTPUT: { contents: [ { uri: "note://abc", text: "Pack the tent" } ] }
 ```
 

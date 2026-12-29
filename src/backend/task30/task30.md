@@ -44,9 +44,18 @@ The starter has one whole example that also counts connected rows with `_count`.
 ## Example 1
 
 ```text
-INPUT:  db     = conversations: "Recipes" (user u1, 3 messages), "Homework" (user u1, 1 message),
-                                "Party" (user u2, 2 messages)
-        userId = "u1"
+DATABASE before the call:
+  conversations = [ { id: 1, title: "Recipes", userId: "u1" },
+                    { id: 2, title: "Homework", userId: "u1" },
+                    { id: 3, title: "Party", userId: "u2" } ]
+  messages = [ { id: 1, conversationId: 1 },
+               { id: 2, conversationId: 1 },
+               { id: 3, conversationId: 1 },
+               { id: 4, conversationId: 2 },
+               { id: 5, conversationId: 3 },
+               { id: 6, conversationId: 3 } ]
+
+INPUT:  userId = "u1"
 OUTPUT: [ { title: "Homework", messages: 1 }, { title: "Recipes", messages: 3 } ]
 ```
 
@@ -55,9 +64,18 @@ OUTPUT: [ { title: "Homework", messages: 1 }, { title: "Recipes", messages: 3 } 
 ## Example 2
 
 ```text
-INPUT:  db     = conversations: "Travel" (user u1, 2 messages), "Books" (user u1, 0 messages),
-                                "Music" (user u1, 4 messages)
-        userId = "u1"
+DATABASE before the call:
+  conversations = [ { id: 1, title: "Travel", userId: "u1" },
+                    { id: 2, title: "Books", userId: "u1" },
+                    { id: 3, title: "Music", userId: "u1" } ]
+  messages = [ { id: 1, conversationId: 1 },
+               { id: 2, conversationId: 1 },
+               { id: 3, conversationId: 3 },
+               { id: 4, conversationId: 3 },
+               { id: 5, conversationId: 3 },
+               { id: 6, conversationId: 3 } ]
+
+INPUT:  userId = "u1"
 OUTPUT: [ { title: "Books", messages: 0 }, { title: "Music", messages: 4 }, { title: "Travel", messages: 2 } ]
 ```
 
@@ -66,8 +84,11 @@ OUTPUT: [ { title: "Books", messages: 0 }, { title: "Music", messages: 4 }, { ti
 ## Example 3
 
 ```text
-INPUT:  db     = conversations: "Garden" (user u1, 1 message)
-        userId = "u3"
+DATABASE before the call:
+  conversations = [ { id: 1, title: "Garden", userId: "u1" } ]
+  messages = [ { id: 1, conversationId: 1 } ]
+
+INPUT:  userId = "u3"
 OUTPUT: []
 ```
 

@@ -8,19 +8,18 @@ A long chat is loaded in parts: the app says "I have everything up to number 2, 
 
 Use `ORDER BY` for the order and `LIMIT` for "at most". The values go in as `$1, $2, $3` (see the starter).
 
-The table `messages` in every example:
-
-| seq | conversation_id | content |
-| --- | --- | --- |
-| 1 | c1 | one |
-| 2 | c1 | two |
-| 3 | c1 | three |
-| 4 | c2 | other |
+The table: `messages(seq, conversation_id, content)`.
 
 ## Example 1
 
 ```text
-INPUT:  db = the table above, conversationId = "c1", after = 0, limit = 2
+DATABASE before the call:
+  messages = [ { seq: 1, conversation_id: "c1", content: "one" },
+               { seq: 2, conversation_id: "c1", content: "two" },
+               { seq: 3, conversation_id: "c1", content: "three" },
+               { seq: 4, conversation_id: "c2", content: "other" } ]
+
+INPUT:  conversationId = "c1", after = 0, limit = 2
 OUTPUT: [ { seq: 1, content: "one" }, { seq: 2, content: "two" } ]
 ```
 
@@ -29,7 +28,13 @@ OUTPUT: [ { seq: 1, content: "one" }, { seq: 2, content: "two" } ]
 ## Example 2
 
 ```text
-INPUT:  db = the table above, conversationId = "c1", after = 2, limit = 2
+DATABASE before the call:
+  messages = [ { seq: 1, conversation_id: "c1", content: "one" },
+               { seq: 2, conversation_id: "c1", content: "two" },
+               { seq: 3, conversation_id: "c1", content: "three" },
+               { seq: 4, conversation_id: "c2", content: "other" } ]
+
+INPUT:  conversationId = "c1", after = 2, limit = 2
 OUTPUT: [ { seq: 3, content: "three" } ]
 ```
 
@@ -38,7 +43,13 @@ OUTPUT: [ { seq: 3, content: "three" } ]
 ## Example 3
 
 ```text
-INPUT:  db = the table above, conversationId = "c2", after = 0, limit = 5
+DATABASE before the call:
+  messages = [ { seq: 1, conversation_id: "c1", content: "one" },
+               { seq: 2, conversation_id: "c1", content: "two" },
+               { seq: 3, conversation_id: "c1", content: "three" },
+               { seq: 4, conversation_id: "c2", content: "other" } ]
+
+INPUT:  conversationId = "c2", after = 0, limit = 5
 OUTPUT: [ { seq: 4, content: "other" } ]
 ```
 
@@ -47,7 +58,13 @@ OUTPUT: [ { seq: 4, content: "other" } ]
 ## Example 4
 
 ```text
-INPUT:  db = the table above, conversationId = "c1", after = 3, limit = 5
+DATABASE before the call:
+  messages = [ { seq: 1, conversation_id: "c1", content: "one" },
+               { seq: 2, conversation_id: "c1", content: "two" },
+               { seq: 3, conversation_id: "c1", content: "three" },
+               { seq: 4, conversation_id: "c2", content: "other" } ]
+
+INPUT:  conversationId = "c1", after = 3, limit = 5
 OUTPUT: []
 ```
 

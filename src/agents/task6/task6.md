@@ -9,11 +9,11 @@ A huge tool result costs tokens and can break the request, so cut it and tell th
 ## Example 1
 
 ```text
-INPUT:  callId = "call_7", result = "Order A1: shipped. Order B2: waiting. Order C3: lost."  (53 characters), maxChars = 18
+INPUT:  callId = "call_7", result = "Order A1: shipped. Order B2: waiting. Order C3: lost.", maxChars = 18
 OUTPUT: { role: "tool", toolCallId: "call_7", content: "Order A1: shipped.\n[cut: 35 more characters]" }
 ```
 
-**Explanation:** 53 − 18 = 35 left out.
+**Explanation:** `result` has 53 characters. 53 − 18 = 35 left out.
 
 ## Example 2
 

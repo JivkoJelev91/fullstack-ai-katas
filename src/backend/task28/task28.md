@@ -6,21 +6,22 @@
 
 A dashboard shows a bar for every day. Write `messagesPerDay(db, chatId)`: return `{ day, count }` for every day on which chat `chatId` has messages, the oldest day first. `count` is a number. A day without messages is not in the list, so a chat without messages gives `[]`.
 
-The table: `messages(id, chat_id, content, sent_at)`; in the examples a row is `id chat_id content sent_at`.
+The table: `messages(id, chat_id, content, sent_at)`.
 
 What you need in SQL: `to_char(sent_at, 'YYYY-MM-DD')` turns a time into its day (`2026-12-01 09:15:00` → `"2026-12-01"`). `GROUP BY` makes one row per day, and `COUNT(*)` counts the rows of that day; `::int` after it makes the count a number. Run it with `db.query(sql, [chatId])`: `$1` in the SQL is `chatId`.
 
 ## Example 1
 
 ```text
-INPUT:  db     = messages:
-                 1 c1 "Hi"             2026-12-01 09:15:00
-                 2 c1 "Are you there?" 2026-12-01 23:59:00
-                 3 c2 "Other chat"     2026-12-01 10:00:00
-                 4 c1 "Thanks!"        2026-12-03 08:00:00
-                 5 c1 "Bye"            2026-12-03 08:01:00
-                 6 c1 "One more"       2026-12-03 20:00:00
-        chatId = "c1"
+DATABASE before the call:
+  messages = [ { id: 1, chat_id: "c1", content: "Hi", sent_at: "2026-12-01 09:15:00" },
+               { id: 2, chat_id: "c1", content: "Are you there?", sent_at: "2026-12-01 23:59:00" },
+               { id: 3, chat_id: "c2", content: "Other chat", sent_at: "2026-12-01 10:00:00" },
+               { id: 4, chat_id: "c1", content: "Thanks!", sent_at: "2026-12-03 08:00:00" },
+               { id: 5, chat_id: "c1", content: "Bye", sent_at: "2026-12-03 08:01:00" },
+               { id: 6, chat_id: "c1", content: "One more", sent_at: "2026-12-03 20:00:00" } ]
+
+INPUT:  chatId = "c1"
 OUTPUT: [ { day: "2026-12-01", count: 2 }, { day: "2026-12-03", count: 3 } ]
 ```
 
@@ -29,7 +30,15 @@ OUTPUT: [ { day: "2026-12-01", count: 2 }, { day: "2026-12-03", count: 3 } ]
 ## Example 2
 
 ```text
-INPUT:  db = the table of Example 1, chatId = "c2"
+DATABASE before the call:
+  messages = [ { id: 1, chat_id: "c1", content: "Hi", sent_at: "2026-12-01 09:15:00" },
+               { id: 2, chat_id: "c1", content: "Are you there?", sent_at: "2026-12-01 23:59:00" },
+               { id: 3, chat_id: "c2", content: "Other chat", sent_at: "2026-12-01 10:00:00" },
+               { id: 4, chat_id: "c1", content: "Thanks!", sent_at: "2026-12-03 08:00:00" },
+               { id: 5, chat_id: "c1", content: "Bye", sent_at: "2026-12-03 08:01:00" },
+               { id: 6, chat_id: "c1", content: "One more", sent_at: "2026-12-03 20:00:00" } ]
+
+INPUT:  chatId = "c2"
 OUTPUT: [ { day: "2026-12-01", count: 1 } ]
 ```
 
@@ -38,7 +47,15 @@ OUTPUT: [ { day: "2026-12-01", count: 1 } ]
 ## Example 3
 
 ```text
-INPUT:  db = the table of Example 1, chatId = "nobody"
+DATABASE before the call:
+  messages = [ { id: 1, chat_id: "c1", content: "Hi", sent_at: "2026-12-01 09:15:00" },
+               { id: 2, chat_id: "c1", content: "Are you there?", sent_at: "2026-12-01 23:59:00" },
+               { id: 3, chat_id: "c2", content: "Other chat", sent_at: "2026-12-01 10:00:00" },
+               { id: 4, chat_id: "c1", content: "Thanks!", sent_at: "2026-12-03 08:00:00" },
+               { id: 5, chat_id: "c1", content: "Bye", sent_at: "2026-12-03 08:01:00" },
+               { id: 6, chat_id: "c1", content: "One more", sent_at: "2026-12-03 20:00:00" } ]
+
+INPUT:  chatId = "nobody"
 OUTPUT: []
 ```
 
@@ -47,12 +64,13 @@ OUTPUT: []
 ## Example 4
 
 ```text
-INPUT:  db     = messages:
-                 1 c1 "c" 2027-01-02 10:00:00
-                 2 c1 "a" 2026-12-31 10:00:00
-                 3 c1 "b" 2027-01-01 00:00:00
-                 4 c1 "d" 2027-01-02 11:00:00
-        chatId = "c1"
+DATABASE before the call:
+  messages = [ { id: 1, chat_id: "c1", content: "c", sent_at: "2027-01-02 10:00:00" },
+               { id: 2, chat_id: "c1", content: "a", sent_at: "2026-12-31 10:00:00" },
+               { id: 3, chat_id: "c1", content: "b", sent_at: "2027-01-01 00:00:00" },
+               { id: 4, chat_id: "c1", content: "d", sent_at: "2027-01-02 11:00:00" } ]
+
+INPUT:  chatId = "c1"
 OUTPUT: [ { day: "2026-12-31", count: 1 }, { day: "2027-01-01", count: 1 }, { day: "2027-01-02", count: 2 } ]
 ```
 

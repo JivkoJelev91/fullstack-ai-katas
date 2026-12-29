@@ -14,9 +14,9 @@ The `embedder` in the examples gives the vectors only when it gets all texts in 
 ## Example 1
 
 ```text
-INPUT:  documentId = "d1"
-        texts      = ["Cats purr.", "Dogs bark."]
-        embedder   = for ["Cats purr.", "Dogs bark."] gives [[1, 0], [0, 1]]
+THE EMBEDDER gives: [[1, 0], [0, 1]]
+
+INPUT:  documentId = "d1", texts = ["Cats purr.", "Dogs bark."]
 OUTPUT: [ { id: "d1:0", text: "Cats purr.", vector: [1, 0] },
           { id: "d1:1", text: "Dogs bark.", vector: [0, 1] } ]
 ```
@@ -26,9 +26,9 @@ OUTPUT: [ { id: "d1:0", text: "Cats purr.", vector: [1, 0] },
 ## Example 2
 
 ```text
-INPUT:  documentId = "notes"
-        texts      = ["a", "b", "c"]
-        embedder   = for ["a", "b", "c"] gives [[1, 1], [2, 2], [3, 3]]
+THE EMBEDDER gives: [[1, 1], [2, 2], [3, 3]]
+
+INPUT:  documentId = "notes", texts = ["a", "b", "c"]
 OUTPUT: [ { id: "notes:0", text: "a", vector: [1, 1] },
           { id: "notes:1", text: "b", vector: [2, 2] },
           { id: "notes:2", text: "c", vector: [3, 3] } ]
@@ -39,9 +39,9 @@ OUTPUT: [ { id: "notes:0", text: "a", vector: [1, 1] },
 ## Example 3
 
 ```text
-INPUT:  documentId = "d2"
-        texts      = ["same", "same"]
-        embedder   = for ["same", "same"] gives [[5, 5], [6, 6]]
+THE EMBEDDER gives: [[5, 5], [6, 6]]
+
+INPUT:  documentId = "d2", texts = ["same", "same"]
 OUTPUT: [ { id: "d2:0", text: "same", vector: [5, 5] },
           { id: "d2:1", text: "same", vector: [6, 6] } ]
 ```

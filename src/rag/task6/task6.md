@@ -9,9 +9,7 @@ BASIC-018 checks if the right document was found; this checks how high it is. Wr
 ## Example 1
 
 ```text
-INPUT:  firstHit(found, relevant)
-        found    = ["a", "b", "c"]
-        relevant = ["a"]
+INPUT:  found = ["a", "b", "c"], relevant = ["a"]
 OUTPUT: 1
 ```
 
@@ -20,9 +18,7 @@ OUTPUT: 1
 ## Example 2
 
 ```text
-INPUT:  firstHit(found, relevant)
-        found    = ["a", "b", "c"]
-        relevant = ["c", "b"]
+INPUT:  found = ["a", "b", "c"], relevant = ["c", "b"]
 OUTPUT: 0.5
 ```
 
@@ -31,9 +27,7 @@ OUTPUT: 0.5
 ## Example 3
 
 ```text
-INPUT:  firstHit(found, relevant)
-        found    = ["a", "b", "c"]
-        relevant = ["x"]
+INPUT:  found = ["a", "b", "c"], relevant = ["x"]
 OUTPUT: 0
 ```
 
@@ -42,9 +36,7 @@ OUTPUT: 0
 ## Example 4
 
 ```text
-INPUT:  firstHit(found, relevant)
-        found    = ["a", "b", "c", "d"]
-        relevant = ["d"]
+INPUT:  found = ["a", "b", "c", "d"], relevant = ["d"]
 OUTPUT: 0.25
 ```
 
@@ -53,9 +45,7 @@ OUTPUT: 0.25
 ## Example 5
 
 ```text
-INPUT:  firstHit(found, relevant)
-        found    = ["x", "y", "a", "b"]
-        relevant = ["b", "a"]
+INPUT:  found = ["x", "y", "a", "b"], relevant = ["b", "a"]
 OUTPUT: 0.3333333333333333
 ```
 

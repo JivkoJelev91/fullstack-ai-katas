@@ -4,7 +4,7 @@
 
 ## REQUIREMENT
 
-Many users ask the same question; save the answer so you don't pay twice. Write `cachedAsk(question, cache, llm)`: `cache` is a `Map` question → answer.
+Many users ask the same question; save the answer so you don't pay twice. Write `cachedAsk(question, cache, llm)`: `cache` is a `Map` question → answer (in the examples written as `{ question: answer }`).
 
 - The question is in `cache` → return its answer without calling the model.
 - Otherwise call the model once with one user message, the question itself (as in the starter), save `question → its answer` in `cache`, and return the answer.
@@ -14,9 +14,10 @@ In the examples (`play.ts`) the questions are asked one after another with the s
 ## Example 1
 
 ```text
-INPUT:  cache     = { "Where are you?" → "Sofia" }
-        questions = ["How long?", "How long?"]
-        model     = { "How long?" → "5 days" }
+THE MODEL answers:
+  "How long?" gets "5 days"
+
+INPUT:  cache = { "Where are you?": "Sofia" }, questions = ["How long?", "How long?"]
 OUTPUT: ["5 days (call 1)", "5 days (call 1)"]
 ```
 
@@ -25,9 +26,10 @@ OUTPUT: ["5 days (call 1)", "5 days (call 1)"]
 ## Example 2
 
 ```text
-INPUT:  cache     = { "How long?" → "old" }
-        questions = ["How long?"]
-        model     = { "How long?" → "new" }
+THE MODEL answers:
+  "How long?" gets "new"
+
+INPUT:  cache = { "How long?": "old" }, questions = ["How long?"]
 OUTPUT: ["old"]
 ```
 
@@ -36,9 +38,11 @@ OUTPUT: ["old"]
 ## Example 3
 
 ```text
-INPUT:  cache     = { "Where are you?" → "Sofia" }
-        questions = ["How long?", "How much?", "How long?"]
-        model     = { "How long?" → "5 days", "How much?" → "10 euro" }
+THE MODEL answers:
+  "How long?" gets "5 days"
+  "How much?" gets "10 euro"
+
+INPUT:  cache = { "Where are you?": "Sofia" }, questions = ["How long?", "How much?", "How long?"]
 OUTPUT: ["5 days (call 1)", "10 euro (call 2)", "5 days (call 1)"]
 ```
 
@@ -47,9 +51,11 @@ OUTPUT: ["5 days (call 1)", "10 euro (call 2)", "5 days (call 1)"]
 ## Example 4
 
 ```text
-INPUT:  cache     = { "c?" → "C" }
-        questions = ["a?", "b?", "c?", "a?", "b?"]
-        model     = { "a?" → "A", "b?" → "B" }
+THE MODEL answers:
+  "a?" gets "A"
+  "b?" gets "B"
+
+INPUT:  cache = { "c?": "C" }, questions = ["a?", "b?", "c?", "a?", "b?"]
 OUTPUT: ["A (call 1)", "B (call 2)", "C", "A (call 1)", "B (call 2)"]
 ```
 

@@ -6,13 +6,16 @@
 
 An agent is a loop. Write `runAgent(question, model, tools, maxSteps)`: start with `{ role: "user", content: question }`, then repeat: call the model with all messages, add its message; if it has no `toolCalls`, return its `content`; otherwise run every tool call and add every result. If the model was called `maxSteps` times and still wants tools, throw `Error("Too many steps")`. `runTool(call, tools)` is ready in the starter: it runs one tool call and returns the message with its result, to add to the messages.
 
+In the examples there is one tool: `getWeather({ city })` gives `{ city, temperature: 21 }`. If the model gets wrong messages, it answers `"the model got: <the messages>"`, so you see the mistake in OUTPUT.
+
 ## Example 1
 
 ```text
-INPUT:  question = "Weather in Sofia?"
-        model    = answers [call getWeather({ city: "Sofia" }), "It is 21 degrees."]; the 2nd answer comes only with the right 3 messages, otherwise it answers "the model got: <the messages>"
-        tools    = { getWeather: returns { city, temperature: 21 } }
-        maxSteps = 5
+THE MODEL answers, call by call:
+  1. call getWeather({ city: "Sofia" })
+  2. "It is 21 degrees."
+
+INPUT:  question = "Weather in Sofia?", maxSteps = 5
 OUTPUT: "It is 21 degrees."
 ```
 
@@ -21,7 +24,10 @@ OUTPUT: "It is 21 degrees."
 ## Example 2
 
 ```text
-INPUT:  question = "Hi", model = answers "Hello!", tools = same as Example 1, maxSteps = 5
+THE MODEL answers, call by call:
+  1. "Hello!"
+
+INPUT:  question = "Hi", maxSteps = 5
 OUTPUT: "Hello!"
 ```
 
@@ -30,10 +36,12 @@ OUTPUT: "Hello!"
 ## Example 3
 
 ```text
-INPUT:  question = "Sofia and Varna?"
-        model    = answers [call getWeather(Sofia), call getWeather(Varna), "Both are warm."]
-        tools    = same as Example 1
-        maxSteps = 5
+THE MODEL answers, call by call:
+  1. call getWeather({ city: "Sofia" })
+  2. call getWeather({ city: "Varna" })
+  3. "Both are warm."
+
+INPUT:  question = "Sofia and Varna?", maxSteps = 5
 OUTPUT: "Both are warm."
 ```
 
@@ -42,7 +50,13 @@ OUTPUT: "Both are warm."
 ## Example 4
 
 ```text
-INPUT:  question = "Weather in Sofia?", model = answers [call getWeather(Sofia), call getWeather(Sofia), call getWeather(Sofia), "It is 21 degrees."], tools = same as Example 1, maxSteps = 3
+THE MODEL answers, call by call:
+  1. call getWeather({ city: "Sofia" })
+  2. call getWeather({ city: "Sofia" })
+  3. call getWeather({ city: "Sofia" })
+  4. "It is 21 degrees."
+
+INPUT:  question = "Weather in Sofia?", maxSteps = 3
 OUTPUT: throws Error("Too many steps")
 ```
 
@@ -51,7 +65,12 @@ OUTPUT: throws Error("Too many steps")
 ## Example 5
 
 ```text
-INPUT:  question = "Weather in Sofia?", model = answers [call getWeather(Sofia), call getWeather(Sofia), "It is 21 degrees."], tools = same as Example 1, maxSteps = 3
+THE MODEL answers, call by call:
+  1. call getWeather({ city: "Sofia" })
+  2. call getWeather({ city: "Sofia" })
+  3. "It is 21 degrees."
+
+INPUT:  question = "Weather in Sofia?", maxSteps = 3
 OUTPUT: "It is 21 degrees."
 ```
 
@@ -60,10 +79,11 @@ OUTPUT: "It is 21 degrees."
 ## Example 6
 
 ```text
-INPUT:  question = "Weather?"
-        model    = answers [one message that calls getWeather(Sofia) and getWeather(Varna), "Done"]; "Done" comes only with the right 4 messages
-        tools    = same as Example 1
-        maxSteps = 5
+THE MODEL answers, call by call:
+  1. call getWeather({ city: "Sofia" }) and getWeather({ city: "Varna" }), in one message
+  2. "Done"
+
+INPUT:  question = "Weather?", maxSteps = 5
 OUTPUT: "Done"
 ```
 

@@ -10,13 +10,12 @@ MCP is a standard way to give tools to any AI app (Claude, VS Code, Cursor …):
 - It returns the notes that contain `word`, with capital letters not mattering, one note per line (joined with `\n`), in the order of `notes`. No note contains it → the text `No notes found`.
 - An MCP tool returns `{ content: [{ type: "text", text: <the text> }] }`. The starter shows how to register a tool.
 
-Each example is a new server with these notes, and one call of the tool by an MCP client, like an AI app makes it. OUTPUT is the result the client gets.
+Each example is a new server with these `notes`, and one call of `search_notes` with this `word` by an MCP client, like an AI app makes it. OUTPUT is the result the client gets.
 
 ## Example 1
 
 ```text
-INPUT:  notes = ["Buy milk", "Call Ana", "Milk is cheap"]
-        callTool({ name: "search_notes", arguments: { word: "milk" } })
+INPUT:  notes = ["Buy milk", "Call Ana", "Milk is cheap"], word = "milk"
 OUTPUT: { content: [ { type: "text", text: "Buy milk\nMilk is cheap" } ] }
 ```
 
@@ -25,8 +24,7 @@ OUTPUT: { content: [ { type: "text", text: "Buy milk\nMilk is cheap" } ] }
 ## Example 2
 
 ```text
-INPUT:  notes = ["Buy milk", "Call Ana", "Milk is cheap"]
-        callTool({ name: "search_notes", arguments: { word: "pizza" } })
+INPUT:  notes = ["Buy milk", "Call Ana", "Milk is cheap"], word = "pizza"
 OUTPUT: { content: [ { type: "text", text: "No notes found" } ] }
 ```
 
@@ -35,8 +33,7 @@ OUTPUT: { content: [ { type: "text", text: "No notes found" } ] }
 ## Example 3
 
 ```text
-INPUT:  notes = ["Buy milk", "Call Ana", "Milk is cheap"]
-        callTool({ name: "search_notes", arguments: { word: "ANA" } })
+INPUT:  notes = ["Buy milk", "Call Ana", "Milk is cheap"], word = "ANA"
 OUTPUT: { content: [ { type: "text", text: "Call Ana" } ] }
 ```
 
@@ -45,8 +42,7 @@ OUTPUT: { content: [ { type: "text", text: "Call Ana" } ] }
 ## Example 4
 
 ```text
-INPUT:  notes = ["Buy milk", "Call Ana", "Milk is cheap"]
-        callTool({ name: "search_notes", arguments: { word: "mil" } })
+INPUT:  notes = ["Buy milk", "Call Ana", "Milk is cheap"], word = "mil"
 OUTPUT: { content: [ { type: "text", text: "Buy milk\nMilk is cheap" } ] }
 ```
 

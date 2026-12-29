@@ -9,14 +9,12 @@ A common interview question for AI engineers: all requests to the model at once 
 - Never more than `limit` jobs run at the same time.
 - When a job ends, start the next one right away. Don't wait for the other running jobs.
 
-A job is a function: `job()` starts it and gives a Promise with its result. In the examples a job waits some milliseconds, then returns its name and which jobs were running when it started, itself included: `"b (running: a, b)"`.
+A job is a function: `job()` starts it and gives a Promise with its result. In the examples a job is written `[<name>, <milliseconds>]`: it waits that long, then returns its name and which jobs were running when it started, itself included: `"b (running: a, b)"`.
 
 ## Example 1
 
 ```text
-INPUT:  jobs  = [a, b, c, d]
-                a: takes 120 ms, b: 30 ms, c: 30 ms, d: 30 ms
-        limit = 2
+INPUT:  jobs = [["a", 120], ["b", 30], ["c", 30], ["d", 30]], limit = 2
 OUTPUT: ["a (running: a)", "b (running: a, b)", "c (running: a, c)", "d (running: a, d)"]
 ```
 
@@ -25,9 +23,7 @@ OUTPUT: ["a (running: a)", "b (running: a, b)", "c (running: a, c)", "d (running
 ## Example 2
 
 ```text
-INPUT:  jobs  = [x, y, z]
-                x: takes 20 ms, y: 20 ms, z: 20 ms
-        limit = 1
+INPUT:  jobs = [["x", 20], ["y", 20], ["z", 20]], limit = 1
 OUTPUT: ["x (running: x)", "y (running: y)", "z (running: z)"]
 ```
 
@@ -36,9 +32,7 @@ OUTPUT: ["x (running: x)", "y (running: y)", "z (running: z)"]
 ## Example 3
 
 ```text
-INPUT:  jobs  = [p, q, r]
-                p: takes 90 ms, q: 60 ms, r: 30 ms
-        limit = 10
+INPUT:  jobs = [["p", 90], ["q", 60], ["r", 30]], limit = 10
 OUTPUT: ["p (running: p)", "q (running: p, q)", "r (running: p, q, r)"]
 ```
 

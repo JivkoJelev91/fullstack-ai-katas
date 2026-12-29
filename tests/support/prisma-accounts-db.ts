@@ -32,12 +32,12 @@ export async function createPrismaAccountsDb(sample: SampleAccounts): Promise<Pr
   }
   if (sample.locked) await pglite.query(`INSERT INTO "Locked" VALUES ($1)`, [sample.locked]);
   const db = new PrismaClient({ adapter: new PrismaPGlite(pglite) });
-  // The test results show the data of the example as INPUT, not the inside of the client.
+  // The test results show the data of the example, not the inside of the client.
   return new Proxy(db, { get: (target, key) => (key === "toJSON" ? () => sample : Reflect.get(target, key, target)) });
 }
 
-/** The same, for a test that sends requests: the data is the first INPUT line of the test. */
+/** The same, for a test that sends requests: the data is the first line of the test, above INPUT. */
 export async function accountsDbOfTest(sample: SampleAccounts): Promise<PrismaClient> {
-  (globalThis as { testLog?: string[] }).testLog?.push(`INPUT:  db = ${JSON.stringify(sample)}`);
+  (globalThis as { testLog?: string[] }).testLog?.push(`DATABASE before the request: ${JSON.stringify(sample)}`);
   return createPrismaAccountsDb(sample);
 }

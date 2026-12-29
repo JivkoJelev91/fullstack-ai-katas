@@ -2,12 +2,16 @@
 // Only calls made by the test itself are shown, not the calls inside the task.
 const cut = (text: string) => (text.length > 300 ? `${text.slice(0, 300)}…` : text);
 
+/** The class of the test database, when the project has it: a database is shown as `db`, not as what is inside the client. */
+let Pglite: (new (...args: never[]) => object) | undefined;
+
 function show(value: unknown): string {
   if (value === undefined) return "undefined";
   if (typeof value === "function") return `[function ${value.name || "anonymous"}]`;
   if (typeof value === "string") return JSON.stringify(value);
   // JSON.stringify shows an Error as {}; show it the way the task .md writes it.
   if (value instanceof Error) return `Error(${JSON.stringify(value.message)})`;
+  if (Pglite && value instanceof Pglite) return "db";
   const seen = new WeakSet<object>();
   try {
     const text = JSON.stringify(value, (_key, item: unknown) => {
@@ -89,12 +93,13 @@ function logCall<F>(value: F, name: string): F {
   return value;
 }
 
-/** `tidy` can make the INPUT and OUTPUT shorter, like the SQL of a database. */
-function wrapFunction(original: (...args: unknown[]) => unknown, name: string, depth = 4, tidy = { input: (args: unknown[]) => args, output: (value: unknown) => value }) {
+/** `write` writes its own lines instead of INPUT and OUTPUT. */
+function wrapFunction(original: (...args: unknown[]) => unknown, name: string, depth = 4, write?: (args: unknown[], value: unknown) => string[]) {
   const wrapped = function (this: unknown, ...args: unknown[]) {
     const log = (globalThis as { testLog?: string[] }).testLog;
     if (!log || !calledByTest(depth)) return original.apply(this, args);
-    const input = `INPUT:  ${name}(${cut(tidy.input(args).map(show).join(", "))})`;
+    const input = `INPUT:  ${name}(${cut(args.map(show).join(", "))})`;
+    const succeeded = (value: unknown) => log.push(...(write ? write(args, value).map(cut) : [input, `OUTPUT: ${cut(show(value))}`]));
     const done = (output: string) => log.push(input, `OUTPUT: ${cut(output)}`);
     const failed = (error: unknown) => done(`throws "${error instanceof Error ? error.message : String(error)}"`);
     let result: unknown;
@@ -108,11 +113,11 @@ function wrapFunction(original: (...args: unknown[]) => unknown, name: string, d
     if (typeof result === "function") return result;
     if (result instanceof Promise) {
       return result.then(
-        (value) => (done(show(tidy.output(value))), value),
+        (value) => (succeeded(value), value),
         (error) => (failed(error), Promise.reject(error)),
       );
     }
-    done(show(tidy.output(result)));
+    succeeded(result);
     return result;
   };
   Object.defineProperty(wrapped, "name", { value: original.name });
@@ -122,19 +127,22 @@ function wrapFunction(original: (...args: unknown[]) => unknown, name: string, d
 
 (globalThis as { __logCall?: typeof logCall }).__logCall = logCall;
 
-// SQL tasks: the test itself sends the SQL to the database, so its queries are the INPUT, and the rows are the OUTPUT.
-const rowsOf = (result: unknown) => (result as { rows?: unknown }).rows;
+// SQL tasks: the test fills the tables with `db.exec` and reads them with `db.query`. Neither is INPUT: INPUT is only the call of the user's function.
 const sql = {
-  input: (args: unknown[]) => args.map((arg) => (typeof arg === "string" ? arg.replace(/\s+/g, " ").trim() : arg)),
-  output: (value: unknown) => (Array.isArray(value) ? value.map(rowsOf) : rowsOf(value)),
+  exec: ([text]: unknown[]) => {
+    const rows = String(text).split(";").map((part) => part.replace(/\s+/g, " ").trim()).filter((part) => part && !part.startsWith("CREATE TABLE"));
+    return rows.length ? [`DATABASE before the call: ${rows.join("; ")}`] : [];
+  },
+  query: (_args: unknown[], value: unknown) => [`TABLE after the call: ${show((value as { rows?: unknown }).rows)}`],
 };
 try {
   const { PGlite } = await import("@electric-sql/pglite");
+  Pglite = PGlite;
   for (let proto = PGlite.prototype; proto && proto !== Object.prototype; proto = Object.getPrototypeOf(proto)) {
-    for (const key of ["query", "exec"]) {
+    for (const key of ["query", "exec"] as const) {
       const descriptor = Object.getOwnPropertyDescriptor(proto, key);
       if (typeof descriptor?.value !== "function" || Object.hasOwn(PGlite.prototype, `__logged_${key}`)) continue;
-      Object.defineProperty(PGlite.prototype, key, { ...descriptor, value: wrapFunction(descriptor.value, `db.${key}`, 4, sql) });
+      Object.defineProperty(PGlite.prototype, key, { ...descriptor, value: wrapFunction(descriptor.value, `db.${key}`, 4, sql[key]) });
       Object.defineProperty(PGlite.prototype, `__logged_${key}`, { value: true });
     }
   }

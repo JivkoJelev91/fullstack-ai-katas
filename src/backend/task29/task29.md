@@ -10,19 +10,18 @@ The chat list shows every chat with its newest message, the chat with the newest
 - The chats are sorted by the time of their newest message, the newest first.
 - No messages → `[]`.
 
-The table: `messages(id, chat_id, content, sent_at)`; in the examples a row is `id chat_id content sent_at`.
+The table: `messages(id, chat_id, content, sent_at)`.
 
 What you need in SQL: `SELECT DISTINCT ON (chat_id) ...` keeps only the first row of every chat, and which row is first is decided by its `ORDER BY`, which must start with `chat_id`. That `ORDER BY` can't also sort the chats by time, so put this query in brackets and sort it from outside: `SELECT ... FROM ( <the DISTINCT ON query> ) AS last ORDER BY ...`. `AS "chatId"` (with the quotes) keeps the capital `I` in the name.
 
 ## Example 1
 
 ```text
-INPUT:  db = messages:
-             1 work "Meeting at 10?"     2026-12-01 09:00:00
-             2 home "Buy bread"          2026-12-01 12:00:00
-             3 work "Yes, see you"       2026-12-01 09:05:00
-             4 trip "Tickets are booked" 2026-11-20 18:00:00
-             5 home "And milk"           2026-12-01 12:00:00
+INPUT:  messages = [ { id: 1, chat_id: "work", content: "Meeting at 10?", sent_at: "2026-12-01 09:00:00" },
+                     { id: 2, chat_id: "home", content: "Buy bread", sent_at: "2026-12-01 12:00:00" },
+                     { id: 3, chat_id: "work", content: "Yes, see you", sent_at: "2026-12-01 09:05:00" },
+                     { id: 4, chat_id: "trip", content: "Tickets are booked", sent_at: "2026-11-20 18:00:00" },
+                     { id: 5, chat_id: "home", content: "And milk", sent_at: "2026-12-01 12:00:00" } ]
 OUTPUT: [ { chatId: "home", content: "And milk" },
           { chatId: "work", content: "Yes, see you" },
           { chatId: "trip", content: "Tickets are booked" } ]
@@ -33,17 +32,18 @@ OUTPUT: [ { chatId: "home", content: "And milk" },
 ## Example 2
 
 ```text
-INPUT:  db = messages: (none)
+INPUT:  messages = []
 OUTPUT: []
 ```
+
+**Explanation:** there are no messages, so there are no chats to show.
 
 ## Example 3
 
 ```text
-INPUT:  db = messages:
-             1 a "first"  2026-06-01 10:00:00
-             2 a "second" 2026-06-01 10:00:00
-             3 a "third"  2026-06-01 10:00:00
+INPUT:  messages = [ { id: 1, chat_id: "a", content: "first", sent_at: "2026-06-01 10:00:00" },
+                     { id: 2, chat_id: "a", content: "second", sent_at: "2026-06-01 10:00:00" },
+                     { id: 3, chat_id: "a", content: "third", sent_at: "2026-06-01 10:00:00" } ]
 OUTPUT: [ { chatId: "a", content: "third" } ]
 ```
 
@@ -52,11 +52,10 @@ OUTPUT: [ { chatId: "a", content: "third" } ]
 ## Example 4
 
 ```text
-INPUT:  db = messages:
-             1 zoo   "z"  2026-01-03 00:00:00
-             2 apple "a2" 2026-01-04 00:00:00
-             3 mango "m"  2026-01-02 00:00:00
-             4 apple "a"  2026-01-01 00:00:00
+INPUT:  messages = [ { id: 1, chat_id: "zoo", content: "z", sent_at: "2026-01-03 00:00:00" },
+                     { id: 2, chat_id: "apple", content: "a2", sent_at: "2026-01-04 00:00:00" },
+                     { id: 3, chat_id: "mango", content: "m", sent_at: "2026-01-02 00:00:00" },
+                     { id: 4, chat_id: "apple", content: "a", sent_at: "2026-01-01 00:00:00" } ]
 OUTPUT: [ { chatId: "apple", content: "a2" },
           { chatId: "zoo", content: "z" },
           { chatId: "mango", content: "m" } ]

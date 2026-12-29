@@ -17,9 +17,11 @@ The server of the examples has one tool, `add` ("Add two numbers", input `{ a: n
 ## Example 1
 
 ```text
+THE MODEL answers, call by call:
+  1. call add({ a: 2, b: 3 })
+  2. "It is 5."
+
 INPUT:  question = "2 + 3?"
-        model    = answers [call add({ a: 2, b: 3 }), "It is 5."]
-        client   = connected to the server with add
 OUTPUT: "It is 5."
 ```
 
@@ -28,9 +30,10 @@ OUTPUT: "It is 5."
 ## Example 2
 
 ```text
+THE MODEL answers, call by call:
+  1. "Hello!"
+
 INPUT:  question = "Hi"
-        model    = answers ["Hello!"]
-        client   = connected to the server with add
 OUTPUT: "Hello!"
 ```
 
@@ -39,9 +42,11 @@ OUTPUT: "Hello!"
 ## Example 3
 
 ```text
+THE MODEL answers, call by call:
+  1. call add({ a: 1, b: 1 }) and add({ a: 2, b: 2 }), in one message
+  2. "2 and 4."
+
 INPUT:  question = "1 + 1 and 2 + 2?"
-        model    = answers [one message that calls add({ a: 1, b: 1 }) and add({ a: 2, b: 2 }), "2 and 4."]
-        client   = connected to the server with add
 OUTPUT: "2 and 4."
 ```
 

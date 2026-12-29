@@ -22,7 +22,9 @@ OUTPUT: ["refunds", "prices"]
 ## Example 2
 
 ```text
-INPUT:  questionVector = [0, 1], documents = same as Example 1, count = 1
+INPUT:  questionVector = [0, 1]
+        documents      = [ { id: "cats", vector: [0, 1] }, { id: "refunds", vector: [1, 0] }, { id: "prices", vector: [4, 3] } ]
+        count          = 1
 OUTPUT: ["cats"]
 ```
 
@@ -31,7 +33,9 @@ OUTPUT: ["cats"]
 ## Example 3
 
 ```text
-INPUT:  questionVector = [1, 0], documents = same as Example 1, count = 10
+INPUT:  questionVector = [1, 0]
+        documents      = [ { id: "cats", vector: [0, 1] }, { id: "refunds", vector: [1, 0] }, { id: "prices", vector: [4, 3] } ]
+        count          = 10
 OUTPUT: ["refunds", "prices", "cats"]
 ```
 
@@ -40,7 +44,9 @@ OUTPUT: ["refunds", "prices", "cats"]
 ## Example 4
 
 ```text
-INPUT:  questionVector = [4, 3], documents = same as Example 1, count = 3
+INPUT:  questionVector = [4, 3]
+        documents      = [ { id: "cats", vector: [0, 1] }, { id: "refunds", vector: [1, 0] }, { id: "prices", vector: [4, 3] } ]
+        count          = 3
 OUTPUT: ["prices", "refunds", "cats"]
 ```
 
@@ -49,7 +55,9 @@ OUTPUT: ["prices", "refunds", "cats"]
 ## Example 5
 
 ```text
-INPUT:  questionVector = [1, 0], documents = same as Example 1, count = 0
+INPUT:  questionVector = [1, 0]
+        documents      = [ { id: "cats", vector: [0, 1] }, { id: "refunds", vector: [1, 0] }, { id: "prices", vector: [4, 3] } ]
+        count          = 0
 OUTPUT: []
 ```
 

@@ -14,22 +14,24 @@ Slow work (reading a document, sending e-mails) runs later in a worker, not insi
   - Then return `true`.
 - `runAll()`: call `runNext()` until it gives `false`; return how many jobs it ran.
 
-This is a "design" task, like LRU Cache on LeetCode: each example is a list of calls on one new queue, and OUTPUT is what every call returned, in order. `A` in a call means the id of the job that `enqueue(..., "A")` returned. `<id>` is a random id.
+This is a "design" task, like LRU Cache on LeetCode: each example is a list of calls on one new queue, and OUTPUT is what every call returned, in order. A call is `[<method>, <its parameters>]`: `["enqueue", "ingest", "A"]` is `enqueue("ingest", "A")`. `["get", "A"]` is `get` with the id of the job that `enqueue(..., "A")` returned. `<id>` is a random id.
 
 ## Example 1
 
 ```text
-INPUT:  handler     = throws Error("temporary failure") the first time it gets job A; works for everything else
-        maxAttempts = 3
-        calls       = enqueue("ingest", "A"), enqueue("ingest", "B"), runNext(), get(A), runNext(), get(A), runAll(), get(A)
-OUTPUT: [ { id: <id>, type: "ingest", payload: "A", status: "queued", attempts: 0, error: null },
-          { id: <id>, type: "ingest", payload: "B", status: "queued", attempts: 0, error: null },
+THE HANDLER: the first time for job A throws Error("temporary failure"), then works
+
+INPUT:  maxAttempts = 3
+        calls       = [ ["enqueue", "ingest", "A"], ["enqueue", "ingest", "B"], ["runNext"], ["get", "A"],
+                        ["runNext"], ["get", "A"], ["runAll"], ["get", "A"] ]
+OUTPUT: [ { id: "<id>", type: "ingest", payload: "A", status: "queued", attempts: 0, error: null },
+          { id: "<id>", type: "ingest", payload: "B", status: "queued", attempts: 0, error: null },
           true,
-          { id: <id>, type: "ingest", payload: "A", status: "queued", attempts: 1, error: "temporary failure" },
+          { id: "<id>", type: "ingest", payload: "A", status: "queued", attempts: 1, error: "temporary failure" },
           true,
-          { id: <id>, type: "ingest", payload: "A", status: "queued", attempts: 1, error: "temporary failure" },
+          { id: "<id>", type: "ingest", payload: "A", status: "queued", attempts: 1, error: "temporary failure" },
           1,
-          { id: <id>, type: "ingest", payload: "A", status: "succeeded", attempts: 2, error: null } ]
+          { id: "<id>", type: "ingest", payload: "A", status: "succeeded", attempts: 2, error: null } ]
 ```
 
 **Explanation:** the first `runNext()` runs A (the oldest); it fails, so A goes back to the end of the list, after B. The second `runNext()` runs B, so A is still waiting. `runAll()` runs A again, which works now: 1 run.
@@ -37,12 +39,12 @@ OUTPUT: [ { id: <id>, type: "ingest", payload: "A", status: "queued", attempts: 
 ## Example 2
 
 ```text
-INPUT:  handler     = always throws Error("always broken")
-        maxAttempts = 3
-        calls       = enqueue("email", "A"), runAll(), get(A)
-OUTPUT: [ { id: <id>, type: "email", payload: "A", status: "queued", attempts: 0, error: null },
+THE HANDLER: always throws Error("always broken")
+
+INPUT:  maxAttempts = 3, calls = [ ["enqueue", "email", "A"], ["runAll"], ["get", "A"] ]
+OUTPUT: [ { id: "<id>", type: "email", payload: "A", status: "queued", attempts: 0, error: null },
           3,
-          { id: <id>, type: "email", payload: "A", status: "failed", attempts: 3, error: "always broken" } ]
+          { id: "<id>", type: "email", payload: "A", status: "failed", attempts: 3, error: "always broken" } ]
 ```
 
 **Explanation:** A is tried 3 times; after the third failure `attempts` is not less than 3, so it is `"failed"` and is not tried again.
@@ -50,10 +52,10 @@ OUTPUT: [ { id: <id>, type: "email", payload: "A", status: "queued", attempts: 0
 ## Example 3
 
 ```text
-INPUT:  handler     = always works
-        maxAttempts = not given
-        calls       = enqueue("ingest", "A"), runNext(), runNext(), get("nope")
-OUTPUT: [ { id: <id>, type: "ingest", payload: "A", status: "queued", attempts: 0, error: null },
+THE HANDLER: always works
+
+INPUT:  maxAttempts = undefined, calls = [ ["enqueue", "ingest", "A"], ["runNext"], ["runNext"], ["get", "nope"] ]
+OUTPUT: [ { id: "<id>", type: "ingest", payload: "A", status: "queued", attempts: 0, error: null },
           true,
           false,
           undefined ]
@@ -64,12 +66,12 @@ OUTPUT: [ { id: <id>, type: "ingest", payload: "A", status: "queued", attempts: 
 ## Example 4
 
 ```text
-INPUT:  handler     = works only when the job's status is "running" while it runs; otherwise throws Error("status was <status>")
-        maxAttempts = 1
-        calls       = enqueue("ingest", "A"), runNext(), get(A)
-OUTPUT: [ { id: <id>, type: "ingest", payload: "A", status: "queued", attempts: 0, error: null },
+THE HANDLER: works when the job's status is "running", otherwise throws Error("status was <status>")
+
+INPUT:  maxAttempts = 1, calls = [ ["enqueue", "ingest", "A"], ["runNext"], ["get", "A"] ]
+OUTPUT: [ { id: "<id>", type: "ingest", payload: "A", status: "queued", attempts: 0, error: null },
           true,
-          { id: <id>, type: "ingest", payload: "A", status: "succeeded", attempts: 1, error: null } ]
+          { id: "<id>", type: "ingest", payload: "A", status: "succeeded", attempts: 1, error: null } ]
 ```
 
 **Explanation:** the status must be `"running"` before `handler` is called.

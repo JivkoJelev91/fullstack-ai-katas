@@ -43,29 +43,31 @@ This is the second half of the AI backend: users upload documents and ask questi
 | How long do cats sleep? | `[1, 0, 0]` |
 | What do dogs need? | `[0, 1, 0]` |
 
-**How to read the examples.** Every example is a new app that gets the requests of INPUT one after another; OUTPUT has the response to each of them: status and body. Ana's token is `ana-token` and Bob's is `bob-token`. For another token `verifier.verify(token)` gives `null`. You choose the ids and the text of the errors, so in the examples they are written `<id1>` (the first created id) and `<any message>`.
+**How to read the examples.** Every example is a new app that gets the `requests` one after another. A request is `[<who>, <method and address>, <body>]`, and OUTPUT has the response to each of them: `[<status>, <body>]`. `"no token"` means there is no header, `"wrong token"` that the token is not known. Ana's token is `ana-token` and Bob's is `bob-token`. For another token `verifier.verify(token)` gives `null`. You choose the ids and the text of the errors, so in the examples they are written `<id1>` (the first created id) and `<any message>`.
 
-`model` is what the fake model answers to which user message (after `SYSTEM_PROMPT`). If it gets something else, it answers `the model got: ...`, so you see the mistake in `answer`.
+`THE MODEL` says what the fake model answers to which user message (after `SYSTEM_PROMPT`). If it gets something else, it answers `the model got: ...`, so you see the mistake in `answer`.
 
 ## Example 1
 
 ```text
-INPUT:  model = answers "About 16 hours [1]." to
-                Sources:
-                [1] Cats sleep 16 hours a day.
-                [2] Cats purr when happy.
+THE MODEL:
+  answers "About 16 hours [1]." to
+    Sources:
+    [1] Cats sleep 16 hours a day.
+    [2] Cats purr when happy.
 
-                Question: How long do cats sleep?
-        1. Ana: POST /documents { "title": "Cats", "content": "Cats purr when happy.\n\nCats sleep 16 hours a day." }
-        2. Ana: POST /ask { "question": "How long do cats sleep?" }
-        3. Ana: DELETE /documents/<id1>
-        4. Ana: GET /documents
-        5. Ana: POST /ask { "question": "How long do cats sleep?" }
-OUTPUT: 1. 201 { "id": "<id1>", "title": "Cats", "chunkCount": 2 }
-        2. 200 { "answer": "About 16 hours [1].", "citations": [{ "source": 1, "documentId": "<id1>" }] }
-        3. 204
-        4. 200 { "data": [] }
-        5. 200 { "answer": "I could not find this in your documents.", "citations": [] }
+    Question: How long do cats sleep?
+
+INPUT:  requests = [ ["Ana", "POST /documents", { "title": "Cats", "content": "Cats purr when happy.\n\nCats sleep 16 hours a day." }],
+                     ["Ana", "POST /ask", { "question": "How long do cats sleep?" }],
+                     ["Ana", "DELETE /documents/<id1>"],
+                     ["Ana", "GET /documents"],
+                     ["Ana", "POST /ask", { "question": "How long do cats sleep?" }] ]
+OUTPUT: [ [201, { "id": "<id1>", "title": "Cats", "chunkCount": 2 }],
+          [200, { "answer": "About 16 hours [1].", "citations": [{ "source": 1, "documentId": "<id1>" }] }],
+          [204],
+          [200, { "data": [] }],
+          [200, { "answer": "I could not find this in your documents.", "citations": [] }] ]
 ```
 
 **Explanation:** the chunk about sleep is closer to the question, so it is source 1. After the delete there are no chunks left, so the answer is `NO_ANSWER`, without the model.
@@ -73,21 +75,23 @@ OUTPUT: 1. 201 { "id": "<id1>", "title": "Cats", "chunkCount": 2 }
 ## Example 2
 
 ```text
-INPUT:  model = answers "They purr [2], sleep [1] and purr again [2]. They eat soup [3]. They fly [7]." to
-                Sources:
-                [1] Cats sleep 16 hours a day.
-                [2] Cats purr when happy.
-                [3] Soup is good for cats and dogs.
+THE MODEL:
+  answers "They purr [2], sleep [1] and purr again [2]. They eat soup [3]. They fly [7]." to
+    Sources:
+    [1] Cats sleep 16 hours a day.
+    [2] Cats purr when happy.
+    [3] Soup is good for cats and dogs.
 
-                Question: How long do cats sleep?
-        1. Ana: POST /documents { "title": "Dogs", "content": "\n\n  Dogs need daily walks.  \n\n\n\nSoup is good for cats and dogs." }
-        2. Ana: POST /documents { "title": "Cats", "content": "Cats purr when happy.\n\nCats sleep 16 hours a day." }
-        3. Ana: GET /documents
-        4. Ana: POST /ask { "question": "How long do cats sleep?" }
-OUTPUT: 1. 201 { "id": "<id1>", "title": "Dogs", "chunkCount": 2 }
-        2. 201 { "id": "<id2>", "title": "Cats", "chunkCount": 2 }
-        3. 200 { "data": [{ "id": "<id1>", "title": "Dogs", "chunkCount": 2 }, { "id": "<id2>", "title": "Cats", "chunkCount": 2 }] }
-        4. 200 { "answer": "They purr [2], sleep [1] and purr again [2]. They eat soup [3]. They fly [7].", "citations": [{ "source": 2, "documentId": "<id2>" }, { "source": 1, "documentId": "<id2>" }, { "source": 3, "documentId": "<id1>" }] }
+    Question: How long do cats sleep?
+
+INPUT:  requests = [ ["Ana", "POST /documents", { "title": "Dogs", "content": "\n\n  Dogs need daily walks.  \n\n\n\nSoup is good for cats and dogs." }],
+                     ["Ana", "POST /documents", { "title": "Cats", "content": "Cats purr when happy.\n\nCats sleep 16 hours a day." }],
+                     ["Ana", "GET /documents"],
+                     ["Ana", "POST /ask", { "question": "How long do cats sleep?" }] ]
+OUTPUT: [ [201, { "id": "<id1>", "title": "Dogs", "chunkCount": 2 }],
+          [201, { "id": "<id2>", "title": "Cats", "chunkCount": 2 }],
+          [200, { "data": [{ "id": "<id1>", "title": "Dogs", "chunkCount": 2 }, { "id": "<id2>", "title": "Cats", "chunkCount": 2 }] }],
+          [200, { "answer": "They purr [2], sleep [1] and purr again [2]. They eat soup [3]. They fly [7].", "citations": [{ "source": 2, "documentId": "<id2>" }, { "source": 1, "documentId": "<id2>" }, { "source": 3, "documentId": "<id1>" }] }] ]
 ```
 
 **Explanation:** there are 4 chunks, and the one about walks is the farthest, so it is not sent. `[2]` comes first in the answer and counts once; there is no source 7.
@@ -95,26 +99,28 @@ OUTPUT: 1. 201 { "id": "<id1>", "title": "Dogs", "chunkCount": 2 }
 ## Example 3
 
 ```text
-INPUT:  model = answers "Daily walks [1]." to
-                Sources:
-                [1] Dogs need daily walks.
-                [2] Soup is good for cats and dogs.
+THE MODEL:
+  answers "Daily walks [1]." to
+    Sources:
+    [1] Dogs need daily walks.
+    [2] Soup is good for cats and dogs.
 
-                Question: What do dogs need?
-        1. Ana: POST /documents { "title": "Cats", "content": "Cats purr when happy.\n\nCats sleep 16 hours a day." }
-        2. Bob: GET /documents
-        3. Bob: POST /ask { "question": "How long do cats sleep?" }
-        4. Bob: DELETE /documents/<id1>
-        5. Bob: POST /documents { "title": "Dogs", "content": "\n\n  Dogs need daily walks.  \n\n\n\nSoup is good for cats and dogs." }
-        6. Bob: POST /ask { "question": "What do dogs need?" }
-        7. Ana: GET /documents
-OUTPUT: 1. 201 { "id": "<id1>", "title": "Cats", "chunkCount": 2 }
-        2. 200 { "data": [] }
-        3. 200 { "answer": "I could not find this in your documents.", "citations": [] }
-        4. 404 { "error": "<any message>" }
-        5. 201 { "id": "<id2>", "title": "Dogs", "chunkCount": 2 }
-        6. 200 { "answer": "Daily walks [1].", "citations": [{ "source": 1, "documentId": "<id2>" }] }
-        7. 200 { "data": [{ "id": "<id1>", "title": "Cats", "chunkCount": 2 }] }
+    Question: What do dogs need?
+
+INPUT:  requests = [ ["Ana", "POST /documents", { "title": "Cats", "content": "Cats purr when happy.\n\nCats sleep 16 hours a day." }],
+                     ["Bob", "GET /documents"],
+                     ["Bob", "POST /ask", { "question": "How long do cats sleep?" }],
+                     ["Bob", "DELETE /documents/<id1>"],
+                     ["Bob", "POST /documents", { "title": "Dogs", "content": "\n\n  Dogs need daily walks.  \n\n\n\nSoup is good for cats and dogs." }],
+                     ["Bob", "POST /ask", { "question": "What do dogs need?" }],
+                     ["Ana", "GET /documents"] ]
+OUTPUT: [ [201, { "id": "<id1>", "title": "Cats", "chunkCount": 2 }],
+          [200, { "data": [] }],
+          [200, { "answer": "I could not find this in your documents.", "citations": [] }],
+          [404, { "error": "<any message>" }],
+          [201, { "id": "<id2>", "title": "Dogs", "chunkCount": 2 }],
+          [200, { "answer": "Daily walks [1].", "citations": [{ "source": 1, "documentId": "<id2>" }] }],
+          [200, { "data": [{ "id": "<id1>", "title": "Cats", "chunkCount": 2 }] }] ]
 ```
 
 **Explanation:** Bob's question is answered only from his own two chunks, and he can't delete Ana's document.
@@ -122,14 +128,14 @@ OUTPUT: 1. 201 { "id": "<id1>", "title": "Cats", "chunkCount": 2 }
 ## Example 4
 
 ```text
-INPUT:  1. no token:    GET /health
-        2. no token:    GET /documents
-        3. wrong token: POST /ask { "question": "How long do cats sleep?" }
-        4. Ana:         GET /no-such-route
-OUTPUT: 1. 200 { "status": "ok" }
-        2. 401 { "error": "<any message>" }
-        3. 401 { "error": "<any message>" }
-        4. 404 { "error": "<any message>" }
+INPUT:  requests = [ ["no token", "GET /health"],
+                     ["no token", "GET /documents"],
+                     ["wrong token", "POST /ask", { "question": "How long do cats sleep?" }],
+                     ["Ana", "GET /no-such-route"] ]
+OUTPUT: [ [200, { "status": "ok" }],
+          [401, { "error": "<any message>" }],
+          [401, { "error": "<any message>" }],
+          [404, { "error": "<any message>" }] ]
 ```
 
 **Explanation:** only `/health` works without a token.
@@ -137,20 +143,20 @@ OUTPUT: 1. 200 { "status": "ok" }
 ## Example 5
 
 ```text
-INPUT:  1. Ana: POST /documents { "title": "", "content": "Dogs need daily walks." }
-        2. Ana: POST /documents { "title": "x" × 201, "content": "Dogs need daily walks." }
-        3. Ana: POST /documents { "title": "Empty", "content": "  \n\n  " }
-        4. Ana: POST /documents { "title": "Nothing" }
-        5. Ana: POST /ask { "question": "" }
-        6. Ana: DELETE /documents/no-such-id
-        7. Ana: GET /documents
-OUTPUT: 1. 400 { "error": "<any message>" }
-        2. 400 { "error": "<any message>" }
-        3. 400 { "error": "<any message>" }
-        4. 400 { "error": "<any message>" }
-        5. 400 { "error": "<any message>" }
-        6. 404 { "error": "<any message>" }
-        7. 200 { "data": [] }
+INPUT:  requests = [ ["Ana", "POST /documents", { "title": "", "content": "Dogs need daily walks." }],
+                     ["Ana", "POST /documents", { "title": "x".repeat(201), "content": "Dogs need daily walks." }],
+                     ["Ana", "POST /documents", { "title": "Empty", "content": "  \n\n  " }],
+                     ["Ana", "POST /documents", { "title": "Nothing" }],
+                     ["Ana", "POST /ask", { "question": "" }],
+                     ["Ana", "DELETE /documents/no-such-id"],
+                     ["Ana", "GET /documents"] ]
+OUTPUT: [ [400, { "error": "<any message>" }],
+          [400, { "error": "<any message>" }],
+          [400, { "error": "<any message>" }],
+          [400, { "error": "<any message>" }],
+          [400, { "error": "<any message>" }],
+          [404, { "error": "<any message>" }],
+          [200, { "data": [] }] ]
 ```
 
 **Explanation:** a content with only spaces and empty lines has no chunks. Nothing is saved for a wrong request.
@@ -158,17 +164,19 @@ OUTPUT: 1. 400 { "error": "<any message>" }
 ## Example 6
 
 ```text
-INPUT:  model = throws Error("provider down") every time
-        1. Ana: POST /documents { "title": "Birds", "content": "Birds can sing." }
-        2. Ana: GET /documents
-        3. Ana: POST /documents { "title": "Cats", "content": "Cats purr when happy.\n\nCats sleep 16 hours a day." }
-        4. Ana: POST /ask { "question": "Do cats fly?" }
-        5. Ana: POST /ask { "question": "How long do cats sleep?" }
-OUTPUT: 1. 502 { "error": "<any message>" }
-        2. 200 { "data": [] }
-        3. 201 { "id": "<id1>", "title": "Cats", "chunkCount": 2 }
-        4. 502 { "error": "<any message>" }
-        5. 502 { "error": "<any message>" }
+THE MODEL:
+  throws Error("provider down") every time
+
+INPUT:  requests = [ ["Ana", "POST /documents", { "title": "Birds", "content": "Birds can sing." }],
+                     ["Ana", "GET /documents"],
+                     ["Ana", "POST /documents", { "title": "Cats", "content": "Cats purr when happy.\n\nCats sleep 16 hours a day." }],
+                     ["Ana", "POST /ask", { "question": "Do cats fly?" }],
+                     ["Ana", "POST /ask", { "question": "How long do cats sleep?" }] ]
+OUTPUT: [ [502, { "error": "<any message>" }],
+          [200, { "data": [] }],
+          [201, { "id": "<id1>", "title": "Cats", "chunkCount": 2 }],
+          [502, { "error": "<any message>" }],
+          [502, { "error": "<any message>" }] ]
 ```
 
 **Explanation:** the fake embedder has no vector for "Birds can sing." and for "Do cats fly?", so it throws. The last question gets to the model, and the model throws.

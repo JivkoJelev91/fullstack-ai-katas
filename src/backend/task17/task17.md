@@ -12,19 +12,16 @@ Many users keep their documents in one search index, and a user must never find 
 
 `cosineSimilarity(a, b)` is ready in the starter: it gives how similar two vectors are, from `-1` to `1` (bigger is more similar).
 
-The `chunks` of every example:
-
-```text
-chunks = [ { userId: "u1", text: "Dogs bark.",     vector: [0, 1] },
-           { userId: "u1", text: "Cats and dogs.", vector: [1, 1] },
-           { userId: "u1", text: "Cats purr.",     vector: [1, 0] },
-           { userId: "u2", text: "Bob's cat.",     vector: [1, 0] } ]
-```
-
 ## Example 1
 
 ```text
-INPUT:  chunks = the chunks above, userId = "u1", queryVector = [1, 0], count = 2
+INPUT:  chunks      = [ { userId: "u1", text: "Dogs bark.",     vector: [0, 1] },
+                        { userId: "u1", text: "Cats and dogs.", vector: [1, 1] },
+                        { userId: "u1", text: "Cats purr.",     vector: [1, 0] },
+                        { userId: "u2", text: "Bob's cat.",     vector: [1, 0] } ]
+        userId      = "u1"
+        queryVector = [1, 0]
+        count       = 2
 OUTPUT: ["Cats purr.", "Cats and dogs."]
 ```
 
@@ -33,7 +30,13 @@ OUTPUT: ["Cats purr.", "Cats and dogs."]
 ## Example 2
 
 ```text
-INPUT:  chunks = the chunks above, userId = "u2", queryVector = [1, 0], count = 2
+INPUT:  chunks      = [ { userId: "u1", text: "Dogs bark.",     vector: [0, 1] },
+                        { userId: "u1", text: "Cats and dogs.", vector: [1, 1] },
+                        { userId: "u1", text: "Cats purr.",     vector: [1, 0] },
+                        { userId: "u2", text: "Bob's cat.",     vector: [1, 0] } ]
+        userId      = "u2"
+        queryVector = [1, 0]
+        count       = 2
 OUTPUT: ["Bob's cat."]
 ```
 
@@ -42,7 +45,13 @@ OUTPUT: ["Bob's cat."]
 ## Example 3
 
 ```text
-INPUT:  chunks = the chunks above, userId = "u1", queryVector = [0, 1], count = 2
+INPUT:  chunks      = [ { userId: "u1", text: "Dogs bark.",     vector: [0, 1] },
+                        { userId: "u1", text: "Cats and dogs.", vector: [1, 1] },
+                        { userId: "u1", text: "Cats purr.",     vector: [1, 0] },
+                        { userId: "u2", text: "Bob's cat.",     vector: [1, 0] } ]
+        userId      = "u1"
+        queryVector = [0, 1]
+        count       = 2
 OUTPUT: ["Dogs bark.", "Cats and dogs."]
 ```
 
@@ -51,7 +60,13 @@ OUTPUT: ["Dogs bark.", "Cats and dogs."]
 ## Example 4
 
 ```text
-INPUT:  chunks = the chunks above, userId = "nobody", queryVector = [1, 0], count = 5
+INPUT:  chunks      = [ { userId: "u1", text: "Dogs bark.",     vector: [0, 1] },
+                        { userId: "u1", text: "Cats and dogs.", vector: [1, 1] },
+                        { userId: "u1", text: "Cats purr.",     vector: [1, 0] },
+                        { userId: "u2", text: "Bob's cat.",     vector: [1, 0] } ]
+        userId      = "nobody"
+        queryVector = [1, 0]
+        count       = 5
 OUTPUT: []
 ```
 

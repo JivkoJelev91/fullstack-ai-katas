@@ -13,13 +13,27 @@ Finish `GET /conversations/:id/messages`: return a long conversation in pages of
 ## What you get
 
 - `db`: the Prisma client. `db.message` is the table with the messages: `id`, `text`, `conversationId`. The starter has an example with books.
+- `conversationId`: the `id` of the conversation, the number in the address: `2` in `/conversations/2/messages`. Already read from the request.
+- `after`: the `id` of the last message the app already has, like `5` in `?after=5`. Already read from the request, `0` when it is missing. You check it.
+- `x-user-id`: the header with the `id` of the user who asks, like `u1`. The starter already checks that the conversation belongs to this user.
 
 ## Example 1
 
 ```text
-INPUT:  db = conversation 1 "Bank" of u2: messages 1 "Hi", 2 "Hello!"
-             conversation 2 "Trip" of u1: messages 3 "Where to?", 4 "Rome", 5 "When?", 6 "In May", 7 "How long?", 8 "A week", 9 "Nice"
-        GET /conversations/2/messages   x-user-id: u1
+DATABASE before the request:
+  conversations = [ { id: 1, title: "Bank", userId: "u2" },
+                    { id: 2, title: "Trip", userId: "u1" } ]
+  messages = [ { id: 1, text: "Hi", conversationId: 1 },
+               { id: 2, text: "Hello!", conversationId: 1 },
+               { id: 3, text: "Where to?", conversationId: 2 },
+               { id: 4, text: "Rome", conversationId: 2 },
+               { id: 5, text: "When?", conversationId: 2 },
+               { id: 6, text: "In May", conversationId: 2 },
+               { id: 7, text: "How long?", conversationId: 2 },
+               { id: 8, text: "A week", conversationId: 2 },
+               { id: 9, text: "Nice", conversationId: 2 } ]
+
+INPUT:  GET /conversations/2/messages   x-user-id: u1
 OUTPUT: 200 { "messages": [ { "id": 3, "text": "Where to?" }, { "id": 4, "text": "Rome" }, { "id": 5, "text": "When?" } ],
               "next": 5 }
 ```
@@ -29,9 +43,20 @@ OUTPUT: 200 { "messages": [ { "id": 3, "text": "Where to?" }, { "id": 4, "text":
 ## Example 2
 
 ```text
-INPUT:  db = conversation 1 "Bank" of u2: messages 1 "Hi", 2 "Hello!"
-             conversation 2 "Trip" of u1: messages 3 "Where to?", 4 "Rome", 5 "When?", 6 "In May", 7 "How long?", 8 "A week", 9 "Nice"
-        GET /conversations/2/messages?after=5   x-user-id: u1
+DATABASE before the request:
+  conversations = [ { id: 1, title: "Bank", userId: "u2" },
+                    { id: 2, title: "Trip", userId: "u1" } ]
+  messages = [ { id: 1, text: "Hi", conversationId: 1 },
+               { id: 2, text: "Hello!", conversationId: 1 },
+               { id: 3, text: "Where to?", conversationId: 2 },
+               { id: 4, text: "Rome", conversationId: 2 },
+               { id: 5, text: "When?", conversationId: 2 },
+               { id: 6, text: "In May", conversationId: 2 },
+               { id: 7, text: "How long?", conversationId: 2 },
+               { id: 8, text: "A week", conversationId: 2 },
+               { id: 9, text: "Nice", conversationId: 2 } ]
+
+INPUT:  GET /conversations/2/messages?after=5   x-user-id: u1
 OUTPUT: 200 { "messages": [ { "id": 6, "text": "In May" }, { "id": 7, "text": "How long?" }, { "id": 8, "text": "A week" } ],
               "next": 8 }
 ```
@@ -41,9 +66,20 @@ OUTPUT: 200 { "messages": [ { "id": 6, "text": "In May" }, { "id": 7, "text": "H
 ## Example 3
 
 ```text
-INPUT:  db = conversation 1 "Bank" of u2: messages 1 "Hi", 2 "Hello!"
-             conversation 2 "Trip" of u1: messages 3 "Where to?", 4 "Rome", 5 "When?", 6 "In May", 7 "How long?", 8 "A week", 9 "Nice"
-        GET /conversations/2/messages?after=8   x-user-id: u1
+DATABASE before the request:
+  conversations = [ { id: 1, title: "Bank", userId: "u2" },
+                    { id: 2, title: "Trip", userId: "u1" } ]
+  messages = [ { id: 1, text: "Hi", conversationId: 1 },
+               { id: 2, text: "Hello!", conversationId: 1 },
+               { id: 3, text: "Where to?", conversationId: 2 },
+               { id: 4, text: "Rome", conversationId: 2 },
+               { id: 5, text: "When?", conversationId: 2 },
+               { id: 6, text: "In May", conversationId: 2 },
+               { id: 7, text: "How long?", conversationId: 2 },
+               { id: 8, text: "A week", conversationId: 2 },
+               { id: 9, text: "Nice", conversationId: 2 } ]
+
+INPUT:  GET /conversations/2/messages?after=8   x-user-id: u1
 OUTPUT: 200 { "messages": [ { "id": 9, "text": "Nice" } ],
               "next": null }
 ```
@@ -53,9 +89,16 @@ OUTPUT: 200 { "messages": [ { "id": 9, "text": "Nice" } ],
 ## Example 4
 
 ```text
-INPUT:  db = conversation 1 "Lunch" of u1: messages 1 "Pizza?", 2 "Yes", 3 "At one"
-             conversation 2 "Work"  of u1: messages 4 "Ready?", 5 "Almost"
-        GET /conversations/1/messages   x-user-id: u1
+DATABASE before the request:
+  conversations = [ { id: 1, title: "Lunch", userId: "u1" },
+                    { id: 2, title: "Work", userId: "u1" } ]
+  messages = [ { id: 1, text: "Pizza?", conversationId: 1 },
+               { id: 2, text: "Yes", conversationId: 1 },
+               { id: 3, text: "At one", conversationId: 1 },
+               { id: 4, text: "Ready?", conversationId: 2 },
+               { id: 5, text: "Almost", conversationId: 2 } ]
+
+INPUT:  GET /conversations/1/messages   x-user-id: u1
 OUTPUT: 200 { "messages": [ { "id": 1, "text": "Pizza?" }, { "id": 2, "text": "Yes" }, { "id": 3, "text": "At one" } ],
               "next": null }
 ```
@@ -65,9 +108,16 @@ OUTPUT: 200 { "messages": [ { "id": 1, "text": "Pizza?" }, { "id": 2, "text": "Y
 ## Example 5
 
 ```text
-INPUT:  db = conversation 1 "Lunch" of u1: messages 1 "Pizza?", 2 "Yes", 3 "At one"
-             conversation 2 "Work"  of u1: messages 4 "Ready?", 5 "Almost"
-        GET /conversations/1/messages?after=abc   x-user-id: u1
+DATABASE before the request:
+  conversations = [ { id: 1, title: "Lunch", userId: "u1" },
+                    { id: 2, title: "Work", userId: "u1" } ]
+  messages = [ { id: 1, text: "Pizza?", conversationId: 1 },
+               { id: 2, text: "Yes", conversationId: 1 },
+               { id: 3, text: "At one", conversationId: 1 },
+               { id: 4, text: "Ready?", conversationId: 2 },
+               { id: 5, text: "Almost", conversationId: 2 } ]
+
+INPUT:  GET /conversations/1/messages?after=abc   x-user-id: u1
 OUTPUT: 400 { "error": "Invalid after" }
 ```
 
@@ -76,9 +126,16 @@ OUTPUT: 400 { "error": "Invalid after" }
 ## Example 6
 
 ```text
-INPUT:  db = conversation 1 "Lunch" of u1: messages 1 "Pizza?", 2 "Yes", 3 "At one"
-             conversation 2 "Work"  of u1: messages 4 "Ready?", 5 "Almost"
-        GET /conversations/1/messages?after=1.5   x-user-id: u1
+DATABASE before the request:
+  conversations = [ { id: 1, title: "Lunch", userId: "u1" },
+                    { id: 2, title: "Work", userId: "u1" } ]
+  messages = [ { id: 1, text: "Pizza?", conversationId: 1 },
+               { id: 2, text: "Yes", conversationId: 1 },
+               { id: 3, text: "At one", conversationId: 1 },
+               { id: 4, text: "Ready?", conversationId: 2 },
+               { id: 5, text: "Almost", conversationId: 2 } ]
+
+INPUT:  GET /conversations/1/messages?after=1.5   x-user-id: u1
 OUTPUT: 400 { "error": "Invalid after" }
 ```
 
@@ -87,9 +144,16 @@ OUTPUT: 400 { "error": "Invalid after" }
 ## Example 7
 
 ```text
-INPUT:  db = conversation 1 "Lunch" of u1: messages 1 "Pizza?", 2 "Yes", 3 "At one"
-             conversation 2 "Work"  of u1: messages 4 "Ready?", 5 "Almost"
-        GET /conversations/1/messages?after=-1   x-user-id: u1
+DATABASE before the request:
+  conversations = [ { id: 1, title: "Lunch", userId: "u1" },
+                    { id: 2, title: "Work", userId: "u1" } ]
+  messages = [ { id: 1, text: "Pizza?", conversationId: 1 },
+               { id: 2, text: "Yes", conversationId: 1 },
+               { id: 3, text: "At one", conversationId: 1 },
+               { id: 4, text: "Ready?", conversationId: 2 },
+               { id: 5, text: "Almost", conversationId: 2 } ]
+
+INPUT:  GET /conversations/1/messages?after=-1   x-user-id: u1
 OUTPUT: 400 { "error": "Invalid after" }
 ```
 

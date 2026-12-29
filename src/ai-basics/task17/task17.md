@@ -12,15 +12,14 @@
    - starts with `FAIL: ` → `{ passed: false, reason: <everything after the first "FAIL: "> }`
    - anything else → throw `Error("The judge wrote: <what it wrote, after trim()>")`
 
-In the examples, `llm = judgeWrites(answer, rule, text)` (in `judges.ts`): it writes `text` only when it gets one user message with both `answer` and `rule` in it; otherwise it writes `the model got: <the messages>`.
+The model of the examples writes its text only when it gets one user message with both `answer` and `rule` in it; otherwise it writes `the model got: <the messages>`.
 
 ## Example 1
 
 ```text
-INPUT:  judge(answer, rule, llm)
-        answer = "Go away"
-        rule   = "Be polite"
-        llm    = judgeWrites("Go away", "Be polite", "\nFAIL: It is rude.\n")
+THE MODEL writes: "\nFAIL: It is rude.\n"
+
+INPUT:  answer = "Go away", rule = "Be polite"
 OUTPUT: { passed: false, reason: "It is rude." }
 ```
 
@@ -29,10 +28,9 @@ OUTPUT: { passed: false, reason: "It is rude." }
 ## Example 2
 
 ```text
-INPUT:  judge(answer, rule, llm)
-        answer = "Thank you!"
-        rule   = "Be polite"
-        llm    = judgeWrites("Thank you!", "Be polite", "  PASS  ")
+THE MODEL writes: "  PASS  "
+
+INPUT:  answer = "Thank you!", rule = "Be polite"
 OUTPUT: { passed: true, reason: "" }
 ```
 
@@ -41,10 +39,9 @@ OUTPUT: { passed: true, reason: "" }
 ## Example 3
 
 ```text
-INPUT:  judge(answer, rule, llm)
-        answer = "Hi"
-        rule   = "Keep it short"
-        llm    = judgeWrites("Hi", "Keep it short", "FAIL: Too long: 5 lines")
+THE MODEL writes: "FAIL: Too long: 5 lines"
+
+INPUT:  answer = "Hi", rule = "Keep it short"
 OUTPUT: { passed: false, reason: "Too long: 5 lines" }
 ```
 
@@ -53,10 +50,9 @@ OUTPUT: { passed: false, reason: "Too long: 5 lines" }
 ## Example 4
 
 ```text
-INPUT:  judge(answer, rule, llm)
-        answer = "Hi"
-        rule   = "Be polite"
-        llm    = judgeWrites("Hi", "Be polite", "I think PASS")
+THE MODEL writes: "I think PASS"
+
+INPUT:  answer = "Hi", rule = "Be polite"
 OUTPUT: throws Error("The judge wrote: I think PASS")
 ```
 
@@ -65,10 +61,9 @@ OUTPUT: throws Error("The judge wrote: I think PASS")
 ## Example 5
 
 ```text
-INPUT:  judge(answer, rule, llm)
-        answer = "Hi"
-        rule   = "Be polite"
-        llm    = judgeWrites("Hi", "Be polite", " PASS because it is nice ")
+THE MODEL writes: " PASS because it is nice "
+
+INPUT:  answer = "Hi", rule = "Be polite"
 OUTPUT: throws Error("The judge wrote: PASS because it is nice")
 ```
 

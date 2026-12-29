@@ -30,10 +30,12 @@ The fake `llm` of the examples answers only when it gets exactly the right messa
 ## Example 1
 
 ```text
-INPUT:  question = "Plan a weekend in Rome"
-        tasks    = ["Find a flight", "Find a hotel"]
-        llm      = answers the subagents "Friday 18:00, 90 euro" and "Hotel Roma, 80 euro"
-                   answers the main agent "Fly on Friday and stay at Hotel Roma."
+THE MODEL answers:
+  "Find a flight" gets "Friday 18:00, 90 euro"
+  "Find a hotel" gets "Hotel Roma, 80 euro"
+  the main agent gets "Fly on Friday and stay at Hotel Roma."
+
+INPUT:  question = "Plan a weekend in Rome", tasks = ["Find a flight", "Find a hotel"]
 OUTPUT: "Fly on Friday and stay at Hotel Roma."
 ```
 
@@ -49,10 +51,11 @@ Find a hotel: Hotel Roma, 80 euro
 ## Example 2
 
 ```text
-INPUT:  question = "Plan a weekend in Rome"
-        tasks    = ["Find a hotel"]
-        llm      = answers the subagent "Hotel Roma, 80 euro"
-                   answers the main agent "Stay at Hotel Roma."
+THE MODEL answers:
+  "Find a hotel" gets "Hotel Roma, 80 euro"
+  the main agent gets "Stay at Hotel Roma."
+
+INPUT:  question = "Plan a weekend in Rome", tasks = ["Find a hotel"]
 OUTPUT: "Stay at Hotel Roma."
 ```
 
@@ -61,10 +64,13 @@ OUTPUT: "Stay at Hotel Roma."
 ## Example 3
 
 ```text
-INPUT:  question = "Plan a weekend in Rome"
-        tasks    = ["Find a flight", "Find a museum", "Find a hotel"]
-        llm      = answers "Friday 18:00, 90 euro", throws Error("no internet") for the museum, answers "Hotel Roma, 80 euro"
-                   answers the main agent "Fly on Friday, stay at Hotel Roma. I found no museum."
+THE MODEL answers:
+  "Find a flight" gets "Friday 18:00, 90 euro"
+  "Find a museum" throws Error("no internet")
+  "Find a hotel" gets "Hotel Roma, 80 euro"
+  the main agent gets "Fly on Friday, stay at Hotel Roma. I found no museum."
+
+INPUT:  question = "Plan a weekend in Rome", tasks = ["Find a flight", "Find a museum", "Find a hotel"]
 OUTPUT: "Fly on Friday, stay at Hotel Roma. I found no museum."
 ```
 
@@ -73,10 +79,12 @@ OUTPUT: "Fly on Friday, stay at Hotel Roma. I found no museum."
 ## Example 4
 
 ```text
-INPUT:  question = "Plan a weekend in Rome"
-        tasks    = ["Find a slow train", "Find a hotel"]
-        llm      = answers "Train at 9:00" (after 50 ms) and "Hotel Roma, 80 euro" (at once)
-                   answers the main agent "Take the train at 9:00 and stay at Hotel Roma."
+THE MODEL answers:
+  "Find a slow train" gets "Train at 9:00", after 50 ms
+  "Find a hotel" gets "Hotel Roma, 80 euro", at once
+  the main agent gets "Take the train at 9:00 and stay at Hotel Roma."
+
+INPUT:  question = "Plan a weekend in Rome", tasks = ["Find a slow train", "Find a hotel"]
 OUTPUT: "Take the train at 9:00 and stay at Hotel Roma."
 ```
 

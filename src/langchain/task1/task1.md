@@ -10,13 +10,14 @@ In LangChain you build a chain from ready parts. Each part has `invoke(input)`, 
 2. `model`, which gets the messages and answers with a message.
 3. A `StringOutputParser`, which takes only the text from that message.
 
-Each example calls `makeChain(model).invoke(input)`. If the model gets other messages, it answers `the model got: <the messages>`, so you see the mistake in OUTPUT.
+Each example calls `makeChain(model).invoke(input)`. The model gives its answer only to the right two messages. If it gets others, it answers `the model got: <the messages>`, so you see the mistake in OUTPUT.
 
 ## Example 1
 
 ```text
-INPUT:  model = answers "Bonjour" to { role: "system", content: "Translate to French." }, { role: "user", content: "Hello" }
-        input = { language: "French", text: "Hello" }
+THE MODEL answers: "Bonjour"
+
+INPUT:  input = { language: "French", text: "Hello" }
 OUTPUT: "Bonjour"
 ```
 
@@ -25,8 +26,9 @@ OUTPUT: "Bonjour"
 ## Example 2
 
 ```text
-INPUT:  model = answers "Danke" to { role: "system", content: "Translate to German." }, { role: "user", content: "Thank you" }
-        input = { language: "German", text: "Thank you" }
+THE MODEL answers: "Danke"
+
+INPUT:  input = { language: "German", text: "Thank you" }
 OUTPUT: "Danke"
 ```
 
@@ -35,8 +37,9 @@ OUTPUT: "Danke"
 ## Example 3
 
 ```text
-INPUT:  model = answers "Buonanotte" to { role: "system", content: "Translate to Italian." }, { role: "user", content: "Good night" }
-        input = { language: "Italian", text: "Good night" }
+THE MODEL answers: "Buonanotte"
+
+INPUT:  input = { language: "Italian", text: "Good night" }
 OUTPUT: "Buonanotte"
 ```
 

@@ -14,7 +14,7 @@ The app of the examples (`play.ts`) uses your middleware and has three routes: `
 ## Example 1
 
 ```text
-INPUT:  requests = [ GET /hello ]
+INPUT:  requests = ["GET /hello"]
 OUTPUT: [ { method: "GET", path: "/hello", status: 200 } ]
 ```
 
@@ -23,7 +23,7 @@ OUTPUT: [ { method: "GET", path: "/hello", status: 200 } ]
 ## Example 2
 
 ```text
-INPUT:  requests = [ GET /nothing ]
+INPUT:  requests = ["GET /nothing"]
 OUTPUT: [ { method: "GET", path: "/nothing", status: 404 } ]
 ```
 
@@ -32,7 +32,7 @@ OUTPUT: [ { method: "GET", path: "/nothing", status: 404 } ]
 ## Example 3
 
 ```text
-INPUT:  requests = [ POST /notes ]
+INPUT:  requests = ["POST /notes"]
 OUTPUT: [ { method: "POST", path: "/notes", status: 201 } ]
 ```
 
@@ -41,7 +41,7 @@ OUTPUT: [ { method: "POST", path: "/notes", status: 201 } ]
 ## Example 4
 
 ```text
-INPUT:  requests = [ DELETE /notes, POST /notes ]
+INPUT:  requests = ["DELETE /notes", "POST /notes"]
 OUTPUT: [ { method: "DELETE", path: "/notes", status: 403 },
           { method: "POST", path: "/notes", status: 201 } ]
 ```
@@ -51,7 +51,7 @@ OUTPUT: [ { method: "DELETE", path: "/notes", status: 403 },
 ## Example 5
 
 ```text
-INPUT:  requests = [ GET /hello?name=ann ]
+INPUT:  requests = ["GET /hello?name=ann"]
 OUTPUT: [ { method: "GET", path: "/hello", status: 200 } ]
 ```
 

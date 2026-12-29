@@ -24,7 +24,7 @@ OUTPUT: true
 ## Example 2
 
 ```text
-INPUT:  previous = same as Example 1
+INPUT:  previous = [ { id: "1", name: "getWeather", arguments: '{"city":"Sofia","day":1}' } ]
         call     = { id: "2", name: "getWeather", arguments: '{"city":"Varna","day":1}' }
 OUTPUT: false
 ```
@@ -34,7 +34,7 @@ OUTPUT: false
 ## Example 3
 
 ```text
-INPUT:  previous = same as Example 1
+INPUT:  previous = [ { id: "1", name: "getWeather", arguments: '{"city":"Sofia","day":1}' } ]
         call     = { id: "2", name: "getForecast", arguments: '{"city":"Sofia","day":1}' }
 OUTPUT: false
 ```
@@ -44,7 +44,7 @@ OUTPUT: false
 ## Example 4
 
 ```text
-INPUT:  previous = same as Example 1
+INPUT:  previous = [ { id: "1", name: "getWeather", arguments: '{"city":"Sofia","day":1}' } ]
         call     = { id: "2", name: "getWeather", arguments: '{"city":"Sofia","day":"1"}' }
 OUTPUT: false
 ```

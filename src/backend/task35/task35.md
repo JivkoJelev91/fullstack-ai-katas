@@ -14,15 +14,23 @@ Finish `DELETE /conversations/:id`: delete the conversation with this `id`, only
 ## What you get
 
 - `db`: the Prisma client. `db.conversation` is the table with the conversations: `id`, `title`, `userId`. The starter has an example of deleting, with products.
-- `id`, `userId`: already read from the request.
+- `id`: the `id` of the conversation to delete, the number in the address: `1` in `/conversations/1`. Already read from the request.
+- `userId`: the `id` of the user who asks, like `"u1"`. It comes from the header `x-user-id`. Already read from the request.
 - `countRows()`: ready in the starter. `await countRows()` gives `<what is left in the database>`: how many conversations and how many messages, of all users.
 
 ## Example 1
 
 ```text
-INPUT:  db = conversation 1 "Recipes" of u1, 3 messages
-             conversation 2 "Travel"  of u1, 2 messages
-        DELETE /conversations/1   x-user-id: u1
+DATABASE before the request:
+  conversations = [ { id: 1, title: "Recipes", userId: "u1" },
+                    { id: 2, title: "Travel", userId: "u1" } ]
+  messages = [ { id: 1, conversationId: 1 },
+               { id: 2, conversationId: 1 },
+               { id: 3, conversationId: 1 },
+               { id: 4, conversationId: 2 },
+               { id: 5, conversationId: 2 } ]
+
+INPUT:  DELETE /conversations/1   x-user-id: u1
 OUTPUT: 200 { "left": { "conversations": 1, "messages": 2 } }
 ```
 
@@ -31,9 +39,16 @@ OUTPUT: 200 { "left": { "conversations": 1, "messages": 2 } }
 ## Example 2
 
 ```text
-INPUT:  db = conversation 1 "Music" of u1, 1 message
-             conversation 2 "Bank"  of u2, 4 messages
-        DELETE /conversations/2   x-user-id: u1
+DATABASE before the request:
+  conversations = [ { id: 1, title: "Music", userId: "u1" },
+                    { id: 2, title: "Bank", userId: "u2" } ]
+  messages = [ { id: 1, conversationId: 1 },
+               { id: 2, conversationId: 2 },
+               { id: 3, conversationId: 2 },
+               { id: 4, conversationId: 2 },
+               { id: 5, conversationId: 2 } ]
+
+INPUT:  DELETE /conversations/2   x-user-id: u1
 OUTPUT: 404 { "error": "Conversation not found", "left": { "conversations": 2, "messages": 5 } }
 ```
 
@@ -42,8 +57,12 @@ OUTPUT: 404 { "error": "Conversation not found", "left": { "conversations": 2, "
 ## Example 3
 
 ```text
-INPUT:  db = conversation 1 "Garden" of u1, 2 messages
-        DELETE /conversations/9   x-user-id: u1
+DATABASE before the request:
+  conversations = [ { id: 1, title: "Garden", userId: "u1" } ]
+  messages = [ { id: 1, conversationId: 1 },
+               { id: 2, conversationId: 1 } ]
+
+INPUT:  DELETE /conversations/9   x-user-id: u1
 OUTPUT: 404 { "error": "Conversation not found", "left": { "conversations": 1, "messages": 2 } }
 ```
 

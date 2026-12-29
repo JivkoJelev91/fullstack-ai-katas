@@ -12,15 +12,14 @@ Ask for the job and look at its `status`:
 - `"failed"` → throw `Error("Training failed")`.
 - `"running"` → wait once, then ask again. Repeat until the job is done or failed; there is no limit.
 
-In the examples what `getJob` gives depends on how many times `wait` was called before it. If you ask twice without waiting, or wait when it isn't needed, `getJob` throws an error that says so.
+In the examples `jobs` is what `getJob` gives: the first one at the start, the next one after every `wait`. If you ask twice without waiting, or wait when it isn't needed, `getJob` throws an error that says so.
 
 ## Example 1
 
 ```text
-INPUT:  getJob = after 0 waits: { status: "running", model: "" }
-                 after 1 wait:  { status: "running", model: "" }
-                 after 2 waits: { status: "done", model: "my-model" }
-        wait   = waits a moment
+INPUT:  jobs = [ { status: "running", model: "" },
+                 { status: "running", model: "" },
+                 { status: "done", model: "my-model" } ]
 OUTPUT: "my-model"
 ```
 
@@ -29,9 +28,8 @@ OUTPUT: "my-model"
 ## Example 2
 
 ```text
-INPUT:  getJob = after 0 waits: { status: "running", model: "" }
-                 after 1 wait:  { status: "failed", model: "" }
-        wait   = waits a moment
+INPUT:  jobs = [ { status: "running", model: "" },
+                 { status: "failed", model: "" } ]
 OUTPUT: throws Error("Training failed")
 ```
 
@@ -40,8 +38,7 @@ OUTPUT: throws Error("Training failed")
 ## Example 3
 
 ```text
-INPUT:  getJob = after 0 waits: { status: "done", model: "shop-bot-7" }
-        wait   = waits a moment
+INPUT:  jobs = [ { status: "done", model: "shop-bot-7" } ]
 OUTPUT: "shop-bot-7"
 ```
 
@@ -50,13 +47,12 @@ OUTPUT: "shop-bot-7"
 ## Example 4
 
 ```text
-INPUT:  getJob = after 0 waits: { status: "running", model: "" }
-                 after 1 wait:  { status: "running", model: "" }
-                 after 2 waits: { status: "running", model: "" }
-                 after 3 waits: { status: "running", model: "" }
-                 after 4 waits: { status: "running", model: "" }
-                 after 5 waits: { status: "done", model: "shop-bot-8" }
-        wait   = waits a moment
+INPUT:  jobs = [ { status: "running", model: "" },
+                 { status: "running", model: "" },
+                 { status: "running", model: "" },
+                 { status: "running", model: "" },
+                 { status: "running", model: "" },
+                 { status: "done", model: "shop-bot-8" } ]
 OUTPUT: "shop-bot-8"
 ```
 

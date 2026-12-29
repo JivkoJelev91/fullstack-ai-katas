@@ -10,12 +10,14 @@ Before a risky step (send an e-mail, pay) an agent stops and waits for a person 
 - Otherwise run it with `await step.execute()`, add its result to `run.results` and add 1 to `run.next`. If the step was risky, set `approved = false`: one approval is for one risky step only.
 - No steps are left → set `run.status = "done"` and return `run`.
 
-In the examples a step is written `name → what execute() gives`, and `(risky)` marks a risky step.
+In the examples `result` is what `execute()` of the step gives, and `name` says what the step does.
 
 ## Example 1
 
 ```text
-INPUT:  steps    = [ search → "found", email (risky) → "sent", log → "logged" ]
+INPUT:  steps    = [ { name: "search", risky: false, result: "found" },
+                     { name: "email", risky: true, result: "sent" },
+                     { name: "log", risky: false, result: "logged" } ]
         run      = { next: 0, results: [], status: "new" }
         approved = false
 OUTPUT: { next: 1, results: ["found"], status: "waiting" }
@@ -26,7 +28,9 @@ OUTPUT: { next: 1, results: ["found"], status: "waiting" }
 ## Example 2
 
 ```text
-INPUT:  steps    = same as Example 1
+INPUT:  steps    = [ { name: "search", risky: false, result: "found" },
+                     { name: "email", risky: true, result: "sent" },
+                     { name: "log", risky: false, result: "logged" } ]
         run      = { next: 1, results: ["found"], status: "waiting" }
         approved = true
 OUTPUT: { next: 3, results: ["found", "sent", "logged"], status: "done" }
@@ -37,7 +41,8 @@ OUTPUT: { next: 3, results: ["found", "sent", "logged"], status: "done" }
 ## Example 3
 
 ```text
-INPUT:  steps    = [ email (risky) → "sent", pay (risky) → "paid" ]
+INPUT:  steps    = [ { name: "email", risky: true, result: "sent" },
+                     { name: "pay", risky: true, result: "paid" } ]
         run      = { next: 0, results: [], status: "new" }
         approved = true
 OUTPUT: { next: 1, results: ["sent"], status: "waiting" }
@@ -48,7 +53,8 @@ OUTPUT: { next: 1, results: ["sent"], status: "waiting" }
 ## Example 4
 
 ```text
-INPUT:  steps    = [ search → "found", email (risky) → "sent" ]
+INPUT:  steps    = [ { name: "search", risky: false, result: "found" },
+                     { name: "email", risky: true, result: "sent" } ]
         run      = { next: 0, results: [], status: "new" }
         approved = true
 OUTPUT: { next: 2, results: ["found", "sent"], status: "done" }
@@ -59,7 +65,7 @@ OUTPUT: { next: 2, results: ["found", "sent"], status: "done" }
 ## Example 5
 
 ```text
-INPUT:  steps    = [ pay (risky) → "paid" ]
+INPUT:  steps    = [ { name: "pay", risky: true, result: "paid" } ]
         run      = { next: 0, results: [], status: "new" }
         approved = false
 OUTPUT: { next: 0, results: [], status: "waiting" }
@@ -70,7 +76,8 @@ OUTPUT: { next: 0, results: [], status: "waiting" }
 ## Example 6
 
 ```text
-INPUT:  steps    = [ search → "found", log → "logged" ]
+INPUT:  steps    = [ { name: "search", risky: false, result: "found" },
+                     { name: "log", risky: false, result: "logged" } ]
         run      = { next: 0, results: [], status: "new" }
         approved = false
 OUTPUT: { next: 2, results: ["found", "logged"], status: "done" }

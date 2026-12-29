@@ -6,12 +6,14 @@
 
 RAG in one step: write `answerFromSources(question, sources, llm)`. No sources → return `"I don't know."` without calling the model (it would invent an answer). Otherwise call the model once with one `user` message and return its text. The message: one line per source `[<number>] <source>` numbered from 1, an empty line, then `Question: <question>`. `ask(llm, messages)` is ready in the starter: it sends the messages to the model and returns the text of its answer. A message is `{ role: "user", content: <text> }`, and `\n` in a text is a new line.
 
+The model of the examples gives its answer only to the right message; to any other it answers `"the model got: <what it got>"`, so you see the mistake in OUTPUT.
+
 ## Example 1
 
 ```text
-INPUT:  question = "How long do refunds take?"
-        sources  = ["Refunds take 5 days.", "Refunds are free."]
-        llm      = answers "5 days [1]" to the message below; to any other message it answers "the model got: <what it got>"
+THE MODEL answers: "5 days [1]"
+
+INPUT:  question = "How long do refunds take?", sources = ["Refunds take 5 days.", "Refunds are free."]
 OUTPUT: "5 days [1]"
 ```
 
@@ -27,9 +29,9 @@ Question: How long do refunds take?
 ## Example 2
 
 ```text
-INPUT:  question = "How long do refunds take?"
-        sources  = []
-        llm      = would answer "5 days [1]"
+THE MODEL would answer: "5 days [1]"
+
+INPUT:  question = "How long do refunds take?", sources = []
 OUTPUT: "I don't know."
 ```
 
@@ -38,9 +40,9 @@ OUTPUT: "I don't know."
 ## Example 3
 
 ```text
-INPUT:  question = "Is shipping free?"
-        sources  = ["Shipping is free over 50 EUR."]
-        llm      = answers "Yes, over 50 EUR [1]" to the message below; to any other message it answers "the model got: <what it got>"
+THE MODEL answers: "Yes, over 50 EUR [1]"
+
+INPUT:  question = "Is shipping free?", sources = ["Shipping is free over 50 EUR."]
 OUTPUT: "Yes, over 50 EUR [1]"
 ```
 
@@ -55,9 +57,9 @@ Question: Is shipping free?
 ## Example 4
 
 ```text
-INPUT:  question = "Where is the office?"
-        sources  = ["The office is in Sofia.", "It opens at 9.", "Parking is free."]
-        llm      = answers "In Sofia [1]" to the message below; to any other message it answers "the model got: <what it got>"
+THE MODEL answers: "In Sofia [1]"
+
+INPUT:  question = "Where is the office?", sources = ["The office is in Sofia.", "It opens at 9.", "Parking is free."]
 OUTPUT: "In Sofia [1]"
 ```
 

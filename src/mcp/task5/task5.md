@@ -10,12 +10,12 @@ An MCP prompt is a ready, tested message that the app shows as a command (like `
 - The function gets `{ text, words }` and returns `{ messages: [{ role: "user", content: { type: "text", text: <message> } }] }`. The message is `Summarize this in at most <words> words:`, an empty line, then `<text>`.
 - A missing argument: the SDK checks your schema and throws `Error("Invalid arguments for prompt summarize: <which one>: ...")` for you.
 
-Each example is a new server and one call of an MCP client. OUTPUT is what the client gets.
+Each example is a new server and one `request` of an MCP client: `"prompts/get"` (the message of `summarize` with this `text` and these `words`) or `"prompts/list"` (all prompts). OUTPUT is what the client gets.
 
 ## Example 1
 
 ```text
-INPUT:  getPrompt({ name: "summarize", arguments: { text: "MCP lets any app use the same tools.", words: "5" } })
+INPUT:  request = "prompts/get", text = "MCP lets any app use the same tools.", words = "5"
 OUTPUT: { messages: [ { role: "user",
                         content: { type: "text", text: "Summarize this in at most 5 words:\n\nMCP lets any app use the same tools." } } ] }
 ```
@@ -25,7 +25,7 @@ OUTPUT: { messages: [ { role: "user",
 ## Example 2
 
 ```text
-INPUT:  getPrompt({ name: "summarize", arguments: { text: "Line one\nLine two", words: "3" } })
+INPUT:  request = "prompts/get", text = "Line one\nLine two", words = "3"
 OUTPUT: { messages: [ { role: "user",
                         content: { type: "text", text: "Summarize this in at most 3 words:\n\nLine one\nLine two" } } ] }
 ```
@@ -35,7 +35,7 @@ OUTPUT: { messages: [ { role: "user",
 ## Example 3
 
 ```text
-INPUT:  getPrompt({ name: "summarize", arguments: { text: "MCP lets any app use the same tools." } })
+INPUT:  request = "prompts/get", text = "MCP lets any app use the same tools."
 OUTPUT: throws Error("Invalid arguments for prompt summarize: words: Invalid input: expected string, received undefined")
 ```
 
@@ -44,7 +44,7 @@ OUTPUT: throws Error("Invalid arguments for prompt summarize: words: Invalid inp
 ## Example 4
 
 ```text
-INPUT:  listPrompts()
+INPUT:  request = "prompts/list"
 OUTPUT: { prompts: [ { name: "summarize", description: "Summarize a text",
                        arguments: [ { name: "text", required: true }, { name: "words", required: true } ] } ] }
 ```

@@ -33,10 +33,10 @@ Change `splitIntoChunks(article)` in `chunker.ts`. Today it cuts the text every 
 
 The search (`retriever.ts`) and the prompt don't change. In the examples `answerQuestion` gets a fake model that answers from the first source that names a number of days or a price, like the real one did.
 
-## Example 1
+## Example 1: `answerQuestion`
 
 ```text
-INPUT:  answerQuestion("How many days do I have to return an item?", llm)
+INPUT:  question = "How many days do I have to return an item?"
 OUTPUT: {
           answer: "You have 30 days.",
           sources: [
@@ -48,10 +48,11 @@ OUTPUT: {
 
 **Explanation:** the rule about 30 days is now in one chunk together with the word "Returns", so the search finds it first.
 
-## Example 2
+## Example 2: `splitIntoChunks`
 
 ```text
-INPUT:  splitIntoChunks(article), where article is "returns" in data.ts
+INPUT:  article = { id: "returns", title: "Returns",
+                    text: "# Returns\n\nWe want you to love what you buy. If something is not right, we are happy to help. You have 30 days after delivery to send an item back. It must be unused and in its box.\n\n## How to return\n\nOpen your order, press Return and print the label. Drop the parcel at any post office.\n\n## Refunds\n\nWe send the money back within 5 days after the item arrives at our store." }
 OUTPUT: [
           { id: "returns#0", articleId: "returns", text: "Returns: We want you to love what you buy. If something is not right, we are happy to help. You have 30 days after delivery to send an item back. It must be unused and in its box." },
           { id: "returns#1", articleId: "returns", text: "Returns > How to return: Open your order, press Return and print the label. Drop the parcel at any post office." },
@@ -61,30 +62,20 @@ OUTPUT: [
 
 **Explanation:** three sections: the text under `# Returns`, then `## How to return` and `## Refunds`.
 
-## Example 3
+## Example 3: `splitIntoChunks`
 
 ```text
-INPUT:  splitIntoChunks({ id: "x", title: "Help", text })
-        text =
-        # Help
-
-        ## Empty
-
-        ## Two lines
-
-        First line.
-        Second line.
-
-        Third.
+INPUT:  article = { id: "x", title: "Help",
+                    text: "# Help\n\n## Empty\n\n## Two lines\n\nFirst line.\nSecond line.  \n\nThird." }
 OUTPUT: [{ id: "x#0", articleId: "x", text: "Help > Two lines: First line. Second line. Third." }]
 ```
 
 **Explanation:** there is no text under `# Help` and under `## Empty`, so they give no chunk, and the first chunk has number 0. After "Second line." there are two spaces in the text; they are dropped.
 
-## Example 4
+## Example 4: `answerQuestion`
 
 ```text
-INPUT:  answerQuestion("How much does shipping cost?", llm)
+INPUT:  question = "How much does shipping cost?"
 OUTPUT: {
           answer: "It costs 4 euros.",
           sources: [

@@ -9,10 +9,7 @@ Before a new prompt goes out, compare its scores with the old ones. Write `whatD
 ## Example 1
 
 ```text
-INPUT:  whatDropped(before, after, allowed)
-        before  = { correct: 90, polite: 80, short: 70 }
-        after   = { correct: 85, polite: 78, short: 95 }
-        allowed = 2
+INPUT:  before = { correct: 90, polite: 80, short: 70 }, after = { correct: 85, polite: 78, short: 95 }, allowed = 2
 OUTPUT: ["correct"]
 ```
 
@@ -21,10 +18,7 @@ OUTPUT: ["correct"]
 ## Example 2
 
 ```text
-INPUT:  whatDropped(before, after, allowed)
-        before  = { a: 10, b: 10 }
-        after   = { a: 5, b: 5 }
-        allowed = 2
+INPUT:  before = { a: 10, b: 10 }, after = { a: 5, b: 5 }, allowed = 2
 OUTPUT: ["a", "b"]
 ```
 
@@ -33,10 +27,7 @@ OUTPUT: ["a", "b"]
 ## Example 3
 
 ```text
-INPUT:  whatDropped(before, after, allowed)
-        before  = { a: 10 }
-        after   = { a: 7 }
-        allowed = 3
+INPUT:  before = { a: 10 }, after = { a: 7 }, allowed = 3
 OUTPUT: []
 ```
 
@@ -45,10 +36,7 @@ OUTPUT: []
 ## Example 4
 
 ```text
-INPUT:  whatDropped(before, after, allowed)
-        before  = { a: 10 }
-        after   = { a: 6 }
-        allowed = 3
+INPUT:  before = { a: 10 }, after = { a: 6 }, allowed = 3
 OUTPUT: ["a"]
 ```
 
@@ -57,10 +45,7 @@ OUTPUT: ["a"]
 ## Example 5
 
 ```text
-INPUT:  whatDropped(before, after, allowed)
-        before  = { a: 10, b: 10 }
-        after   = { a: 9, b: 11 }
-        allowed = 0
+INPUT:  before = { a: 10, b: 10 }, after = { a: 9, b: 11 }, allowed = 0
 OUTPUT: ["a"]
 ```
 

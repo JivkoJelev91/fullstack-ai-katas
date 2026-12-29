@@ -25,29 +25,27 @@ This is one backend for an AI chat app, made of things you already wrote (you ma
 
 **The call to the model:** `llm.complete({ model: MODEL, maxTokens: 500, messages })`. `messages` are the system prompt (`SYSTEM_PROMPT`), then all saved messages of the conversation, then the new message of the user. The model throws → `502`, and nothing is saved.
 
-**How to read the examples.** Every example is a new app that gets the requests of INPUT one after another; OUTPUT has the response to each of them: status and body. Ana's token is `ana-token` and Bob's is `bob-token`. For another token `verifier.verify(token)` gives `null`, and for the broken token it throws. You choose the ids, the time and the text of the errors, so in the examples they are written `<id1>` (the first created id), `<time>` and `<any message>`.
+**How to read the examples.** Every example is a new app that gets the `requests` one after another. A request is `[<who>, <method and address>, <body>]`, and OUTPUT has the response to each of them: `[<status>, <body>]`. `"no token"` means there is no header, `"wrong token"` that the token is not known. Ana's token is `ana-token` and Bob's is `bob-token`. For another token `verifier.verify(token)` gives `null`, and for the broken token it throws. You choose the ids, the time and the text of the errors, so in the examples they are written `<id1>` (the first created id), `<time>` and `<any message>`.
 
-`model` is what the fake model answers to which messages. If it gets other messages, another `model` or another `maxTokens`, it answers `the model got: ...`, so you see the mistake in `reply`.
+`THE MODEL` says what the fake model answers to which messages. If it gets other messages, another `model` or another `maxTokens`, it answers `the model got: ...`, so you see the mistake in `reply`.
 
 ## Example 1
 
 ```text
-INPUT:  model = answers "Try Lisbon." to [system, user "Where to go?"]
-                answers "In spring." to [system, user "Where to go?", assistant "Try Lisbon.", user "When?"]
-        1. Ana: POST /conversations { "title": "Trip" }
-        2. Ana: POST /conversations/<id1>/messages { "content": "Where to go?" }
-        3. Ana: POST /conversations/<id1>/messages { "content": "When?" }
-        4. Ana: GET /conversations/<id1>/messages
-        5. Ana: GET /conversations
-OUTPUT: 1. 201 { "id": "<id1>", "title": "Trip", "createdAt": "<time>" }
-        2. 201 { "reply": "Try Lisbon." }
-        3. 201 { "reply": "In spring." }
-        4. 200 { "data": [
-             { "role": "user", "content": "Where to go?" },
-             { "role": "assistant", "content": "Try Lisbon." },
-             { "role": "user", "content": "When?" },
-             { "role": "assistant", "content": "In spring." } ] }
-        5. 200 { "data": [{ "id": "<id1>", "title": "Trip", "messageCount": 4 }] }
+THE MODEL:
+  answers "Try Lisbon." to [system, user "Where to go?"]
+  answers "In spring." to [system, user "Where to go?", assistant "Try Lisbon.", user "When?"]
+
+INPUT:  requests = [ ["Ana", "POST /conversations", { "title": "Trip" }],
+                     ["Ana", "POST /conversations/<id1>/messages", { "content": "Where to go?" }],
+                     ["Ana", "POST /conversations/<id1>/messages", { "content": "When?" }],
+                     ["Ana", "GET /conversations/<id1>/messages"],
+                     ["Ana", "GET /conversations"] ]
+OUTPUT: [ [201, { "id": "<id1>", "title": "Trip", "createdAt": "<time>" }],
+          [201, { "reply": "Try Lisbon." }],
+          [201, { "reply": "In spring." }],
+          [200, { "data": [ { "role": "user", "content": "Where to go?" }, { "role": "assistant", "content": "Try Lisbon." }, { "role": "user", "content": "When?" }, { "role": "assistant", "content": "In spring." } ] }],
+          [200, { "data": [{ "id": "<id1>", "title": "Trip", "messageCount": 4 }] }] ]
 ```
 
 **Explanation:** with the second question the model also gets the first question and its answer, so it knows what "When?" is about.
@@ -55,18 +53,18 @@ OUTPUT: 1. 201 { "id": "<id1>", "title": "Trip", "createdAt": "<time>" }
 ## Example 2
 
 ```text
-INPUT:  1. no token:     GET /health
-        2. no token:     GET /conversations
-        3. wrong token:  POST /conversations { "title": "Trip" }
-        4. Ana:          GET /no-such-route
-        5. broken token: GET /conversations
-        6. Ana:          GET /conversations
-OUTPUT: 1. 200 { "status": "ok" }
-        2. 401 { "error": "<any message>" }
-        3. 401 { "error": "<any message>" }
-        4. 404 { "error": "<any message>" }
-        5. 500 { "error": "Internal server error" }
-        6. 200 { "data": [] }
+INPUT:  requests = [ ["no token", "GET /health"],
+                     ["no token", "GET /conversations"],
+                     ["wrong token", "POST /conversations", { "title": "Trip" }],
+                     ["Ana", "GET /no-such-route"],
+                     ["broken token", "GET /conversations"],
+                     ["Ana", "GET /conversations"] ]
+OUTPUT: [ [200, { "status": "ok" }],
+          [401, { "error": "<any message>" }],
+          [401, { "error": "<any message>" }],
+          [404, { "error": "<any message>" }],
+          [500, { "error": "Internal server error" }],
+          [200, { "data": [] }] ]
 ```
 
 **Explanation:** for the broken token `verify` throws. That is not the user's mistake, so it is `500`, and the message doesn't tell what happened inside.
@@ -74,21 +72,23 @@ OUTPUT: 1. 200 { "status": "ok" }
 ## Example 3
 
 ```text
-INPUT:  model = answers "Hello Bob." to [system, user "Hi"]
-        1. Ana: POST /conversations { "title": "Trip" }
-        2. Ana: POST /conversations { "title": "Work" }
-        3. Bob: GET /conversations
-        4. Bob: GET /conversations/<id1>/messages
-        5. Bob: POST /conversations/<id1>/messages { "content": "Hi" }
-        6. Ana: GET /conversations/no-such-id/messages
-        7. Ana: GET /conversations
-OUTPUT: 1. 201 { "id": "<id1>", "title": "Trip", "createdAt": "<time>" }
-        2. 201 { "id": "<id2>", "title": "Work", "createdAt": "<time>" }
-        3. 200 { "data": [] }
-        4. 404 { "error": "<any message>" }
-        5. 404 { "error": "<any message>" }
-        6. 404 { "error": "<any message>" }
-        7. 200 { "data": [{ "id": "<id1>", "title": "Trip", "messageCount": 0 }, { "id": "<id2>", "title": "Work", "messageCount": 0 }] }
+THE MODEL:
+  answers "Hello Bob." to [system, user "Hi"]
+
+INPUT:  requests = [ ["Ana", "POST /conversations", { "title": "Trip" }],
+                     ["Ana", "POST /conversations", { "title": "Work" }],
+                     ["Bob", "GET /conversations"],
+                     ["Bob", "GET /conversations/<id1>/messages"],
+                     ["Bob", "POST /conversations/<id1>/messages", { "content": "Hi" }],
+                     ["Ana", "GET /conversations/no-such-id/messages"],
+                     ["Ana", "GET /conversations"] ]
+OUTPUT: [ [201, { "id": "<id1>", "title": "Trip", "createdAt": "<time>" }],
+          [201, { "id": "<id2>", "title": "Work", "createdAt": "<time>" }],
+          [200, { "data": [] }],
+          [404, { "error": "<any message>" }],
+          [404, { "error": "<any message>" }],
+          [404, { "error": "<any message>" }],
+          [200, { "data": [{ "id": "<id1>", "title": "Trip", "messageCount": 0 }, { "id": "<id2>", "title": "Work", "messageCount": 0 }] }] ]
 ```
 
 **Explanation:** for Bob Ana's conversation looks like one that doesn't exist. His message is not saved in it.
@@ -96,23 +96,25 @@ OUTPUT: 1. 201 { "id": "<id1>", "title": "Trip", "createdAt": "<time>" }
 ## Example 4
 
 ```text
-INPUT:  model = answers "Hello." to any request that gets to it
-        1. Ana: POST /conversations { "title": "" }
-        2. Ana: POST /conversations { "title": "x" × 101 }
-        3. Ana: POST /conversations { "name": "Trip" }
-        4. Ana: POST /conversations { "title": "x" × 100 }
-        5. Ana: POST /conversations/<id1>/messages { "content": "" }
-        6. Ana: POST /conversations/<id1>/messages { "content": "x" × 4001 }
-        7. Ana: POST /conversations/<id1>/messages { "content": 5 }
-        8. Ana: GET /conversations/<id1>/messages
-OUTPUT: 1. 400 { "error": "<any message>" }
-        2. 400 { "error": "<any message>" }
-        3. 400 { "error": "<any message>" }
-        4. 201 { "id": "<id1>", "title": "x" × 100, "createdAt": "<time>" }
-        5. 400 { "error": "<any message>" }
-        6. 400 { "error": "<any message>" }
-        7. 400 { "error": "<any message>" }
-        8. 200 { "data": [] }
+THE MODEL:
+  answers "Hello." to any request that gets to it
+
+INPUT:  requests = [ ["Ana", "POST /conversations", { "title": "" }],
+                     ["Ana", "POST /conversations", { "title": "x".repeat(101) }],
+                     ["Ana", "POST /conversations", { "name": "Trip" }],
+                     ["Ana", "POST /conversations", { "title": "x".repeat(100) }],
+                     ["Ana", "POST /conversations/<id1>/messages", { "content": "" }],
+                     ["Ana", "POST /conversations/<id1>/messages", { "content": "x".repeat(4001) }],
+                     ["Ana", "POST /conversations/<id1>/messages", { "content": 5 }],
+                     ["Ana", "GET /conversations/<id1>/messages"] ]
+OUTPUT: [ [400, { "error": "<any message>" }],
+          [400, { "error": "<any message>" }],
+          [400, { "error": "<any message>" }],
+          [201, { "id": "<id1>", "title": "x".repeat(100), "createdAt": "<time>" }],
+          [400, { "error": "<any message>" }],
+          [400, { "error": "<any message>" }],
+          [400, { "error": "<any message>" }],
+          [200, { "data": [] }] ]
 ```
 
 **Explanation:** 100 characters are fine, 101 are too many. `5` is a number, not a text. Nothing is saved for a wrong request.
@@ -120,18 +122,20 @@ OUTPUT: 1. 400 { "error": "<any message>" }
 ## Example 5
 
 ```text
-INPUT:  model = throws Error("provider down") for [system, user "Hi"]
-                answers "Hello." to [system, user "Hello?"]
-        1. Ana: POST /conversations { "title": "Trip" }
-        2. Ana: POST /conversations/<id1>/messages { "content": "Hi" }
-        3. Ana: GET /conversations/<id1>/messages
-        4. Ana: POST /conversations/<id1>/messages { "content": "Hello?" }
-        5. Ana: GET /conversations/<id1>/messages
-OUTPUT: 1. 201 { "id": "<id1>", "title": "Trip", "createdAt": "<time>" }
-        2. 502 { "error": "<any message>" }
-        3. 200 { "data": [] }
-        4. 201 { "reply": "Hello." }
-        5. 200 { "data": [{ "role": "user", "content": "Hello?" }, { "role": "assistant", "content": "Hello." }] }
+THE MODEL:
+  throws Error("provider down") for [system, user "Hi"]
+  answers "Hello." to [system, user "Hello?"]
+
+INPUT:  requests = [ ["Ana", "POST /conversations", { "title": "Trip" }],
+                     ["Ana", "POST /conversations/<id1>/messages", { "content": "Hi" }],
+                     ["Ana", "GET /conversations/<id1>/messages"],
+                     ["Ana", "POST /conversations/<id1>/messages", { "content": "Hello?" }],
+                     ["Ana", "GET /conversations/<id1>/messages"] ]
+OUTPUT: [ [201, { "id": "<id1>", "title": "Trip", "createdAt": "<time>" }],
+          [502, { "error": "<any message>" }],
+          [200, { "data": [] }],
+          [201, { "reply": "Hello." }],
+          [200, { "data": [{ "role": "user", "content": "Hello?" }, { "role": "assistant", "content": "Hello." }] }] ]
 ```
 
 **Explanation:** "Hi" is not saved, because there was no answer. So the next call has only "Hello?".

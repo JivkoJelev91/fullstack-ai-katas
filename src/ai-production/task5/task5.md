@@ -9,9 +9,7 @@ A new model first goes to a few users, and the same user always gets the same mo
 ## Example 1
 
 ```text
-INPUT:  pickModel(userNumber, percent)
-        userNumber = 1205
-        percent    = 10
+INPUT:  userNumber = 1205, percent = 10
 OUTPUT: "new"
 ```
 
@@ -20,9 +18,7 @@ OUTPUT: "new"
 ## Example 2
 
 ```text
-INPUT:  pickModel(userNumber, percent)
-        userNumber = 1210
-        percent    = 10
+INPUT:  userNumber = 1210, percent = 10
 OUTPUT: "old"
 ```
 
@@ -31,9 +27,7 @@ OUTPUT: "old"
 ## Example 3
 
 ```text
-INPUT:  pickModel(userNumber, percent)
-        userNumber = 1299
-        percent    = 100
+INPUT:  userNumber = 1299, percent = 100
 OUTPUT: "new"
 ```
 
@@ -42,9 +36,7 @@ OUTPUT: "new"
 ## Example 4
 
 ```text
-INPUT:  pickModel(userNumber, percent)
-        userNumber = 142
-        percent    = 42
+INPUT:  userNumber = 142, percent = 42
 OUTPUT: "old"
 ```
 
@@ -53,9 +45,7 @@ OUTPUT: "old"
 ## Example 5
 
 ```text
-INPUT:  pickModel(userNumber, percent)
-        userNumber = 1200
-        percent    = 0
+INPUT:  userNumber = 1200, percent = 0
 OUTPUT: "old"
 ```
 

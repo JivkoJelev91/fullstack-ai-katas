@@ -33,7 +33,11 @@ The prices are made up for the exercise. In real work you take them from the pro
 ## Example 1
 
 ```text
-INPUT:  results = MODEL_RESULTS   (the table above)
+INPUT:  results = [ { model: "claude-haiku-5-5", accuracy: 0.88, p95Ms: 300, costPer1k: 0.03 },
+                    { model: "claude-haiku-5-5 + prompt v2", accuracy: 0.91, p95Ms: 320, costPer1k: 0.03 },
+                    { model: "claude-haiku-4-5", accuracy: 0.9, p95Ms: 600, costPer1k: 0.33 },
+                    { model: "claude-sonnet-5-5", accuracy: 0.95, p95Ms: 900, costPer1k: 0.65 },
+                    { model: "claude-opus-5-5", accuracy: 0.97, p95Ms: 2600, costPer1k: 1.3 } ]
         needs   = { minAccuracy: 0.9, maxP95Ms: 1000 }
 OUTPUT: { model: "claude-haiku-5-5 + prompt v2", accuracy: 0.91, p95Ms: 320, costPer1k: 0.03 }
 ```
@@ -43,7 +47,11 @@ OUTPUT: { model: "claude-haiku-5-5 + prompt v2", accuracy: 0.91, p95Ms: 320, cos
 ## Example 2
 
 ```text
-INPUT:  results = MODEL_RESULTS   (the table above)
+INPUT:  results = [ { model: "claude-haiku-5-5", accuracy: 0.88, p95Ms: 300, costPer1k: 0.03 },
+                    { model: "claude-haiku-5-5 + prompt v2", accuracy: 0.91, p95Ms: 320, costPer1k: 0.03 },
+                    { model: "claude-haiku-4-5", accuracy: 0.9, p95Ms: 600, costPer1k: 0.33 },
+                    { model: "claude-sonnet-5-5", accuracy: 0.95, p95Ms: 900, costPer1k: 0.65 },
+                    { model: "claude-opus-5-5", accuracy: 0.97, p95Ms: 2600, costPer1k: 1.3 } ]
         needs   = { minAccuracy: 0.8, maxP95Ms: 3000 }
 OUTPUT: { model: "claude-haiku-5-5 + prompt v2", accuracy: 0.91, p95Ms: 320, costPer1k: 0.03 }
 ```
@@ -53,7 +61,11 @@ OUTPUT: { model: "claude-haiku-5-5 + prompt v2", accuracy: 0.91, p95Ms: 320, cos
 ## Example 3
 
 ```text
-INPUT:  results = MODEL_RESULTS   (the table above)
+INPUT:  results = [ { model: "claude-haiku-5-5", accuracy: 0.88, p95Ms: 300, costPer1k: 0.03 },
+                    { model: "claude-haiku-5-5 + prompt v2", accuracy: 0.91, p95Ms: 320, costPer1k: 0.03 },
+                    { model: "claude-haiku-4-5", accuracy: 0.9, p95Ms: 600, costPer1k: 0.33 },
+                    { model: "claude-sonnet-5-5", accuracy: 0.95, p95Ms: 900, costPer1k: 0.65 },
+                    { model: "claude-opus-5-5", accuracy: 0.97, p95Ms: 2600, costPer1k: 1.3 } ]
         needs   = { minAccuracy: 0.94, maxP95Ms: 3000 }
 OUTPUT: { model: "claude-sonnet-5-5", accuracy: 0.95, p95Ms: 900, costPer1k: 0.65 }
 ```
@@ -63,7 +75,11 @@ OUTPUT: { model: "claude-sonnet-5-5", accuracy: 0.95, p95Ms: 900, costPer1k: 0.6
 ## Example 4
 
 ```text
-INPUT:  results = MODEL_RESULTS   (the table above)
+INPUT:  results = [ { model: "claude-haiku-5-5", accuracy: 0.88, p95Ms: 300, costPer1k: 0.03 },
+                    { model: "claude-haiku-5-5 + prompt v2", accuracy: 0.91, p95Ms: 320, costPer1k: 0.03 },
+                    { model: "claude-haiku-4-5", accuracy: 0.9, p95Ms: 600, costPer1k: 0.33 },
+                    { model: "claude-sonnet-5-5", accuracy: 0.95, p95Ms: 900, costPer1k: 0.65 },
+                    { model: "claude-opus-5-5", accuracy: 0.97, p95Ms: 2600, costPer1k: 1.3 } ]
         needs   = { minAccuracy: 0.85, maxP95Ms: 310 }
 OUTPUT: { model: "claude-haiku-5-5", accuracy: 0.88, p95Ms: 300, costPer1k: 0.03 }
 ```
@@ -73,7 +89,11 @@ OUTPUT: { model: "claude-haiku-5-5", accuracy: 0.88, p95Ms: 300, costPer1k: 0.03
 ## Example 5
 
 ```text
-INPUT:  results = MODEL_RESULTS   (the table above)
+INPUT:  results = [ { model: "claude-haiku-5-5", accuracy: 0.88, p95Ms: 300, costPer1k: 0.03 },
+                    { model: "claude-haiku-5-5 + prompt v2", accuracy: 0.91, p95Ms: 320, costPer1k: 0.03 },
+                    { model: "claude-haiku-4-5", accuracy: 0.9, p95Ms: 600, costPer1k: 0.33 },
+                    { model: "claude-sonnet-5-5", accuracy: 0.95, p95Ms: 900, costPer1k: 0.65 },
+                    { model: "claude-opus-5-5", accuracy: 0.97, p95Ms: 2600, costPer1k: 1.3 } ]
         needs   = { minAccuracy: 0.97, maxP95Ms: 2600 }
 OUTPUT: { model: "claude-opus-5-5", accuracy: 0.97, p95Ms: 2600, costPer1k: 1.3 }
 ```
@@ -83,7 +103,11 @@ OUTPUT: { model: "claude-opus-5-5", accuracy: 0.97, p95Ms: 2600, costPer1k: 1.3 
 ## Example 6
 
 ```text
-INPUT:  results = MODEL_RESULTS   (the table above)
+INPUT:  results = [ { model: "claude-haiku-5-5", accuracy: 0.88, p95Ms: 300, costPer1k: 0.03 },
+                    { model: "claude-haiku-5-5 + prompt v2", accuracy: 0.91, p95Ms: 320, costPer1k: 0.03 },
+                    { model: "claude-haiku-4-5", accuracy: 0.9, p95Ms: 600, costPer1k: 0.33 },
+                    { model: "claude-sonnet-5-5", accuracy: 0.95, p95Ms: 900, costPer1k: 0.65 },
+                    { model: "claude-opus-5-5", accuracy: 0.97, p95Ms: 2600, costPer1k: 1.3 } ]
         needs   = { minAccuracy: 0.96, maxP95Ms: 1000 }
 OUTPUT: null
 ```

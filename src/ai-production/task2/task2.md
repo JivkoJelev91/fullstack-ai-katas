@@ -9,9 +9,7 @@ The average hides slow answers; p95 = 95% of answers are this fast or faster. Wr
 ## Example 1
 
 ```text
-INPUT:  percentile(times, percent)
-        times   = [30, 10, 20, 40]
-        percent = 50
+INPUT:  times = [30, 10, 20, 40], percent = 50
 OUTPUT: 20
 ```
 
@@ -20,9 +18,7 @@ OUTPUT: 20
 ## Example 2
 
 ```text
-INPUT:  percentile(times, percent)
-        times   = [100, 9, 10]
-        percent = 95
+INPUT:  times = [100, 9, 10], percent = 95
 OUTPUT: 100
 ```
 
@@ -31,9 +27,7 @@ OUTPUT: 100
 ## Example 3
 
 ```text
-INPUT:  percentile(times, percent)
-        times   = [4, 3, 2, 1]
-        percent = 25
+INPUT:  times = [4, 3, 2, 1], percent = 25
 OUTPUT: 1
 ```
 
@@ -42,9 +36,7 @@ OUTPUT: 1
 ## Example 4
 
 ```text
-INPUT:  percentile(times, percent)
-        times   = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
-        percent = 90
+INPUT:  times = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100], percent = 90
 OUTPUT: 90
 ```
 
@@ -53,9 +45,7 @@ OUTPUT: 90
 ## Example 5
 
 ```text
-INPUT:  percentile(times, percent)
-        times   = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
-        percent = 92
+INPUT:  times = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100], percent = 92
 OUTPUT: 100
 ```
 

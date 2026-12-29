@@ -11,14 +11,14 @@ The state is ready: `messages` is a list of texts, and new messages are added af
 - `answer` adds one message: `I have <N> messages`, where N is how many messages are in the state when the node starts. The word is always `messages`, also for 1.
 - The graph starts with `answer` and then ends.
 
-Each example makes one graph and calls it a few times. OUTPUT is the list of messages after every call, in order.
+Each example makes one graph and calls it a few times. A call is `[<thread_id>, <the new messages>]`. OUTPUT is the list of messages after every call, in order.
 
 ## Example 1
 
 ```text
-INPUT:  calls = invoke({ messages: ["Hi"] }) in thread "ann",
-                invoke({ messages: ["Bye"] }) in thread "ann",
-                invoke({ messages: ["Hello"] }) in thread "bob"
+INPUT:  calls = [ ["ann", ["Hi"]],
+                  ["ann", ["Bye"]],
+                  ["bob", ["Hello"]] ]
 OUTPUT: [
           ["Hi", "I have 1 messages"],
           ["Hi", "I have 1 messages", "Bye", "I have 3 messages"],
@@ -31,8 +31,8 @@ OUTPUT: [
 ## Example 2
 
 ```text
-INPUT:  calls = invoke({ messages: ["Hi", "Are you there?"] }) in thread "shop",
-                invoke({ messages: ["Thanks"] }) in thread "shop"
+INPUT:  calls = [ ["shop", ["Hi", "Are you there?"]],
+                  ["shop", ["Thanks"]] ]
 OUTPUT: [
           ["Hi", "Are you there?", "I have 2 messages"],
           ["Hi", "Are you there?", "I have 2 messages", "Thanks", "I have 4 messages"],
@@ -44,9 +44,9 @@ OUTPUT: [
 ## Example 3
 
 ```text
-INPUT:  calls = invoke({ messages: ["One"] }) in thread "ann",
-                invoke({ messages: ["Two"] }) in thread "bob",
-                invoke({ messages: ["Three"] }) in thread "ann"
+INPUT:  calls = [ ["ann", ["One"]],
+                  ["bob", ["Two"]],
+                  ["ann", ["Three"]] ]
 OUTPUT: [
           ["One", "I have 1 messages"],
           ["Two", "I have 1 messages"],

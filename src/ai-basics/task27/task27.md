@@ -10,17 +10,16 @@ To prove a new prompt is better, run both on the same questions. Write `compare(
 - `a` / `b` = how many answers of A / B are right. An answer is right when, after `trim()` and in lower case, it is equal to `expected` in lower case.
 - Return `{ a, b, winner }`: `winner` is `"A"` when `a > b`, `"B"` when `b > a`, else `"tie"`.
 
-In the examples, `answersFrom(table)` (in `answers.ts`) is a prompt version that answers from the table; a question not in the table → `"I don't know"`.
+In the examples `answerA` and `answerB` are written as what they answer: `{ question: answer }`. For a question that is not there they answer `"I don't know"`.
 
 ## Example 1
 
 ```text
-INPUT:  compare(cases, answerA, answerB)
-        cases   = [ { question: "Capital of France?", expected: "Paris" },
+INPUT:  cases   = [ { question: "Capital of France?", expected: "Paris" },
                     { question: "Capital of Italy?",  expected: "Rome" },
                     { question: "Capital of Spain?",  expected: "Madrid" } ]
-        answerA = answersFrom({ "Capital of France?": "Paris", "Capital of Italy?": "It is Rome.", "Capital of Spain?": "Madrid" })
-        answerB = answersFrom({ "Capital of France?": " paris ", "Capital of Italy?": "Rome", "Capital of Spain?": "Barcelona" })
+        answerA = { "Capital of France?": "Paris", "Capital of Italy?": "It is Rome.", "Capital of Spain?": "Madrid" }
+        answerB = { "Capital of France?": " paris ", "Capital of Italy?": "Rome", "Capital of Spain?": "Barcelona" }
 OUTPUT: { a: 2, b: 2, winner: "tie" }
 ```
 
@@ -29,10 +28,11 @@ OUTPUT: { a: 2, b: 2, winner: "tie" }
 ## Example 2
 
 ```text
-INPUT:  compare(cases, answerA, answerB)
-        cases   = same as Example 1
-        answerA = answersFrom({ "Capital of France?": "Paris", "Capital of Italy?": "Rome", "Capital of Spain?": "Madrid" })
-        answerB = answersFrom({ "Capital of France?": "Lyon" })
+INPUT:  cases   = [ { question: "Capital of France?", expected: "Paris" },
+                    { question: "Capital of Italy?",  expected: "Rome" },
+                    { question: "Capital of Spain?",  expected: "Madrid" } ]
+        answerA = { "Capital of France?": "Paris", "Capital of Italy?": "Rome", "Capital of Spain?": "Madrid" }
+        answerB = { "Capital of France?": "Lyon" }
 OUTPUT: { a: 3, b: 0, winner: "A" }
 ```
 
@@ -41,10 +41,11 @@ OUTPUT: { a: 3, b: 0, winner: "A" }
 ## Example 3
 
 ```text
-INPUT:  compare(cases, answerA, answerB)
-        cases   = same as Example 1
-        answerA = answersFrom({ "Capital of Italy?": "ROME" })
-        answerB = answersFrom({ "Capital of Italy?": "rome", "Capital of Spain?": "  Madrid\n" })
+INPUT:  cases   = [ { question: "Capital of France?", expected: "Paris" },
+                    { question: "Capital of Italy?",  expected: "Rome" },
+                    { question: "Capital of Spain?",  expected: "Madrid" } ]
+        answerA = { "Capital of Italy?": "ROME" }
+        answerB = { "Capital of Italy?": "rome", "Capital of Spain?": "  Madrid\n" }
 OUTPUT: { a: 1, b: 2, winner: "B" }
 ```
 
@@ -53,10 +54,9 @@ OUTPUT: { a: 1, b: 2, winner: "B" }
 ## Example 4
 
 ```text
-INPUT:  compare(cases, answerA, answerB)
-        cases   = [ { question: "Capital of France?", expected: "Paris" } ]
-        answerA = answersFrom({ "Capital of France?": "Paris, France" })
-        answerB = answersFrom({ "Capital of France?": "PARIS" })
+INPUT:  cases   = [ { question: "Capital of France?", expected: "Paris" } ]
+        answerA = { "Capital of France?": "Paris, France" }
+        answerB = { "Capital of France?": "PARIS" }
 OUTPUT: { a: 0, b: 1, winner: "B" }
 ```
 

@@ -9,8 +9,7 @@ The model writes `[1]` or `[2]` after a fact; you show which documents these are
 ## Example 1
 
 ```text
-INPUT:  answer  = "Dogs walk [2]. Cats sleep [1]. Dogs bark [2]."
-        sources = ["cats.md", "dogs.md"]
+INPUT:  answer = "Dogs walk [2]. Cats sleep [1]. Dogs bark [2].", sources = ["cats.md", "dogs.md"]
 OUTPUT: ["dogs.md", "cats.md"]
 ```
 
@@ -19,7 +18,7 @@ OUTPUT: ["dogs.md", "cats.md"]
 ## Example 2
 
 ```text
-INPUT:  answer = "Maybe [2] or [7].", sources = same as Example 1
+INPUT:  answer = "Maybe [2] or [7].", sources = ["cats.md", "dogs.md"]
 OUTPUT: ["dogs.md"]
 ```
 
@@ -28,7 +27,7 @@ OUTPUT: ["dogs.md"]
 ## Example 3
 
 ```text
-INPUT:  answer = "No idea.", sources = same as Example 1
+INPUT:  answer = "No idea.", sources = ["cats.md", "dogs.md"]
 OUTPUT: []
 ```
 
@@ -37,7 +36,7 @@ OUTPUT: []
 ## Example 4
 
 ```text
-INPUT:  answer = "Both [1][2].", sources = same as Example 1
+INPUT:  answer = "Both [1][2].", sources = ["cats.md", "dogs.md"]
 OUTPUT: ["cats.md", "dogs.md"]
 ```
 
@@ -46,7 +45,7 @@ OUTPUT: ["cats.md", "dogs.md"]
 ## Example 5
 
 ```text
-INPUT:  answer = "There is no [0].", sources = same as Example 1
+INPUT:  answer = "There is no [0].", sources = ["cats.md", "dogs.md"]
 OUTPUT: []
 ```
 

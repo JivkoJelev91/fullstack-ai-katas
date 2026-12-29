@@ -13,8 +13,9 @@ The tables (the tests create them): `users(id, email)` and `conversations(id, us
 ## Example 1
 
 ```text
-INPUT:  db = users: u1, u2
-             conversations: c1 (user u1)
+INPUT:  users         = [ { id: "u1" },
+                          { id: "u2" } ]
+        conversations = [ { id: "c1", user_id: "u1" } ]
 OUTPUT: ["u2"]
 ```
 
@@ -23,8 +24,11 @@ OUTPUT: ["u2"]
 ## Example 2
 
 ```text
-INPUT:  db = users: u1, u2
-             conversations: c1 (user u2), c2 (user u2), c3 (user u2)
+INPUT:  users         = [ { id: "u1" },
+                          { id: "u2" } ]
+        conversations = [ { id: "c1", user_id: "u2" },
+                          { id: "c2", user_id: "u2" },
+                          { id: "c3", user_id: "u2" } ]
 OUTPUT: ["u1"]
 ```
 
@@ -33,8 +37,10 @@ OUTPUT: ["u1"]
 ## Example 3
 
 ```text
-INPUT:  db = users: u1, u2, u0
-             conversations: c1 (user u1)
+INPUT:  users         = [ { id: "u1" },
+                          { id: "u2" },
+                          { id: "u0" } ]
+        conversations = [ { id: "c1", user_id: "u1" } ]
 OUTPUT: ["u0", "u2"]
 ```
 
@@ -43,8 +49,10 @@ OUTPUT: ["u0", "u2"]
 ## Example 4
 
 ```text
-INPUT:  db = users: u1, u2
-             conversations: c1 (user u1), c2 (user u2)
+INPUT:  users         = [ { id: "u1" },
+                          { id: "u2" } ]
+        conversations = [ { id: "c1", user_id: "u1" },
+                          { id: "c2", user_id: "u2" } ]
 OUTPUT: []
 ```
 

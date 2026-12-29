@@ -9,10 +9,7 @@ A bad RAG answer often comes from a bad search. Write `recallAt(found, relevant,
 ## Example 1
 
 ```text
-INPUT:  recallAt(found, relevant, count)
-        found    = ["a", "b", "c", "d"]
-        relevant = ["a", "d"]
-        count    = 4
+INPUT:  found = ["a", "b", "c", "d"], relevant = ["a", "d"], count = 4
 OUTPUT: 1
 ```
 
@@ -21,10 +18,7 @@ OUTPUT: 1
 ## Example 2
 
 ```text
-INPUT:  recallAt(found, relevant, count)
-        found    = ["a", "b", "c", "d"]
-        relevant = ["a", "d"]
-        count    = 2
+INPUT:  found = ["a", "b", "c", "d"], relevant = ["a", "d"], count = 2
 OUTPUT: 0.5
 ```
 
@@ -33,10 +27,7 @@ OUTPUT: 0.5
 ## Example 3
 
 ```text
-INPUT:  recallAt(found, relevant, count)
-        found    = ["a", "b"]
-        relevant = ["x"]
-        count    = 2
+INPUT:  found = ["a", "b"], relevant = ["x"], count = 2
 OUTPUT: 0
 ```
 
@@ -45,10 +36,7 @@ OUTPUT: 0
 ## Example 4
 
 ```text
-INPUT:  recallAt(found, relevant, count)
-        found    = ["a", "b", "c"]
-        relevant = ["c"]
-        count    = 2
+INPUT:  found = ["a", "b", "c"], relevant = ["c"], count = 2
 OUTPUT: 0
 ```
 
@@ -57,10 +45,7 @@ OUTPUT: 0
 ## Example 5
 
 ```text
-INPUT:  recallAt(found, relevant, count)
-        found    = ["a", "b", "c", "d"]
-        relevant = ["a", "b", "c", "d"]
-        count    = 1
+INPUT:  found = ["a", "b", "c", "d"], relevant = ["a", "b", "c", "d"], count = 1
 OUTPUT: 0.25
 ```
 
@@ -69,10 +54,7 @@ OUTPUT: 0.25
 ## Example 6
 
 ```text
-INPUT:  recallAt(found, relevant, count)
-        found    = ["a"]
-        relevant = ["a", "b"]
-        count    = 5
+INPUT:  found = ["a"], relevant = ["a", "b"], count = 5
 OUTPUT: 0.5
 ```
 

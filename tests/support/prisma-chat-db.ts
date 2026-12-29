@@ -50,14 +50,14 @@ export async function createPrismaChatDb(conversations: SampleConversation[], em
       await db.message.create({ data: { conversationId: id, role: i % 2 === 0 ? "user" : "assistant", text } });
     }
   }
-  // The test results show the data of the example as INPUT, not the inside of the client.
+  // The test results show the data of the example, not the inside of the client.
   const data = { ...(users.length ? { users } : {}), ...(conversations.length ? { conversations } : {}), ...(emails.length ? { emails } : {}) };
   return new Proxy(db, { get: (target, key) => (key === "toJSON" ? () => data : Reflect.get(target, key, target)) });
 }
 
-/** The same, for a test that sends requests: the data is the first INPUT line of the test. */
+/** The same, for a test that sends requests: the data is the first line of the test, above INPUT. */
 export async function chatDbOfTest(conversations: SampleConversation[], emails: string[] = [], users: string[] = []): Promise<PrismaClient> {
   const db = await createPrismaChatDb(conversations, emails, users);
-  (globalThis as { testLog?: string[] }).testLog?.push(`INPUT:  db = ${JSON.stringify(db)}`);
+  (globalThis as { testLog?: string[] }).testLog?.push(`DATABASE before the request: ${JSON.stringify(db)}`);
   return db;
 }

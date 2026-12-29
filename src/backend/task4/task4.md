@@ -13,9 +13,14 @@ Run the query with `const result = await db.query(sql, [userId])`: `$1` in the S
 ## Example 1
 
 ```text
-INPUT:  db     = conversations: c1 (user u1, "Trip"), c2 (user u1, "Empty"), c3 (user u2, "Bob")
-                 messages:      2 in c1
-        userId = "u1"
+DATABASE before the call:
+  conversations = [ { id: "c1", user_id: "u1", title: "Trip" },
+                    { id: "c2", user_id: "u1", title: "Empty" },
+                    { id: "c3", user_id: "u2", title: "Bob" } ]
+  messages = [ { id: "c1-m1", conversation_id: "c1" },
+               { id: "c1-m2", conversation_id: "c1" } ]
+
+INPUT:  userId = "u1"
 OUTPUT: [ { title: "Empty", messages: 0 }, { title: "Trip", messages: 2 } ]
 ```
 
@@ -24,9 +29,15 @@ OUTPUT: [ { title: "Empty", messages: 0 }, { title: "Trip", messages: 2 } ]
 ## Example 2
 
 ```text
-INPUT:  db     = conversations: c1 (user u1, "Work"), c2 (user u1, "Art"), c3 (user u1, "Music")
-                 messages:      1 in c1, 2 in c2
-        userId = "u1"
+DATABASE before the call:
+  conversations = [ { id: "c1", user_id: "u1", title: "Work" },
+                    { id: "c2", user_id: "u1", title: "Art" },
+                    { id: "c3", user_id: "u1", title: "Music" } ]
+  messages = [ { id: "c1-m1", conversation_id: "c1" },
+               { id: "c2-m1", conversation_id: "c2" },
+               { id: "c2-m2", conversation_id: "c2" } ]
+
+INPUT:  userId = "u1"
 OUTPUT: [ { title: "Art", messages: 2 }, { title: "Music", messages: 0 }, { title: "Work", messages: 1 } ]
 ```
 
@@ -35,9 +46,11 @@ OUTPUT: [ { title: "Art", messages: 2 }, { title: "Music", messages: 0 }, { titl
 ## Example 3
 
 ```text
-INPUT:  db     = conversations: c1 (user u1, "Trip")
-                 messages:      1 in c1
-        userId = "u2"
+DATABASE before the call:
+  conversations = [ { id: "c1", user_id: "u1", title: "Trip" } ]
+  messages = [ { id: "c1-m1", conversation_id: "c1" } ]
+
+INPUT:  userId = "u2"
 OUTPUT: []
 ```
 

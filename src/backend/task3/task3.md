@@ -22,8 +22,10 @@ The starter has a whole example with another table, `books`, with every rule you
 ## Example 1
 
 ```text
-INPUT:  db   = users: [ { id: "u1" } ]
-        rows = [ { id: "m1", user_id: "u1", role: "user", content: "Hi" },
+DATABASE before the call:
+  users = [ { id: "u1" } ]
+
+INPUT:  rows = [ { id: "m1", user_id: "u1", role: "user", content: "Hi" },
                  { id: "m2", user_id: "u1", role: "assistant", content: "Hello" } ]
 OUTPUT: [ { id: "m1", user_id: "u1", role: "user", content: "Hi" },
           { id: "m2", user_id: "u1", role: "assistant", content: "Hello" } ]
@@ -34,8 +36,10 @@ OUTPUT: [ { id: "m1", user_id: "u1", role: "user", content: "Hi" },
 ## Example 2
 
 ```text
-INPUT:  db   = users: [ { id: "u1" } ]
-        rows = [ { id: "m1", user_id: "nobody", role: "user", content: "Where is my order?" } ]
+DATABASE before the call:
+  users = [ { id: "u1" } ]
+
+INPUT:  rows = [ { id: "m1", user_id: "nobody", role: "user", content: "Where is my order?" } ]
 OUTPUT: throws Error('insert or update on table "messages" violates foreign key constraint "messages_user_id_fkey"')
 ```
 
@@ -44,8 +48,10 @@ OUTPUT: throws Error('insert or update on table "messages" violates foreign key 
 ## Example 3
 
 ```text
-INPUT:  db   = users: [ { id: "u1" } ]
-        rows = [ { id: "m1", user_id: "u1", role: "system", content: "Be short" } ]
+DATABASE before the call:
+  users = [ { id: "u1" } ]
+
+INPUT:  rows = [ { id: "m1", user_id: "u1", role: "system", content: "Be short" } ]
 OUTPUT: throws Error('new row for relation "messages" violates check constraint "messages_role_check"')
 ```
 
@@ -54,8 +60,10 @@ OUTPUT: throws Error('new row for relation "messages" violates check constraint 
 ## Example 4
 
 ```text
-INPUT:  db   = users: [ { id: "u1" } ]
-        rows = [ { id: "m1", user_id: "u1", role: "user", content: "Good morning" },
+DATABASE before the call:
+  users = [ { id: "u1" } ]
+
+INPUT:  rows = [ { id: "m1", user_id: "u1", role: "user", content: "Good morning" },
                  { id: "m1", user_id: "u1", role: "user", content: "Good night" } ]
 OUTPUT: throws Error('duplicate key value violates unique constraint "messages_pkey"')
 ```
@@ -65,8 +73,10 @@ OUTPUT: throws Error('duplicate key value violates unique constraint "messages_p
 ## Example 5
 
 ```text
-INPUT:  db   = users: [ { id: "u1" } ]
-        rows = [ { id: "m1", user_id: "u1", role: "assistant", content: null } ]
+DATABASE before the call:
+  users = [ { id: "u1" } ]
+
+INPUT:  rows = [ { id: "m1", user_id: "u1", role: "assistant", content: null } ]
 OUTPUT: throws Error('null value in column "content" of relation "messages" violates not-null constraint')
 ```
 

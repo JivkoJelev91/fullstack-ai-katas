@@ -24,53 +24,54 @@ Change `parseCategory(text)` in `classifier.ts`. `text` is what the model answer
 2. What is left is exactly one of the four categories (`billing`, `shipping`, `returns`, `other`) → return it. Anything else → return `"other"`.
 3. The eval gives **19** right of 20. The one case that stays wrong is the model's mistake, not the parser's. Write in a comment next to it in `classifier-cases.ts` why `parseCategory` can't fix it, and don't change the recorded data. (There is no test for the comment.)
 
-If one example has several calls, OUTPUT is what each of them returned, in order.
+`texts` means one call for each text; OUTPUT is what every call returned, in order.
 
-## Example 1
+## Example 1: `parseCategory`
 
 ```text
-INPUT:  parseCategory("Category: billing")
+INPUT:  text = "Category: billing"
 OUTPUT: "billing"
 ```
 
 **Explanation:** `Category:` in front doesn't matter.
 
-## Example 2
+## Example 2: `parseCategory`
 
 ```text
-INPUT:  parseCategory("SHIPPING"), parseCategory(" returns \n"), parseCategory("Billing.")
+INPUT:  texts = ["SHIPPING", " returns \n", "Billing."]
 OUTPUT: ["shipping", "returns", "billing"]
 ```
 
 **Explanation:** upper case, a space and a new line at the ends, a dot at the end.
 
-## Example 3
+## Example 3: `parseCategory`
 
 ```text
-INPUT:  parseCategory("Returns."), parseCategory("I am not sure"), parseCategory(""), parseCategory("not billing")
+INPUT:  texts = ["Returns.", "I am not sure", "", "not billing"]
 OUTPUT: ["returns", "other", "other", "other"]
 ```
 
 **Explanation:** the last three are not exactly one of the categories.
 
-## Example 4
+## Example 4: `classify`
 
 ```text
-INPUT:  classify(llm, "How do I send back the shoes?")
-        llm = answers "Category: Returns.\n"
+THE MODEL answers: "Category: Returns.\n"
+
+INPUT:  question = "How do I send back the shoes?"
 OUTPUT: "returns"
 ```
 
 **Explanation:** all the differences together. `classify` asks the model and gives its answer to `parseCategory`.
 
-## Example 5
+## Example 5: `classifierScore`
 
 ```text
-INPUT:  classifierScore(parseCategory), the eval in evals/classifier-cases.ts
+INPUT:  file = "evals/classifier-cases.ts"
 OUTPUT: 19
 ```
 
-**Explanation:** 19 of the 20 tickets get the right category. Before the fix it was 8.
+**Explanation:** this is the eval with the 20 real tickets, run with your `parseCategory`. 19 of the 20 tickets get the right category. Before the fix it was 8.
 
 ## See your logs
 

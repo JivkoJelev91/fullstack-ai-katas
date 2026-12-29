@@ -70,73 +70,93 @@ Don't let raw Prisma errors escape, and don't write anything to the database whe
 - `total` is the number of matching books. `totalPages` is `Math.ceil(total / pageSize)`.
 - Use `skip`/`take` so the database does the paging.
 
-## Example 1
+## Example 1: `createAuthor`
 
 ```text
-INPUT:  createAuthor(db, input)
-        db    = empty
-        input = { name: "  Ursula K. Le Guin ", email: " Ursula@Example.COM " }
+DATABASE before the call:
+  authors = []
+  books = []
+
+INPUT:  input = { name: "  Ursula K. Le Guin ", email: " Ursula@Example.COM " }
 OUTPUT: { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com", createdAt: Date }
 ```
 
 **Explanation:** the name is trimmed, the email trimmed and lower-cased.
 
-## Example 2
+## Example 2: `createAuthor`
 
 ```text
-INPUT:  createAuthor(db, input)
-        db    = after Example 1
-        input = { name: "Someone", email: "URSULA@example.com" }
+DATABASE before the call:
+  authors = [ { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com" } ]
+  books = []
+
+INPUT:  input = { name: "Someone", email: "URSULA@example.com" }
 OUTPUT: throws ConflictError
 ```
 
 **Explanation:** in lower case it is the same email.
 
-## Example 3
+## Example 3: `createAuthor`
 
 ```text
-INPUT:  createAuthor(db, input)
-        db    = after the examples before it
-        input = { name: "", email: "nope" }
+DATABASE before the call:
+  authors = [ { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com" } ]
+  books = []
+
+INPUT:  input = { name: "", email: "nope" }
 OUTPUT: throws ValidationError
 ```
 
-## Example 4
+**Explanation:** the name is empty and the email has no `@`.
+
+## Example 4: `createBook`
 
 ```text
-INPUT:  createBook(db, input)
-        db    = after the examples before it (author 1)
-        input = { title: "The Dispossessed", isbn: "978-0-06-051275-4", publishedYear: 1974, authorId: 1 }
+DATABASE before the call:
+  authors = [ { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com" } ]
+  books = []
+
+INPUT:  input = { title: "The Dispossessed", isbn: "978-0-06-051275-4", publishedYear: 1974, authorId: 1 }
 OUTPUT: { id: 1, title: "The Dispossessed", isbn: "9780060512754", publishedYear: 1974, authorId: 1, createdAt: Date }
 ```
 
 **Explanation:** hyphens are removed from the ISBN.
 
-## Example 5
+## Example 5: `createBook`
 
 ```text
-INPUT:  createBook(db, input)
-        db    = after the examples before it
-        input = { title: "Ghost", isbn: "9780000000001", publishedYear: 2000, authorId: 999 }
+DATABASE before the call:
+  authors = [ { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com" } ]
+  books = [ { id: 1, title: "The Dispossessed", isbn: "9780060512754", publishedYear: 1974, authorId: 1 } ]
+
+INPUT:  input = { title: "Ghost", isbn: "9780000000001", publishedYear: 2000, authorId: 999 }
 OUTPUT: throws NotFoundError
 ```
 
-## Example 6
+**Explanation:** there is no author 999.
+
+## Example 6: `getAuthorWithBooks`
 
 ```text
-INPUT:  getAuthorWithBooks(db, authorId)
-        db       = after the examples before it
-        authorId = 1
+DATABASE before the call:
+  authors = [ { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com" } ]
+  books = [ { id: 1, title: "The Dispossessed", isbn: "9780060512754", publishedYear: 1974, authorId: 1 } ]
+
+INPUT:  authorId = 1
 OUTPUT: { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com", createdAt: Date,
           books: [ { id: 1, title: "The Dispossessed", isbn: "9780060512754", publishedYear: 1974, authorId: 1, createdAt: Date } ] }
 ```
 
-## Example 7
+**Explanation:** author 1 has one book.
+
+## Example 7: `listBooks`
 
 ```text
-INPUT:  listBooks(db, query)
-        db    = after the examples before it
-        query = { search: "dispo", pageSize: 5 }
+DATABASE before the call:
+  authors = [ { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com" } ]
+  books = [ { id: 1, title: "The Dispossessed", isbn: "9780060512754", publishedYear: 1974, authorId: 1 } ]
+
+INPUT:  query = { search: "dispo", pageSize: 5 }
 OUTPUT: { items: [ { id: 1, title: "The Dispossessed", isbn: "9780060512754", publishedYear: 1974, authorId: 1,
                      createdAt: Date, author: { id: 1, name: "Ursula K. Le Guin" } } ],
           total: 1, page: 1, pageSize: 5, totalPages: 1 }
@@ -144,77 +164,93 @@ OUTPUT: { items: [ { id: 1, title: "The Dispossessed", isbn: "9780060512754", pu
 
 **Explanation:** `search` ignores case; the author has no email in the item.
 
-## Example 8
+## Example 8: `listBooks`
 
 ```text
-INPUT:  listBooks(db, query)
-        db    = after the examples before it
-        query = { pageSize: 51 }
+DATABASE before the call:
+  authors = [ { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com" } ]
+  books = [ { id: 1, title: "The Dispossessed", isbn: "9780060512754", publishedYear: 1974, authorId: 1 } ]
+
+INPUT:  query = { pageSize: 51 }
 OUTPUT: throws ValidationError
 ```
 
-## Example 9
+**Explanation:** `pageSize` is at most 50.
+
+## Example 9: `updateBook`
 
 ```text
-INPUT:  updateBook(db, bookId, changes)
-        db      = after the examples before it
-        bookId  = 1
-        changes = { title: "  The Dispossessed (2nd ed.) " }
+DATABASE before the call:
+  authors = [ { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com" } ]
+  books = [ { id: 1, title: "The Dispossessed", isbn: "9780060512754", publishedYear: 1974, authorId: 1 } ]
+
+INPUT:  bookId = 1, changes = { title: "  The Dispossessed (2nd ed.) " }
 OUTPUT: { id: 1, title: "The Dispossessed (2nd ed.)", isbn: "9780060512754", publishedYear: 1974, authorId: 1, createdAt: Date }
 ```
 
-## Example 10
+**Explanation:** only the title was given, so only it changes. It is trimmed.
+
+## Example 10: `updateBook`
 
 ```text
-INPUT:  updateBook(db, bookId, changes)
-        db      = after the examples before it
-        bookId  = 1
-        changes = {}
+DATABASE before the call:
+  authors = [ { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com" } ]
+  books = [ { id: 1, title: "The Dispossessed (2nd ed.)", isbn: "9780060512754", publishedYear: 1974, authorId: 1 } ]
+
+INPUT:  bookId = 1, changes = {}
 OUTPUT: throws ValidationError
 ```
 
 **Explanation:** there is nothing to change.
 
-## Example 11
+## Example 11: `updateBook`
 
 ```text
-INPUT:  updateBook(db, bookId, changes)
-        db      = after the examples before it
-        bookId  = 999
-        changes = { title: "x" }
+DATABASE before the call:
+  authors = [ { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com" } ]
+  books = [ { id: 1, title: "The Dispossessed (2nd ed.)", isbn: "9780060512754", publishedYear: 1974, authorId: 1 } ]
+
+INPUT:  bookId = 999, changes = { title: "x" }
 OUTPUT: throws NotFoundError
 ```
 
 **Explanation:** there is no book 999.
 
-## Example 12
+## Example 12: `deleteAuthor`
 
 ```text
-INPUT:  deleteAuthor(db, authorId)
-        db       = after the examples before it
-        authorId = 1
+DATABASE before the call:
+  authors = [ { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com" } ]
+  books = [ { id: 1, title: "The Dispossessed (2nd ed.)", isbn: "9780060512754", publishedYear: 1974, authorId: 1 } ]
+
+INPUT:  authorId = 1
 OUTPUT: throws ConflictError
 ```
 
 **Explanation:** author 1 still has a book.
 
-## Example 13
+## Example 13: `deleteAuthor`
 
 ```text
-INPUT:  deleteAuthor(db, authorId)
-        db       = after the examples before it, plus author 2 with no books
-        authorId = 2
+DATABASE before the call:
+  authors = [ { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com" },
+              { id: 2, name: "Someone Else", email: "someone.else@example.com" } ]
+  books = [ { id: 1, title: "The Dispossessed (2nd ed.)", isbn: "9780060512754", publishedYear: 1974, authorId: 1 } ]
+
+INPUT:  authorId = 2
 OUTPUT: undefined
 ```
 
 **Explanation:** author 2 has no books, so the author is deleted. The function returns nothing.
 
-## Example 14
+## Example 14: `deleteAuthor`
 
 ```text
-INPUT:  deleteAuthor(db, authorId)
-        db       = after the examples before it
-        authorId = 999
+DATABASE before the call:
+  authors = [ { id: 1, name: "Ursula K. Le Guin", email: "ursula@example.com" } ]
+  books = [ { id: 1, title: "The Dispossessed (2nd ed.)", isbn: "9780060512754", publishedYear: 1974, authorId: 1 } ]
+
+INPUT:  authorId = 999
 OUTPUT: throws NotFoundError
 ```
 

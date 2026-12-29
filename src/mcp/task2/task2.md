@@ -12,13 +12,12 @@ When a tool refuses, the model must see why, so it gets a normal result with `is
 
 A result is `{ content: [{ type: "text", text }] }`; a refusal also has `isError: true`.
 
-Each example is a new server with this `stock`, and a list of calls of the tool, one after another on the same server. OUTPUT is the list of results, written as `{ text, isError }` (`isError` is `false` when the result doesn't have it).
+Each example is a new server with this `stock` (written as `{ product: how many }`), and a list of `orders`: the inputs of the calls of the tool, one after another on the same server. OUTPUT is the list of results, written as `{ text, isError }` (`isError` is `false` when the result doesn't have it).
 
 ## Example 1
 
 ```text
-INPUT:  stock = { pen → 3 }
-        calls = order({ product: "pen", count: 2 }), order({ product: "pen", count: 2 })
+INPUT:  stock = { pen: 3 }, orders = [{ product: "pen", count: 2 }, { product: "pen", count: 2 }]
 OUTPUT: [ { text: "Ordered 2", isError: false }, { text: "Only 1 left", isError: true } ]
 ```
 
@@ -27,8 +26,7 @@ OUTPUT: [ { text: "Ordered 2", isError: false }, { text: "Only 1 left", isError:
 ## Example 2
 
 ```text
-INPUT:  stock = { pen → 3 }
-        calls = order({ product: "pen", count: 3 }), order({ product: "pen", count: 1 })
+INPUT:  stock = { pen: 3 }, orders = [{ product: "pen", count: 3 }, { product: "pen", count: 1 }]
 OUTPUT: [ { text: "Ordered 3", isError: false }, { text: "Only 0 left", isError: true } ]
 ```
 
@@ -37,8 +35,7 @@ OUTPUT: [ { text: "Ordered 3", isError: false }, { text: "Only 0 left", isError:
 ## Example 3
 
 ```text
-INPUT:  stock = { pen → 1 }
-        calls = order({ product: "car", count: 1 })
+INPUT:  stock = { pen: 1 }, orders = [{ product: "car", count: 1 }]
 OUTPUT: [ { text: "Unknown product: car", isError: true } ]
 ```
 
@@ -47,8 +44,7 @@ OUTPUT: [ { text: "Unknown product: car", isError: true } ]
 ## Example 4
 
 ```text
-INPUT:  stock = { pen → 3 }
-        calls = order({ product: "pen", count: 5 }), order({ product: "pen", count: 3 })
+INPUT:  stock = { pen: 3 }, orders = [{ product: "pen", count: 5 }, { product: "pen", count: 3 }]
 OUTPUT: [ { text: "Only 3 left", isError: true }, { text: "Ordered 3", isError: false } ]
 ```
 

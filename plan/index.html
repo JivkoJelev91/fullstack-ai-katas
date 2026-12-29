@@ -172,6 +172,8 @@ details p { padding: 0 0 12px 24px }
 .part-read:hover { border-color: var(--green) }
 .part.is-read .part-read { color: var(--green); border-color: var(--green) }
 .part h3 .tick { color: var(--green); margin-right: 8px }
+.course { display: grid; gap: 16px; justify-items: start; margin-top: 24px }
+.course .btn { display: inline-flex; align-items: center; text-decoration: none }
 .read { display: flex; gap: 12px; align-items: center; background: var(--mist); border-radius: 10px; padding: 12px 16px; font-weight: 600; cursor: pointer }
 
 .tasks { display: grid; gap: 12px }
@@ -294,7 +296,8 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   // Every theory part is ticked on its own. All parts ticked = the theory is read.
   // A renamed part keeps its old English title in `id`, so its tick stays.
   const partId = (stage, part) => `part-${stage.id}-${(part.id ?? part.h[1]).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
-  const partIds = (stage) => THEORY[stage.id].parts.map((part) => partId(stage, part));
+  const courseId = (stage) => `course-${stage.id}`;
+  const partIds = (stage) => (THEORY[stage.id]?.parts ?? []).map((part) => partId(stage, part));
   const oldRead = (stage) => done[theoryId(stage)] && !partIds(stage).some((id) => done[id]);
   const partRead = (stage, id) => Boolean(done[id] || oldRead(stage));
   // What counts for the progress: the theory and the tasks that are not optional.
@@ -374,11 +377,18 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
         : `<div>${T("Следваща стъпка", "Next step")}<b>${T("Теория", "Theory")}: ${esc(L(step.stage.name))}</b></div><div class="row"><button class="btn main" data-go="${step.stage.id}" data-tab="theory">${T("Прочети", "Read")}</button></div>`;
     $("route").innerHTML = STAGES.map((stage, i) => {
       const total = needed(stage).length, ok = doneCount(stage);
-      const full = total > 0 && ok === total;
+      const full = stage.course ? Boolean(done[courseId(stage)]) : total > 0 && ok === total;
       const more = stage.more && !STAGES[i - 1].more ? `<p class="more"><b>${T("Допълнително", "Extras")}</b>${T("Полезни неща за след курса", "Useful things for after the course")}</p>` : "";
       return `${more}<button class="stop${full ? " full" : ""}" data-go="${stage.id}"${stage === current ? ' aria-current="true"' : ""}>
         <span class="dot" style="--p:${total ? (ok / total) * 100 : 0}"><i>${full ? "✓" : stage.more ? "+" : i + 1}</i></span><span class="name">${esc(L(stage.name))}</span>${progressHtml(stage)}</button>`;
     }).join("");
+  }
+
+  // A stage with "course" is an outside course: only a link to it and a tick, no theory, tasks or questions.
+  function courseHtml(stage) {
+    const id = courseId(stage);
+    return `<div class="course"><a class="btn main" href="${esc(stage.course)}" target="_blank" rel="noopener">${T("Отвори курса", "Open the course")}</a>
+      <label class="read"><input type="checkbox" id="${id}" data-done="${id}"${done[id] ? " checked" : ""}>${T("Минах курса", "I finished the course")}</label></div>`;
   }
 
   // examples.js: a short program for the part. The key is the part's id, like in partId.
@@ -512,10 +522,11 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   function renderStage() {
     $("words").textContent = T("Речник", "Glossary");
     $("words").setAttribute("aria-pressed", tab === "words");
-    $("tabs").hidden = tab === "words";
+    $("tabs").hidden = tab === "words" || Boolean(current.course);
     if (tab === "words") return renderWords();
     $("name").textContent = L(current.name);
     $("goal").textContent = L(current.goal) + (current.due ? ` · ${T("Срок", "Due")}: ${L(current.due)}` : "");
+    if (current.course) return void ($("body").innerHTML = courseHtml(current));
     renderTabs();
     const core = current.tasks.filter((task) => !task.extra && !task.how), extra = current.tasks.filter((task) => task.extra);
     const groups = Map.groupBy ? Map.groupBy(current.tasks.filter((task) => task.how && !task.extra), (task) => L(task.group)) : new Map();

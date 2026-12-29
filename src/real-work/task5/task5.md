@@ -27,15 +27,16 @@ Change `llm-client.ts`, and for the last rule `assistant.ts`:
 4. Any other error, like `400`, is thrown at once: no retry and no backup model.
 5. `answerQuestion` uses `claude-sonnet-5-5` as its backup model.
 
-In the examples a fake provider does what the plan says, call by call: `529` means that this call throws `LLMProviderError("Overloaded", 529)`, a text means that the model answers it. The last one repeats. The provider adds to every answer and error which call it was and how long your code waited before it, so you see it in OUTPUT. OUTPUT is the `text` of the answer.
+In the examples a fake provider does what `THE PROVIDER` says, call by call: `529` means that this call throws `LLMProviderError("Overloaded", 529)`, a text means that the model answers it. The last one repeats. The provider adds to every answer and error which call it was and how long your code waited before it, so you see it in OUTPUT. OUTPUT is the `text` of the answer.
 
 ## Example 1
 
 ```text
-INPUT:  claude-haiku-5-5  = 529, 529, 529
-        claude-sonnet-5-5 = "You have 30 days."
-        retries           = 2
-        backupModel       = "claude-sonnet-5-5"
+THE PROVIDER, call by call:
+  claude-haiku-5-5: 529, 529, 529
+  claude-sonnet-5-5: "You have 30 days."
+
+INPUT:  retries = 2, backupModel = "claude-sonnet-5-5"
 OUTPUT: "You have 30 days. (claude-sonnet-5-5, call 4, waits 500 + 1000 ms)"
 ```
 
@@ -44,10 +45,11 @@ OUTPUT: "You have 30 days. (claude-sonnet-5-5, call 4, waits 500 + 1000 ms)"
 ## Example 2
 
 ```text
-INPUT:  claude-haiku-5-5  = 529, "You have 30 days."
-        claude-sonnet-5-5 = "the backup model was called"
-        retries           = 2
-        backupModel       = "claude-sonnet-5-5"
+THE PROVIDER, call by call:
+  claude-haiku-5-5: 529, "You have 30 days."
+  claude-sonnet-5-5: "the backup model was called"
+
+INPUT:  retries = 2, backupModel = "claude-sonnet-5-5"
 OUTPUT: "You have 30 days. (claude-haiku-5-5, call 2, waits 500 ms)"
 ```
 
@@ -56,9 +58,10 @@ OUTPUT: "You have 30 days. (claude-haiku-5-5, call 2, waits 500 ms)"
 ## Example 3
 
 ```text
-INPUT:  claude-haiku-5-5  = 529
-        retries           = 2
-        backupModel       = not given
+THE PROVIDER, call by call:
+  claude-haiku-5-5: 529
+
+INPUT:  retries = 2, backupModel = undefined
 OUTPUT: throws LLMProviderError("Overloaded (call 3, waits 500 + 1000 ms)", 529)
 ```
 
@@ -67,10 +70,11 @@ OUTPUT: throws LLMProviderError("Overloaded (call 3, waits 500 + 1000 ms)", 529)
 ## Example 4
 
 ```text
-INPUT:  claude-haiku-5-5  = 529
-        claude-sonnet-5-5 = 503, "too late"
-        retries           = 2
-        backupModel       = "claude-sonnet-5-5"
+THE PROVIDER, call by call:
+  claude-haiku-5-5: 529
+  claude-sonnet-5-5: 503, "too late"
+
+INPUT:  retries = 2, backupModel = "claude-sonnet-5-5"
 OUTPUT: throws LLMProviderError("Unavailable (call 4, waits 500 + 1000 ms)", 503)
 ```
 
@@ -79,21 +83,24 @@ OUTPUT: throws LLMProviderError("Unavailable (call 4, waits 500 + 1000 ms)", 503
 ## Example 5
 
 ```text
-INPUT:  claude-haiku-5-5  = 529, 400
-        claude-sonnet-5-5 = "the backup model was called"
-        retries           = 2
-        backupModel       = "claude-sonnet-5-5"
+THE PROVIDER, call by call:
+  claude-haiku-5-5: 529, 400
+  claude-sonnet-5-5: "the backup model was called"
+
+INPUT:  retries = 2, backupModel = "claude-sonnet-5-5"
 OUTPUT: throws LLMProviderError("Bad request (call 2, waits 500 ms)", 400)
 ```
 
 **Explanation:** the `529` is retried. The `400` says that the request itself is wrong, so another try or another model won't help.
 
-## Example 6
+## Example 6: `answerQuestion`
 
 ```text
-INPUT:  answerQuestion("How many days do I have to return an item?", llm)
-        claude-haiku-5-5  = 529
-        claude-sonnet-5-5 = "You have 30 days."
+THE PROVIDER, call by call:
+  claude-haiku-5-5: 529
+  claude-sonnet-5-5: "You have 30 days."
+
+INPUT:  question = "How many days do I have to return an item?"
 OUTPUT: "You have 30 days. (claude-sonnet-5-5, call 4)"
 ```
 

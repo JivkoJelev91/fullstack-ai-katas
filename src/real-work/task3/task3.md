@@ -26,7 +26,7 @@ The team wrote in `README.md` that only the last messages of the chat go with ev
 2. `buildMessages(system, history, question)` returns the system prompt, then the last 10 messages of the history (`MAX_HISTORY`), then the question. It already uses `trimHistory`, so it needs no change of its own.
 3. The input of a long chat stops growing. Example 3 is the same chat as in the logs above; it shows the numbers after the fix.
 
-## Example 1
+## Example 1: `trimHistory`
 
 ```text
 INPUT:  history = [
@@ -47,7 +47,7 @@ OUTPUT: [
 
 **Explanation:** the last 3 of 6 messages.
 
-## Example 2
+## Example 2: `buildMessages`
 
 ```text
 INPUT:  system   = "Be short."
@@ -87,12 +87,11 @@ OUTPUT: [
 ## Example 3
 
 ```text
-INPUT:  the input tokens of a chat where the customer writes 40 messages
-        (npm run try:work:3 3)
+INPUT:  customerMessages = 40
 OUTPUT: { message1: 46, message10: 174, message20: 175, message40: 175, total: 6605 }
 ```
 
-**Explanation:** before the fix: 46, 276, 534, 1049 and 21868 in total. The first message has no history yet, so it costs the same.
+**Explanation:** this is one chat in which the customer writes 40 messages; OUTPUT is the input tokens of the requests (`npm run try:work:3 3`). Before the fix: 46, 276, 534, 1049 and 21868 in total. The first message has no history yet, so it costs the same.
 
 ## See your logs
 

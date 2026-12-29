@@ -16,8 +16,9 @@ Each example runs the graph once with the ready helper in `person.ts`. The perso
 ## Example 1
 
 ```text
+THE PERSON answers: "yes"
+
 INPUT:  state = { amount: 120 }
-        the person answers "yes"
 OUTPUT: { result: "paid" }
 ```
 
@@ -26,8 +27,9 @@ OUTPUT: { result: "paid" }
 ## Example 2
 
 ```text
+THE PERSON answers: "no"
+
 INPUT:  state = { amount: 45 }
-        the person answers "no"
 OUTPUT: { result: "rejected" }
 ```
 
@@ -36,8 +38,9 @@ OUTPUT: { result: "rejected" }
 ## Example 3
 
 ```text
+THE PERSON answers: "maybe later"
+
 INPUT:  state = { amount: 300 }
-        the person answers "maybe later"
 OUTPUT: { result: "rejected" }
 ```
 

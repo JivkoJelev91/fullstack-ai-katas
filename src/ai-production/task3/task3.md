@@ -4,7 +4,7 @@
 
 ## REQUIREMENT
 
-A hundred users ask the same question in the same second; they can all wait for one model call. Write `askOnce(question, running, ask)`: `running` is a `Map` question → the promise of its answer.
+A hundred users ask the same question in the same second; they can all wait for one model call. Write `askOnce(question, running, ask)`: `running` is a `Map` question → the promise of its answer (in the examples written as `{ question: answer }`, with the answer its promise gives).
 
 - `question` is already in `running` → don't call `ask`; wait for that promise and return its answer.
 - Otherwise call `ask(question)` (without `await` first), put its promise in `running` at once, then wait for it. When it is ready, remove the question from `running` and return the answer.
@@ -14,8 +14,7 @@ In the examples (`play.ts`), `ask` waits 10 ms, answers `"answer to <question>"`
 ## Example 1
 
 ```text
-INPUT:  running = { "Where?" → a promise that gives "Sofia" }
-        rounds  = [ ["How long?", "How long?"] ]
+INPUT:  running = { "Where?": "Sofia" }, rounds = [ ["How long?", "How long?"] ]
 OUTPUT: [ ["answer to How long? (call 1)", "answer to How long? (call 1)"] ]
 ```
 
@@ -24,8 +23,7 @@ OUTPUT: [ ["answer to How long? (call 1)", "answer to How long? (call 1)"] ]
 ## Example 2
 
 ```text
-INPUT:  running = { "Where?" → a promise that gives "Sofia" }
-        rounds  = [ ["How long?", "How long?"], ["How long?"] ]
+INPUT:  running = { "Where?": "Sofia" }, rounds = [ ["How long?", "How long?"], ["How long?"] ]
 OUTPUT: [ ["answer to How long? (call 1)", "answer to How long? (call 1)"], ["answer to How long? (call 2)"] ]
 ```
 
@@ -34,8 +32,7 @@ OUTPUT: [ ["answer to How long? (call 1)", "answer to How long? (call 1)"], ["an
 ## Example 3
 
 ```text
-INPUT:  running = { "Where?" → a promise that gives "Sofia" }
-        rounds  = [ ["a", "b", "a"], ["b"] ]
+INPUT:  running = { "Where?": "Sofia" }, rounds = [ ["a", "b", "a"], ["b"] ]
 OUTPUT: [ ["answer to a (call 1)", "answer to b (call 2)", "answer to a (call 1)"], ["answer to b (call 3)"] ]
 ```
 
@@ -44,8 +41,7 @@ OUTPUT: [ ["answer to a (call 1)", "answer to b (call 2)", "answer to a (call 1)
 ## Example 4
 
 ```text
-INPUT:  running = { "a" → a promise that gives "ready" }
-        rounds  = [ ["a"], ["a"] ]
+INPUT:  running = { "a": "ready" }, rounds = [ ["a"], ["a"] ]
 OUTPUT: [ ["ready"], ["ready"] ]
 ```
 
@@ -54,8 +50,7 @@ OUTPUT: [ ["ready"], ["ready"] ]
 ## Example 5
 
 ```text
-INPUT:  running = { "Where?" → a promise that gives "Sofia" }
-        rounds  = [ ["a", "a", "a", "a", "a"] ]
+INPUT:  running = { "Where?": "Sofia" }, rounds = [ ["a", "a", "a", "a", "a"] ]
 OUTPUT: [ ["answer to a (call 1)", "answer to a (call 1)", "answer to a (call 1)", "answer to a (call 1)", "answer to a (call 1)"] ]
 ```
 

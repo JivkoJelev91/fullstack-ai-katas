@@ -11,13 +11,12 @@ Every model call costs money, so a user may send only `limit` requests per minut
 - At 60 seconds after the start or later, the next request starts a new minute, with count 1.
 - Every user has their own minute and count.
 
-Each example is a new limiter with this `limit` and a list of calls of `allow`, one after another. OUTPUT is what every call returned, in order.
+Each example is a new limiter with this `limit` and a list of calls of `allow`, one after another: `["ann", 10]` is `allow("ann", 10)`. OUTPUT is what every call returned, in order.
 
 ## Example 1
 
 ```text
-INPUT:  limit = 2
-        calls = allow("ann", 0), allow("ann", 10), allow("ann", 20), allow("bob", 20), allow("ann", 60)
+INPUT:  limit = 2, calls = [["ann", 0], ["ann", 10], ["ann", 20], ["bob", 20], ["ann", 60]]
 OUTPUT: [true, true, false, true, true]
 ```
 
@@ -26,8 +25,7 @@ OUTPUT: [true, true, false, true, true]
 ## Example 2
 
 ```text
-INPUT:  limit = 1
-        calls = allow("ann", 0), allow("ann", 59), allow("ann", 60)
+INPUT:  limit = 1, calls = [["ann", 0], ["ann", 59], ["ann", 60]]
 OUTPUT: [true, false, true]
 ```
 
@@ -36,8 +34,7 @@ OUTPUT: [true, false, true]
 ## Example 3
 
 ```text
-INPUT:  limit = 1
-        calls = allow("ann", 30), allow("ann", 80), allow("ann", 90)
+INPUT:  limit = 1, calls = [["ann", 30], ["ann", 80], ["ann", 90]]
 OUTPUT: [true, false, true]
 ```
 
@@ -46,8 +43,7 @@ OUTPUT: [true, false, true]
 ## Example 4
 
 ```text
-INPUT:  limit = 2
-        calls = allow("ann", 0), allow("ann", 1), allow("ann", 2), allow("ann", 60), allow("ann", 61), allow("ann", 62)
+INPUT:  limit = 2, calls = [["ann", 0], ["ann", 1], ["ann", 2], ["ann", 60], ["ann", 61], ["ann", 62]]
 OUTPUT: [true, true, false, true, true, false]
 ```
 
@@ -56,8 +52,7 @@ OUTPUT: [true, true, false, true, true, false]
 ## Example 5
 
 ```text
-INPUT:  limit = 1
-        calls = allow("ann", 0), allow("ann", 0), allow("bob", 0), allow("eve", 0)
+INPUT:  limit = 1, calls = [["ann", 0], ["ann", 0], ["bob", 0], ["eve", 0]]
 OUTPUT: [true, false, true, true]
 ```
 
@@ -66,8 +61,7 @@ OUTPUT: [true, false, true, true]
 ## Example 6
 
 ```text
-INPUT:  limit = 3
-        calls = allow("ann", 0), allow("ann", 1), allow("ann", 2), allow("ann", 3)
+INPUT:  limit = 3, calls = [["ann", 0], ["ann", 1], ["ann", 2], ["ann", 3]]
 OUTPUT: [true, true, true, false]
 ```
 

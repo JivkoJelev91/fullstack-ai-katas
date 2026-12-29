@@ -17,13 +17,13 @@ Add a tool `cancelOrder` to `createTools(orders)` in `tools.ts`:
 3. The order has another status → change nothing and return `{ content: "Only pending orders can be canceled. This order is <status>.", isError: true }`.
 4. The order doesn't exist, or it belongs to another customer (not `session.customerId`) → change nothing and return `{ content: "Order not found", isError: true }`.
 
-The orders are in `data.ts`: A-1001 (delivered) and A-1003 (pending) are Ana's, A-1002 (shipped) and A-1004 (pending) are Boris's. Every example starts with these orders again. `as ana` means that Ana is logged in: `session = { customerId: "ana" }`. OUTPUT is what every call returned, in order.
+The orders are in `data.ts`: A-1001 (delivered) and A-1003 (pending) are Ana's, A-1002 (shipped) and A-1004 (pending) are Boris's. Every example starts with these orders again. A call is `[<who is logged in>, <tool>, <orderId>]`: with `"ana"`, `session` is `{ customerId: "ana" }`. OUTPUT is what every call returned, in order.
 
 ## Example 1
 
 ```text
-INPUT:  calls = cancelOrder({ orderId: "A-1003" }) as ana,
-                getOrder({ orderId: "A-1003" }) as ana
+INPUT:  calls = [ ["ana", "cancelOrder", "A-1003"],
+                  ["ana", "getOrder", "A-1003"] ]
 OUTPUT: [
           { content: "Order A-1003 is canceled." },
           { content: '{"id":"A-1003","status":"canceled","total":35}' },
@@ -35,9 +35,9 @@ OUTPUT: [
 ## Example 2
 
 ```text
-INPUT:  calls = cancelOrder({ orderId: "A-1001" }) as ana,
-                cancelOrder({ orderId: "A-1002" }) as boris,
-                getOrder({ orderId: "A-1001" }) as ana
+INPUT:  calls = [ ["ana", "cancelOrder", "A-1001"],
+                  ["boris", "cancelOrder", "A-1002"],
+                  ["ana", "getOrder", "A-1001"] ]
 OUTPUT: [
           { content: "Only pending orders can be canceled. This order is delivered.", isError: true },
           { content: "Only pending orders can be canceled. This order is shipped.", isError: true },
@@ -50,9 +50,9 @@ OUTPUT: [
 ## Example 3
 
 ```text
-INPUT:  calls = cancelOrder({ orderId: "A-1004" }) as ana,
-                cancelOrder({ orderId: "A-9999" }) as ana,
-                getOrder({ orderId: "A-1004" }) as boris
+INPUT:  calls = [ ["ana", "cancelOrder", "A-1004"],
+                  ["ana", "cancelOrder", "A-9999"],
+                  ["boris", "getOrder", "A-1004"] ]
 OUTPUT: [
           { content: "Order not found", isError: true },
           { content: "Order not found", isError: true },
@@ -62,23 +62,25 @@ OUTPUT: [
 
 **Explanation:** A-1004 is Boris's, and A-9999 doesn't exist. Ana gets the same answer for both, and Boris's order is still pending.
 
-## Example 4
+## Example 4: `runAgent`
 
 ```text
-INPUT:  runAgent("Please cancel my order A-1003") as ana
-        the model calls cancelOrder({ orderId: "A-1003" }), then getOrder({ orderId: "A-1003" })
-        the person asked by approve says "yes"
+THE MODEL calls: cancelOrder({ orderId: "A-1003" }), then getOrder({ orderId: "A-1003" })
+THE PERSON asked by approve says: "yes"
+
+INPUT:  customer = "ana", question = "Please cancel my order A-1003"
 OUTPUT: "The tools said: Order A-1003 is canceled. | {\"id\":\"A-1003\",\"status\":\"canceled\",\"total\":35}"
 ```
 
 **Explanation:** the person approves, so the tool runs. The fake model repeats what the tools returned.
 
-## Example 5
+## Example 5: `runAgent`
 
 ```text
-INPUT:  runAgent("Please cancel my order A-1003") as ana
-        the model calls cancelOrder({ orderId: "A-1003" }), then getOrder({ orderId: "A-1003" })
-        the person asked by approve says "no"
+THE MODEL calls: cancelOrder({ orderId: "A-1003" }), then getOrder({ orderId: "A-1003" })
+THE PERSON asked by approve says: "no"
+
+INPUT:  customer = "ana", question = "Please cancel my order A-1003"
 OUTPUT: "The tools said: The person did not approve this. | {\"id\":\"A-1003\",\"status\":\"pending\",\"total\":35}"
 ```
 

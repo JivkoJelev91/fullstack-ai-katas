@@ -15,8 +15,10 @@ Reading a document takes time, so the endpoint only checks it, puts it in a queu
 ## Example 1
 
 ```text
-INPUT:  queue = ["Old doc."]
-        POST /documents { "type": "text", "content": "Cats purr." }
+BEFORE the request:
+  queue = ["Old doc."]
+
+INPUT:  POST /documents { "type": "text", "content": "Cats purr." }
 OUTPUT: 202 { "position": 2 }
 ```
 
@@ -25,8 +27,10 @@ OUTPUT: 202 { "position": 2 }
 ## Example 2
 
 ```text
-INPUT:  queue = ["Old doc.", "Dogs bark."]
-        POST /documents { "type": "text", "content": "Birds sing." }
+BEFORE the request:
+  queue = ["Old doc.", "Dogs bark."]
+
+INPUT:  POST /documents { "type": "text", "content": "Birds sing." }
 OUTPUT: 202 { "position": 3 }
 ```
 
@@ -35,8 +39,10 @@ OUTPUT: 202 { "position": 3 }
 ## Example 3
 
 ```text
-INPUT:  queue = ["Old doc."]
-        POST /documents { "type": "video", "content": "Cats purr." }
+BEFORE the request:
+  queue = ["Old doc."]
+
+INPUT:  POST /documents { "type": "video", "content": "Cats purr." }
 OUTPUT: 415 {}
 ```
 
@@ -45,8 +51,10 @@ OUTPUT: 415 {}
 ## Example 4
 
 ```text
-INPUT:  queue = ["Old doc."]
-        POST /documents { "type": "text", "content": "Twenty-one characters" }
+BEFORE the request:
+  queue = ["Old doc."]
+
+INPUT:  POST /documents { "type": "text", "content": "Twenty-one characters" }
 OUTPUT: 413 {}
 ```
 
@@ -55,8 +63,10 @@ OUTPUT: 413 {}
 ## Example 5
 
 ```text
-INPUT:  queue = ["Old doc."]
-        POST /documents { "type": "text", "content": "Exactly twenty chars" }
+BEFORE the request:
+  queue = ["Old doc."]
+
+INPUT:  POST /documents { "type": "text", "content": "Exactly twenty chars" }
 OUTPUT: 202 { "position": 2 }
 ```
 
@@ -65,8 +75,10 @@ OUTPUT: 202 { "position": 2 }
 ## Example 6
 
 ```text
-INPUT:  queue = ["Old doc."]
-        POST /documents { "type": "video", "content": "Twenty-one characters" }
+BEFORE the request:
+  queue = ["Old doc."]
+
+INPUT:  POST /documents { "type": "video", "content": "Twenty-one characters" }
 OUTPUT: 415 {}
 ```
 

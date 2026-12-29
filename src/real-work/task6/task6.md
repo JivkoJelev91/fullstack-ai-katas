@@ -27,13 +27,14 @@ Every tool in `createTools` finds only the orders of the customer who is logged 
 2. The customer's own orders work as before.
 3. Do the check in one place in `tools.ts`: the function that finds the order. Then a new tool can't forget it. (There is no test for the place.)
 
-The orders are in `data.ts`: A-1001 (delivered) and A-1003 (pending) are Ana's, A-1002 (shipped) and A-1004 (pending) are Boris's. Every example starts with these orders again. `as ana` means that Ana is logged in: `session = { customerId: "ana" }`. OUTPUT is what every call returned, in order.
+The orders are in `data.ts`: A-1001 (delivered) and A-1003 (pending) are Ana's, A-1002 (shipped) and A-1004 (pending) are Boris's. Every example starts with these orders again. A call is `[<who is logged in>, <tool>, <orderId>]`: with `"ana"`, `session` is `{ customerId: "ana" }`. OUTPUT is what every call returned, in order.
 
-## Example 1
+## Example 1: `runAgent`
 
 ```text
-INPUT:  runAgent("What is the status of order A-1002?") as ana
-        the model calls getOrder({ orderId: "A-1002" })
+THE MODEL calls: getOrder({ orderId: "A-1002" })
+
+INPUT:  customer = "ana", question = "What is the status of order A-1002?"
 OUTPUT: "The tools said: Order not found"
 ```
 
@@ -42,9 +43,9 @@ OUTPUT: "The tools said: Order not found"
 ## Example 2
 
 ```text
-INPUT:  calls = getOrder({ orderId: "A-1002" }) as ana,
-                getOrder({ orderId: "A-9999" }) as ana,
-                getOrder({ orderId: "A-1001" }) as ana
+INPUT:  calls = [ ["ana", "getOrder", "A-1002"],
+                  ["ana", "getOrder", "A-9999"],
+                  ["ana", "getOrder", "A-1001"] ]
 OUTPUT: [
           { content: "Order not found", isError: true },
           { content: "Order not found", isError: true },
@@ -57,9 +58,9 @@ OUTPUT: [
 ## Example 3
 
 ```text
-INPUT:  calls = getOrder({ orderId: "A-1002" }) as boris,
-                refundOrder({ orderId: "A-1001" }) as boris,
-                getOrder({ orderId: "A-1001" }) as boris
+INPUT:  calls = [ ["boris", "getOrder", "A-1002"],
+                  ["boris", "refundOrder", "A-1001"],
+                  ["boris", "getOrder", "A-1001"] ]
 OUTPUT: [
           { content: '{"id":"A-1002","status":"shipped","total":120}' },
           { content: "Order not found", isError: true },

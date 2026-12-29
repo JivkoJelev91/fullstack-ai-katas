@@ -9,8 +9,7 @@ You changed the prompt; some examples that worked may now be broken (regressions
 ## Example 1
 
 ```text
-INPUT:  findRegressions(before, after)
-        before = [ { id: "e1", passed: true },
+INPUT:  before = [ { id: "e1", passed: true },
                    { id: "e2", passed: true },
                    { id: "e3", passed: false } ]
         after  = [ { id: "e3", passed: true },
@@ -25,8 +24,7 @@ OUTPUT: ["e2"]
 ## Example 2
 
 ```text
-INPUT:  findRegressions(before, after)
-        before = [{ id: "a", passed: true }, { id: "b", passed: true }]
+INPUT:  before = [{ id: "a", passed: true }, { id: "b", passed: true }]
         after  = [{ id: "b", passed: false }, { id: "a", passed: false }]
 OUTPUT: ["b", "a"]
 ```
@@ -36,8 +34,7 @@ OUTPUT: ["b", "a"]
 ## Example 3
 
 ```text
-INPUT:  findRegressions(before, after)
-        before = [{ id: "a", passed: true }, { id: "b", passed: true }, { id: "c", passed: true }]
+INPUT:  before = [{ id: "a", passed: true }, { id: "b", passed: true }, { id: "c", passed: true }]
         after  = [ { id: "a", passed: false },
                    { id: "b", passed: false },
                    { id: "c", passed: false } ]
@@ -49,9 +46,7 @@ OUTPUT: ["a", "b", "c"]
 ## Example 4
 
 ```text
-INPUT:  findRegressions(before, after)
-        before = [{ id: "a", passed: true }]
-        after  = [{ id: "a", passed: true }, { id: "b", passed: false }]
+INPUT:  before = [{ id: "a", passed: true }], after = [{ id: "a", passed: true }, { id: "b", passed: false }]
 OUTPUT: []
 ```
 
@@ -60,9 +55,7 @@ OUTPUT: []
 ## Example 5
 
 ```text
-INPUT:  findRegressions(before, after)
-        before = [{ id: "a", passed: false }]
-        after  = [{ id: "a", passed: false }]
+INPUT:  before = [{ id: "a", passed: false }], after = [{ id: "a", passed: false }]
 OUTPUT: []
 ```
 
@@ -71,9 +64,7 @@ OUTPUT: []
 ## Example 6
 
 ```text
-INPUT:  findRegressions(before, after)
-        before = [{ id: "a", passed: true }, { id: "b", passed: true }]
-        after  = [{ id: "b", passed: true }]
+INPUT:  before = [{ id: "a", passed: true }, { id: "b", passed: true }], after = [{ id: "b", passed: true }]
 OUTPUT: []
 ```
 
