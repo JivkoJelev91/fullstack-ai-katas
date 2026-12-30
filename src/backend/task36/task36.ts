@@ -60,14 +60,21 @@ export function createApp(db: PrismaClient): Express {
 
   // YOUR CODE: only inside this route.
   app.get("/conversations", async (_req, res) => {
+    const userId = res.locals.userId;
+
+    const user = await db.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
     // Ready: the conversations of the user, the newest first. It reads one table. Add the number of messages to it.
     const conversations = await db.conversation.findMany({
-      where: { userId: res.locals.userId },
+      where: { userId },
       orderBy: { id: "desc" },
-      select: { id: true, title: true },
+      select: { id: true, title: true, _count: { select: { messages: true } } },
     });
 
-    throw new Error("Not implemented: GET /conversations");
+    // Prisma gives { id, title, _count: { messages: 3 } }, the client gets { id, title, messages: 3 }.
+    return res.json(conversations.map(({ id, title, _count }) => ({ id, title, messages: _count.messages })));
   });
 
   return app;

@@ -19,5 +19,6 @@ export const INSTRUCTIONS = "Answer in one short sentence.";
 // ============================================================================
 
 export async function ask(question: string, model: LanguageModel): Promise<{ text: string; totalTokens: number | undefined }> {
-  throw new Error("Not implemented: ask");
+  const result = await generateText({ model, instructions: INSTRUCTIONS, prompt: question });
+  return { text: result.text, totalTokens: result.usage.totalTokens}
 }

@@ -50,8 +50,20 @@ export function createApp(db: PrismaClient): Express {
       return;
     }
 
-    // YOUR CODE: only here. Move the money and answer.
-    throw new Error("Not implemented: POST /transfers");
+    try {
+      await db.$transaction([
+        db.account.update({ where: { name: fromAccount }, data: { balance: { decrement: amount } } }),
+        db.account.update({ where: { name: toAccount }, data: { balance: { increment: amount } } }),
+      ]);
+      return res.status(201).send({
+        accounts: await readAccounts()
+      })
+    } catch {
+      return res.status(409).send({
+        "error": "Transfer failed",
+        accounts: await readAccounts()
+      })
+    }
   });
 
   return app;

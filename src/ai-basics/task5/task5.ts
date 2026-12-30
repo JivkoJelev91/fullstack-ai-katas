@@ -31,5 +31,20 @@ async function ask(llm: LLMClient, messages: ChatMessage[]): Promise<string> {
 }
 
 export async function askForTicket(question: string, llm: LLMClient): Promise<Ticket> {
-  throw new Error("Not implemented: askForTicket");
+  const messages: ChatMessage[] = [{ role: "user", content: question }];
+  const answer = await ask(llm, messages);
+
+  if (readTicket(answer)) {
+    return readTicket(answer)!; // ! = "not null here": the if above already checked it
+  } else {
+    const secondAnswer = await ask(llm, [
+      ...messages,
+      { role: "assistant", content: answer },
+      { role: "user", content: "That is not a ticket. Answer with JSON only." },
+    ]);
+    if (readTicket(secondAnswer)) {
+      return readTicket(secondAnswer)!;
+    }
+    throw new Error("The model did not answer with a ticket");
+  }
 }

@@ -40,7 +40,9 @@ export const canSee = (user: AuthUser, note: Note) =>
   note.ownerId === user.id || note.visibility === "team" || user.role === "admin";
 
 export function editStatus(user: AuthUser, note: Note): 200 | 403 | 404 {
-  throw new Error("Not implemented: editStatus");
+  if (!canSee(user, note)) return 404;
+  if (note.ownerId !== user.id && user.role !== "admin") return 403;
+  return 200;
 }
 
 export function createApp(initialNotes: Note[] = []): Express {

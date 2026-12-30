@@ -41,6 +41,11 @@ function hashPassword(password: string): string {
   return `${salt}:${scryptSync(password, salt, 32).toString("hex")}`;
 }
 
+// true only for a text that is not empty and not just spaces.
+function isFilled(value: unknown): value is string {
+  return typeof value === "string" && value.trim() !== "";
+}
+
 // db comes from the caller: ./server.ts (npm run dev:backend:32) or the tests in tests/backend/task32.test.ts.
 export function createApp(db: PrismaClient): Express {
   const app = express();
@@ -49,8 +54,24 @@ export function createApp(db: PrismaClient): Express {
   app.post("/users", async (req, res) => {
     const { email, password } = req.body ?? {};
 
-    // YOUR CODE: only here. Check the two values, save the user and answer. hashPassword(password) gives the passwordHash.
-    throw new Error("Not implemented: POST /users");
+    if (!isFilled(email) || !isFilled(password)) {
+      return res.status(400).send({ error: "email and password are required" });
+    }
+
+    try {
+      const user = await db.user.create({
+        data: { email, passwordHash: hashPassword(password) },
+      });
+      return res.status(201).send({ email: user.email });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        console.log(error.code); // → P2002
+        if (error.code === "P2002") {
+          return res.status(409).send({ error: "This email is taken" });
+        }
+      }
+      throw error;
+    }
   });
 
   return app;

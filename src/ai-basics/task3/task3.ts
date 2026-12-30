@@ -11,5 +11,16 @@ export interface SizedMessage {
 }
 
 export function fitHistory(messages: SizedMessage[], maxTokens: number): SizedMessage[] {
-  throw new Error("Not implemented: fitHistory");
+  const output: SizedMessage[] = [];
+  let messagesMaxTokens = 0;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const message = messages[i];
+    if (!message) continue;
+
+    messagesMaxTokens += message.tokens;
+    if (messagesMaxTokens > maxTokens) break;
+
+    output.unshift(message);
+  }
+  return output;
 }

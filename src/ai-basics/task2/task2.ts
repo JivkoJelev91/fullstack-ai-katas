@@ -17,6 +17,17 @@ export interface Price {
   output: number;
 }
 
+const TOKENS_PER_PRICE = 1_000_000; // prices are for 1 million tokens
+
 export function costByModel(calls: ModelCall[], prices: Record<string, Price>): Record<string, number> {
-  throw new Error("Not implemented: costByModel");
+  const costs: Record<string, number> = {};
+
+  for (const call of calls) {
+    const price = prices[call.model]!; // every model has a price
+    const inputCost = (call.inputTokens / TOKENS_PER_PRICE) * price.input;
+    const outputCost = (call.outputTokens / TOKENS_PER_PRICE) * price.output;
+    costs[call.model] = (costs[call.model] ?? 0) + inputCost + outputCost;
+  }
+
+  return costs;
 }

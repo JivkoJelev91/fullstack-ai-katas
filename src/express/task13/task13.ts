@@ -7,6 +7,7 @@
  * Keep the exported names and the createApp signature unchanged; the tests depend on them.
  */
 import express, { type Express } from "express";
+import z from "zod";
 
 export type Role = "member" | "admin";
 
@@ -26,6 +27,12 @@ export interface Note {
   /** ISO 8601 timestamp */
   updatedAt: string;
 }
+
+const NoteSchema = z.object({
+  title: z.string().trim().min(1).max(200).optional(),
+  body: z.string().max(10000).optional(),
+  visibility: z.enum(["private" , "team"]).optional(),
+});
 
 /** The logged-in users, by token. */
 export const USERS: Record<string, AuthUser> = {
@@ -57,7 +64,19 @@ export function createApp(initialNotes: Note[] = []): Express {
   });
 
   app.patch("/notes/:id", (req, res) => {
-    throw new Error("Not implemented: PATCH /notes/:id");
+    const currentNote = notes.find((note) => note.id === req.params.id);
+    if (!currentNote) return res.status(404).send({ error: "Note not found" });
+
+    const result = NoteSchema.safeParse(req.body);
+    if (!result.success) return res.status(400).send({ error: "Invalid input" });
+
+    // A field that was not sent keeps its old value.
+    const { title = currentNote.title, body = currentNote.body, visibility = currentNote.visibility } = result.data;
+    currentNote.title = title;
+    currentNote.body = body;
+    currentNote.visibility = visibility;
+    currentNote.updatedAt = new Date().toISOString();
+    return res.send(currentNote);
   });
 
   return app;

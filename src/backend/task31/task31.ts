@@ -45,7 +45,24 @@ export function createApp(db: PrismaClient): Express {
 
   // YOUR CODE: from here to `return app`. The user who asks: res.locals.userId
   app.get("/conversations", async (_req, res) => {
-    throw new Error("Not implemented: GET /conversations");
+    const userId = res.locals.userId;
+
+    const user = await db.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    const users = await db.conversation.findMany({
+      where: { userId },
+      orderBy: { id: "desc" },
+      select: { id: true, title: true },
+    });
+    return res.send(users);
+  });
+
+  // After all the routes: only a request that no route has answered gets here.
+  app.use((_req, res) => {
+    res.status(404).json({ error: "Route not found" });
   });
 
   return app;

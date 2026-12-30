@@ -63,8 +63,15 @@ export function createApp(db: PrismaClient): Express {
     }
     const userId: string = res.locals.userId;
 
-    // YOUR CODE: only here. Delete the conversation if it belongs to the user, and answer.
-    throw new Error("Not implemented: DELETE /conversations/:id");
+    const deleted = await db.conversation.deleteMany({ where: { id, userId } });
+    console.log(deleted)
+
+    if (deleted.count === 0) {
+      return res.status(404).send({ error: "Conversation not found", left: await countRows() });
+    }
+
+    return res.send({ 'left': await countRows()})
+
   });
 
   return app;

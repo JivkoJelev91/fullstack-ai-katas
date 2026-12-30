@@ -60,7 +60,18 @@ export function createApp(initialNotes: Note[] = []): Express {
   });
 
   app.get("/admin/stats", (req, res) => {
-    throw new Error("Not implemented: GET /admin/stats");
+    const user = res.locals.user as AuthUser;
+    if (user.role !== "admin") return res.status(403).json({ error: "Admins only" });
+
+    const counts = { private: 0, team: 0 };
+    const byOwner: Record<string, number> = {};
+
+    for (const note of notes) {
+      counts[note.visibility]++;
+      byOwner[note.ownerId] = (byOwner[note.ownerId] ?? 0) + 1;
+    }
+
+    return res.json({ totalNotes: notes.length, ...counts, byOwner });
   });
 
   return app;

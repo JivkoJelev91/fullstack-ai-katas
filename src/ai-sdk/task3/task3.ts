@@ -35,5 +35,19 @@ export async function askAboutOrder(
   model: LanguageModel,
   findOrder: (orderId: string) => Promise<Order>,
 ): Promise<string> {
-  throw new Error("Not implemented: askAboutOrder");
+  const getOrder = tool({
+    description: "Get an order by its id",
+    execute: async ({ orderId }) => findOrder(orderId),
+    inputSchema: z.object({
+      orderId: z.string(),
+    }),
+  });
+
+  const result = await generateText({
+    model,
+    prompt: question,
+    tools: { getOrder },
+    stopWhen: isStepCount(5),
+  });
+  return result.text;
 }

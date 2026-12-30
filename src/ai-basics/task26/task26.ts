@@ -18,5 +18,48 @@ export type Ask = (question: string) => Promise<string>;
 // ============================================================================
 
 export async function askAll(ask: Ask, questions: string[], limit: number): Promise<string[]> {
-  throw new Error("Not implemented: askAll");
+  const output: string[] = [];
+  let next = limit; // the first question that is not sent yet
+
+  // Sends one question and waits for its answer. Then there is a free place, so it sends the next one.
+  async function send(i: number): Promise<void> {
+    console.log("send  ", questions[i]);
+    output[i] = await ask(questions[i]!);
+    console.log("answer", output[i]);
+
+    if (next < questions.length) {
+      const following = next;
+      next++;
+      await send(following);
+    }
+  }
+
+  // Send the first `limit` questions together: no await before send.
+  const sent: Promise<void>[] = [];
+  for (let i = 0; i < questions.length; i++) {
+    if (i < limit) {
+      sent.push(send(i));
+    }
+  }
+
+  await Promise.all(sent);
+  return output;
 }
+
+// My first version: it sends the first `limit` questions together.
+//
+// export async function askAll(ask: Ask, questions: string[], limit: number): Promise<string[]> {
+//   // throw new Error("Not implemented: askAll");
+//   const output = [];
+//   for(let i = 0; i < questions.length; i++){
+//     if(i < limit){
+//       const answer = ask(questions[i]!);
+//       output.push(answer);
+//     }
+//
+//   }
+//
+//   console.log(output)
+//
+//
+// }

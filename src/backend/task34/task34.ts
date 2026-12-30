@@ -57,14 +57,27 @@ export function createApp(db: PrismaClient): Express {
     }
     const after = Number(req.query.after ?? 0);
 
+    if(!Number.isInteger(after) || after < 0){
+      return res.status(400).send({ 'error': 'After is not valid!'})
+    }
+
     const conversation = await db.conversation.findFirst({ where: { id: conversationId, userId: res.locals.userId } });
     if (!conversation) {
       res.status(404).json({ error: "Conversation not found" });
       return;
     }
 
-    // YOUR CODE: only here. Check `after`, read one page and answer with { messages, next }.
-    throw new Error("Not implemented: GET /conversations/:id/messages");
+    const rows  = await db.message.findMany({
+      where: { conversationId, id: { gt: after }},
+      orderBy: { id: 'asc' },
+      take: PAGE_SIZE,
+      select: { id: true, text: true}
+    })
+
+    const messages = rows.slice(0, PAGE_SIZE); // връщаме само 3
+    const next = rows.length > PAGE_SIZE ? messages[PAGE_SIZE - 1]?.id : null;
+
+    return res.send({ messages, next });
   });
 
   return app;

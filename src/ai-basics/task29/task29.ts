@@ -17,5 +17,21 @@ export type Ask = (question: string) => Promise<string>;
 // ============================================================================
 
 export async function askAll(ask: Ask, questions: string[], limit: number): Promise<string[]> {
-  throw new Error("Not implemented: askAll");
+
+  const group = [];
+  const output = [];
+  for(let i = 0; i <questions.length; i++){
+      const answer = ask(questions[i]!);
+      group.push(answer)
+      if(group.length === limit){
+        const answers = await Promise.all(group);
+        output.push(...answers)
+        group.length = 0;
+      }
+  }
+
+  const lastAnswers = await Promise.all(group);
+  output.push(...lastAnswers)
+
+  return output;
 }

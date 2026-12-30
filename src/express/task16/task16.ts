@@ -65,7 +65,21 @@ export function createApp(initialNotes: Note[] = []): Express {
   });
 
   app.delete("/notes/:id", (req, res) => {
-    throw new Error("Not implemented: DELETE /notes/:id");
+    const note = notes.find(note => note.id ===  req.params.id);
+    if(!note) return res.status(404).send({'error': 'Note not found'});
+    const status = editStatus(res.locals.user as AuthUser, note);
+    if (status !== 200) {
+      res
+        .status(status)
+        .json({ error: status === 403 ? "Not your note" : "Note not found" });
+      return;
+    }
+
+    const index = notes.findIndex(n => n.id === note.id);
+    notes.splice(index, 1);
+    
+    return res.status(204).send();
+
   });
 
   return app;

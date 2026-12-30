@@ -15,10 +15,16 @@ export const CreateConversationSchema = z.object({
 
 export function validateBody(schema: z.ZodType): RequestHandler {
   return (req, res, next) => {
-    // schema.safeParse(value) returns { success: true, data } or { success: false, error }.
-    // error.issues[i].path is the path of an invalid field, e.g. ["title"].
-    throw new Error("Not implemented: validateBody");
-  };
+
+    const result = schema.safeParse(req.body);
+    if (!result.success) {
+      const fields = result.error.issues.map(issue => issue.path[0])
+      return res.status(400).send({ error: "Invalid input", fields });
+    }
+
+    req.body = result.data;
+    next();
+ };
 }
 
 export function createApp(): Express {

@@ -20,9 +20,10 @@ export function createApp(answer: AsyncIterable<string>): Express {
     const send = (piece: string) =>
       res.write("data: " + JSON.stringify({ text: piece }) + "\n\n");
 
-    // YOUR CODE: only here.
-    throw new Error("Not implemented: POST /chat");
-
+    for await (const piece of answer) {
+      if (user.signal.aborted) break;
+      send(piece);
+    }
     res.end(); // closes the response
   });
 
