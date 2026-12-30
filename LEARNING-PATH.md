@@ -26,7 +26,7 @@
 
 | Тема | Какво ще можеш | Стъпки |
 | --- | --- | --- |
-| **[Claude Code 101](https://academy.claude.com/courses/claude-code-101)** | Външен курс на Anthropic (1.5 ч) за работа с Claude Code | само отметка в плана |
+| **[Claude Code 101](https://academy.claude.com/courses/claude-code-101)** | Външен курс на Anthropic (1.5 ч) за работа с Claude Code | 12 урока и тест, всеки с отметка в плана |
 | **Docker** | Пускаш целия проект с базата му с една команда, на всеки компютър (основата е в BACKEND-023) | DOCKER-001, DOCKER-002, DOCKER-003 |
 | **CI/CD** | GitHub сам пуска тестовете при всеки push и пуска онлайн само код, който минава | CICD-001, CICD-002, CICD-003 |
 | **Langfuse** | Виждаш на екран какво е направил моделът, колко е отнело и колко е струвало | LANGFUSE-001, LANGFUSE-002, LANGFUSE-003 |
