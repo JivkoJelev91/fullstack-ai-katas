@@ -174,6 +174,7 @@ details p { padding: 0 0 12px 24px }
 .part h3 .tick { color: var(--green); margin-right: 8px }
 .course { display: grid; gap: 16px; justify-items: start; margin-top: 24px }
 .course .btn { display: inline-flex; align-items: center; text-decoration: none }
+.course + .tasks { margin-top: 28px }
 .read { display: flex; gap: 12px; align-items: center; background: var(--mist); border-radius: 10px; padding: 12px 16px; font-weight: 600; cursor: pointer }
 
 .tasks { display: grid; gap: 12px }
@@ -297,7 +298,6 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   // Every theory part is ticked on its own. All parts ticked = the theory is read.
   // A renamed part keeps its old English title in `id`, so its tick stays.
   const partId = (stage, part) => `part-${stage.id}-${(part.id ?? part.h[1]).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
-  const courseId = (stage) => `course-${stage.id}`;
   const partIds = (stage) => (THEORY[stage.id]?.parts ?? []).map((part) => partId(stage, part));
   const oldRead = (stage) => done[theoryId(stage)] && !partIds(stage).some((id) => done[id]);
   const partRead = (stage, id) => Boolean(done[id] || oldRead(stage));
@@ -311,13 +311,12 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   const T = (bg, en) => (lang ? en : bg);
   const L = (value) => (Array.isArray(value) ? value[lang] : value);
   let tab = "theory";
-  const doneCount = (stage) => needed(stage).filter((id) => done[id]).length;
   // The route shows the same numbers as inside the stage: theory parts read, required tasks solved, questions answered.
   // The open stage has them as bars, every other stage as a tip on hover.
   const progressHtml = (stage) => {
     const parts = THEORY[stage.id] ? partIds(stage) : [];
     const must = stage.tasks.filter((task) => !task.extra);
-    const rows = stage.optional ? [] : [
+    const rows = stage.course ? [[T("Уроци", "Lessons"), must.filter((task) => done[task.id]).length, must.length]] : stage.optional ? [] : [
       [T("Теория", "Theory"), parts.filter((id) => partRead(stage, id)).length, parts.length],
       [T("Задачи", "Tasks"), must.filter((task) => done[task.id]).length, must.length],
       [T("Въпроси", "Questions"), quizRight(stage), quizOf(stage).length],
@@ -377,19 +376,20 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
         ? `<div>${T("Следваща задача", "Next task")}<b>${esc(L(step.task.title))}</b></div>${step.task.how ? "" : `<code>${esc(step.task.file)}</code>`}<div class="row">${step.task.how ? "" : runButton(step.task, true)}<button class="btn" data-go="${step.stage.id}" data-tab="tasks">${T("Виж в етапа", "See it in the stage")}</button></div>`
         : `<div>${T("Следваща стъпка", "Next step")}<b>${T("Теория", "Theory")}: ${esc(L(step.stage.name))}</b></div><div class="row"><button class="btn main" data-go="${step.stage.id}" data-tab="theory">${T("Прочети", "Read")}</button></div>`;
     $("route").innerHTML = STAGES.map((stage, i) => {
-      const total = needed(stage).length, ok = doneCount(stage);
-      const full = stage.course ? Boolean(done[courseId(stage)]) : total > 0 && ok === total;
+      const ids = stage.course ? stage.tasks.map((task) => task.id) : needed(stage);
+      const total = ids.length, ok = ids.filter((id) => done[id]).length;
+      const full = total > 0 && ok === total;
       const more = stage.more && !STAGES[i - 1].more ? `<p class="more"><b>${T("Допълнително", "Extras")}</b>${T("Полезни неща за след курса", "Useful things for after the course")}</p>` : "";
       return `${more}<button class="stop${full ? " full" : ""}" data-go="${stage.id}"${stage === current ? ' aria-current="true"' : ""}>
         <span class="dot" style="--p:${total ? (ok / total) * 100 : 0}"><i>${full ? "✓" : stage.more ? "+" : i + 1}</i></span><span class="name">${esc(L(stage.name))}</span>${progressHtml(stage)}</button>`;
     }).join("");
   }
 
-  // A stage with "course" is an outside course: only a link to it and a tick, no theory, tasks or questions.
+  // A stage with "course" is an outside course: a link to it and its lessons by section, each with a tick; no theory, tasks or questions.
   function courseHtml(stage) {
-    const id = courseId(stage);
-    return `<div class="course"><a class="btn main" href="${esc(stage.course)}" target="_blank" rel="noopener">${T("Отвори курса", "Open the course")}</a>
-      <label class="read"><input type="checkbox" id="${id}" data-done="${id}"${done[id] ? " checked" : ""}>${T("Минах курса", "I finished the course")}</label></div>`;
+    const groups = [...new Set(stage.tasks.map((task) => L(task.group)))];
+    return `<div class="course"><a class="btn main" href="${esc(stage.course)}" target="_blank" rel="noopener">${T("Отвори курса", "Open the course")}</a></div>
+      <div class="tasks">${groups.map((name) => `<h3>${esc(name)}</h3>${stage.tasks.filter((task) => L(task.group) === name).map(taskHtml).join("")}`).join("")}</div>`;
   }
 
   // examples.js: a short program for the part. The key is the part's id, like in partId.
@@ -458,7 +458,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
 
   function taskHtml(task) {
     return `<div class="task${done[task.id] ? " done" : ""}" id="task-${task.id}"><input type="checkbox" id="${task.id}" data-done="${task.id}"${done[task.id] ? " checked" : ""}>
-      <label for="${task.id}">${esc(L(task.title))}</label>${task.how ? `<p class="how">${rich(L(task.how))}</p>${task.example ? `<details class="run"><summary>${T("Пример", "Example")}</summary><pre tabindex="0">${esc(L(task.example))}</pre></details>` : ""}${learnedHtml(task)}</div>` : `<div class="meta">${task.id}, ${T("ниво", "level")} ${esc(task.level)}. ${T("Условие", "Spec")}: ${esc(task.file)}</div>${runButton(task)}${hintsHtml(task)}${learnedHtml(task)}${runHtml(task.id)}</div>`}`;
+      <label for="${task.id}">${esc(L(task.title))}</label>${task.how ? `<p class="how">${rich(L(task.how))}</p>${task.url ? `<p class="how"><a href="${esc(task.url)}" target="_blank" rel="noopener" aria-label="${T("Отвори урока", "Open the lesson")}: ${esc(L(task.title))}">${T("Отвори урока", "Open the lesson")}</a> · ${task.minutes} ${T("мин", "min")}</p>` : ""}${task.example ? `<details class="run"><summary>${T("Пример", "Example")}</summary><pre tabindex="0">${esc(L(task.example))}</pre></details>` : ""}${learnedHtml(task)}</div>` : `<div class="meta">${task.id}, ${T("ниво", "level")} ${esc(task.level)}. ${T("Условие", "Spec")}: ${esc(task.file)}</div>${runButton(task)}${hintsHtml(task)}${learnedHtml(task)}${runHtml(task.id)}</div>`}`;
   }
 
   // Hint 1, Hint 2...: each opens on click and shows one short hint from hints.js (no code).
