@@ -70,7 +70,7 @@ export function createApp(db: PrismaClient): Express {
     const rows  = await db.message.findMany({
       where: { conversationId, id: { gt: after }},
       orderBy: { id: 'asc' },
-      take: PAGE_SIZE,
+      take: PAGE_SIZE + 1,
       select: { id: true, text: true}
     })
 
