@@ -1454,7 +1454,12 @@ p50: 1 s, p95: 60 s`,
         "code": "# ADR-001: модел за класификатора / model for the classifier\nContext       ...\nOptions       таблицата / the table\nDecision      ... , $X на ден / per day\nConsequences  ... , преразгледай, когато / look again when ..."
       }
     ],
-    "videos": [],
+    "videos": [
+      {"id":"4UGyzRo8Dsk","title":"How to debug Node.js in Visual Studio Code","by":"JayMartMedia","minutes":10,"note":["За „От оплакване до причина“: истински бъг в Express API. Първо го търси с `console.log`, после спира кода с breakpoint и вижда грешната стойност. Задачи WORK-001, WORK-003 и WORK-006.","For “From a complaint to the cause”: a real bug in an Express API. First they look for it with `console.log`, then they stop the code at a breakpoint and see the wrong value. Tasks WORK-001, WORK-003 and WORK-006."]},
+      {"id":"k9Qdt23D_FA","title":"TDD helped me fix a major issue in my side project","by":"Web Dev Cody","minutes":6,"note":["За „Поправка с доказателство“: първо тест, който пада заради бъга, после поправката, докато мине. Задачи WORK-001, WORK-003 и WORK-004.","For “A fix with proof”: first a test that fails because of the bug, then the fix until it passes. Tasks WORK-001, WORK-003 and WORK-004."]},
+      {"id":"Q-kqm0AgJZ8","title":"Git bisect is insanely good (and so easy)","by":"Joshua Morony","minutes":4,"note":["За „Регресия: какво се промени?“: как да намериш commit-а, който е счупил нещо, като всеки път проверяваш средата на историята. Задача WORK-004.","For “A regression: what changed?”: how to find the commit that broke something by checking the middle of the history each time. Task WORK-004."]},
+      {"id":"vUFVxoV5y_I","title":"Broken Access Control Explained: OWASP Top 10 A01 Explained with Examples","by":"Aikido Security","minutes":7,"note":["За „Не разчитай на модела за сигурността“: сменяш номера в заявката и виждаш чужди данни. Същото става, ако инструментът на агента не проверява чий е записът. Без код, а последната минута е реклама на техния продукт. Задачи WORK-006 и WORK-002.","For “The model is not the boundary”: you change the number in the request and see someone else's data. The same happens when an agent's tool doesn't check whose record it is. No code, and the last minute advertises their own product. Tasks WORK-006 and WORK-002."]},
+    ],
     "traps": [
       [
         "Поправяш симптома, не причината: например сменяш prompt-а, когато грешни са данните, които моделът получава.",
