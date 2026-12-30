@@ -25,16 +25,5 @@ export interface Turn {
 // ============================================================================
 
 export async function chat(model: LanguageModel, history: Turn[], question: string): Promise<string> {
-  const messages: ModelMessage[] = history.map(turn => {
-    const role = turn.from === 'me' ? 'user' : 'assistant';
-    return { role, content: turn.text };
-  });
-  messages.push({ role: 'user', content: question });
-  const result = await generateText({
-    model,
-    instructions: INSTRUCTIONS,
-    messages,
-  });
-
-  return result.text;
+  throw new Error("Not implemented: chat");
 }

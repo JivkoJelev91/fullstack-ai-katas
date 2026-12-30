@@ -32,17 +32,6 @@ export function createModels(fast: LanguageModel, smart: LanguageModel): Models 
 // question: what the user asks.
 // ============================================================================
 
-export async function answer(
-  provider: Models,
-  question: string,
-): Promise<{ model: ModelName; text: string }> {
-  const model = question.length <= LONG_QUESTION ? "fast" : "smart";
-  const { text } = await generateText({
-    model: provider.languageModel(model),
-    prompt: question,
-  });
-  return {
-    model,
-    text,
-  };
+export async function answer(provider: Models, question: string): Promise<{ model: ModelName; text: string }> {
+  throw new Error("Not implemented: answer");
 }

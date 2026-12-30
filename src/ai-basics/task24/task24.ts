@@ -12,30 +12,6 @@ export interface Example {
   output: string;
 }
 
-export function buildMessages(
-  instructions: string,
-  examples: Example[],
-  question: string,
-): ChatMessage[] {
-  const messages: ChatMessage[] = [];
-  messages.push({
-    role: "system",
-    content: instructions,
-  });
-  for (const example of examples) {
-    messages.push({
-      role: "user",
-      content: example.input,
-    });
-    messages.push({
-      role: "assistant",
-      content: example.output,
-    });
-  }
-  messages.push({
-    role: "user",
-    content: question,
-  });
-
-  return messages;
+export function buildMessages(instructions: string, examples: Example[], question: string): ChatMessage[] {
+  throw new Error("Not implemented: buildMessages");
 }

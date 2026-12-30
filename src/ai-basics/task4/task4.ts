@@ -15,16 +15,6 @@ export const ticketSchema = z.object({
 
 export type Ticket = z.infer<typeof ticketSchema>;
 
-function tryParseJSONObject(jsonString: string): unknown {
-  try {
-    return JSON.parse(jsonString);
-  } catch {
-    return null;
-  }
-}
-
 export function readTicket(text: string): Ticket | null {
-  const json = text.replace("```json", "").replace("```", "");
-  const ticket = ticketSchema.safeParse(tryParseJSONObject(json));
-  return ticket.success ? ticket.data : null;
+  throw new Error("Not implemented: readTicket");
 }

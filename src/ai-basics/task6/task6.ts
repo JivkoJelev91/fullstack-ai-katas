@@ -7,11 +7,5 @@
  */
 // An AsyncIterable is read with: for await (const piece of pieces) { ... }
 export async function collectStream(pieces: AsyncIterable<string>): Promise<string[]> {
-  let str = '';
-  const output = [];
-  for await(const piece of pieces){
-    str += piece;
-    output.push(str);
-  }
-  return output;
+  throw new Error("Not implemented: collectStream");
 }

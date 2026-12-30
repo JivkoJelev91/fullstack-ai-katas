@@ -26,15 +26,5 @@ async function ask(model: LLMClient, question: string): Promise<string> {
 // ============================================================================
 
 export async function askAny(question: string, models: LLMClient[]): Promise<string> {
-  let err;
-  for(let i = 0; i < models.length; i++){
-    try {
-      return await ask(models[i]!, question)
-    }
-    catch(error){
-      err = error;
-    }
-  }
-
-  throw err;
+  throw new Error("Not implemented: askAny");
 }

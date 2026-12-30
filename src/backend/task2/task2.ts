@@ -5,7 +5,6 @@
  *
  * Keep the exported names and signatures unchanged; the tests depend on them.
  */
-import e from "express";
 import express, { type ErrorRequestHandler, type Express, type RequestHandler } from "express";
 
 /** An error that is safe to show to the client, with the HTTP status to use. */
@@ -44,11 +43,7 @@ export interface ConversationRepository {
 }
 
 export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
-  if (err instanceof AppError) {
-    res.status(err.status).json({ error: err.message });
-    return;
-  }
-  res.status(500).json({ error: "Internal server error" });
+  throw new Error("Not implemented: errorHandler");
 };
 
 // Everything below is done.

@@ -35,5 +35,5 @@ export async function withTimeout(text: string, answerAfterMs: number | null, ms
   const answer = askModel(text, answerAfterMs); // finishes with `text` after answerAfterMs ms (never if null)
   const timer = tooSlowAfter(ms); // fails with Error("Too slow") after ms ms
 
-  return await Promise.race([answer, timer]);
+  throw new Error("Not implemented: withTimeout");
 }

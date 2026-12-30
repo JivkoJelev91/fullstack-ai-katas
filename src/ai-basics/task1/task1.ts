@@ -7,20 +7,6 @@
  */
 import type { ChatMessage } from "../../ai/shared/llm";
 
-export function buildMessages(
-  systemPrompt: string,
-  history: ChatMessage[],
-  question: string,
-): ChatMessage[] {
-  return [
-    {
-      content: systemPrompt,
-      role: "system",
-    },
-    ...history,
-    {
-      content: question,
-      role: "user",
-    },
-  ];
+export function buildMessages(systemPrompt: string, history: ChatMessage[], question: string): ChatMessage[] {
+  throw new Error("Not implemented: buildMessages");
 }

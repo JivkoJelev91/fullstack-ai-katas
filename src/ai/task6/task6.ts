@@ -17,22 +17,5 @@ export interface Review {
 }
 
 export function splitForReview(fields: Record<string, Field>, minConfidence: number): Review {
-  const output: any = {
-    accepted: {},
-    check: [],
-  };
-
-  for(let key in fields){
-    const confidence = fields[key]?.confidence ?? 0;
-    const value = fields[key]?.value || null;
-
-    if(confidence >= minConfidence && !!value?.trim()){
-      output.accepted = { ...output.accepted, [key]: value };
-    }
-    else if(confidence < minConfidence || !value?.trim()){
-      output.check.push(key);
-    }
-  }
-  console.log(output)
-  return output;
+  throw new Error("Not implemented: splitForReview");
 }

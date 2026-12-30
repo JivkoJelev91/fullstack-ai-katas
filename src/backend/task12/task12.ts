@@ -9,8 +9,7 @@ import express, { type Express } from "express";
 import type { ChatMessage, LLMClient } from "../shared";
 
 export function buildChat(messages: ChatMessage[], content: string): ChatMessage[] {
-  messages.push({role: 'user', content})
-  return messages;
+  throw new Error("Not implemented: buildChat");
 }
 
 // Everything below is done, you don't write it. It is a real chat server that uses your buildChat:

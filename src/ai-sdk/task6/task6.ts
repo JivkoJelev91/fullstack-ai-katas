@@ -56,17 +56,6 @@ export async function askWithReport(
     tools: { getOrder: makeGetOrder(findOrder) },
     stopWhen: isStepCount(5),
   });
-  const toolsUsed = [];
 
-  for (const step of result.steps) {
-    const toolNames = step.toolCalls.map(tool => tool.toolName);
-    toolsUsed.push(...toolNames);
-  }
-
-  return {
-    text: result.text,
-    steps: result.steps.length,
-    toolsUsed,
-    totalTokens: result.usage.totalTokens,
-  };
+  throw new Error("Not implemented: askWithReport");
 }

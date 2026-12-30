@@ -14,7 +14,7 @@ export interface Conversation {
 }
 
 export function findMine(conversations: Conversation[], id: string, userId: string): Conversation | undefined {
-  return conversations.find(conv => conv.id === id && conv.userId === userId);
+  throw new Error("Not implemented: findMine");
 }
 
 // Everything below is done.
