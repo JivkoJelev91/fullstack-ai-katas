@@ -201,6 +201,8 @@ Workflow for every task: read the spec → open the starter file → implement �
 
 ## Големият проект (capstone)
 
+Проектът е в [capstone/](capstone/README.md), стъпките са в [PLAN.md](capstone/PLAN.md): `npm run project -- my-app` го копира до тази папка. Задачите в таблицата са по желание.
+
 | Task ID | Title | Level | Spec | Starter file (edit this) | Test command |
 | --- | --- | --- | --- | --- | --- |
 | BACKEND-024 | Capstone 1: Chat API | 2 | [task24.md](src/backend/task24/task24.md) | [src/backend/task24/task24.ts](src/backend/task24/task24.ts) | `npm run test:backend:24` |

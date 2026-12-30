@@ -1491,32 +1491,31 @@ p50: 1 s, p95: 60 s`,
     ],
     parts: [
       {
-        h: ["Сглобяваш всичко", "Putting it all together"],
-        tasks: ["BACKEND-024", "BACKEND-025"],
+        h: ["Свой проект от готов скелет", "Your own project from a ready skeleton"],
+        tasks: ["PROJECT-00", "BACKEND-024", "BACKEND-025"],
         pic: "app",
         p: [
-          "Тук няма нова идея. Сглобяваш парчетата от досегашните етапи в един истински backend: вход с токен, чужди данни → 404, проверка на входа, грешки на едно място, чат с модела, качване на документи, търсене само в твоите и отговор с цитати.\n\nВсяко правило в задачата идва от по-ранна задача и можеш да ползваш кода си от нея. Трудното е да подредиш нещата: кое се проверява първо и как се свързват отделните части. Затова започни с най-простия работещ endpoint и добавяй по едно правило, като пускаш тестовете след всяко.",
-          "There is no new idea here. You put the pieces from the earlier stages into one real backend: login with a token, other people's data → 404, input checks, errors in one place, chat with the model, document upload, search only in your own documents and an answer with citations.\n\nEvery rule in the task comes from an earlier task, and you can reuse your code from it. The hard part is the order: what is checked first and how the pieces talk to each other. So start with the simplest working endpoint and add one rule at a time, running the tests after each.",
+          "Проектът е **твое** приложение в отделно репо, не задача с тестове. Не го започваш от празна папка: в курса има скелет (`capstone/`), който тръгва с една команда. В него са екранът, сървърът, базата и мястото за модела, но само една готова функция. Тя е образец: по нея се вижда как една част минава от екрана до базата.\n\nРазликата със задачите е, че тук никой не ти дава имената и подредбата. Стъпките казват какво трябва да може приложението и как да го провериш. Парчетата вече си ги писал в курса и можеш да ползваш кода си.\n\nBACKEND-024 и BACKEND-025 са упражнения по желание: същият backend, но с точно условие и тестове. Проекта можеш да направиш и без тях.",
+          "The project is **your** app in its own repository, not a task with tests. You don't start it from an empty folder: the course has a skeleton (`capstone/`) that starts with one command. It has the screen, the server, the database and the place for the model, but only one finished function. That one is the example: it shows how one part goes from the screen to the database.\n\nThe difference from the tasks is that here nobody gives you the names and the structure. The steps say what the app must be able to do and how to check it. You already wrote the pieces in the course and can reuse your code.\n\nBACKEND-024 and BACKEND-025 are optional exercises: the same backend, but with an exact spec and tests. You can make the project without them.",
         ],
       },
       {
         id: "Guide: the order of building", h: ["Guide: в какъв ред се строи (walking skeleton)","Guide: the order of building (walking skeleton)"],
-        tasks: ["BACKEND-024","BACKEND-025"],
+        tasks: ["PROJECT-00"],
         p: [
-          "Най-честата грешка в голям AI проект е да почнеш от модела: първо красив чат, после се оказва, че няма права, нищо не се пази и не знаеш дали отговорите са добри. Добрият ред е обратният. Първо най-простото приложение, което работи **без** истински модел (нарича се **walking skeleton**), после вход и права, после записване на данните, и чак тогава слагаш модела и мериш дали е добър.\n\nВсяка стъпка завършва с нещо, което работи и има тестове. Не почваш следващата, докато предишната не минава. Така, ако нещо се счупи, знаеш, че е в последното, което си добавил.\n\nСтъпките са по-долу, всяка в своя част. При всяка има кратък пример. Той показва формата, а не готовото решение на задачата.",
-          "The most common mistake in a big AI project is to start from the model: first a pretty chat, then it turns out there are no rights, nothing is saved and you don't know whether the answers are good. The good order is the opposite. First the simplest app that works **without** a real model (it is called a **walking skeleton**), then login and permissions, then saving the data, and only then you add the model and measure whether it is good.\n\nEvery step ends with something that works and has tests. You don't start the next one until the previous one passes. So if something breaks, you know it is in the last thing you added.\n\nThe steps are below, each in its own part. Each has a short example. It shows the shape, not the finished solution of the task.",
+          "Най-честата грешка в голям AI проект е да почнеш от модела: първо красив чат, после се оказва, че няма права, нищо не се пази и не знаеш дали отговорите са добри. Добрият ред е обратният. Първо най-простото приложение, което работи **без** истински модел (нарича се **walking skeleton**), после вход и права, после записване на данните, и чак тогава слагаш модела и мериш дали е добър.\n\nВсяка стъпка завършва с нещо, което работи и има тестове. Не почваш следващата, докато предишната не минава. Така, ако нещо се счупи, знаеш, че е в последното, което си добавил.\n\nПървата стъпка тук вече е готова: това е скелетът. Останалите са в „Задачи“, а мислите зад тях са в частите по-долу. При всяка има кратък пример. Той показва формата, а не готовото решение.",
+          "The most common mistake in a big AI project is to start from the model: first a pretty chat, then it turns out there are no rights, nothing is saved and you don't know whether the answers are good. The good order is the opposite. First the simplest app that works **without** a real model (it is called a **walking skeleton**), then login and permissions, then saving the data, and only then you add the model and measure whether it is good.\n\nEvery step ends with something that works and has tests. You don't start the next one until the previous one passes. So if something breaks, you know it is in the last thing you added.\n\nThe first step is already done here: it is the skeleton. The rest are in \"Tasks\", and the thinking behind them is in the parts below. Each has a short example. It shows the shape, not the finished solution.",
         ],
-        code: `1. API без модел          / API without a model
-2. Сигурност              / Security
-3. Данни                  / Data
-4. Моделът                / The model
-5. Документи и търсене    / Documents and search
-6. Провери LLM-а (evals)  / Check the LLM (evals)
-7. Production             / Production`,
+        code: `готово / ready     екран, сървър, база, фалшив модел / screen, server, database, fake model
+Част 1 / Part 1    вход и права / login and rights
+Част 2 / Part 2    чат: пази се, показва се, на парчета, истински модел / chat: saved, shown, in pieces, a real model
+Част 3 / Part 3    документи, търсене, източник / documents, search, source
+Част 4 / Part 4    агент с одобрение / an agent with approval
+Част 5 / Part 5    20 въпроса, онлайн, README / 20 questions, online, README`,
       },
       {
-        id: "Step 1: the API, still without a model", h: ["Стъпка 1: API-то, още без модел (mock LLM)","Step 1: the API, still without a model (mock LLM)"],
-        tasks: ["BACKEND-024"],
+        id: "Step 1: the API, still without a model", h: ["API-то, още без модел (mock LLM)","The API, still without a model (mock LLM)"],
+        tasks: ["PROJECT-03", "BACKEND-024"],
         p: [
           "Започваш с endpoint-ите и техните правила: пътища, статуси, проверка на входа и грешки на едно място. Моделът засега е **фалшив**: функция, която винаги връща един и същ текст. Така пишеш и тестваш целия API, без да плащаш и без да чакаш.\n\nНай-напред направи `GET /health`, после един endpoint докрай с тестовете му и чак после следващия. Още от първия ден всяка грешка връща една и съща форма, `{ error }`. Ако го оставиш за после, накрая ще имаш пет различни форми.\n\n**Best practices:** проверявай входа на границата (Zod) и връщай `400`, преди да направиш каквото и да е друго. Името на модела, лимитите и текстовете дръж като константи на едно място.",
           "You start with the endpoints and their rules: paths, statuses, input checks and errors in one place. For now the model is **fake**: a function that always returns the same text. So you write and test the whole API without paying and without waiting.\n\nFirst make `GET /health`, then one endpoint to the end with its tests, and only then the next one. From the first day every error returns the same shape, `{ error }`. If you leave it for later, at the end you will have five different shapes.\n\n**Best practices:** check the input at the edge (Zod) and return `400` before you do anything else. Keep the model name, the limits and the texts as constants in one place.",
@@ -1528,8 +1527,8 @@ app.post("/conversations", ...)         → 400 { error } при лош вход
 app.use(errorHandler)                   → { error } за всичко / for everything`,
       },
       {
-        id: "Step 2: security", h: ["Стъпка 2: сигурност (authentication, authorization)","Step 2: security (authentication, authorization)"],
-        tasks: ["BACKEND-024"],
+        id: "Step 2: security", h: ["Сигурност (authentication, authorization)","Security (authentication, authorization)"],
+        tasks: ["PROJECT-01", "PROJECT-02", "BACKEND-024"],
         p: [
           "Преди да сложиш истински данни, ограничаваш достъпа. Всеки endpoint освен `/health` иска токен, иначе връща `401` („не си влязъл“). Проверката кой си се нарича **authentication**, а проверката какво можеш **authorization**. Всеки път, когато четеш разговор или документ, проверяваш **чий е**. Чужд разговор е `404`, а не `403`, за да не казваш, че съществува.\n\nПроверката на собственика е в заявката към данните, не по-късно в кода: „разговор с този id **и** този потребител“. Така не може да я забравиш в един от endpoint-ите. Тайните (ключове, пароли за базата) идват от environment variables (`process.env`), никога от кода.\n\n**Best practices:** ограничи дължината на всеки текст, който стига до модела (иначе някой ще ти прати цяла книга). Сложи rate limit (най-много N заявки за определено време) на endpoint-ите, които викат модела. Никога не логвай токени и лични данни.",
           "Before there is real data, you close the doors. Every endpoint except `/health` needs a token, otherwise it returns `401` (\"not logged in\"). The check who you are is called **authentication**, and the check what you may do is **authorization**. Every time you read a conversation or a document, you check **whose it is**. Someone else's conversation is `404`, not `403`, so you don't reveal that it exists.\n\nThe owner check is in the query for the data, not later in the code: \"a conversation with this id **and** this user\". So you can't forget it in one of the endpoints. Secrets (keys, database passwords) come from the environment (`process.env`), never from the code.\n\n**Best practices:** a length limit on every text that reaches the model (or someone will send you a book). Rate limits (at most N requests per period) on the endpoints that call the model. Never log tokens or personal data.",
@@ -1541,8 +1540,8 @@ content > 4000 знака / chars → 400, моделът не се вика / t
 find(conversationId, userId)    ← собственикът е в заявката / the owner is in the query`,
       },
       {
-        id: "Step 3: the data", h: ["Стъпка 3: данните (constraints, transactions)","Step 3: the data (constraints, transactions)"],
-        tasks: ["BACKEND-024"],
+        id: "Step 3: the data", h: ["Данните (constraints, transactions)","The data (constraints, transactions)"],
+        tasks: ["PROJECT-03", "BACKEND-024"],
         p: [
           "Сега решаваш какво се пази и как. Таблиците пазят правилата си сами: `NOT NULL`, `REFERENCES`, `UNIQUE`. Така и грешен код не може да запише лоши данни. Съобщенията имат ред (време или пореден номер), защото историята към модела трябва да е в правилния ред.\n\nКогато една операция пише на две места, например въпросът на потребителя и отговорът на модела, ползваш **транзакция**: или и двете, или нищо. Иначе при грешка на модела остава въпрос без отговор и следващото извикване праща счупена история.\n\n**Best practices:** викай модела **преди** да запишеш, а записваш само при успех. Списъците са на страници (курсор), не всичко наведнъж. Не променяй базата на ръка, а с **миграции**: файлове с промените в таблиците, които се пускат по ред.",
           "Now you decide what is kept and how. The tables keep their own rules: `NOT NULL`, `REFERENCES`, `UNIQUE`. So even wrong code can't write bad data. Messages have an order (a time or a sequence number), because the history for the model must be in the right order.\n\nWhen one operation writes to two places, for example the user's question and the model's answer, you use a **transaction**: both or nothing. Otherwise, when the model fails, a question without an answer is left and the next call sends a broken history.\n\n**Best practices:** call the model **before** you save, and save only on success. Lists are paged (a cursor), not everything at once. Don't change the database by hand but with **migrations**: files with the changes to the tables, run in order.",
@@ -1552,8 +1551,26 @@ find(conversationId, userId)    ← собственикът е в заявка�
 3. BEGIN; запиши въпроса и отговора / save the question and the answer; COMMIT`,
       },
       {
-        id: "Step 4: the real model", h: ["Стъпка 4: истинският модел (dependency inversion)","Step 4: the real model (dependency inversion)"],
-        tasks: ["BACKEND-024"],
+        id: "The chat screen", h: ["Екранът на чата (streaming UI)", "The chat screen (streaming UI)"],
+        tasks: ["PROJECT-04", "PROJECT-05"],
+        p: [
+          "Чатът изглежда като прост списък, но трудното е в това, че отговорът идва бавно и може да се провали. Затова първо изброй състоянията: зарежда, празно, моделът пише, спряно, грешка. За всяко решаваш какво вижда човекът и какво може да натисне.\n\nБраузърът чете отговора на парчета с `getReader()` и след всяко обновява текста. „Спри“ е `abort()` на същата заявка. Когато отговорът свърши, вземаш съобщенията отново от сървъра: така на екрана е точно това, което е записано.\n\n**Best practices:** при грешка върни текста на човека в полето. Смени ли разговора, спри четенето на стария, за да не се появи чужд отговор.",
+          "A chat looks like a simple list, but the hard part is that the answer comes slowly and can fail. So first list the states: loading, empty, the model is writing, stopped, error. For each one you decide what the person sees and what they can press.\n\nThe browser reads the answer in pieces with `getReader()` and updates the text after each one. \"Stop\" is `abort()` on the same request. When the answer ends, you take the messages from the server again: so the screen shows exactly what is saved.\n\n**Best practices:** on an error give the person's text back to the field. When the conversation changes, stop reading the old one, so that an answer from another conversation doesn't appear.",
+        ],
+        code: `const stop = new AbortController();   // stop.abort() → fetch и read хвърлят AbortError / fetch and read throw AbortError
+const response = await fetch("/api/poem", { method: "POST", signal: stop.signal });
+const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+
+let poem = "";
+while (true) {
+  const { done, value } = await reader.read();
+  if (done) break;
+  poem += value;                      // тук обновяваш екрана / here you update the screen
+}`,
+      },
+      {
+        id: "Step 4: the real model", h: ["Истинският модел (dependency inversion)","The real model (dependency inversion)"],
+        tasks: ["PROJECT-06", "BACKEND-024"],
         p: [
           "Чак сега сменяш фалшивия модел с истински. Кодът ти зависи само от твоя интерфейс (`LLMClient`), затова смяната е на едно място. Тестовете продължават да ползват фалшивия модел: бързи са, безплатни и винаги дават едно и също.\n\nОколо всяко извикване слагаш защитите от етап „Streaming и грешки“: `maxTokens`, timeout, повторение само при временни грешки (429 „твърде много заявки“ и 5xx, грешките на сървъра) и резервен модел. Ако моделът все пак падне, потребителят получава ясна грешка (`502`, „моделът не отговори“), а не заявка, която чака безкрайно.\n\n**Best practices:** записвай токените и времето на всяко извикване, защото това е цената ти. `temperature: 0` за всичко, което трябва да е точно. Системният prompt е константа в кода, не текст от потребителя.",
           "Only now you replace the fake model with a real one. Your code depends only on your interface (`LLMClient`), so the change is in one place. The tests keep using the fake model: they are fast, free and always give the same.\n\nAround every call you put the protections from the \"Streaming and errors\" stage: `maxTokens`, a timeout, a retry only for temporary errors (429 \"too many requests\" and 5xx, the server's errors) and a fallback model. If the model still fails, the user gets a clear error (`502`, \"the model didn't answer\"), not a request that waits forever.\n\n**Best practices:** record the tokens and the time of every call, because that is your cost. `temperature: 0` for everything that must be exact. The system prompt is a constant in the code, not text from the user.",
@@ -1564,8 +1581,8 @@ find(conversationId, userId)    ← собственикът е в заявка�
   пак грешка / still failing → резервен модел / fallback → 502`,
       },
       {
-        id: "Step 5: documents and search", h: ["Стъпка 5: документи и търсене (RAG)","Step 5: documents and search (RAG)"],
-        tasks: ["BACKEND-025"],
+        id: "Step 5: documents and search", h: ["Документи и търсене (RAG)","Documents and search (RAG)"],
+        tasks: ["PROJECT-07", "PROJECT-08", "PROJECT-09", "BACKEND-025"],
         p: [
           "Втората част на големия проект (capstone) добавя документи. Качването е бавна работа: разделяш текста на парчета, правиш embeddings и ги записваш. Потребителят не чака всичко това в заявката, затова документът първо е `processing`, а после `ready`.\n\nТърсенето **винаги** филтрира по собственика, вътре в заявката към базата, не след нея. Ако филтрираш след търсенето, първите 5 резултата може да са все чужди, и потребителят да не получи нищо, или по-лошо, да види чуждо. Отговорът цитира източниците си, за да може човек да провери.\n\n**Best practices:** ако търсенето не намери нищо достатъчно близко, кажи „не знам“, вместо да викаш модела без контекст. Пази id на парчето в цитата. Не пращай на модела повече парчета, отколкото трябва.",
           "The second part of the big project (the capstone) adds documents. Uploading is slow work: you split the text into chunks, make embeddings and save them. The user doesn't wait for all of that in the request, so a document is first `processing` and then `ready`.\n\nThe search **always** filters by the owner, inside the database query, not after it. If you filter after the search, the first 5 results can all be someone else's, and the user gets nothing, or worse, sees someone else's. The answer cites its sources, so a person can check.\n\n**Best practices:** if the search finds nothing close enough, say \"I don't know\" instead of calling the model without context. Keep the chunk id in the citation. Don't send the model more chunks than needed.",
@@ -1577,8 +1594,21 @@ POST /ask { question }
   → { answer, sources: [ { documentId, chunk } ] }`,
       },
       {
-        id: "Step 6: check the LLM", h: ["Стъпка 6: провери LLM-а (evals, baseline)","Step 6: check the LLM (evals, baseline)"],
-        tasks: ["BACKEND-024","BACKEND-025"],
+        id: "The agent in the project", h: ["Агентът: моделът предлага, човекът одобрява (human-in-the-loop)", "The agent: the model suggests, the person approves (human-in-the-loop)"],
+        tasks: ["PROJECT-10"],
+        p: [
+          "Инструментът за опасно действие **не го върши**. Той записва предложение в базата: какво, за кого и че чака. Екранът го показва като карта с два бутона. Чак когато човек одобри, обикновен endpoint върши работата.\n\nТака моделът няма как да изтрие нещо, дори да го излъже текст в документ. Кой е влязъл, инструментът знае от сесията: функцията, която прави инструментите, получава потребителя, а в полетата, които попълва моделът, потребител няма.\n\n**Best practices:** одобрението смени състоянието и свърши работата заедно, и то само ако предложението още чака. Така два бързи клика не я вършат два пъти.",
+          "The tool for a dangerous action **doesn't do it**. It saves a suggestion in the database: what, for whom and that it is waiting. The screen shows it as a card with two buttons. Only when a person approves, a plain endpoint does the work.\n\nSo the model can't delete anything, even when a text in a document fools it. The tool knows who is logged in from the session: the function that makes the tools gets the user, and the fields that the model fills in have no user in them.\n\n**Best practices:** the approval changes the state and does the work together, and only if the suggestion is still waiting. So two quick clicks don't do it twice.",
+        ],
+        code: `model:   sendGift({ to: "Bob" })     → { status: "waiting", id: 7 }   нищо не е пратено / nothing is sent
+screen:  [ Gift for Bob ]  Approve  Refuse
+Approve: POST /gifts/7/approve
+         waiting  → sent    200
+         sent     → sent    409   вторият клик / the second click`,
+      },
+      {
+        id: "Step 6: check the LLM", h: ["Провери LLM-а (evals, baseline)","Check the LLM (evals, baseline)"],
+        tasks: ["PROJECT-11"],
         p: [
           "Тестовете проверяват кода ти. Дали **отговорите на модела** са добри, проверяват evals. Събери малък списък, 20–50 истински въпроса, с очакван отговор или поне с правило, което казва кога отговорът е верен. Пусни го сега, преди да правиш промени, и запиши резултата. Това е началната ти точка, с която после сравняваш. Нарича се **baseline**.\n\nСлед всяка промяна на prompt-а, модела или търсенето пускаш същия списък и сравняваш: колко минаха, кои се счупиха, колко струва и колко трае. Промяна, която прави нещо по-лошо, не излиза.\n\n**Best practices:** проверявай и търсенето отделно (намери ли правилния документ), не само крайния отговор. Ползвай модел-съдия само за неща, които код не може да провери, и проверявай съдията на ръка от време на време.",
           "Tests check your code. Whether **the model's answers** are good is what evals check. Collect a small list, 20–50 real questions, with an expected answer or at least a rule that says when an answer is right. Run it now, before you make changes, and save the result. That is your starting point, which you compare with later. It is called the **baseline**.\n\nAfter every change of the prompt, the model or the search, you run the same list and compare: how many passed, which ones broke, what it cost and how long it took. A change that makes something worse doesn't ship.\n\n**Best practices:** check the search separately too (did it find the right document), not only the final answer. Use a model as a judge only for things code can't check, and check the judge by hand from time to time.",
@@ -1590,8 +1620,8 @@ POST /ask { question }
 след / after     44/50    0.88     $0.29    1150   → може да излезе / may ship`,
       },
       {
-        id: "Step 7: production", h: ["Стъпка 7: production (observability, LLMOps)","Step 7: production (observability, LLMOps)"],
-        tasks: ["BACKEND-024","BACKEND-025"],
+        id: "Step 7: production", h: ["Production (observability, LLMOps)","Production (observability, LLMOps)"],
+        tasks: ["PROJECT-12"],
         p: [
           "Накрая подготвяш приложението за истински потребители. Всяка заявка има id и лог с време, статус и токени, за да намериш какво се е случило, когато някой се оплаче. Личните данни (имейли, телефони) се скриват, преди да стигнат до модела или до лога.\n\nНастройките идват от environment variables и се проверяват при старта: ако липсва `DATABASE_URL`, приложението не тръгва, вместо да падне по-късно. Dockerfile прави приложението еднакво на твоя компютър и на сървъра. Нов модел или нов prompt пускаш първо на малка част от потребителите.\n\n**Best practices:** следи p95 (времето, под което са 95% от отговорите), не само средното. Слагай граница на разхода за ден. Пиши в README как се пуска и защо си избрал всяко нещо: това е и подготовката ти за интервюто.",
           "Last, you make the app ready for real people. Every request has an id and a log with time, status and tokens, so you can find what happened when someone complains. Personal data (emails, phones) is hidden before it reaches the model or the log.\n\nSettings come from the environment and are checked at start: if `DATABASE_URL` is missing, the app doesn't start, instead of failing later. A Dockerfile makes the app the same on your computer and on the server. A new model or a new prompt goes first to a small part of the users.\n\n**Best practices:** watch the p95 (the time under which 95% of the answers are), not only the average. Put a limit on the cost per day. Write in the README how to run it and why you chose each thing: that is also your interview preparation.",
@@ -1602,6 +1632,7 @@ DATABASE_URL is missing  → приложението не тръгва / the ap
       },
       {
         h: ["Как да разкажеш проекта", "How to present the project"],
+        tasks: ["PROJECT-13"],
         p: [
           "На интервю ще говориш най-дълго за този проект. По-важно е да обясниш **защо** си избрал нещо, отколкото колко функции има.\n\nЗапочни с четири изречения: какъв проблем решава, какво си направил, един важен избор и защо, и едно число като резултат. После чакай въпроси: те ще те водят към частите, които интересуват интервюиращия.",
           "In an interview you will talk about this project the longest. Explaining **why** you chose something matters more than how many features it has.\n\nStart with four sentences: what problem it solves, what you built, one important choice and why, and one number as a result. Then wait for questions: they will lead you to the parts the interviewer cares about.",
@@ -1753,10 +1784,10 @@ parts: [
       },
       {
         h: ["Покажи какво можеш: проектът онлайн", "Show what you can do: the project online"],
-        tasks: ["JOB-001", "JOB-002", "JOB-017", "JOB-003", "JOB-004", "JOB-005"],
+        tasks: ["JOB-006", "JOB-007"],
         p: [
-          "Задачите в плана ползват фалшив модел, а работодателят иска да види истинско приложение. Затова проектът от „Големият проект“ получава екран (чат със streaming и бутон „Спри“), истински модел с лимит за харчене, инструменти като агент и **число за качеството**: резултат от 20 въпроса преди и след едно подобрение.\n\nПусни го онлайн, така че всеки да го пробва за 1 минута, с лимит на въпросите, за да не ти изхарчат парите. README-то на английски отговаря на въпросите, преди да ги зададат: какво прави, как работи, как се мери.",
-          "The tasks in the plan use a fake model, but an employer wants to see a real app. So the project from \"The big project\" gets a screen (a streaming chat with a \"Stop\" button), a real model with a spending limit, tools like an agent, and **a number for quality**: a score on 20 questions before and after one improvement.\n\nPut it online so anyone can try it in 1 minute, with a limit on questions so nobody spends your money. The README in English answers the questions before they are asked: what it does, how it works, how it's measured.",
+          "Задачите в плана са с фалшив модел, а работодателят иска да види истинско приложение. Това е проектът ти от „Големият проект“: онлайн, с истински модел и с **число за качеството** преди и след едно подобрение.\n\nСложи линка към него най-отгоре в CV-то, в LinkedIn и в GitHub. Човекът от фирмата трябва да стигне до работещото приложение с един клик и да го пробва за минута.",
+          "The tasks in the plan have a fake model, but an employer wants to see a real app. That is your project from \"Capstone project\": online, with a real model and with **a number for quality** before and after one improvement.\n\nPut the link to it at the top of your CV, LinkedIn and GitHub. The person from the company must reach the working app with one click and try it in a minute.",
         ],
       },
       {

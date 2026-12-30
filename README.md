@@ -66,6 +66,10 @@ npm run typecheck    # optional: type-check src/ and tests/
 
 `npm run plan` starts a small server on your computer and opens http://127.0.0.1:4747. **Run** starts the tests of a task and shows the result, **Open** opens the task in VS Code (it needs the `code` command). Your ticks are kept in your browser. Leave the terminal open while you use the plan and stop it with Ctrl+C.
 
+### Your own project
+
+The last big step of the plan is your own app. `npm run project -- my-app` copies the skeleton from [capstone/](capstone/README.md) next to this folder: React, Express, Postgres and a place for the model, ready to run. Then follow its `PLAN.md`.
+
 ### Your solutions
 
 `main` has only the empty starter files. Solve the tasks in your own branch, so new tasks and fixes are easy to get:
