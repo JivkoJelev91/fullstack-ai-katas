@@ -276,6 +276,7 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
 <script src="stages.js"></script>
 <script src="theory.js"></script>
 <script src="examples.js"></script>
+<script src="more-examples.js"></script>
 <script src="highlight.js"></script>
 <script src="pictures.js"></script>
 <script src="learned.js"></script>
@@ -393,8 +394,9 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
 
   // examples.js: a short program for the part. The key is the part's id, like in partId.
   function exampleHtml(stage, part) {
-    const example = window.EXAMPLES[stage.id]?.[part.id ?? part.h[1]];
-    return example ? `<div class="example"><h4>${T("Пример с код", "Code example")}</h4><p>${rich(L(example.say))}</p><pre tabindex="0">${window.highlight(example.code, example.lang ?? "ts")}</pre></div>` : "";
+    const id = part.id ?? part.h[1];
+    const examples = [window.EXAMPLES[stage.id]?.[id], ...(window.MORE_EXAMPLES[stage.id]?.[id] ?? [])].filter(Boolean);
+    return examples.map((example, index) => `<div class="example"><h4>${T("Пример с код", "Code example")}${examples.length > 1 ? ` ${index + 1}` : ""}</h4><p>${rich(L(example.say))}</p><pre tabindex="0">${window.highlight(example.code, example.lang ?? "ts")}</pre></div>`).join("");
   }
   function theoryHtml(stage) {
     const theory = THEORY[stage.id];
@@ -624,7 +626,15 @@ input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(-
   // Run: works only in the installed desktop app, where the page may start the tests of this project.
   const FOLDER = "~/Desktop/AI-Engineer";
   let desktop = null, install = "unavailable";
+  // npm run plan: the page is served by scripts/plan.mjs, which starts the commands instead of the app.
+  const localPlan = { childProcess: { exec: async (command) => {
+    const response = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ command }) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    return result;
+  } } };
   const desktopReady = (async () => {
+    if (location.host === "127.0.0.1:4747") return void (desktop = localPlan);
     desktop = window.claude?.use ? await window.claude.use("desktop").catch(() => null) : null;
     if (desktop?.childProcess) desktop.app.dock.setIcon(drawIcon()).catch(() => {});
     else install = (await desktop?.install?.state().catch(() => null)) ?? "unavailable";

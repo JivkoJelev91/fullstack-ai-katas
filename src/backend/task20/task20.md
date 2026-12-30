@@ -4,11 +4,21 @@
 
 ## REQUIREMENT
 
-Before a risky step (send an e-mail, pay) an agent stops and waits for a person to approve it. The work is a list of `steps`, and `run` remembers how far it got: `run.next` is the index of the next step, `run.results` the results so far, `run.status` where it is. Write `continueRun(steps, run, approved)`: go on from step `run.next`, one step after another:
+Before a **risky** step (send an e-mail, pay) an agent stops and waits for a person to approve it. `run` remembers how far it got, so later it can go on from the same place.
 
-- The step is `risky` and `approved` is `false` → set `run.status = "waiting"` and return `run`. The step does not run.
-- Otherwise run it with `await step.execute()`, add its result to `run.results` and add 1 to `run.next`. If the step was risky, set `approved = false`: one approval is for one risky step only.
-- No steps are left → set `run.status = "done"` and return `run`.
+Write `continueRun(steps, run, approved)`. It goes on from the step `run.next`, one step after another, changes `run` and returns it:
+
+- The next step is risky and not approved → set `run.status` to `"waiting"` and stop before it.
+- Otherwise run it. One approval is for **one** risky step: after it the next risky step needs a new approval.
+- No steps are left → set `run.status` to `"done"`.
+
+## What you get
+
+- `steps`: all steps of the work. `step.risky` says if a person must approve it.
+- `run`: `run.next` is the index of the next step, `run.results` are the results so far, `run.status` is where the run is.
+- `approved`: `true` when a person has just approved the next risky step.
+
+Ready in the starter: `await runNextStep(steps, run)` runs the step `run.next`, adds its result to `run.results` and adds 1 to `run.next`.
 
 In the examples `result` is what `execute()` of the step gives, and `name` says what the step does.
 

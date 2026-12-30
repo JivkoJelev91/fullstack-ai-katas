@@ -4,70 +4,56 @@
 
 ## REQUIREMENT
 
-A trace is a tree of spans (OpenTelemetry): every model call and tool of an agent run, with its cost. Write `traceRun(tracer, steps)`:
+An agent run was slow or expensive. Which step was it? A **trace** shows it: the whole run is one **span**, and every step (a model call, a tool) is a smaller span inside it, with its cost. This is the format of OpenTelemetry, which tools like Langfuse and Datadog show as a tree.
 
-1. Start the span `agent.run` with `tracer.startActiveSpan("agent.run", async (span) => { ... })`. Spans started inside the callback become its children.
-2. For every step, in order, one after another: start a span with the step's `name`, set the attribute `step.kind` to the step's `kind`, `await step.run()`, set `cost.usd` to what it returned, and end the span.
-3. At the end set `cost.usd` on `agent.run` to the sum of the costs and end it.
-4. A step throws → its span and `agent.run` get `setStatus({ code: SpanStatusCode.ERROR })` and are ended, without `cost.usd`. The next steps don't run, and `traceRun` throws the same error.
+Write `traceRun(tracer, steps)`:
 
-`traceRun` returns nothing: its result is the trace.
+- The whole run is a span with the name `"agent.run"`.
+- Every step is a span **inside** it, with the step's name. Do its work with `await step.run()`, which gives the cost, and put the cost on the span as the attribute `"cost.usd"`.
+- The steps run in order, one after another.
+- Every span must be ended, otherwise it is not in the trace.
 
-In the examples `trace.ts` gives your function a tracer that records every span when it ends. A step is written `[name, kind, cost]`: its `run()` returns `cost`, or throws it if it is an `Error`; a fourth number makes `run()` wait that many ms first. It also checks that `traceRun` throws the error of the step; if not, you get an error that says so. OUTPUT is the trace: the ended spans, in the order they ended (`parent` is the name of the parent span).
+In this task every step works. What a failed step looks like is AIOPS-007.
+
+## What you get
+
+- `tracer`: makes the spans. How to use it is shown in the starter.
+- `steps`: what the agent does. Each one has a `name` and `run()`.
+
+In the examples a step is written `[name, cost]`: its `run()` gives `cost`. A third number makes `run()` wait that many milliseconds first. OUTPUT is the trace: the spans in the order they ended, and `parent` is the span they are inside. `traceRun` itself returns nothing.
 
 ## Example 1
 
 ```text
-INPUT:  steps = [ ["plan", "model", 0.25], ["getWeather", "tool", 0.5] ]
-OUTPUT: [ { name: "plan",       parent: "agent.run", attributes: { "step.kind": "model", "cost.usd": 0.25 }, error: false },
-          { name: "getWeather", parent: "agent.run", attributes: { "step.kind": "tool",  "cost.usd": 0.5 },  error: false },
-          { name: "agent.run",  parent: null,        attributes: { "cost.usd": 0.75 },                       error: false } ]
+INPUT:  steps = [ ["plan", 0.25], ["getWeather", 0.5] ]
+OUTPUT: [ { name: "plan", parent: "agent.run", attributes: { "cost.usd": 0.25 } },
+          { name: "getWeather", parent: "agent.run", attributes: { "cost.usd": 0.5 } },
+          { name: "agent.run", parent: null, attributes: {} } ]
 ```
 
-**Explanation:** the trace is the tree `agent.run` (0.75) → `plan` (0.25), `getWeather` (0.5). A child ends before its parent.
+**Explanation:** `plan` and `getWeather` are inside `agent.run`. It ends last, because it waits for its steps.
 
 ## Example 2
 
 ```text
-INPUT:  steps = [ ["plan", "model", 0.25], ["getWeather", "tool", Error("timeout")], ["answer", "model", 1] ]
-OUTPUT: [ { name: "plan",       parent: "agent.run", attributes: { "step.kind": "model", "cost.usd": 0.25 }, error: false },
-          { name: "getWeather", parent: "agent.run", attributes: { "step.kind": "tool" },                    error: true },
-          { name: "agent.run",  parent: null,        attributes: {},                                         error: true } ]
+INPUT:  steps = [ ["answer", 1] ]
+OUTPUT: [ { name: "answer", parent: "agent.run", attributes: { "cost.usd": 1 } },
+          { name: "agent.run", parent: null, attributes: {} } ]
 ```
 
-**Explanation:** `getWeather` threw, so `answer` didn't run; the failed step and `agent.run` are ERROR and have no `cost.usd`.
+**Explanation:** a run with one step is still two spans: the step and the whole run.
 
 ## Example 3
 
 ```text
-INPUT:  steps = [ ["answer", "model", 1] ]
-OUTPUT: [ { name: "answer",    parent: "agent.run", attributes: { "step.kind": "model", "cost.usd": 1 }, error: false },
-          { name: "agent.run", parent: null,        attributes: { "cost.usd": 1 },                    error: false } ]
+INPUT:  steps = [ ["search", 0.5, 20], ["answer", 0.25] ]
+OUTPUT: [ { name: "search", parent: "agent.run", attributes: { "cost.usd": 0.5 } },
+          { name: "answer", parent: "agent.run", attributes: { "cost.usd": 0.25 } },
+          { name: "agent.run", parent: null, attributes: {} } ]
 ```
 
-**Explanation:** there is one step, so the whole run costs as much as it: 1. `answer` ends first, and `agent.run` ends after it.
-
-## Example 4
-
-```text
-INPUT:  steps = [ ["search", "tool", 0.5, 20], ["answer", "model", 0.25] ]
-OUTPUT: [ { name: "search",    parent: "agent.run", attributes: { "step.kind": "tool",  "cost.usd": 0.5 },  error: false },
-          { name: "answer",    parent: "agent.run", attributes: { "step.kind": "model", "cost.usd": 0.25 }, error: false },
-          { name: "agent.run", parent: null,        attributes: { "cost.usd": 0.75 },                       error: false } ]
-```
-
-**Explanation:** `search` waits 20 ms. The steps run one after another, so `answer` starts and ends only after `search` has ended.
-
-## Example 5
-
-```text
-INPUT:  steps = [ ["plan", "model", Error("no key")], ["answer", "model", 1] ]
-OUTPUT: [ { name: "plan",      parent: "agent.run", attributes: { "step.kind": "model" }, error: true },
-          { name: "agent.run", parent: null,        attributes: {},                       error: true } ]
-```
-
-**Explanation:** the first step throws, so no step has a cost.
+**Explanation:** `search` waits 20 ms. `answer` starts only after it, so `search` ends first.
 
 ## See your logs
 
-Put `console.log` anywhere in `task6.ts`, then run `npm run try:aiops:6` (or open `task6.ts` and press **F5**). It runs Example 1 once and shows only your `console.log` (and the error, if one is thrown). For another example, add its number: `npm run try:aiops:6 2`.
+Put `console.log` anywhere in `task6.ts`, then run `npm run try:aiops:6` (or open `task6.ts` and press **F5**). It runs Example 1 once and shows your `console.log` and the trace (OUTPUT). For another example, add its number: `npm run try:aiops:6 2`.

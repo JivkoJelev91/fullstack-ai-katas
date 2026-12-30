@@ -4,24 +4,23 @@
 
 ## REQUIREMENT
 
-An agent connected to several MCP servers shows the model all tools in one list, each with its server's name in front (`mail__search`, `files__search`). `servers` is an object: server name → MCP `Client`. The example servers are in `servers.ts`.
+An agent can be connected to several MCP servers, and the model sees all their tools in one list. Two servers can have a tool with the same name: `search` in the mail and `search` in the files. So the name of the server goes in front of the name of the tool: `mail__search`, `files__search`.
 
-- `listAllTools(servers)`: for every server in order (`Object.entries`), every tool from `client.listTools()` as `{ name: "<server>__<tool>", description, parameters: <the tool's inputSchema> }`.
-- `callTool(servers, name, args)`: the part before the **first** `__` is the server, the rest is the tool. Call `client.callTool({ name: <tool>, arguments: args })` on that server and return `{ text, isError }`:
-  - `text`: the `text` of every item in the result's `content`, joined with `"\n"`.
-  - `isError`: `true` if the result has `isError: true`, else `false`.
-- A server that is not in `servers` → throw `Error("Unknown server: <server>")`.
+Write `listAllTools(servers)`. It returns all tools of all servers in one list: the servers in their order, and the tools of each server in the order the server gives them. Every tool is:
 
-In the examples `servers` is written as the list of the names: `["mail", "files"]` is `{ mail: <client of the mail server>, files: <client of the files server> }`. Their tools:
+- `name`: `<server>__<tool>`, with two underscores (`SEPARATOR` in the starter);
+- `description`: the same as in the server;
+- `parameters`: the tool's `inputSchema`.
 
-```text
-mail:  search({ word })      → "2 mails with <word>"
-files: search({ word })      → two texts: "report.txt" and "<word>.md"
-files: read_file({ path })   → "Contents of a.txt" for "a.txt", else "No file <path>" with isError: true
-db:    get__row({})          → "row 1"
-```
+Calling a tool from this list is MCP-008.
 
-## Example 1: `listAllTools`
+## What you get
+
+- `servers`: an object, name of the server → its MCP client. `await client.listTools()` asks the server which tools it has.
+
+In the examples `servers` is written as the list of the names: `["mail", "files"]` is `{ mail: <client of the mail server>, files: <client of the files server> }`. The servers are in `servers.ts`. `mail` has the tool `search`; `files` has `search` and `read_file`.
+
+## Example 1
 
 ```text
 INPUT:  servers = ["mail", "files"]
@@ -36,62 +35,36 @@ OUTPUT: [ { name: "mail__search", description: "Search the mail",
                           $schema: "https://json-schema.org/draft/2020-12/schema" } } ]
 ```
 
-**Explanation:** `parameters` is the tool's `inputSchema` as the server sends it.
+**Explanation:** one tool of `mail`, then two of `files`. Both servers have `search`, but the names are different now. `parameters` is the `inputSchema` as the server sends it.
 
-## Example 2: `callTool`
-
-```text
-INPUT:  servers = ["mail", "files"], name = "files__read_file", args = { path: "a.txt" }
-OUTPUT: { text: "Contents of a.txt", isError: false }
-```
-
-**Explanation:** the `files` server got the call `read_file` with `{ path: "a.txt" }`.
-
-## Example 3: `callTool`
+## Example 2
 
 ```text
-INPUT:  servers = ["mail", "files"], name = "mail__search", args = { word: "invoice" }
-OUTPUT: { text: "2 mails with invoice", isError: false }
+INPUT:  servers = ["files", "mail"]
+OUTPUT: [ { name: "files__search", description: "Search the files",
+            parameters: { type: "object", properties: { word: { type: "string" } }, required: ["word"],
+                          $schema: "https://json-schema.org/draft/2020-12/schema" } },
+          { name: "files__read_file", description: "Read a file",
+            parameters: { type: "object", properties: { path: { type: "string" } }, required: ["path"],
+                          $schema: "https://json-schema.org/draft/2020-12/schema" } },
+          { name: "mail__search", description: "Search the mail",
+            parameters: { type: "object", properties: { word: { type: "string" } }, required: ["word"],
+                          $schema: "https://json-schema.org/draft/2020-12/schema" } } ]
 ```
 
-**Explanation:** `mail` is the server and `search` is its tool, so the answer comes from the mail server.
+**Explanation:** the same servers in another order, so the tools of `files` come first.
 
-## Example 4: `callTool`
+## Example 3
 
 ```text
-INPUT:  servers = ["mail", "files"], name = "files__search", args = { word: "invoice" }
-OUTPUT: { text: "report.txt\ninvoice.md", isError: false }
+INPUT:  servers = ["mail"]
+OUTPUT: [ { name: "mail__search", description: "Search the mail",
+            parameters: { type: "object", properties: { word: { type: "string" } }, required: ["word"],
+                          $schema: "https://json-schema.org/draft/2020-12/schema" } } ]
 ```
 
-**Explanation:** both servers have `search`; this one goes to `files`. Its result has two texts, joined with a new line.
-
-## Example 5: `callTool`
-
-```text
-INPUT:  servers = ["mail", "files"], name = "files__read_file", args = { path: "b.txt" }
-OUTPUT: { text: "No file b.txt", isError: true }
-```
-
-**Explanation:** the tool answered with `isError: true`. It is passed on, not thrown.
-
-## Example 6: `callTool`
-
-```text
-INPUT:  servers = ["mail", "files"], name = "news__search", args = {}
-OUTPUT: throws Error("Unknown server: news")
-```
-
-**Explanation:** `servers` has only `mail` and `files`, so there is no server `news` to ask.
-
-## Example 7: `callTool`
-
-```text
-INPUT:  servers = ["db"], name = "db__get__row", args = {}
-OUTPUT: { text: "row 1", isError: false }
-```
-
-**Explanation:** split at the first `__` only: server `db`, tool `get__row`.
+**Explanation:** only one server. The name of the server is still in front.
 
 ## See your logs
 
-Put `console.log` anywhere in `task6.ts`, then run `npm run try:mcp:6` (or open `task6.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:mcp:6 2`.
+Put `console.log` anywhere in `task6.ts`, then run `npm run try:mcp:6` (or open `task6.ts` and press **F5**). It runs Example 1 once and shows only your `console.log` (and the error, if one is thrown). For another example, add its number: `npm run try:mcp:6 2`.

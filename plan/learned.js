@@ -364,13 +364,23 @@ window.LEARNED = {
   ],
   "AGENT-007": [
     [["Какво учи","What it teaches"],["Главен агент, който дава работа на помощници с чист контекст (subagents).","A main agent that gives work to helpers with a clean context (subagents)."]],
-    [["Как работи","How it works"],["Всеки помощник получава само своята задача и връща кратък доклад. Главният вижда само докладите и от тях прави отговора. Провален помощник не спира другите.","Every helper gets only its own task and returns a short report. The main agent sees only the reports and makes the answer from them. A failed helper doesn't stop the others."]],
+    [["Как работи","How it works"],["Всеки помощник получава само своята задача и връща кратък доклад. Главният вижда само докладите и от тях прави отговора.","Every helper gets only its own task and returns a short report. The main agent sees only the reports and makes the answer from them."]],
     [["Защо е важно","Why it matters"],["Така работят големите агенти, например Claude Code, когато търси в много файлове. Контекстът на главния остава малък, затова той не губи целта.","This is how big agents work, for example Claude Code when it searches many files. The main agent's context stays small, so it doesn't lose the goal."]],
+  ],
+  "AGENT-008": [
+    [["Какво учи","What it teaches"],["Един провален помощник не спира другите.","One failed helper doesn't stop the others."]],
+    [["Как работи","How it works"],["Всеки помощник се пази отделно. Който се провали, също връща доклад: какво е станало. Главният агент вижда и успехите, и провалите.","Every helper is guarded on its own. One that fails also returns a report: what happened. The main agent sees both the successes and the failures."]],
+    [["Защо е важно","Why it matters"],["При много помощници почти винаги някой се проваля. Така платената работа на другите не се губи, а човекът научава какво липсва, вместо да получи измислен отговор.","With many helpers one almost always fails. This way the paid work of the others is not lost, and the person learns what is missing instead of getting an invented answer."]],
   ],
   "BACKEND-019": [
     [["Какво учи","What it teaches"],["Опашка за бавна работа извън заявката.","A queue for slow work outside the request."]],
-    [["Как работи","How it works"],["Заявката само записва задачата и връща номера ѝ. Отделен работник взима най-старата, помни състоянието ѝ и при провал я пробва пак ограничен брой пъти.","The request only saves the job and returns its number. A separate worker takes the oldest one, remembers its state, and when it fails tries it again a limited number of times."]],
-    [["Защо е важно","Why it matters"],["Обработката на документи и дългите агенти работят така. Потребителят вижда „в процес“, а временна грешка не губи работата му.","Processing documents and long-running agents work this way. The user sees “in progress”, and a temporary error doesn't lose their work."]],
+    [["Как работи","How it works"],["Заявката само записва задачата и връща номера ѝ. Отделен работник взима най-старата и помни състоянието ѝ: чака, върви или е готова.","The request only saves the job and returns its number. A separate worker takes the oldest one and remembers its state: waiting, running or done."]],
+    [["Защо е важно","Why it matters"],["Обработката на документи и дългите агенти работят така. Потребителят вижда „в процес“, вместо да чака отворена заявка.","Processing documents and long-running agents work this way. The user sees “in progress” instead of waiting for an open request."]],
+  ],
+  "BACKEND-038": [
+    [["Какво учи","What it teaches"],["Нов опит за провалена работа, но с лимит.","Another try for failed work, but with a limit."]],
+    [["Как работи","How it works"],["Провалената работа отива в края на опашката, за да не бави другите. Броят се опитите и се пази последната грешка. След лимита работата остава отбелязана като провалена.","Failed work goes to the end of the queue, so it doesn't hold up the others. The tries are counted and the last error is kept. After the limit the work stays marked as failed."]],
+    [["Защо е важно","Why it matters"],["Временните грешки минават сами, без човек. Без лимит една счупена работа ще се върти вечно и ще харчи пари, а без записана грешка никой няма да разбере защо не е станала.","Temporary errors pass by themselves, without a person. Without a limit one broken job would go round forever and spend money, and without a saved error nobody would know why it failed."]],
   ],
   "AGENT-003": [
     [["Какво учи","What it teaches"],["Нов план след провал.","A new plan after a failure."]],
@@ -389,8 +399,13 @@ window.LEARNED = {
   ],
   "MCP-004": [
     [["Какво учи","What it teaches"],["Ресурси в MCP: данни за четене, всяко с адрес.","Resources in MCP: data to read, each with an address."]],
-    [["Как работи","How it works"],["Сървърът дава списък с адреси и съдържанието зад всеки от тях. Инструментът прави нещо по желание на модела, а ресурсът само се чете и обикновено приложението или човекът го избира.","The server gives a list of addresses and the content behind each one. A tool does something when the model wants it, while a resource is only read, and usually the app or the person chooses it."]],
+    [["Как работи","How it works"],["Един шаблон на адрес стига за всички данни от един вид, а сървърът дава съдържанието зад поискания адрес. Инструментът прави нещо по желание на модела, а ресурсът само се чете и обикновено приложението или човекът го избира.","One address template is enough for all data of one kind, and the server gives the content behind the address that was asked for. A tool does something when the model wants it, while a resource is only read, and usually the app or the person chooses it."]],
     [["Защо е важно","Why it matters"],["Така човек добавя файл или бележка към разговора с едно кликване. Разделянето на четене и действие прави и правата по-ясни.","This way a person adds a file or a note to the conversation with one click. Keeping reading and acting apart also makes the rights clearer."]],
+  ],
+  "MCP-007": [
+    [["Какво учи","What it teaches"],["Списък на ресурсите: какво изобщо може да се чете.","The list of resources: what can be read at all."]],
+    [["Как работи","How it works"],["Сървърът казва адреса и името на всеки ресурс, но не и съдържанието. Приложението показва имената, а съдържанието взима едва когато някой избере.","The server gives the address and the name of every resource, but not the content. The app shows the names and gets the content only when somebody picks one."]],
+    [["Защо е важно","Why it matters"],["Така се отваря списък с хиляди файлове, без да се четат всичките. Контекстът на модела остава малък и в него влиза само избраното.","This way a list of thousands of files opens without reading them all. The model's context stays small, and only what was picked goes in it."]],
   ],
   "MCP-005": [
     [["Какво учи","What it teaches"],["Готови промптове от сървъра.","Ready prompts from the server."]],
@@ -404,8 +419,13 @@ window.LEARNED = {
   ],
   "MCP-006": [
     [["Какво учи","What it teaches"],["Инструменти от няколко сървъра в един списък.","Tools from several servers in one list."]],
-    [["Как работи","How it works"],["Към името на всеки инструмент се добавя името на сървъра му. Така еднакви имена не се бият, а при извикване се знае на кой сървър да се прати.","The name of its server is added to the name of every tool. So equal names don't clash, and on a call it is known which server to send it to."]],
+    [["Как работи","How it works"],["Към името на всеки инструмент се добавя името на сървъра му. Така еднакви имена не се бият и моделът вижда всичко в един списък.","The name of its server is added to the name of every tool. So equal names don't clash, and the model sees everything in one list."]],
     [["Защо е важно","Why it matters"],["Истинските асистенти се свързват с поща, файлове и календар едновременно. Много инструменти обаче объркват модела и струват токени, затова се дават само нужните.","Real assistants connect to mail, files and a calendar at the same time. But many tools confuse the model and cost tokens, so only the needed ones are given."]],
+  ],
+  "MCP-008": [
+    [["Какво учи","What it teaches"],["Насочване на извикване към правилния сървър.","Sending a call to the right server."]],
+    [["Как работи","How it works"],["Името, което моделът пише, казва и сървъра, и инструмента. Агентът го разделя, намира връзката и праща собственото име на инструмента. Непознат сървър е ясна грешка.","The name the model writes says both the server and the tool. The agent splits it, finds the connection and sends the tool's own name. An unknown server is a clear error."]],
+    [["Защо е важно","Why it matters"],["Моделът понякога измисля имена. Ясната грешка се връща при него и той може да се поправи, а извикването не отива на грешно място.","The model sometimes makes up names. The clear error goes back to it and it can correct itself, and the call doesn't go to the wrong place."]],
   ],
   "BASIC-015": [
     [["Какво учи","What it teaches"],["Оценяване по категории: къде точно моделът е слаб.","Scoring by category: where exactly the model is weak."]],
@@ -507,15 +527,25 @@ window.LEARNED = {
     [["Как работи","How it works"],["Цялата работа е една голяма стъпка, а всяко извикване на модел или инструмент е по-малка вътре в нея. Всяка записва кога е започнала, колко е траяла и колко е струвала.","The whole run is one big step, and every model or tool call is a smaller one inside it. Each one records when it started, how long it took and what it cost."]],
     [["Защо е важно","Why it matters"],["Когато агентът е бавен или скъп, дървото показва коя стъпка е виновна. Общият стандарт OpenTelemetry позволява да го гледаш в различни програми.","When the agent is slow or expensive, the tree shows which step is to blame. The common standard OpenTelemetry lets you view it in different programs."]],
   ],
+  "AIOPS-007": [
+    [["Какво учи","What it teaches"],["Провалена стъпка в проследяването на агент.","A failed step in the trace of an agent."]],
+    [["Как работи","How it works"],["Стъпката се отбелязва като грешна и се затваря дори когато работата е прекъснала. Грешката продължава нагоре, затова и цялата работа е отбелязана като провалена.","The step is marked as failed and closed even when the work broke off. The error goes on up, so the whole run is marked as failed too."]],
+    [["Защо е важно","Why it matters"],["Точно провалените стъпки те интересуват най-много. Ако не се затворят, липсват в дървото. Ако грешката се скрие, агентът продължава, все едно всичко е наред.","The failed steps are exactly the ones you care about most. If they are not closed, they are missing in the tree. If the error is hidden, the agent goes on as if everything were fine."]],
+  ],
   "BACKEND-010": [
     [["Какво учи","What it teaches"],["Ключове за достъп: пази се отпечатък, а не самият ключ.","Access keys: you keep a fingerprint, not the key itself."]],
     [["Как работи","How it works"],["Отпечатъкът винаги е еднакъв за един и същ ключ, но от него ключът не може да се възстанови. При заявка се смята отпечатъкът на дадения ключ и се търси чий е.","The fingerprint is always the same for the same key, but the key can't be recovered from it. On a request the fingerprint of the given key is computed and its owner is looked up."]],
     [["Защо е важно","Why it matters"],["Ако базата изтече, крадецът няма ключове за ползване. Затова услугите показват ключа само веднъж, при създаването му. За пароли се ползва по-бавен метод, защото лесно се познават.","If the database leaks, the thief has no keys to use. That is why services show a key only once, when it is created. For passwords a slower method is used, because they are easy to guess."]],
   ],
   "BACKEND-008": [
-    [["Какво учи","What it teaches"],["JWT: подписана карта за вход, която сървърът проверява, без да пита базата.","JWT: a signed pass the server checks without asking the database."]],
+    [["Какво учи","What it teaches"],["JWT: как се прави подписана карта за вход.","JWT: how a signed pass is made."]],
     [["Как работи","How it works"],["Картата носи кой е човекът и докога важи. Подписът се прави с тайна, затова всяка промяна се вижда. Съдържанието обаче не е скрито и всеки може да го прочете.","The pass says who the person is and until when it is valid. The signature is made with a secret, so any change is visible. But the content is not hidden, and anyone can read it."]],
     [["Защо е важно","Why it matters"],["Така работи входът в повечето API-та. В истински проект се ползва готова библиотека, но който разбира устройството, знае защо срокът е кратък и защо вътре няма тайни.","This is how login works in most APIs. In a real project you use a ready library, but if you understand how it is built, you know why it expires soon and why there are no secrets inside."]],
+  ],
+  "BACKEND-037": [
+    [["Какво учи","What it teaches"],["Проверка на JWT: истинска ли е картата и важи ли още.","Checking a JWT: is the pass real and is it still valid."]],
+    [["Как работи","How it works"],["Сървърът прави подписа отново със своята тайна и го сравнява с получения. Ако някой е сменил и една буква, подписите са различни. После гледа срока. За нищо от това не пита базата.","The server makes the signature again with its secret and compares it with the one it got. If someone changed even one letter, the signatures are different. Then it looks at the expiry. It asks the database for none of this."]],
+    [["Защо е важно","Why it matters"],["Тази проверка стои пред всяка защитена заявка. Без нея всеки може да напише в картата, че е администратор. Сравнението е с постоянно време, за да не издава колко от подписа е познато.","This check stands before every protected request. Without it anyone can write in the pass that they are an administrator. The comparison takes the same time every time, so it doesn't give away how much of the signature was guessed."]],
   ],
   "AIOPS-003": [
     [["Какво учи","What it teaches"],["Едно извикване за много еднакви въпроси в един миг.","One call for many equal questions at the same moment."]],

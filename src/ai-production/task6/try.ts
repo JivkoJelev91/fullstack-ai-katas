@@ -1,12 +1,12 @@
-// Runs your function with one example from task6.md, without the tests. Only your console.log is shown (and the error, if one is thrown).
+// Runs your function with one example from task6.md, without the tests. Shows your console.log and the trace.
 // Example 1: F5 or npm run try:aiops:6   Example 2: npm run try:aiops:6 2   (for F5, change the number after tryExample)
 import { tryExample } from "../../ai-basics/try-helpers";
 import { spansOf } from "./trace";
 
+const show = async (trace: Promise<unknown>) => console.dir(await trace, { depth: null });
+
 await tryExample(1, {
-  1: () => spansOf([["plan", "model", 0.25], ["getWeather", "tool", 0.5]]),
-  2: () => spansOf([["plan", "model", 0.25], ["getWeather", "tool", new Error("timeout")], ["answer", "model", 1]]),
-  3: () => spansOf([["answer", "model", 1]]),
-  4: () => spansOf([["search", "tool", 0.5, 20], ["answer", "model", 0.25]]),
-  5: () => spansOf([["plan", "model", new Error("no key")], ["answer", "model", 1]]),
+  1: () => show(spansOf([["plan", 0.25], ["getWeather", 0.5]])),
+  2: () => show(spansOf([["answer", 1]])),
+  3: () => show(spansOf([["search", 0.5, 20], ["answer", 0.25]])),
 });

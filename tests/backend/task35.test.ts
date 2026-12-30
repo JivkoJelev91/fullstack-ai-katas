@@ -16,20 +16,21 @@ describe("BACKEND-035", () => {
     expect(response).toEqual({ status: 200, body: { left: { conversations: 1, messages: 2 } } });
   }, 20_000);
 
-  it("2. Example 2: u1 deletes the conversation of u2 → 404, nothing is deleted", async () => {
+  it("2. Example 2: u2 deletes the conversation of u1 → 404, nothing is deleted", async () => {
     const db = await chatDbOfTest([
-      { title: "Music", userId: "u1", messages: 1 },
-      { title: "Bank", userId: "u2", messages: 4 },
+      { title: "Recipes", userId: "u1", messages: 3 },
+      { title: "Travel", userId: "u1", messages: 2 },
     ]);
-    const response = await send(createApp(db), ["DELETE", "/conversations/2", { user: "u1" }]);
+    const response = await send(createApp(db), ["DELETE", "/conversations/2", { user: "u2" }]);
     expect(response).toEqual({ status: 404, body: { error: expect.any(String), left: { conversations: 2, messages: 5 } } });
   }, 20_000);
 
   it("3. Example 3: there is no conversation 9 → 404, nothing is deleted", async () => {
     const db = await chatDbOfTest([
-      { title: "Garden", userId: "u1", messages: 2 },
+      { title: "Recipes", userId: "u1", messages: 3 },
+      { title: "Travel", userId: "u1", messages: 2 },
     ]);
     const response = await send(createApp(db), ["DELETE", "/conversations/9", { user: "u1" }]);
-    expect(response).toEqual({ status: 404, body: { error: expect.any(String), left: { conversations: 1, messages: 2 } } });
+    expect(response).toEqual({ status: 404, body: { error: expect.any(String), left: { conversations: 2, messages: 5 } } });
   }, 20_000);
 });

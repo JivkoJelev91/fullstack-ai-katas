@@ -32,7 +32,6 @@ export function mainPrompt(question: string, reports: Report[]): string {
 // ============================================================================
 // YOUR CODE: only inside this function.
 // question: what the user wants. tasks: one for each subagent. llm: the model, for ask(llm, messages).
-// The message of an error: (error as Error).message
 // ============================================================================
 
 export async function delegate(question: string, tasks: string[], llm: LLMClient): Promise<string> {

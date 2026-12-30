@@ -4,25 +4,25 @@
 
 @host = http://localhost:3000
 
-### Both changes work (expect 201)
+### Example 1: both changes work (expect 201)
 POST {{host}}/transfers
 Content-Type: application/json
 
 {"fromAccount": "card","toAccount": "savings","amount":30}
 
-### The account that gets the money is locked (expect 409, the same accounts)
+### Example 2: the account that gets the money is locked (expect 409, the same accounts)
 POST {{host}}/transfers
 Content-Type: application/json
 
 {"fromAccount": "card","toAccount": "holiday","amount":60}
 
-### The account that gives the money is locked (expect 409, the same accounts)
+### Example 3: the account that gives the money is locked (expect 409, the same accounts)
 POST {{host}}/transfers
 Content-Type: application/json
 
 {"fromAccount": "holiday","toAccount": "card","amount":25}
 
-### Not enough money (expect 409, the same accounts)
+### Example 4: not enough money (expect 409, the same accounts)
 POST {{host}}/transfers
 Content-Type: application/json
 

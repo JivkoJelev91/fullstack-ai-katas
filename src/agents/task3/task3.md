@@ -4,12 +4,18 @@
 
 ## REQUIREMENT
 
-When a step fails, an agent makes a new plan that knows what went wrong. Write `runPlan(makePlan)`. `await makePlan(problem)` gives a plan: a list of steps. A step is a function: `await step()` gives a text, or throws.
+When a step fails, an agent doesn't go on blindly. It makes a **new plan** that knows what went wrong. Write `runPlan(makePlan)`:
 
-- Start with `await makePlan(null)` (no problem yet) and run its steps in order. Keep the result of every step that works.
-- A step throws → stop this plan (its later steps don't run), call `await makePlan(<the error's message>)` and run the new plan from its first step. The results you have stay.
-- At most 2 new plans, so `makePlan` is called at most 3 times. A step of the third plan throws → throw that error.
+- Get the first plan with `await makePlan(null)` (no problem yet) and run it.
+- A step fails → get a new plan with `await makePlan(<the error's message>)` and run it from its first step. The results you already have stay.
+- At most 2 new plans, so `makePlan` is called at most 3 times. The third plan fails too → throw its error.
 - All steps of a plan work → return all results.
+
+## What you get
+
+- `makePlan`: makes a plan, a list of steps. You give it the problem, or `null` the first time.
+
+Ready in the starter: `await runSteps(steps, results)` runs the steps of one plan in order and adds their results to `results`. It gives `null` when all of them worked. When a step fails, it stops there and gives the error.
 
 In the examples `plans` are the plans `makePlan` gives: the first for `null`, the second for the message of the first error, and so on. In a plan a text is a step that returns it, and an `Error` is a step that throws it. For a wrong problem `makePlan` gives a plan with one step that returns `makePlan got "<problem>"`, so you see the mistake in OUTPUT.
 

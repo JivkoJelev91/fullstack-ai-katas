@@ -9,4 +9,5 @@ await tryExample(1, {
   3: () => play([["Where?", "Sofia"]], [["a", "b", "a"], ["b"]]),
   4: () => play([["a", "ready"]], [["a"], ["a"]]),
   5: () => play([["Where?", "Sofia"]], [["a", "a", "a", "a", "a"]]),
+  6: () => play([["Where?", "Sofia"]], [["a", "a"], ["a"]], new Error("model is down")),
 });

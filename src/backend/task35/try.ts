@@ -15,14 +15,15 @@ await tryRequest(1, {
   },
   2: async () => {
     const db = await createPrismaChatDb([
-      { title: "Music", userId: "u1", messages: 1 },
-      { title: "Bank", userId: "u2", messages: 4 },
+      { title: "Recipes", userId: "u1", messages: 3 },
+      { title: "Travel", userId: "u1", messages: 2 },
     ]);
-    return send(createApp(db), ["DELETE", "/conversations/2", { user: "u1" }]);
+    return send(createApp(db), ["DELETE", "/conversations/2", { user: "u2" }]);
   },
   3: async () => {
     const db = await createPrismaChatDb([
-      { title: "Garden", userId: "u1", messages: 2 },
+      { title: "Recipes", userId: "u1", messages: 3 },
+      { title: "Travel", userId: "u1", messages: 2 },
     ]);
     return send(createApp(db), ["DELETE", "/conversations/9", { user: "u1" }]);
   },

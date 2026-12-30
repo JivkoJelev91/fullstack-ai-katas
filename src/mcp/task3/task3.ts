@@ -6,16 +6,38 @@
  * Keep the exported names and signatures unchanged; the tests depend on them.
  */
 import type { Client } from "@modelcontextprotocol/client";
-import type { AgentMessage, ToolChatModel } from "../../agents/shared/tool-chat";
+import type { AgentMessage, ToolCall, ToolChatModel, ToolSpec } from "../../agents/shared/tool-chat";
+
+// Ready: the agent loop from BASIC-013. It uses your two functions.
+export async function runAgent(question: string, model: ToolChatModel, client: Client): Promise<string> {
+  const tools = await getTools(client);
+  const messages: AgentMessage[] = [{ role: "user", content: question }];
+  while (true) {
+    const { message } = await model.chat({ messages, tools });
+    messages.push(message);
+    if (!message.toolCalls?.length) return message.content;
+    for (const call of message.toolCalls) {
+      messages.push({ role: "tool", toolCallId: call.id, content: await runTool(client, call) });
+    }
+  }
+}
 
 // ============================================================================
-// YOUR CODE: only inside this function.
-// const { tools } = await client.listTools();   every tool has name, description, inputSchema
-// const result = await client.callTool({ name, arguments: { ... } });
-// const { message } = await model.chat({ messages, tools });
-// A tool call has id, name and arguments. arguments is JSON text.
-// result.content[0].text is the text of a tool result (cast it: (result.content as Array<{ text: string }>)[0].text).
+// YOUR CODE: only inside getTools and runTool. This is how a client talks to its server, here with a tool "translate":
+//
+//   const { tools } = await client.listTools();
+//   // tools = [{ name: "translate", description: "Translate a word", inputSchema: { ... } }]
+//
+//   const result = await client.callTool({ name: "translate", arguments: { word: "cat" } });
+//   // result.content = [{ type: "text", text: "котка" }]
+//
+// For TypeScript: a description can be missing (tool.description ?? ""), and the content needs its type:
+//   const content = result.content as { text: string }[];
 // ============================================================================
-export async function runAgent(question: string, model: ToolChatModel, client: Client): Promise<string> {
-  throw new Error("Not implemented: runAgent");
+export async function getTools(client: Client): Promise<ToolSpec[]> {
+  throw new Error("Not implemented: getTools");
+}
+
+export async function runTool(client: Client, call: ToolCall): Promise<string> {
+  throw new Error("Not implemented: runTool");
 }

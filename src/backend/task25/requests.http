@@ -10,7 +10,7 @@ POST {{host}}/documents
 Authorization: Bearer ana-token
 Content-Type: application/json
 
-{ "title": "Cats", "content": "Cats sleep 16 hours a day.\n\nCats purr when happy." }
+{ "title": "Cats", "content": "Cats purr when happy.\n\nCats sleep 16 hours a day." }
 
 @id = d-1
 

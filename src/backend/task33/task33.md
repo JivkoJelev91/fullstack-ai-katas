@@ -22,9 +22,11 @@ The database refuses a change when the balance would go below 0, or when the acc
 ## Example 1
 
 ```text
-INPUT:  db = { accounts: { card: 100, savings: 50 } }
-        POST /transfers  { "fromAccount": "card", "toAccount": "savings", "amount": 30 }
-OUTPUT: 201 { "accounts": { "card": 70, "savings": 80 } }
+DATABASE before the request:
+  accounts = { card: 100, holiday: 40, savings: 50 }, locked = "holiday"
+
+INPUT:  POST /transfers  { "fromAccount": "card", "toAccount": "savings", "amount": 30 }
+OUTPUT: 201 { "accounts": { "card": 70, "holiday": 40, "savings": 80 } }
 ```
 
 **Explanation:** 30 is taken from the card and added to the savings. Both changes worked, so both stay.
@@ -32,19 +34,23 @@ OUTPUT: 201 { "accounts": { "card": 70, "savings": 80 } }
 ## Example 2
 
 ```text
-INPUT:  db = { accounts: { card: 200, holiday: 40 }, locked: "holiday" }
-        POST /transfers  { "fromAccount": "card", "toAccount": "holiday", "amount": 60 }
-OUTPUT: 409 { "error": "Transfer failed", "accounts": { "card": 200, "holiday": 40 } }
+DATABASE before the request:
+  accounts = { card: 100, holiday: 40, savings: 50 }, locked = "holiday"
+
+INPUT:  POST /transfers  { "fromAccount": "card", "toAccount": "holiday", "amount": 60 }
+OUTPUT: 409 { "error": "Transfer failed", "accounts": { "card": 100, "holiday": 40, "savings": 50 } }
 ```
 
-**Explanation:** the card has enough money, but nothing can be added to the locked holiday account. With a transaction the 60 are back in the card. Without one the card would have 140, the holiday account still 40, and 60 would be lost.
+**Explanation:** the card has enough money, but nothing can be added to the locked holiday account. With a transaction the 60 are back in the card. Without one the card would have 40, the holiday account still 40, and 60 would be lost.
 
 ## Example 3
 
 ```text
-INPUT:  db = { accounts: { card: 10, gift: 90 }, locked: "gift" }
-        POST /transfers  { "fromAccount": "gift", "toAccount": "card", "amount": 25 }
-OUTPUT: 409 { "error": "Transfer failed", "accounts": { "card": 10, "gift": 90 } }
+DATABASE before the request:
+  accounts = { card: 100, holiday: 40, savings: 50 }, locked = "holiday"
+
+INPUT:  POST /transfers  { "fromAccount": "holiday", "toAccount": "card", "amount": 25 }
+OUTPUT: 409 { "error": "Transfer failed", "accounts": { "card": 100, "holiday": 40, "savings": 50 } }
 ```
 
 **Explanation:** now the locked account is the one that gives the money. Nothing can be taken from it, so the card must not get 25 either.
@@ -52,12 +58,14 @@ OUTPUT: 409 { "error": "Transfer failed", "accounts": { "card": 10, "gift": 90 }
 ## Example 4
 
 ```text
-INPUT:  db = { accounts: { card: 15, savings: 300 } }
-        POST /transfers  { "fromAccount": "card", "toAccount": "savings", "amount": 20 }
-OUTPUT: 409 { "error": "Transfer failed", "accounts": { "card": 15, "savings": 300 } }
+DATABASE before the request:
+  accounts = { card: 100, holiday: 40, savings: 50 }, locked = "holiday"
+
+INPUT:  POST /transfers  { "fromAccount": "card", "toAccount": "savings", "amount": 500 }
+OUTPUT: 409 { "error": "Transfer failed", "accounts": { "card": 100, "holiday": 40, "savings": 50 } }
 ```
 
-**Explanation:** the card has only 15, and its balance can't go below 0. The savings must not get 20 either.
+**Explanation:** the card has only 100, and its balance can't go below 0. The savings must not get 500 either.
 
 ## See your logs
 
@@ -65,11 +73,11 @@ Put `console.log` anywhere in `task33.ts` and press F5, or run `npm run try:back
 
 ## Try it by hand
 
-This is not a second INPUT/OUTPUT: it is the same app on a real port, with three accounts: `card` 100, `savings` 50 and `holiday` 40 (locked). Run `npm run dev:backend:33` and send the requests in `requests.http`. The database is in memory: nothing to install. Every request starts again from these accounts, so the same request always gives the same response.
+These are the four examples on a real port, with the same database and the same responses. Run `npm run dev:backend:33` and send the requests in `requests.http`. Every request starts again from the database of the examples, so the same request always gives the same response.
 
 | Request you send | Response you get |
 |---|---|
-| `POST http://localhost:3000/transfers`, `{ "fromAccount": "card", "toAccount": "savings", "amount": 30 }` | `201 { "accounts": { "card": 70, "holiday": 40, "savings": 80 } }` |
-| `POST http://localhost:3000/transfers`, `{ "fromAccount": "card", "toAccount": "holiday", "amount": 60 }` | `409 { "error": "...", "accounts": { "card": 100, "holiday": 40, "savings": 50 } }` (locked) |
-| `POST http://localhost:3000/transfers`, `{ "fromAccount": "holiday", "toAccount": "card", "amount": 25 }` | `409`, the same accounts (locked) |
-| `POST http://localhost:3000/transfers`, `{ "fromAccount": "card", "toAccount": "savings", "amount": 500 }` | `409`, the same accounts (not enough money) |
+| `POST http://localhost:3000/transfers`, `{ "fromAccount": "card", "toAccount": "savings", "amount": 30 }` (Example 1) | `201 { "accounts": { "card": 70, "holiday": 40, "savings": 80 } }` |
+| `POST http://localhost:3000/transfers`, `{ "fromAccount": "card", "toAccount": "holiday", "amount": 60 }` (Example 2) | `409 { "error": "Transfer failed", "accounts": { "card": 100, "holiday": 40, "savings": 50 } }` |
+| `POST http://localhost:3000/transfers`, `{ "fromAccount": "holiday", "toAccount": "card", "amount": 25 }` (Example 3) | `409 { "error": "Transfer failed", "accounts": { "card": 100, "holiday": 40, "savings": 50 } }` |
+| `POST http://localhost:3000/transfers`, `{ "fromAccount": "card", "toAccount": "savings", "amount": 500 }` (Example 4) | `409 { "error": "Transfer failed", "accounts": { "card": 100, "holiday": 40, "savings": 50 } }` |

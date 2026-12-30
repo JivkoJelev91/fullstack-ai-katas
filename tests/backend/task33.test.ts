@@ -8,26 +8,26 @@ import { send } from "../support/send";
 
 describe("BACKEND-033", () => {
   it("1. Example 1: 30 from the card to the savings → 201, both balances change", async () => {
-    const db = await accountsDbOfTest({ accounts: { card: 100, savings: 50 } });
+    const db = await accountsDbOfTest({ accounts: { card: 100, holiday: 40, savings: 50 }, locked: "holiday" });
     const response = await send(createApp(db), ["POST", "/transfers", { body: { fromAccount: "card", toAccount: "savings", amount: 30 } }]);
-    expect(response).toEqual({ status: 201, body: { accounts: { card: 70, savings: 80 } } });
+    expect(response).toEqual({ status: 201, body: { accounts: { card: 70, holiday: 40, savings: 80 } } });
   }, 20_000);
 
-  it("2. Example 2: the account that gets the money is locked → 409, the card keeps its 200", async () => {
-    const db = await accountsDbOfTest({ accounts: { card: 200, holiday: 40 }, locked: "holiday" });
+  it("2. Example 2: the account that gets the money is locked → 409, the card keeps its 100", async () => {
+    const db = await accountsDbOfTest({ accounts: { card: 100, holiday: 40, savings: 50 }, locked: "holiday" });
     const response = await send(createApp(db), ["POST", "/transfers", { body: { fromAccount: "card", toAccount: "holiday", amount: 60 } }]);
-    expect(response).toEqual({ status: 409, body: { error: expect.any(String), accounts: { card: 200, holiday: 40 } } });
+    expect(response).toEqual({ status: 409, body: { error: expect.any(String), accounts: { card: 100, holiday: 40, savings: 50 } } });
   }, 20_000);
 
   it("3. Example 3: the account that gives the money is locked → 409, the card gets nothing", async () => {
-    const db = await accountsDbOfTest({ accounts: { card: 10, gift: 90 }, locked: "gift" });
-    const response = await send(createApp(db), ["POST", "/transfers", { body: { fromAccount: "gift", toAccount: "card", amount: 25 } }]);
-    expect(response).toEqual({ status: 409, body: { error: expect.any(String), accounts: { card: 10, gift: 90 } } });
+    const db = await accountsDbOfTest({ accounts: { card: 100, holiday: 40, savings: 50 }, locked: "holiday" });
+    const response = await send(createApp(db), ["POST", "/transfers", { body: { fromAccount: "holiday", toAccount: "card", amount: 25 } }]);
+    expect(response).toEqual({ status: 409, body: { error: expect.any(String), accounts: { card: 100, holiday: 40, savings: 50 } } });
   }, 20_000);
 
   it("4. Example 4: not enough money in the card → 409, the savings get nothing", async () => {
-    const db = await accountsDbOfTest({ accounts: { card: 15, savings: 300 } });
-    const response = await send(createApp(db), ["POST", "/transfers", { body: { fromAccount: "card", toAccount: "savings", amount: 20 } }]);
-    expect(response).toEqual({ status: 409, body: { error: expect.any(String), accounts: { card: 15, savings: 300 } } });
+    const db = await accountsDbOfTest({ accounts: { card: 100, holiday: 40, savings: 50 }, locked: "holiday" });
+    const response = await send(createApp(db), ["POST", "/transfers", { body: { fromAccount: "card", toAccount: "savings", amount: 500 } }]);
+    expect(response).toEqual({ status: 409, body: { error: expect.any(String), accounts: { card: 100, holiday: 40, savings: 50 } } });
   }, 20_000);
 });

@@ -7,6 +7,5 @@ import { delegate } from "./task7";
 await tryExample(1, {
   1: () => delegate(question, ["Find a flight", "Find a hotel"], realOr(llm)),
   2: () => delegate(question, ["Find a hotel"], realOr(llm)),
-  3: () => delegate(question, ["Find a flight", "Find a museum", "Find a hotel"], realOr(llm)),
-  4: () => delegate(question, ["Find a slow train", "Find a hotel"], realOr(llm)),
+  3: () => delegate(question, ["Find a slow train", "Find a hotel"], realOr(llm)),
 });

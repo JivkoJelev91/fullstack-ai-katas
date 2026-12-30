@@ -2,11 +2,19 @@
 // You don't change this file.
 import { createQueue, type Job, type JobHandler } from "./task19";
 
-export type Call = ["enqueue", string, string] | ["get", string] | ["runNext"] | ["runAll"];
+export type Call = ["enqueue", string, string] | ["get", string] | ["runNext"];
+
+/** The handler of Examples 1-3: the work is done at once. */
+const works: JobHandler = async () => {};
+
+/** Example 4: saves the status that the job has while it runs. */
+export async function savesStatus(job: Job): Promise<void> {
+  job.payload = `it was ${job.status}`;
+}
 
 /** `get` with "A" means the id of the job whose payload is "A". A job is copied at the moment it is returned. */
-export async function play(handler: JobHandler, options: { maxAttempts?: number }, calls: Call[]): Promise<unknown[]> {
-  const queue = createQueue(handler, options);
+export async function play(calls: Call[], handler: JobHandler = works): Promise<unknown[]> {
+  const queue = createQueue(handler);
   const ids = new Map<string, string>();
   const out: unknown[] = [];
   for (const call of calls) {
@@ -15,24 +23,7 @@ export async function play(handler: JobHandler, options: { maxAttempts?: number 
       ids.set(call[2], job.id);
       out.push(structuredClone(job));
     } else if (call[0] === "get") out.push(structuredClone(queue.get(ids.get(call[1]) ?? call[1])));
-    else if (call[0] === "runNext") out.push(await queue.runNext());
-    else out.push(await queue.runAll());
+    else out.push(await queue.runNext());
   }
   return out;
-}
-
-/** Example 1: throws the first time it gets job A. */
-export function failsOnceForA(): JobHandler {
-  let failed = false;
-  return async (job: Job) => {
-    if (job.payload === "A" && !failed) {
-      failed = true;
-      throw new Error("temporary failure");
-    }
-  };
-}
-
-/** Example 4: works only when the job's status is "running" while it runs. */
-export async function checksRunning(job: Job): Promise<void> {
-  if (job.status !== "running") throw new Error(`status was ${job.status}`);
 }

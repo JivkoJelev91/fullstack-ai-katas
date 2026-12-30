@@ -9,10 +9,10 @@ One agent that does everything fills its context with details: 50 flights, 40 ho
 Write `delegate(question, tasks, llm)`:
 
 1. For every task ask the model with a **new** messages array that has only one message: `{ role: "user", content: task }`. This is the subagent.
-2. Collect one report for every task, in the order of `tasks`: `{ task, answer }`. If the model throws for a task, its answer is `"failed: <the error's message>"` and the other tasks still get their answers.
+2. Collect one report for every task, in the order of `tasks`: `{ task, answer }`.
 3. Ask the model once more, again with one message: `{ role: "user", content: mainPrompt(question, reports) }`. This is the main agent. Return its text.
 
-The subagents don't wait for each other's answers, so you may ask them one by one or all at once.
+The subagents don't wait for each other's answers, so you may ask them one by one or all at once. In this task every subagent answers. What to do when one fails is AGENT-008.
 
 ## What you get
 
@@ -62,21 +62,6 @@ OUTPUT: "Stay at Hotel Roma."
 **Explanation:** one task, one subagent. The main agent is still asked at the end.
 
 ## Example 3
-
-```text
-THE MODEL answers:
-  "Find a flight" gets "Friday 18:00, 90 euro"
-  "Find a museum" throws Error("no internet")
-  "Find a hotel" gets "Hotel Roma, 80 euro"
-  the main agent gets "Fly on Friday, stay at Hotel Roma. I found no museum."
-
-INPUT:  question = "Plan a weekend in Rome", tasks = ["Find a flight", "Find a museum", "Find a hotel"]
-OUTPUT: "Fly on Friday, stay at Hotel Roma. I found no museum."
-```
-
-**Explanation:** the museum's report is `"failed: no internet"`. The hotel is still searched, and the main agent can say what is missing.
-
-## Example 4
 
 ```text
 THE MODEL answers:

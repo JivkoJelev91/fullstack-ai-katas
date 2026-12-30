@@ -58,7 +58,22 @@ Tasks that need a complete framework application (for example Next.js) ship with
 
 ```bash
 npm install          # also generates the Prisma client
+npm run plan         # opens the plan in your browser: theory, questions and tasks
 npm run typecheck    # optional: type-check src/ and tests/
+```
+
+### The plan
+
+`npm run plan` starts a small server on your computer and opens http://127.0.0.1:4747. **Run** starts the tests of a task and shows the result, **Open** opens the task in VS Code (it needs the `code` command). Your ticks are kept in your browser. Leave the terminal open while you use the plan and stop it with Ctrl+C.
+
+### Your solutions
+
+`main` has only the empty starter files. Solve the tasks in your own branch, so new tasks and fixes are easy to get:
+
+```bash
+git switch -c my-solutions   # once, before the first task
+git fetch origin             # later, to get the updates of the course
+git merge origin/main
 ```
 
 ### Database setup (PostgreSQL/Prisma tasks only)
@@ -166,4 +181,4 @@ npm run try:basics:5 2 real    # Example 2 with the local model
 
 - Implement in `src/`; do not edit tests or the Prisma schema to make tests pass.
 - Tests are independent of execution order and use isolated data.
-- Track your progress in the [online plan](https://claude.ai/artifact/6QnWdowjkYYDi498k362Ry).
+- Track your progress in the plan: `npm run plan`.

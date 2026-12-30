@@ -193,10 +193,17 @@ console.log(pen?.stock); // → 10`,
     },
     "Load more: pages with a cursor": {
       say: [
-        "Как екранът ползва курсора: id-то на последния ред от едната страница е началото на следващата.",
-        "How the screen uses the cursor: the id of the last row of one page is the start of the next.",
+        "Цялата заявка: само редовете след курсора, подредени по id, най-много 2. Id-то на последния ред от едната страница е курсорът за следващата.",
+        "The whole query: only the rows after the cursor, ordered by id, at most 2. The id of the last row of one page is the cursor for the next.",
       ],
-      code: `// getBooks(after) връща 2 книги с id > after / returns 2 books with id > after
+      code: `const getBooks = (after: number) =>
+  db.book.findMany({
+    where: { id: { gt: after } }, // gt = по-голямо от / greater than
+    orderBy: { id: "asc" }, // най-малкото id първо / the smallest id first
+    take: 2, // най-много 2 реда / at most 2 rows
+    select: { id: true, title: true },
+  });
+
 const page1 = await getBooks(0);
 console.log(page1);
 // → [ { id: 1, title: 'Epic of the Forgotten' }, { id: 2, title: 'Under the Yoke' } ]

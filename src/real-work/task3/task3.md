@@ -91,7 +91,7 @@ INPUT:  customerMessages = 40
 OUTPUT: { message1: 46, message10: 174, message20: 175, message40: 175, total: 6605 }
 ```
 
-**Explanation:** this is one chat in which the customer writes 40 messages; OUTPUT is the input tokens of the requests (`npm run try:work:3 3`). Before the fix: 46, 276, 534, 1049 and 21868 in total. The first message has no history yet, so it costs the same.
+**Explanation:** this is one chat in which the customer writes 40 messages; OUTPUT is the input tokens of the requests (`npm run try:work:3 3`). Before the fix: 46, 276, 534, 1049 and 21868 in total. The first message has no history yet, so it costs the same. In the first requests there are fewer than 10 old messages, and all of them are sent; `total` counts these requests too.
 
 ## See your logs
 

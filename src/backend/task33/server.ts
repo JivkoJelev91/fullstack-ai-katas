@@ -12,7 +12,7 @@ const PORT = Number(process.env.PORT ?? 3000);
 // Every request gets a new database, so the same request always gives the same response.
 const app = express();
 app.use(async (req, res, next) => {
-  const db = await createPrismaAccountsDb({ accounts: { card: 100, savings: 50, holiday: 40 }, locked: "holiday" });
+  const db = await createPrismaAccountsDb({ accounts: { card: 100, holiday: 40, savings: 50 }, locked: "holiday" });
   createApp(db)(req, res, next);
 });
 

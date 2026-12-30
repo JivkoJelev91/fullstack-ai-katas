@@ -4,59 +4,52 @@
 
 ## REQUIREMENT
 
-A tool is something the model *does*; a resource is something the app can *read*, with an address (URI) like `note://2`. Write `createServer(notes)`: an MCP server with one resource template, registered as in the starter:
+A tool is something the model *does*. A **resource** is something the app can *read*, and it has an address (a URI), like `note://2`. Nobody registers a hundred notes one by one: you register one **template**, `note://{id}`, for all of them.
 
-- name `"note"`, template `new ResourceTemplate("note://{id}", { list })`, config `{ description: "A note" }`.
-- `list()` returns `{ resources: [...] }` with `{ uri: "note://<id>", name: <title> }` for every note, in order. The SDK adds the `description` of the config to each one.
-- `read(uri, variables)` is called for one address: `variables.id` is the part in `{id}`. Return `{ contents: [{ uri: uri.href, text: <the note's text> }] }`. No note has this id → throw `Error("Note not found: <id>")`; the client gets this error.
+Write the inside of `createServer(notes)`: register one resource with
 
-Each example is a new server with these `notes` and one `request` of an MCP client: `"resources/list"` (all resources) or `"resources/read"` (the one at `uri`). OUTPUT is what the client gets.
+- the name `"note"`, the template `"note://{id}"` and the description `"A note"`;
+- a function that reads one note. It is called with the address that the app asked for. Find the note with this id and return `{ contents: [{ uri: <the address as text>, text: <the note's text> }] }`. No note has this id → throw `Error("Note not found: <id>")`; the app gets this error.
+
+The starter shows how a template is registered, with cities instead of notes.
+
+## What you get
+
+- `notes`: the list of all notes, each with `id`, `title` and `text`.
+
+Each example is a new server with these `notes`. An app connects to it and reads the address `uri`. OUTPUT is what the app gets.
 
 ## Example 1
 
 ```text
-INPUT:  notes   = [ { id: "1", title: "Shopping", text: "Milk, bread" },
-                    { id: "2", title: "Ideas", text: "Learn MCP" } ]
-        request = "resources/list"
-OUTPUT: { resources: [ { name: "Shopping", uri: "note://1", description: "A note" },
-                       { name: "Ideas", uri: "note://2", description: "A note" } ] }
+INPUT:  notes = [ { id: "1", title: "Shopping", text: "Milk, bread" },
+                  { id: "2", title: "Ideas", text: "Learn MCP" } ]
+        uri   = "note://2"
+OUTPUT: { contents: [ { uri: "note://2", text: "Learn MCP" } ] }
 ```
 
-**Explanation:** one resource per note, with its address and its title as the name.
+**Explanation:** the part in the place of `{id}` is `"2"`, so the app gets the text of the note with id 2.
 
 ## Example 2
 
 ```text
-INPUT:  notes   = [ { id: "1", title: "Shopping", text: "Milk, bread" },
-                    { id: "2", title: "Ideas", text: "Learn MCP" } ]
-        request = "resources/read"
-        uri     = "note://2"
-OUTPUT: { contents: [ { uri: "note://2", text: "Learn MCP" } ] }
-```
-
-**Explanation:** `{id}` in `note://{id}` is `"2"`, so the note with id 2.
-
-## Example 3
-
-```text
-INPUT:  notes   = [ { id: "1", title: "Shopping", text: "Milk, bread" },
-                    { id: "2", title: "Ideas", text: "Learn MCP" } ]
-        request = "resources/read"
-        uri     = "note://9"
-OUTPUT: throws Error("Note not found: 9")
-```
-
-**Explanation:** no note has the id 9.
-
-## Example 4
-
-```text
-INPUT:  notes = [ { id: "abc", title: "Trip", text: "Pack the tent" } ], request = "resources/read", uri = "note://abc"
+INPUT:  notes = [ { id: "abc", title: "Trip", text: "Pack the tent" } ], uri = "note://abc"
 OUTPUT: { contents: [ { uri: "note://abc", text: "Pack the tent" } ] }
 ```
 
 **Explanation:** an id can be any text, not only a number.
 
+## Example 3
+
+```text
+INPUT:  notes = [ { id: "1", title: "Shopping", text: "Milk, bread" },
+                  { id: "2", title: "Ideas", text: "Learn MCP" } ]
+        uri   = "note://9"
+OUTPUT: throws Error("Note not found: 9")
+```
+
+**Explanation:** no note has the id 9.
+
 ## See your logs
 
-Put `console.log` anywhere in `task4.ts`, then run `npm run try:mcp:4` (or open `task4.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:mcp:4 2`.
+Put `console.log` anywhere in `task4.ts`, then run `npm run try:mcp:4` (or open `task4.ts` and press **F5**). It runs Example 1 once and shows only your `console.log` (and the error, if one is thrown). For another example, add its number: `npm run try:mcp:4 2`.

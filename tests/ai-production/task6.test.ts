@@ -1,30 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { spansOf } from "../../src/ai-production/task6/trace";
 
-// Tests 1-5 are the examples in task6.md, with the same data. Every test checks only the trace: the spans that traceRun ended.
-// npm run test:aiops:6 1 runs only test 1; npm run try:aiops:6 1 runs the same steps without the tests.
+// Tests 1-3 are the examples in task6.md, with the same data. Every test checks only the trace: the spans that traceRun ended.
+// npm run test:aiops:6 1 runs only test 1; npm run try:aiops:6 1 runs the same call without the tests.
 
-const child = (name: string, attributes: Record<string, unknown>, error = false) => ({ name, parent: "agent.run", attributes, error });
-const root = (attributes: Record<string, unknown>, error = false) => ({ name: "agent.run", parent: null, attributes, error });
+const step = (name: string, cost: number) => ({ name, parent: "agent.run", attributes: { "cost.usd": cost } });
+const run = { name: "agent.run", parent: null, attributes: {} };
 
 describe("AIOPS-006", () => {
-  it("1. Example 1: plan and getWeather", async () => {
-    expect(await spansOf([["plan", "model", 0.25], ["getWeather", "tool", 0.5]])).toEqual([child("plan", { "step.kind": "model", "cost.usd": 0.25 }), child("getWeather", { "step.kind": "tool", "cost.usd": 0.5 }), root({ "cost.usd": 0.75 })]);
+  it("1. Example 1: two steps", async () => {
+    expect(await spansOf([["plan", 0.25], ["getWeather", 0.5]])).toEqual([step("plan", 0.25), step("getWeather", 0.5), run]);
   });
 
-  it("2. Example 2: getWeather throws", async () => {
-    expect(await spansOf([["plan", "model", 0.25], ["getWeather", "tool", new Error("timeout")], ["answer", "model", 1]])).toEqual([child("plan", { "step.kind": "model", "cost.usd": 0.25 }), child("getWeather", { "step.kind": "tool" }, true), root({}, true)]);
+  it("2. Example 2: one step", async () => {
+    expect(await spansOf([["answer", 1]])).toEqual([step("answer", 1), run]);
   });
 
-  it("3. Example 3: one step", async () => {
-    expect(await spansOf([["answer", "model", 1]])).toEqual([child("answer", { "step.kind": "model", "cost.usd": 1 }), root({ "cost.usd": 1 })]);
-  });
-
-  it("4. Example 4: one step after the other", async () => {
-    expect(await spansOf([["search", "tool", 0.5, 20], ["answer", "model", 0.25]])).toEqual([child("search", { "step.kind": "tool", "cost.usd": 0.5 }), child("answer", { "step.kind": "model", "cost.usd": 0.25 }), root({ "cost.usd": 0.75 })]);
-  });
-
-  it("5. Example 5: the first step throws", async () => {
-    expect(await spansOf([["plan", "model", new Error("no key")], ["answer", "model", 1]])).toEqual([child("plan", { "step.kind": "model" }, true), root({}, true)]);
+  it("3. Example 3: one step after the other", async () => {
+    expect(await spansOf([["search", 0.5, 20], ["answer", 0.25]])).toEqual([step("search", 0.5), step("answer", 0.25), run]);
   });
 });

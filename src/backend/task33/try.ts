@@ -7,19 +7,19 @@ import { createApp } from "./task33";
 
 await tryRequest(1, {
   1: async () => {
-    const db = await createPrismaAccountsDb({ accounts: { card: 100, savings: 50 } });
+    const db = await createPrismaAccountsDb({ accounts: { card: 100, holiday: 40, savings: 50 }, locked: "holiday" });
     return send(createApp(db), ["POST", "/transfers", { body: { fromAccount: "card", toAccount: "savings", amount: 30 } }]);
   },
   2: async () => {
-    const db = await createPrismaAccountsDb({ accounts: { card: 200, holiday: 40 }, locked: "holiday" });
+    const db = await createPrismaAccountsDb({ accounts: { card: 100, holiday: 40, savings: 50 }, locked: "holiday" });
     return send(createApp(db), ["POST", "/transfers", { body: { fromAccount: "card", toAccount: "holiday", amount: 60 } }]);
   },
   3: async () => {
-    const db = await createPrismaAccountsDb({ accounts: { card: 10, gift: 90 }, locked: "gift" });
-    return send(createApp(db), ["POST", "/transfers", { body: { fromAccount: "gift", toAccount: "card", amount: 25 } }]);
+    const db = await createPrismaAccountsDb({ accounts: { card: 100, holiday: 40, savings: 50 }, locked: "holiday" });
+    return send(createApp(db), ["POST", "/transfers", { body: { fromAccount: "holiday", toAccount: "card", amount: 25 } }]);
   },
   4: async () => {
-    const db = await createPrismaAccountsDb({ accounts: { card: 15, savings: 300 } });
-    return send(createApp(db), ["POST", "/transfers", { body: { fromAccount: "card", toAccount: "savings", amount: 20 } }]);
+    const db = await createPrismaAccountsDb({ accounts: { card: 100, holiday: 40, savings: 50 }, locked: "holiday" });
+    return send(createApp(db), ["POST", "/transfers", { body: { fromAccount: "card", toAccount: "savings", amount: 500 } }]);
   },
 });

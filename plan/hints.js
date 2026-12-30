@@ -138,8 +138,12 @@ window.HINTS = {
     ["`await verify(token)`: потребител → `res.locals.user` и `next()`; `null` → 401.", "`await verify(token)`: a user → `res.locals.user` and `next()`; `null` → 401."],
   ],
   "BACKEND-008": [
-    ["Подписът е HMAC на първите две части, свързани с точка. Времената в токена са в секунди, а now е в милисекунди.", "The signature is the HMAC of the first two parts joined with a dot. The times in the token are in seconds, and now is in milliseconds."],
-    ["При проверка сложи всичко в try/catch и връщай null при първото нарушено правило: брой части, алгоритъм, подпис, срок.", "When verifying, put everything in try/catch and return null at the first broken rule: number of parts, algorithm, signature, expiry."],
+    ["Първо сметни двете времена в секунди и направи обекта на payload-а в реда от условието. После: обект → JSON текст → base64url.", "First work out the two times in seconds and make the payload object in the order from the spec. Then: object → JSON text → base64url."],
+    ["Подписва се текстът от първите две части заедно с точката между тях. Готовият подпис се добавя накрая с още една точка.", "What is signed is the text of the first two parts with the dot between them. The ready signature is added at the end with one more dot."],
+  ],
+  "BACKEND-037": [
+    ["Върни null при първото нещо, което не е наред. Първо виж дали токенът изобщо се чете.", "Return null at the first thing that is wrong. First see if the token can be read at all."],
+    ["За подписа: първо дължините, после самото сравнение. За срока: направи двете времена в една и съща мярка, преди да ги сравниш.", "For the signature: first the lengths, then the comparison itself. For the expiry: put both times in the same unit before you compare them."],
   ],
   "BACKEND-009": [
     ["`find` по id връща разговора, но това не е достатъчно.", "`find` by id returns the conversation, but that is not enough."],
@@ -178,8 +182,12 @@ window.HINTS = {
     ["Числото 1 е първият източник. Добавяй източник само ако го има и още не е в резултата.", "Number 1 is the first source. Add a source only if it exists and is not in the result yet."],
   ],
   "BACKEND-019": [
-    ["Пази всички задачи по id (Map) и отделен списък с id-тата, които чакат, най-старото първо.", "Keep all jobs by id (a Map) and a separate list of the ids that wait, the oldest first."],
-    ["runNext взима първото id от списъка. При неуспех и оставащи опити го слага обратно в края на списъка.", "runNext takes the first id of the list. On a failure with attempts left, it puts it back at the end of the list."],
+    ["enqueue прави job-а и го слага на две места: целия в jobs, а само id-то му в waiting.", "enqueue makes the job and puts it in two places: the whole job in jobs, and only its id in waiting."],
+    ["runNext взима първото id от waiting и по него намира job-а. Статусът се сменя два пъти: преди работата и след нея.", "runNext takes the first id of waiting and finds the job by it. The status changes twice: before the work and after it."],
+  ],
+  "BACKEND-038": [
+    ["Работата може да хвърли грешка, затова я пусни в try. Първо напиши случая, в който всичко е минало.", "The work can throw, so run it in a try. First write the case where everything went well."],
+    ["При грешка първо запиши съобщението ѝ. После реши: има ли още опити? Ако да, job-ът пак чака и id-то му отива накрая; ако не, той е провален.", "On an error first save its message. Then decide: are there tries left? If yes, the job waits again and its id goes to the end; if not, it has failed."],
   ],
   "BACKEND-020": [
     ["Върти, докато има стъпки след run.next. Следващата стъпка винаги е тази на индекс run.next.", "Loop while there are steps after run.next. The next step is always the one at index run.next."],
@@ -330,11 +338,11 @@ window.HINTS = {
     ["Правото се проверява с `userRights.includes(tool.right)`.", "The right is checked with `userRights.includes(tool.right)`."],
   ],
   "AGENT-003": [
-    ["Два цикъла: външен за плановете (най-много 3) и вътрешен за стъпките на плана. Резултатите са в един общ масив.", "Two loops: an outer one for the plans (at most 3) and an inner one for the steps of a plan. The results are in one shared array."],
-    ["Сложи вътрешния цикъл в try/catch: при грешка запомни съобщението ѝ за следващия makePlan; ако това беше третият план, хвърли грешката.", "Put the inner loop in try/catch: on an error remember its message for the next makePlan; if it was the third plan, throw the error."],
+    ["Цикъл за най-много 3 плана. Резултатите са в един общ масив, направен преди цикъла.", "A loop for at most 3 plans. The results are in one shared array, made before the loop."],
+    ["След всеки план: няма грешка → върни резултатите; има → запомни съобщението ѝ за следващия план. Свършат ли плановете, хвърли последната грешка.", "After every plan: no error → return the results; an error → remember its message for the next plan. When there are no more plans, throw the last error."],
   ],
   "AGENT-004": [
-    ["Сложи извикването на рутера в try/catch: при грешка няма име, и пак продължаваш.", "Put the call of the router in try/catch: on an error there is no name, and you still go on."],
+    ["Питането на рутера може да хвърли грешка. Хвани я и продължи без име: нататък всичко е същото.", "Asking the router can throw. Catch it and go on without a name: the rest is the same."],
     ["Търси агент с точно това име; ако няма такъв, вземи първия от списъка. Само на него викаш answer.", "Look for an agent with exactly this name; if there is none, take the first of the list. Call answer only on it."],
   ],
   "AGENT-005": [
@@ -346,8 +354,12 @@ window.HINTS = {
     ["Ако текстът е по-дълъг от maxChars, вземи началото му и бележка колко знака си махнал.", "If the text is longer than maxChars, take its start and a note how many characters you left out."],
   ],
   "AGENT-007": [
-    ["Работата има две части: първо докладите на всички помощници, после един въпрос към главния. Всяко питане започва с нов масив от едно съобщение.","The work has two parts: first the reports of all helpers, then one question to the main agent. Every question starts with a new array of one message."],
-    ["Грешката на един помощник се хваща там, където питаш за неговата задача, а не около всички заедно. Така неговият доклад казва какво е станало, а другите продължават.","The error of one helper is caught where you ask about its task, not around all of them together. So its report says what happened, and the others go on."],
+    ["Работата има две части: първо докладите на всички помощници, после един въпрос към главния.", "The work has two parts: first the reports of all helpers, then one question to the main agent."],
+    ["Всяко питане започва с нов масив от едно съобщение. За помощник съдържанието е неговата задача, а за главния е готовият текст от mainPrompt.", "Every question starts with a new array of one message. For a helper the content is its task, and for the main agent it is the ready text from mainPrompt."],
+  ],
+  "AGENT-008": [
+    ["Първо направи докладите, все едно никой не се проваля: по един за всяка задача, в реда им.", "First make the reports as if nobody fails: one for every task, in their order."],
+    ["Грешката се хваща там, където питаш за една задача, а не около всички заедно. Тогава и провалената има доклад, а другите продължават.", "The error is caught where you ask about one task, not around all of them together. Then the failed one has a report too, and the others go on."],
   ],
   "AIOPS-001": [
     ["Направи текста с малки букви веднъж, преди да търсиш.", "Make the text lower case once, before you search."],
@@ -370,8 +382,12 @@ window.HINTS = {
     ["Нов модел е само когато остатъкът е строго по-малък от percent; равното е стар модел.", "It is the new model only when the remainder is strictly less than percent; equal is the old model."],
   ],
   "AIOPS-006": [
-    ["Целият run е в callback-а на главния span; вътре направи същото за всяка стъпка, една след друга, с await.", "The whole run is in the callback of the main span; inside, do the same for every step, one after another, with await."],
-    ["Около всяка стъпка и около целия run: при грешка сложи статус ERROR и хвърли пак. Span-ът трябва да се затвори и при успех, и при грешка.", "Around every step and around the whole run: on an error set the status ERROR and throw again. The span has to be ended both on success and on an error."],
+    ["Целият run е във функцията на главния span: стъпките се пускат вътре в нея, една след друга, с await.", "The whole run is in the function of the main span: the steps run inside it, one after another, with await."],
+    ["Всяка стъпка прави свой span по същия начин. Цената се записва, след като работата е свършена и преди span-ът да се затвори.", "Every step makes its own span in the same way. The cost is set after the work is done and before the span is ended."],
+  ],
+  "AIOPS-007": [
+    ["Има два пътя: работата минава или хвърля грешка. И в двата span-ът трябва да се затвори.", "There are two ways: the work finishes, or it throws. In both the span must be ended."],
+    ["При грешка отбележи статуса и после хвърли същата грешка пак, за да разбере и този, който те е извикал.", "On an error mark the status and then throw the same error again, so the one who called you knows too."],
   ],
   "FT-001": [
     ["Отговори първо на два отделни въпроса с да или не: трябва ли RAG и трябва ли fine-tuning.", "First answer two separate questions with yes or no: is RAG needed, and is fine-tuning needed."],
@@ -478,20 +494,28 @@ window.HINTS = {
     ["Отказът е нормален резултат с флаг за грешка, не хвърлена грешка. Наличността намаляваш само когато поръчката мине.", "A refusal is a normal result with an error flag, not a thrown error. Lower the stock only when the order goes through."],
   ],
   "MCP-003": [
-    ["Вземи инструментите от сървъра веднъж преди цикъла и ги превърни във формата, който моделът очаква. Давай ги на модела при всяко извикване.", "Get the tools from the server once before the loop and turn them into the shape the model expects. Give them to the model in every call."],
-    ["Цикълът е като в BASIC-013; разликата е само кой изпълнява инструмента: сървърът. Аргументите идват като JSON текст и трябва да ги разчетеш.", "The loop is like BASIC-013; the only difference is who runs the tool: the server. The arguments come as JSON text and you have to parse them."],
+    ["getTools: питай сървъра и направи от всеки инструмент обект с трите полета, които моделът очаква. Само схемата сменя името си.", "getTools: ask the server and make from every tool an object with the three fields the model expects. Only the schema gets another name."],
+    ["runTool: името и аргументите идват от поръчката на модела. Аргументите са JSON текст, затова първо ги превърни в обект; после вземи текста на първото нещо в отговора.", "runTool: the name and the arguments come from the model's call. The arguments are JSON text, so first turn them into an object; then take the text of the first item in the answer."],
   ],
   "MCP-004": [
-    ["Ресурсът има шаблон с id и функция, която изброява всички бележки: адрес и заглавие за всяка. Описанието отива в конфигурацията.", "The resource has a template with an id and a function that lists all notes: an address and a title for each. The description goes in the config."],
-    ["При четене намери бележката по id от адреса. Ако я няма, хвърли грешката от условието; ако я има, върни текста ѝ с адреса, който е поискан.", "When reading, find the note by the id from the address. If it is not there, throw the error from the spec; if it is, return its text with the address that was asked for."],
+    ["Регистрацията е като тази с градовете в стартера: сменят се името, адресът и описанието.", "The registration is like the one with the cities in the starter: the name, the address and the description are different."],
+    ["Във функцията за четене намери бележката, чието id е частта от адреса. Ако я няма, хвърли грешката от условието, преди да върнеш нещо.", "In the reading function find the note whose id is the part from the address. If it is not there, throw the error from the spec before you return anything."],
+  ],
+  "MCP-007": [
+    ["Всяка бележка става един обект с две полета. Редът остава същият.", "Every note becomes one object with two fields. The order stays the same."],
+    ["Адресът се сглобява от постоянната част и id-то на бележката. Целият списък стои в поле resources.", "The address is put together from the fixed part and the id of the note. The whole list is in a field resources."],
   ],
   "MCP-005": [
     ["Регистрирай една подкана с името и описанието от условието. Двата аргумента са текстове, затова и броят думи е текст.", "Register one prompt with the name and description from the spec. Both arguments are texts, so the number of words is a text too."],
     ["Функцията връща едно съобщение от потребителя. Текстът му е изречението с броя думи, празен ред и после самия текст.", "The function returns one message from the user. Its text is the sentence with the number of words, an empty line, and then the text itself."],
   ],
   "MCP-006": [
-    ["За списъка мини през сървърите в реда им и за всеки вземи инструментите му. Пред всяко име сложи името на сървъра и разделителя.", "For the list, go through the servers in their order and get the tools of each. Put the server's name and the separator in front of every name."],
-    ["За извикването раздели името на първия разделител: отляво е сървърът, отдясно е инструментът. Ако сървърът го няма, хвърли грешка; текстовете от резултата свържи с нов ред.", "For the call, split the name at the first separator: the server is on the left, the tool is on the right. If there is no such server, throw; join the texts of the result with a new line."],
+    ["Мини през сървърите в реда им и питай всеки какви инструменти има. Всичко отива в един общ списък.", "Go through the servers in their order and ask each one which tools it has. Everything goes in one shared list."],
+    ["Пред името на инструмента сложи името на сървъра и разделителя. Схемата на входа само сменя името на полето си.", "Put the name of the server and the separator in front of the tool's name. The input schema only gets another field name."],
+  ],
+  "MCP-008": [
+    ["Намери мястото на първия разделител. Всичко преди него е сървърът, всичко след него е инструментът.", "Find the place of the first separator. Everything before it is the server, everything after it is the tool."],
+    ["Преди да викаш, провери дали имаш такъв сървър. На сървъра се праща собственото име на инструмента, без името на сървъра отпред.", "Before the call check that you have such a server. The server gets the tool's own name, without the server's name in front."],
   ],
   "RAG-001": [
     ["Раздели на редове и мини по тях, като пазиш текущата част.", "Split into lines and go through them, keeping the current part."],

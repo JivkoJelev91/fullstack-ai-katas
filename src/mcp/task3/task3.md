@@ -4,13 +4,17 @@
 
 ## REQUIREMENT
 
-Your agent connects to an MCP server and runs the server's tools for the model. Write `runAgent(question, model, client)`; `client` is already connected to the server.
+Your agent has no tools of its own. It connects to an **MCP server**, asks which tools it has, and runs them there. The agent loop is ready in the starter (`runAgent`, like in BASIC-013). Write the two functions that talk to the server:
 
-1. Get the tools with `await client.listTools()`. The model gets them as `{ name, description, parameters: inputSchema }`, in every call.
-2. Start with the messages `[{ role: "user", content: question }]`.
-3. Call the model with `await model.chat({ messages, tools })` and add its `message` to `messages`.
-4. No `toolCalls` in it → return its `content`.
-5. Otherwise, for every tool call: `await client.callTool({ name, arguments: JSON.parse(call.arguments) })` runs it on the server; add `{ role: "tool", toolCallId: call.id, content }`, where `content` is the `text` of the first item of the result's `content`. Then go back to step 3.
+- `getTools(client)`: asks the server for its tools and returns them in the shape the model expects: `{ name, description, parameters }`. `parameters` is the tool's `inputSchema`.
+- `runTool(client, call)`: runs one tool call of the model on the server and returns the text of the first item in the result's `content`.
+
+## What you get
+
+- `client`: already connected to the server.
+- `call`: what the model asked for, like `{ id: "call_1", name: "add", arguments: '{"a":2,"b":3}' }`. `arguments` is JSON **text**, but the server wants an object.
+
+The examples run the whole agent, `runAgent(question, model, client)`.
 
 The server of the examples has one tool, `add` ("Add two numbers", input `{ a: number, b: number }`), that gives the text of `a + b`. The `model` answers its answers in order, but an answer comes only when the model gets the right messages and the server's tools; otherwise it answers `"the model got: ..."`.
 

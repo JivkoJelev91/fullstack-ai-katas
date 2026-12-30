@@ -1,17 +1,17 @@
-# BACKEND-035 manual requests. Send them in this order.
+# BACKEND-035: the three examples of task35.md. Any order: every request starts from the same database.
 # 1. Start the server: npm run dev:backend:35
 # 2. Click "Send Request" above a request (VS Code extension "REST Client").
 
 @host = http://localhost:3000
 
-### Conversation 1 of u1 (expect 200; send it again and expect 404)
+### Example 1: u1 deletes conversation 1 (expect 200, left 1 conversation and 2 messages)
 DELETE {{host}}/conversations/1
 x-user-id: u1
 
-### The conversation of u2, asked by u1 (expect 404)
-DELETE {{host}}/conversations/3
-x-user-id: u1
-
-### The conversation of u2, asked by u2 (expect 200)
-DELETE {{host}}/conversations/3
+### Example 2: u2 deletes conversation 2, which belongs to u1 (expect 404, left 2 and 5)
+DELETE {{host}}/conversations/2
 x-user-id: u2
+
+### Example 3: there is no conversation 9 (expect 404, left 2 and 5)
+DELETE {{host}}/conversations/9
+x-user-id: u1

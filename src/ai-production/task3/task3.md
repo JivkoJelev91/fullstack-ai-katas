@@ -8,8 +8,9 @@ A hundred users ask the same question in the same second; they can all wait for 
 
 - `question` is already in `running` → don't call `ask`; wait for that promise and return its answer.
 - Otherwise call `ask(question)` (without `await` first), put its promise in `running` at once, then wait for it. When it is ready, remove the question from `running` and return the answer.
+- `ask` throws → `askOnce` throws the same error, and the question is removed from `running` too. Otherwise everybody who asks it later gets the old error.
 
-In the examples (`play.ts`), `ask` waits 10 ms, answers `"answer to <question>"` and adds which call it was: `"answer to a (call 1)"`. A round is a list of questions asked at the same moment; the next round starts when the round before is answered. OUTPUT is what every call of `askOnce` returned, round by round.
+In the examples (`play.ts`), `ask` waits 10 ms, answers `"answer to <question>"` and adds which call it was: `"answer to a (call 1)"`. A round is a list of questions asked at the same moment; the next round starts when the round before is answered. A failed `ask` is written `Error("...")` in OUTPUT. OUTPUT is what every call of `askOnce` returned, round by round.
 
 ## Example 1
 
@@ -55,6 +56,17 @@ OUTPUT: [ ["answer to a (call 1)", "answer to a (call 1)", "answer to a (call 1)
 ```
 
 **Explanation:** five users, one call.
+
+## Example 6
+
+```text
+CALL 1 OF ask throws Error("model is down"), after 10 ms
+
+INPUT:  running = { "Where?": "Sofia" }, rounds = [ ["a", "a"], ["a"] ]
+OUTPUT: [ [Error("model is down"), Error("model is down")], ["answer to a (call 2)"] ]
+```
+
+**Explanation:** both users of the first round wait for call 1, so both get its error. After it "a" is not in `running` any more, so the second round asks again and gets an answer.
 
 ## See your logs
 

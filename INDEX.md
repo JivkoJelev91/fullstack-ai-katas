@@ -111,7 +111,9 @@ Workflow for every task: read the spec → open the starter file → implement �
 | AGENT-002 | May It Run | 1 | [task2.md](src/agents/task2/task2.md) | [src/agents/task2/task2.ts](src/agents/task2/task2.ts) | `npm run test:agents:2` |
 | AGENT-004 | Route to the Right Agent | 1 | [task4.md](src/agents/task4/task4.md) | [src/agents/task4/task4.ts](src/agents/task4/task4.ts) | `npm run test:agents:4` |
 | AGENT-007 | Give Work to Subagents | 2 | [task7.md](src/agents/task7/task7.md) | [src/agents/task7/task7.ts](src/agents/task7/task7.ts) | `npm run test:agents:7` |
-| BACKEND-019 | Background Job Queue | 2 | [task19.md](src/backend/task19/task19.md) | [src/backend/task19/task19.ts](src/backend/task19/task19.ts) | `npm run test:backend:19` |
+| AGENT-008 | One Subagent Fails | 1 | [task8.md](src/agents/task8/task8.md) | [src/agents/task8/task8.ts](src/agents/task8/task8.ts) | `npm run test:agents:8` |
+| BACKEND-019 | Background Job Queue | 1 | [task19.md](src/backend/task19/task19.md) | [src/backend/task19/task19.ts](src/backend/task19/task19.ts) | `npm run test:backend:19` |
+| BACKEND-038 | Try a Failed Job Again | 1 | [task38.md](src/backend/task38/task38.md) | [src/backend/task38/task38.ts](src/backend/task38/task38.ts) | `npm run test:backend:38` |
 | AGENT-003 | Make a New Plan | 2 | [task3.md](src/agents/task3/task3.md) | [src/agents/task3/task3.ts](src/agents/task3/task3.ts) | `npm run test:agents:3` |
 | AGENT-005 | The Same Call Again | 1 | [task5.md](src/agents/task5/task5.md) | [src/agents/task5/task5.ts](src/agents/task5/task5.ts) | `npm run test:agents:5` |
 | AGENT-006 | Cut a Long Tool Result | 1 | [task6.md](src/agents/task6/task6.md) | [src/agents/task6/task6.ts](src/agents/task6/task6.ts) | `npm run test:agents:6` |
@@ -124,8 +126,10 @@ Workflow for every task: read the spec → open the starter file → implement �
 | MCP-002 | A Tool That Can Fail | 1 | [task2.md](src/mcp/task2/task2.md) | [src/mcp/task2/task2.ts](src/mcp/task2/task2.ts) | `npm run test:mcp:2` |
 | MCP-003 | An Agent That Uses MCP | 1 | [task3.md](src/mcp/task3/task3.md) | [src/mcp/task3/task3.ts](src/mcp/task3/task3.ts) | `npm run test:mcp:3` |
 | MCP-004 | Notes as Resources | 1 | [task4.md](src/mcp/task4/task4.md) | [src/mcp/task4/task4.ts](src/mcp/task4/task4.ts) | `npm run test:mcp:4` |
+| MCP-007 | The List of All Notes | 1 | [task7.md](src/mcp/task7/task7.md) | [src/mcp/task7/task7.ts](src/mcp/task7/task7.ts) | `npm run test:mcp:7` |
 | MCP-005 | A Prompt from the Server | 1 | [task5.md](src/mcp/task5/task5.md) | [src/mcp/task5/task5.ts](src/mcp/task5/task5.ts) | `npm run test:mcp:5` |
-| MCP-006 | Tools from Two Servers | 2 | [task6.md](src/mcp/task6/task6.md) | [src/mcp/task6/task6.ts](src/mcp/task6/task6.ts) | `npm run test:mcp:6` |
+| MCP-006 | Tools from Two Servers | 1 | [task6.md](src/mcp/task6/task6.md) | [src/mcp/task6/task6.ts](src/mcp/task6/task6.ts) | `npm run test:mcp:6` |
+| MCP-008 | Call the Right Server | 1 | [task8.md](src/mcp/task8/task8.md) | [src/mcp/task8/task8.ts](src/mcp/task8/task8.ts) | `npm run test:mcp:8` |
 
 ## LangGraph
 
@@ -175,8 +179,10 @@ Workflow for every task: read the spec → open the starter file → implement �
 | AIOPS-002 | How Slow Is It | 1 | [task2.md](src/ai-production/task2/task2.md) | [src/ai-production/task2/task2.ts](src/ai-production/task2/task2.ts) | `npm run test:aiops:2` |
 | AIOPS-005 | A New Model for Some Users | 1 | [task5.md](src/ai-production/task5/task5.md) | [src/ai-production/task5/task5.ts](src/ai-production/task5/task5.ts) | `npm run test:aiops:5` |
 | AIOPS-006 | Trace an Agent Run | 1 | [task6.md](src/ai-production/task6/task6.md) | [src/ai-production/task6/task6.ts](src/ai-production/task6/task6.ts) | `npm run test:aiops:6` |
+| AIOPS-007 | A Failed Step in the Trace | 1 | [task7.md](src/ai-production/task7/task7.md) | [src/ai-production/task7/task7.ts](src/ai-production/task7/task7.ts) | `npm run test:aiops:7` |
 | BACKEND-010 | API Keys | 1 | [task10.md](src/backend/task10/task10.md) | [src/backend/task10/task10.ts](src/backend/task10/task10.ts) | `npm run test:backend:10` |
-| BACKEND-008 | JSON Web Tokens (HS256) | 2 | [task8.md](src/backend/task8/task8.md) | [src/backend/task8/task8.ts](src/backend/task8/task8.ts) | `npm run test:backend:8` |
+| BACKEND-008 | Sign a JSON Web Token (HS256) | 1 | [task8.md](src/backend/task8/task8.md) | [src/backend/task8/task8.ts](src/backend/task8/task8.ts) | `npm run test:backend:8` |
+| BACKEND-037 | Check a JSON Web Token | 1 | [task37.md](src/backend/task37/task37.md) | [src/backend/task37/task37.ts](src/backend/task37/task37.ts) | `npm run test:backend:37` |
 | AIOPS-003 | The Same Question at Once | 2 | [task3.md](src/ai-production/task3/task3.md) | [src/ai-production/task3/task3.ts](src/ai-production/task3/task3.ts) | `npm run test:aiops:3` |
 
 ## Истинска работа (тикети)

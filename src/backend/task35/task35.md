@@ -40,30 +40,34 @@ OUTPUT: 200 { "left": { "conversations": 1, "messages": 2 } }
 
 ```text
 DATABASE before the request:
-  conversations = [ { id: 1, title: "Music", userId: "u1" },
-                    { id: 2, title: "Bank", userId: "u2" } ]
+  conversations = [ { id: 1, title: "Recipes", userId: "u1" },
+                    { id: 2, title: "Travel", userId: "u1" } ]
   messages = [ { id: 1, conversationId: 1 },
-               { id: 2, conversationId: 2 },
-               { id: 3, conversationId: 2 },
+               { id: 2, conversationId: 1 },
+               { id: 3, conversationId: 1 },
                { id: 4, conversationId: 2 },
                { id: 5, conversationId: 2 } ]
 
-INPUT:  DELETE /conversations/2   x-user-id: u1
+INPUT:  DELETE /conversations/2   x-user-id: u2
 OUTPUT: 404 { "error": "Conversation not found", "left": { "conversations": 2, "messages": 5 } }
 ```
 
-**Explanation:** conversation 2 belongs to u2, so for u1 it doesn't exist. Everything is still there: 2 conversations and 1 + 4 messages.
+**Explanation:** conversation 2 "Travel" belongs to u1, so for u2 it doesn't exist. Everything is still there: 2 conversations and 3 + 2 messages.
 
 ## Example 3
 
 ```text
 DATABASE before the request:
-  conversations = [ { id: 1, title: "Garden", userId: "u1" } ]
+  conversations = [ { id: 1, title: "Recipes", userId: "u1" },
+                    { id: 2, title: "Travel", userId: "u1" } ]
   messages = [ { id: 1, conversationId: 1 },
-               { id: 2, conversationId: 1 } ]
+               { id: 2, conversationId: 1 },
+               { id: 3, conversationId: 1 },
+               { id: 4, conversationId: 2 },
+               { id: 5, conversationId: 2 } ]
 
 INPUT:  DELETE /conversations/9   x-user-id: u1
-OUTPUT: 404 { "error": "Conversation not found", "left": { "conversations": 1, "messages": 2 } }
+OUTPUT: 404 { "error": "Conversation not found", "left": { "conversations": 2, "messages": 5 } }
 ```
 
 **Explanation:** there is no conversation 9, so nothing is deleted.
@@ -74,11 +78,10 @@ Put `console.log` anywhere in `task35.ts` and press F5, or run `npm run try:back
 
 ## Try it by hand
 
-This is not a second INPUT/OUTPUT: it is the same app on a real port. Run `npm run dev:backend:35` and send the requests in `requests.http` in this order. It has conversations 1 "Recipes" (3 messages) and 2 "Travel" (2 messages) of u1, and 3 "Bank" (4 messages) of u2. The database is in memory: nothing to install, and it starts again from the example on every save.
+These are the three examples on a real port, with the same database and the same responses. Run `npm run dev:backend:35` and send the requests in `requests.http`. Every request starts again from the database of the examples, so the same request always gives the same response.
 
 | Request you send | Response you get |
 |---|---|
-| `DELETE http://localhost:3000/conversations/1`, `x-user-id: u1` | `200 { "left": { "conversations": 2, "messages": 6 } }` |
-| the same request again | `404 { "error": "...", "left": { "conversations": 2, "messages": 6 } }` (already deleted) |
-| `DELETE http://localhost:3000/conversations/3`, `x-user-id: u1` | `404`, the same `left` (it belongs to u2) |
-| `DELETE http://localhost:3000/conversations/3`, `x-user-id: u2` | `200 { "left": { "conversations": 1, "messages": 2 } }` |
+| `DELETE http://localhost:3000/conversations/1`, `x-user-id: u1` (Example 1) | `200 { "left": { "conversations": 1, "messages": 2 } }` |
+| `DELETE http://localhost:3000/conversations/2`, `x-user-id: u2` (Example 2) | `404 { "error": "Conversation not found", "left": { "conversations": 2, "messages": 5 } }` |
+| `DELETE http://localhost:3000/conversations/9`, `x-user-id: u1` (Example 3) | `404 { "error": "Conversation not found", "left": { "conversations": 2, "messages": 5 } }` |

@@ -133,7 +133,7 @@ function formatError(error: ErrorLike, root: string): string {
   const name = error.name && error.name !== "AssertionError" && error.name !== "Error" ? `${error.name}: ` : "";
   let message = (error.message ?? String(error)).replace(" // Object.is equality", "").trim();
   // A field-by-field difference makes sense only when both sides are objects or arrays; otherwise (e.g. undefined) show both whole.
-  const isObject = (text?: string) => /^(Object|Array|Map|Set|\{|\[)/.test((text ?? "").trim());
+  const isObject = (text?: string) => /^(Object|Array|Map|Set|\{|\[)/.test(String(text ?? "").trim());
   const difference = isObject(error.expected) && isObject(error.actual) ? describeDifference(error) : null;
   // Vitest's own text ("expected { id: 'n1', …(5) } to match object …") hides the fields, so the difference replaces it.
   if (difference) message = message.replace(/(^|: )expected [^]* to (match object|deeply equal|strictly equal|equal) [^]*$/, "") || "Wrong result";

@@ -33,7 +33,7 @@
 | Structured output + валидация (Zod) | 7/13 | BASIC-004, SDK-002, AI-006 |
 | MCP | 7/13 (задължителен в 2) | етап „MCP“ |
 | Evals | 7/13 | етап „Evals“, WORK-004 |
-| Tracing / observability | 7/13 | BACKEND-021, AIOPS-002, AIOPS-006; Langfuse е в „Допълнително“ |
+| Tracing / observability | 7/13 | BACKEND-021, AIOPS-002, AIOPS-006, AIOPS-007; Langfuse е в „Допълнително“ |
 | RAG, embeddings, векторна база | 6/13 | етап „RAG“, WORK-001 |
 | Docker | 6/13 | BACKEND-023; Docker Compose е в „Допълнително“ (DOCKER-001…003), след курса |
 | Frontend: React / Vue / Angular / Next | 6/13 | JOB-001 (React) |
@@ -48,8 +48,8 @@
 | Документ → структурирани данни | 2/13 | SDK-002, AI-006 |
 | LangChain | 2/13 | етап „LangGraph“ |
 | AI инструменти за код (Claude Code, Cursor, Copilot) | 2/13 (1, 13) | няма задача: ползваш Claude Code, пиши го в CV-то |
-| Auth: OAuth, JWT | 1/13 | BACKEND-008 (JWT) |
-| Опашки, idempotency, дълга работа | 1/13, „желано“ | BACKEND-019, AIOPS-003, етап „LangGraph“ |
+| Auth: OAuth, JWT | 1/13 | BACKEND-008, BACKEND-037 (JWT) |
+| Опашки, idempotency, дълга работа | 1/13, „желано“ | BACKEND-019, BACKEND-038, AIOPS-003, етап „LangGraph“ |
 | Hybrid search, reranking | 1/13, „желано“ | RAG-003 (hybrid search), RAG-007 (reranking) |
 | Агент към агент: A2A, ACP | 1/13, „желано“ | няма |
 | Кога LLM не е правилното решение | 1/13 | FT-001, WORK-007 |

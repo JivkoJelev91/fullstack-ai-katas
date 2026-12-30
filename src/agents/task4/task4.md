@@ -4,14 +4,21 @@
 
 ## REQUIREMENT
 
-A cheap router model reads the question and names one specialist agent; only that agent answers. Write `route(question, agents, llm)`:
+One agent for everything mixes up its tools. So a cheap model, the **router**, reads the question and writes the name of one specialist, and only this agent answers. Write `route(question, agents, llm)`:
 
-1. Call `llm.complete` once with `model: "claude-haiku-5-5"`, `maxTokens: 20` and two messages: `{ role: "system", content: routerPrompt(agents) }`, then `{ role: "user", content: question }`. `routerPrompt` is ready in the starter: it lists the agents and asks for one name.
-2. Take the model's text, `trim()` it and make it lower case. The chosen agent is the one whose `name` is exactly this text.
-3. No agent has this name, or `llm.complete` throws → choose the first agent of `agents` (don't throw).
-4. Call `await agent.answer(question)` of the chosen agent only, once, and return `{ agent: <its name>, answer }`.
+- Ask the router. The chosen agent is the one whose `name` is **exactly** what the router wrote, without the spaces around it and in lower case.
+- The router can be wrong or down. No agent has this name, or `askRouter` throws → choose the first agent of `agents`.
+- Return `{ agent: <the name of the chosen agent>, answer: <its answer> }`. Only the chosen agent is asked.
 
-In the examples every agent answers `"<name>: <question>"`. The model answers its text only to the right request (step 1); to any other request it answers `"the model got: <what it got>"`, which is no agent's name, so you get `general`.
+## What you get
+
+- `question`: what the user wrote.
+- `agents`: the specialists. Each one has `name`, `description` and `answer(question)`. The names are in lower case.
+- `llm`: the model. You don't use `complete` yourself: `askRouter` calls it for you.
+
+Ready in the starter: `await askRouter(question, agents, llm)` gives the text that the router wrote, or throws.
+
+In the examples every agent answers `"<name>: <question>"`.
 
 ## Example 1
 

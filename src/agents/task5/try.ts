@@ -11,4 +11,5 @@ await tryExample(1, {
   5: () => isRepeat([{ id: "1", name: "find", arguments: "{\"where\":{\"a\":1,\"b\":2}}" }], { id: "2", name: "find", arguments: "{\"where\":{\"b\":2,\"a\":1}}" }),
   6: () => isRepeat([{ id: "1", name: "getWeather", arguments: "{city: Sofia" }], { id: "2", name: "getWeather", arguments: "{city: Sofia" }),
   7: () => isRepeat([{ id: "1", name: "find", arguments: "{\"where\":{\"a\":1,\"b\":2}}" }], { id: "2", name: "find", arguments: "{\"where\":{\"b\":3,\"a\":1}}" }),
+  8: () => isRepeat([{ id: "1", name: "sum", arguments: "{\"numbers\":[1,2]}" }], { id: "2", name: "sum", arguments: "{\"numbers\":[2,1]}" }),
 });

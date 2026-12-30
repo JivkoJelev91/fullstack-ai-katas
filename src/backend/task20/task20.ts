@@ -17,8 +17,19 @@ export interface Run {
 }
 
 // ============================================================================
+// HELPERS: ready, don't change them. You don't write code here.
+// Your code goes only in continueRun, at the bottom of the file.
+// ============================================================================
+
+/** Runs the next step of the run: adds its result to run.results and moves run.next to the step after it. */
+async function runNextStep(steps: Step[], run: Run): Promise<void> {
+  run.results.push(await steps[run.next]!.execute());
+  run.next++;
+}
+
+// ============================================================================
 // YOUR CODE: only inside this function.
-// steps[run.next] is the next step. await step.execute() runs it and gives its result.
+// steps[run.next] is the next step (undefined when there are no more). await runNextStep(steps, run) runs it.
 // Change run itself and return it.
 // ============================================================================
 

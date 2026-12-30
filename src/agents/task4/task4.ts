@@ -26,12 +26,23 @@ export function routerPrompt(agents: Agent[]): string {
   ].join("\n");
 }
 
+/** Already written: asks the router model which agent should answer. Gives the text it wrote, or throws. */
+async function askRouter(question: string, agents: Agent[], llm: LLMClient): Promise<string> {
+  const response = await llm.complete({
+    model: "claude-haiku-5-5",
+    maxTokens: 20,
+    messages: [
+      { role: "system", content: routerPrompt(agents) },
+      { role: "user", content: question },
+    ],
+  });
+  return response.text;
+}
+
 // ============================================================================
 // YOUR CODE: only inside this function.
-// Call the model like this:
-//   const reply = await llm.complete({ model: "...", maxTokens: ..., messages: [{ role: "system", content: "..." }, { role: "user", content: "..." }] });
-//   reply.text is what the model wrote
-// try { ... } catch { ... } catches an error of llm.complete. agents.find((a) => ...) gives the first match or undefined.
+// await askRouter(question, agents, llm) gives what the router wrote, or throws.
+// await agent.answer(question) gives the answer of an agent.
 // ============================================================================
 export async function route(question: string, agents: Agent[], llm: LLMClient): Promise<{ agent: string; answer: string }> {
   throw new Error("Not implemented: route");

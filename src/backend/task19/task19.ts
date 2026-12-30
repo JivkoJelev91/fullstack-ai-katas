@@ -7,50 +7,36 @@
  */
 import { randomUUID } from "node:crypto";
 
-export type JobStatus = "queued" | "running" | "succeeded" | "failed";
-
 export interface Job {
   id: string;
   type: string;
   payload: unknown;
-  status: JobStatus;
-  /** How many times the handler has been started for this job. */
-  attempts: number;
-  /** The last error message, or null. */
-  error: string | null;
+  status: "queued" | "running" | "succeeded";
 }
 
 export type JobHandler = (job: Job) => Promise<void>;
 
-// ============================================================================
-// YOUR CODE: inside the four methods below.
-// jobs.set(id, job) / jobs.get(id) keep the jobs by id. waiting.push(id) adds at the end, waiting.shift() takes the oldest.
-// try { await handler(job) } catch (error) { (error as Error).message }  catches what the handler throws.
-// ============================================================================
-
-export function createQueue(handler: JobHandler, options: { maxAttempts?: number } = {}) {
-  const { maxAttempts = 3 } = options;
-  // Storage: all jobs by id, and the ids waiting to run, oldest first.
-  const jobs = new Map<string, Job>();
-  const waiting: string[] = [];
+export function createQueue(handler: JobHandler) {
+  const jobs = new Map<string, Job>(); // all jobs by id
+  const waiting: string[] = []; // the ids of the jobs that wait, the oldest first
 
   return {
+    // Ready: the job with this id.
+    get(id: string): Job | undefined {
+      return jobs.get(id);
+    },
+
+    // ============================================================================
+    // YOUR CODE: only inside enqueue and runNext.
+    // jobs.set(id, job) saves a job. randomUUID() gives a new id.
+    // ============================================================================
+
     enqueue(type: string, payload: unknown): Job {
       throw new Error("Not implemented: enqueue");
     },
 
-    get(id: string): Job | undefined {
-      throw new Error("Not implemented: get");
-    },
-
-    /** Runs the oldest waiting job once. Resolves to false if nothing was waiting. */
     async runNext(): Promise<boolean> {
       throw new Error("Not implemented: runNext");
-    },
-
-    /** Calls runNext until nothing is waiting. Resolves to how many runs happened. */
-    async runAll(): Promise<number> {
-      throw new Error("Not implemented: runAll");
     },
   };
 }

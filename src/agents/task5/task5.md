@@ -81,6 +81,16 @@ OUTPUT: false
 
 **Explanation:** inside `where`, `b` is 3 now, not 2, so the values are different.
 
+## Example 8
+
+```text
+INPUT:  previous = [ { id: "1", name: "sum", arguments: '{"numbers":[1,2]}' } ]
+        call     = { id: "2", name: "sum", arguments: '{"numbers":[2,1]}' }
+OUTPUT: false
+```
+
+**Explanation:** in a list the order matters, so `[1, 2]` and `[2, 1]` are different values.
+
 ## See your logs
 
 Put `console.log` anywhere in `task5.ts`, then run `npm run try:agents:5` (or open `task5.ts` and press **F5**). It runs Example 1 once and shows only your `console.log`. For another example, add its number: `npm run try:agents:5 2`.

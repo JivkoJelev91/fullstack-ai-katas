@@ -14,16 +14,23 @@ export interface Note {
 }
 
 // ============================================================================
-// YOUR CODE: only inside createServer, before return. Register a resource template like this:
-// server.registerResource(
-//   "name",
-//   new ResourceTemplate("scheme://{id}", { list: async () => ({ resources: [...] }) }),
-//   { description: "What it is" },
-//   async (uri, variables) => ({ contents: [...] }),
-// );
-// uri is a URL object: uri.href is its text. variables.id is the {id} part of the address.
+// YOUR CODE: only inside createServer, in place of the throw.
+// This is how a template is registered, here for cities:
+//
+//   server.registerResource(
+//     "city",                                                    the name
+//     new ResourceTemplate("city://{name}", { list: undefined }),  the address; {name} is a place for any text
+//     { description: "A city" },
+//     async (uri, variables) => ({ contents: [{ uri: uri.href, text: `Welcome to ${variables.name}` }] }),
+//   );
+//
+// An app reads city://rome → the function gets variables.name = "rome", and uri.href is "city://rome".
+// list: undefined means that the app can't ask for the list of all of them (that is MCP-007).
 // ============================================================================
 export function createServer(notes: Note[]): McpServer {
   const server = new McpServer({ name: "notes", version: "1.0.0" });
+
   throw new Error("Not implemented: createServer");
+
+  return server;
 }

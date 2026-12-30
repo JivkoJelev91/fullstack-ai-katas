@@ -5,21 +5,23 @@
  *
  * Keep the exported names and signatures unchanged; the tests depend on them.
  */
-import { SpanStatusCode, type Tracer } from "@opentelemetry/api";
+import type { Tracer } from "@opentelemetry/api";
 
 export interface Step {
   name: string;
-  kind: "model" | "tool";
-  /** Does the work and returns its cost in dollars. */
+  /** Does the work and gives its cost in dollars. */
   run(): Promise<number>;
 }
 
 // ============================================================================
-// YOUR CODE: only inside traceRun. The OpenTelemetry API, like a library you have not read:
-//   tracer.startActiveSpan("name", async (span) => { ... })   runs the callback with a new span; returns what the callback returns
-//   span.setAttribute("key", value)                           puts an attribute on the span
-//   span.setStatus({ code: SpanStatusCode.ERROR })             marks the span as failed
-//   span.end()                                                 ends the span (it is recorded only then)
+// YOUR CODE: only inside this function. This is how a span is made, here for making tea:
+//
+//   await tracer.startActiveSpan("make tea", async (span) => {
+//     span.setAttribute("cups", 2);
+//     span.end();
+//   });
+//
+// A span that is started inside this function { ... } is a child of "make tea".
 // ============================================================================
 export async function traceRun(tracer: Tracer, steps: Step[]): Promise<void> {
   throw new Error("Not implemented: traceRun");
