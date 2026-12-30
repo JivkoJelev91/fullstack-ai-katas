@@ -919,7 +919,37 @@ console.log(hotels.map((hotel) => hotel.name)); // → [ 'Sea', 'Roma', 'Lux' ]`
     ],
   },
   project: {
+    "Step 2: security": [
+      {
+        say: ["Паролата не се пази. Пази се hash с случаен `salt`, затова две еднакви пароли изглеждат различно в базата.", "The password isn't kept. A hash with a random `salt` is, so two equal passwords look different in the database."],
+        code: `import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+
+const salt = randomBytes(16).toString("hex");
+const saved = scryptSync("blue-whale", salt, 64).toString("hex"); // salt + saved → the database
+
+const same = (password: string) => timingSafeEqual(scryptSync(password, salt, 64), Buffer.from(saved, "hex"));
+console.log(same("blue-whale"), same("red-whale")); // → true false`,
+      },
+      {
+        say: ["Cookie: браузърът го праща сам с всяка следваща заявка. С `httpOnly` кодът на страницата не може да го прочете.", "A cookie: the browser sends it by itself with every next request. With `httpOnly` the code of the page can't read it."],
+        code: `res.cookie("theme", "dark", { httpOnly: true, sameSite: "lax", maxAge: 60_000 });
+
+// the next request
+const theme = /(?:^|; )theme=([^;]+)/.exec(req.headers.cookie ?? "")?.[1]; // → "dark"`,
+      },
+    ],
     "Step 5: documents and search": [
+      {
+        say: ["Вектори в Postgres с Prisma. Тя не познава типа `vector`, затова тези две заявки са със SQL. `<=>` е разстоянието: 0 е същото.", "Vectors in Postgres with Prisma. It doesn't know the type `vector`, so these two queries are SQL. `<=>` is the distance: 0 is the same."],
+        code: `const [vector] = await embed(["Rain on the roof"]);
+await db.$executeRaw\`INSERT INTO "Song" (genre, text, vector)
+  VALUES (\${"jazz"}, \${"Rain on the roof"}, \${JSON.stringify(vector)}::vector)\`;
+
+const [wanted] = await embed(["roof in the rain"]);
+const songs = await db.$queryRaw\`SELECT text, vector <=> \${JSON.stringify(wanted)}::vector AS distance
+  FROM "Song" WHERE genre = \${"jazz"} ORDER BY distance LIMIT 5\`;
+// → [ { text: 'Rain on the roof', distance: 0.25 }, ... ]`,
+      },
       {
         say: [
           "Делене при един или повече празни редове, дори когато в тях има интервали. `split(\"\\n\\n\")` тук оставя празно парче.",

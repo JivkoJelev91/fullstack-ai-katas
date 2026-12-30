@@ -5,6 +5,7 @@
   "scripts": {
     "postinstall": "prisma generate",
     "plan": "node scripts/plan.mjs",
+    "project": "node scripts/new-project.mjs",
     "test": "node tests/support/vitest.mjs run",
     "test:unit": "node tests/support/vitest.mjs run --project unit",
     "test:db": "node tests/support/vitest.mjs run --project database",

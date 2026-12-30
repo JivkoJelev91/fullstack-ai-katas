@@ -672,35 +672,75 @@ window.LEARNED = {
     [["Как работи","How it works"],["Правилата идват едно след друго: цена, повторени записи, безплатно количество. Първо работи най-простото, после се добавя следващото, без да се чупи старото.","The rules come one after another: price, repeated records, a free amount. First the simplest part works, then the next is added without breaking the old one."]],
     [["Защо е важно","Why it matters"],["Това е умален вариант на истинска система за таксуване. Работещо решение на две части е по-добро от недовършено на три.","This is a small version of a real billing system. A working solution of two parts is better than an unfinished one of three."]],
   ],
-  "JOB-001": [
-    [["Какво учи","What it teaches"],["Интерфейс за AI чат, който се усеща бърз и надежден.","An interface for an AI chat that feels fast and reliable."]],
-    [["Как работи","How it works"],["Текстът се появява на парчета, човек може да спре отговора, а грешката казва какво да направи.","The text appears in pieces, the person can stop the answer, and an error says what to do."]],
-    [["Защо е важно","Why it matters"],["Това е мястото, където frontend опитът ти е предимство: много хора правят модела да работи, но малко правят приятен чат.","This is where your frontend experience is an advantage: many people get a model working, few make a pleasant chat."]],
+  "PROJECT-00": [
+    [["Какво учи","What it teaches"],["Влизане в готов проект и проследяване на една заявка през него.","Getting into an existing project and following one request through it."]],
+    [["Как работи","How it works"],["Вместо да четеш всичко, хващаш едно действие и вървиш по него: екран, сървър, база и обратно. Следващите части се правят по същия образец.","Instead of reading everything, you take one action and follow it: screen, server, database and back. The next parts are made in the same shape."]],
+    [["Защо е важно","Why it matters"],["Така започва и първият ден на нова работа: пускаш проекта и намираш откъде минават нещата.","This is also how the first day at a new job starts: you run the project and find where things go through."]],
   ],
-  "JOB-002": [
-    [["Какво учи","What it teaches"],["Работа с истински модел: цена, забавяне и непредвидими отговори.","Working with a real model: cost, delay and unpredictable answers."]],
-    [["Как работи","How it works"],["Фалшивият модел се сменя с истински, без да се пипа останалото. Лимитът за харчене и ключът извън кода се слагат преди първата заявка.","The fake model is replaced with a real one without touching the rest. The spending limit and the key outside the code come before the first request."]],
-    [["Защо е важно","Why it matters"],["Чак тук се виждат бавните отговори и грешният формат. На интервю питат точно за този опит.","Only here do you see the slow answers and the wrong format. In an interview they ask about exactly this experience."]],
+  "PROJECT-01": [
+    [["Какво учи","What it teaches"],["Как едно приложение знае кой си, без да помни паролата ти.","How an app knows who you are without remembering your password."]],
+    [["Как работи","How it works"],["Пази се само отпечатък на паролата, от който тя не може да се възстанови. След входа браузърът получава случаен номер и го праща с всяка заявка.","Only a fingerprint of the password is kept, and the password can't be made from it. After the login the browser gets a random number and sends it with every request."]],
+    [["Защо е важно","Why it matters"],["Ако базата изтече, паролите на хората не изтичат с нея.","If the database leaks, the people's passwords don't leak with it."]],
   ],
-  "JOB-017": [
-    [["Какво учи","What it teaches"],["Агент, който върши работа, а не само говори.","An agent that does work and doesn't only talk."]],
-    [["Как работи","How it works"],["Към чата се добавят по една по една способностите: търсене в документи, инструменти, права, одобрение. Всяка се проверява, преди да дойде следващата.","Abilities are added to the chat one by one: search in documents, tools, rights, approval. Each one is checked before the next comes."]],
-    [["Защо е важно","Why it matters"],["Обявите търсят точно това. Малките стъпки пазят проекта работещ и когато нещо се счупи, знаеш от коя промяна е.","This is exactly what job postings look for. Small steps keep the project working, and when something breaks, you know which change did it."]],
+  "PROJECT-02": [
+    [["Какво учи","What it teaches"],["Разликата между „кой си“ и „какво можеш да видиш“.","The difference between \"who you are\" and \"what you may see\"."]],
+    [["Как работи","How it works"],["Сървърът добавя собственика към всяко търсене в базата. Екранът само показва каквото е получил и не решава нищо.","The server adds the owner to every search in the database. The screen only shows what it got and decides nothing."]],
+    [["Защо е важно","Why it matters"],["Чуждите данни на екрана са сред най-честите и най-скъпите грешки в истинските приложения.","Somebody else's data on the screen is among the most common and most expensive bugs in real apps."]],
   ],
-  "JOB-003": [
-    [["Какво учи","What it teaches"],["Измерване на качеството с малък набор въпроси.","Measuring quality with a small set of questions."]],
-    [["Как работи","How it works"],["Двадесет истински въпроса с известни отговори дават начален резултат. Правиш една промяна и мериш пак със същите въпроси.","Twenty real questions with known answers give a starting result. You make one change and measure again with the same questions."]],
-    [["Защо е важно","Why it matters"],["„От 13 на 17 от 20“ е много по-силно изречение от „стана по-добре“. Малко кандидати имат такова число.","“From 13 to 17 out of 20” is a much stronger sentence than “it got better”. Few candidates have such a number."]],
+  "PROJECT-03": [
+    [["Какво учи","What it teaches"],["Разговор с памет, която е в базата, а не в модела.","A conversation with a memory that is in the database, not in the model."]],
+    [["Как работи","How it works"],["Моделът не помни нищо, затова всеки път получава всичко отначало. Въпросът и отговорът се записват заедно и само при успех.","The model remembers nothing, so every time it gets everything from the start. The question and the answer are saved together and only on success."]],
+    [["Защо е важно","Why it matters"],["Така една грешка на модела не оставя счупен разговор, който чупи и следващите въпроси.","So a mistake of the model doesn't leave a broken conversation that also breaks the next questions."]],
   ],
-  "JOB-004": [
-    [["Какво учи","What it teaches"],["Пускане на приложение, което всеки може да пробва.","Releasing an app that anyone can try."]],
-    [["Как работи","How it works"],["Приложението върви на сървър, ключовете са в настройките му, а лимит на въпросите пази парите.","The app runs on a server, the keys are in its settings, and a limit on the questions protects the money."]],
-    [["Защо е важно","Why it matters"],["Работещ линк се отваря, а код рядко се пуска. Публичен адрес без лимит обаче рано или късно ще бъде намерен от бот.","A working link gets opened, while code rarely gets run. But a public address without a limit will sooner or later be found by a bot."]],
+  "PROJECT-04": [
+    [["Какво учи","What it teaches"],["Екран, който казва какво се случва във всеки момент.","A screen that says what is happening at every moment."]],
+    [["Как работи","How it works"],["Екранът има няколко състояния: зарежда, празно, чака, грешка, готово. Всяко се рисува нарочно, не се появява случайно.","The screen has several states: loading, empty, waiting, error, ready. Each one is drawn on purpose, not by accident."]],
+    [["Защо е важно","Why it matters"],["Моделът е бавен и понякога пада. Хората остават, когато приложението им казва какво става.","The model is slow and sometimes fails. People stay when the app tells them what is going on."]],
   ],
-  "JOB-005": [
-    [["Какво учи","What it teaches"],["Документация, която отговаря, преди да те попитат.","Documentation that answers before you are asked."]],
-    [["Как работи","How it works"],["Една страница казва какво прави проектът, как се пуска, как е устроен, какво е измерено и какви избори са направени.","One page says what the project does, how to run it, how it is built, what was measured and which choices were made."]],
-    [["Защо е важно","Why it matters"],["Често това е единственото, което ще прочетат от проекта ти. Ясният текст показва и как ще пишеш в екипа.","Often this is the only thing they will read of your project. A clear text also shows how you will write in the team."]],
+  "PROJECT-05": [
+    [["Какво учи","What it teaches"],["Дълъг отговор, който се вижда още от първата дума.","A long answer that is visible from the first word."]],
+    [["Как работи","How it works"],["Връзката остава отворена и текстът пътува на парчета. Когато човек се откаже, прекъсването стига чак до модела.","The connection stays open and the text travels in pieces. When the person gives up, the stop reaches the model itself."]],
+    [["Защо е важно","Why it matters"],["Чакането се усеща по-кратко, а спреният отговор не продължава да харчи пари.","The wait feels shorter, and a stopped answer doesn't go on spending money."]],
+  ],
+  "PROJECT-06": [
+    [["Какво учи","What it teaches"],["Работа с истински модел: цена, чакане и отговори, които не можеш да предвидиш.","Working with a real model: cost, waiting and answers you can't predict."]],
+    [["Как работи","How it works"],["Останалата част от приложението не знае кой отговаря, затова смяната е на едно място. Разходът се записва с всеки отговор и се спира, преди да стане голям.","The rest of the app doesn't know who answers, so the change is in one place. The cost is saved with every answer and is stopped before it gets big."]],
+    [["Защо е важно","Why it matters"],["Без лимит един човек или един бъг може да ти изпразни сметката за една нощ.","Without a limit one person or one bug can empty your account in one night."]],
+  ],
+  "PROJECT-07": [
+    [["Какво учи","What it teaches"],["Подготовката на документите, преди да може да се пита за тях.","Preparing the documents before anybody can ask about them."]],
+    [["Как работи","How it works"],["Документът се дели на малки части с цял смисъл. Частите и документът живеят и умират заедно.","The document is split into small parts, each with a whole meaning. The parts and the document live and die together."]],
+    [["Защо е важно","Why it matters"],["Ако парчетата са лоши, никой модел не може да отговори добре. Повечето слаби отговори започват оттук.","If the chunks are bad, no model can answer well. Most weak answers start here."]],
+  ],
+  "PROJECT-08": [
+    [["Какво учи","What it teaches"],["Търсене, което намира отговора, дори думите да са други.","A search that finds the answer even when the words are different."]],
+    [["Как работи","How it works"],["Смисълът на текста става списък от числа, а близките по смисъл текстове имат близки числа. Собственикът е част от самото търсене.","The meaning of the text becomes a list of numbers, and texts close in meaning have close numbers. The owner is a part of the search itself."]],
+    [["Защо е важно","Why it matters"],["Хората питат със свои думи. Търсене само по дума би пропуснало половината отговори.","People ask in their own words. A search by word only would miss half of the answers."]],
+  ],
+  "PROJECT-09": [
+    [["Какво учи","What it teaches"],["Отговор, който може да се провери.","An answer that can be checked."]],
+    [["Как работи","How it works"],["Моделът получава номерирани откъси и посочва номера им. Приложението проверява, че номерът съществува, и показва откъса.","The model gets numbered passages and points to their numbers. The app checks that the number exists and shows the passage."]],
+    [["Защо е важно","Why it matters"],["Уверен, но измислен отговор е по-лош от „не знам“. Източникът дава на човека начин да провери.","A confident but made-up answer is worse than \"I don't know\". The source gives the person a way to check."]],
+  ],
+  "PROJECT-10": [
+    [["Какво учи","What it teaches"],["Агент, който върши работа, без да може да направи беля.","An agent that does work and can't do harm."]],
+    [["Как работи","How it works"],["Моделът само предлага. Кодът знае кой е влязъл, проверява правата и пази опасните действия, докато човек ги одобри.","The model only suggests. The code knows who is logged in, checks the rights and keeps the dangerous actions until a person approves them."]],
+    [["Защо е важно","Why it matters"],["Обявите търсят агенти, а фирмите се страхуват точно от това: какво ще стане, ако моделът сгреши.","The postings look for agents, and companies are afraid of exactly this: what happens when the model is wrong."]],
+  ],
+  "PROJECT-11": [
+    [["Какво учи","What it teaches"],["Как се доказва, че едно AI приложение е станало по-добро.","How to prove that an AI app got better."]],
+    [["Как работи","How it works"],["Едни и същи въпроси се пускат преди и след промяната. Сравняват се числата, не впечатлението.","The same questions run before and after the change. The numbers are compared, not the impression."]],
+    [["Защо е важно","Why it matters"],["На интервю ще питат „откъде знаеш, че работи“. Числото преди и след е най-добрият отговор.","In an interview they will ask \"how do you know it works\". The number before and after is the best answer."]],
+  ],
+  "PROJECT-12": [
+    [["Какво учи","What it teaches"],["Пътят от твоя компютър до истински потребители.","The way from your computer to real users."]],
+    [["Как работи","How it works"],["Същият код тръгва на чужда машина с други настройки. Ключовете са в настройките ѝ, а логът казва какво се е случило.","The same code starts on another machine with other settings. The keys are in its settings, and the log says what happened."]],
+    [["Защо е важно","Why it matters"],["Проект, който може да се отвори, тежи много повече от проект, за който само се разказва.","A project that can be opened weighs much more than one that is only talked about."]],
+  ],
+  "PROJECT-13": [
+    [["Какво учи","What it teaches"],["Да обясниш работата си кратко и честно.","Explaining your work briefly and honestly."]],
+    [["Как работи","How it works"],["Първо какво прави и за кого, после как, накрая защо така и какво липсва.","First what it does and for whom, then how, and at the end why so and what is missing."]],
+    [["Защо е важно","Why it matters"],["Често това е първото, а понякога и единственото, което човекът от фирмата ще погледне.","This is often the first, and sometimes the only, thing the person from the company looks at."]],
   ],
   "JOB-006": [
     [["Какво учи","What it teaches"],["CV, подредено за новата роля.","A CV ordered for the new role."]],
